@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react-native";
 
 import { ChatNoInicio } from "../src/componentes/ChatNoInicio";
 
+jest.mock("@expo/vector-icons", () => require("../__fixtures__/iconesFalsos"));
+
 const nada = () => undefined;
 
 describe("ChatNoInicio: fileira de perguntas prontas (#631 item 6)", () => {
