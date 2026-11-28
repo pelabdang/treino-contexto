@@ -30,7 +30,7 @@ O provedor de LLM pela camada trocável (Groq por padrão; nada de pergunta, res
 `services/api/tests/chat/`, `tests/rotas/test_chat*.py`, `tests/llm/test_conversar.py` e as fixtures de [[metricas/chat-oraculo]]. CI sem rede, com o provedor falso. O guia `meta-14-como-rodar` ainda não existe.
 
 ## Pendências
-- Reconferir a rodada sintética no Groq com o `prompt_chat@3` (18 de 25 antes do ajuste).
+- Reconferir a rodada sintética no Groq com o `prompt_chat@3` (18 de 25 antes do ajuste). F01 conferida (passou). Faltam L01, R01 e o conjunto completo (33 perguntas), por causa do limite diário do Groq gratuito.
 - Guia `meta-14-como-rodar`, QA e resultado da meta ([[produto/roadmap]]).
 - Termo de consentimento novo, com o aviso fixo "A sua pergunta vai a um serviço de IA." e o texto livre do check-in.
 - Chat do professor (Meta 16): as ferramentas já recebem "quem pergunta"; o professor não vê a Evolução nem as conversas do atleta.
