@@ -66,3 +66,15 @@ def test_limite_de_chamadas_da_instancia_vale_para_conversar(litellm_falso):
     redator = Redator(ProvedorLiteLLM("groq", "m", "k"), "groq", "m", limite_chamadas=1)
     assert redator.conversar([], FERRAMENTAS).motivo is None
     assert redator.conversar([], FERRAMENTAS).motivo == "limite_de_chamadas"
+
+
+def test_chat_ignora_a_pausa_do_worker_entre_chamadas():
+    """LLM_INTERVALO_S (pausa do worker em lote) nao vale no chat: com 65 s, uma pergunta com ferramenta passaria dos 45 s."""
+    from app.config import Settings
+    from app.llm.camada import criar_redator
+    from app.rotas.chat import get_redator
+
+    c = Settings(llm_provider="falso", llm_model="falso", llm_intervalo_s=65)
+    assert criar_redator(c).intervalo_s == 65
+    assert criar_redator(c, sem_pausa=True).intervalo_s == 0
+    assert get_redator().intervalo_s == 0

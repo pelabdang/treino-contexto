@@ -2,8 +2,8 @@
 tipo: modulo
 status: em-uso
 dono: duda
-atualizado: 2026-11-15
-links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/worker]], [[produto/roadmap]]
+atualizado: 2026-11-28
+links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]]
 ---
 # Módulo: camada de LLM
 
@@ -75,7 +75,7 @@ A camada passa ao LiteLLM, em toda chamada, o teto de saída e o esforço de rac
 |---|---|---|
 | `LLM_MAX_TOKENS` | `1200` | `max_tokens` da chamada. `0` ou negativo = não envia. |
 | `LLM_REASONING_EFFORT` | `low` | `reasoning_effort` (`low`, `medium`, `high`, conforme o modelo). Vazio = não envia. |
-| `LLM_INTERVALO_S` | `0` (no código); `65` no `.env.example` | Pausa entre chamadas. No plano gratuito do Groq (8.000 tokens por minuto) use 65. |
+| `LLM_INTERVALO_S` | `0` (no código); `65` no `.env.example` | Pausa entre chamadas do worker em lote. No plano gratuito do Groq (8.000 tokens por minuto) use 65. O chat não usa: ver "Chat sem a pausa". |
 
 - **Por quê.** O provedor soma o teto de saída ao tamanho do pedido contra o limite por minuto. Prompt (~4.200 tokens) + pacote (~800) + teto padrão do modelo passava de 8.000 ("Request too large"). E o modelo de raciocínio, sem `reasoning_effort=low`, gasta a saída pensando e devolve texto vazio. Com 1200 e `low` a rodada da #376 fechou (3 s por chamada).
 - **Modelo que não aceita `reasoning_effort`.** Quando o parâmetro está definido, a chamada leva também `drop_params=True`: o LiteLLM descarta o que o modelo não suporta (conferido na 1.108.4: sem isso, `groq/llama-3.3-70b-versatile` levanta `UnsupportedParamsError` e o feedback viraria `provedor_erro`). O teto (`max_tokens`) é aceito por todos. Para nunca enviar o esforço, deixe `LLM_REASONING_EFFORT=` vazio.
@@ -122,3 +122,11 @@ LiteLLM (`litellm` 1.108.4, em `services/api/pyproject.toml`).
 
 ## Como testar
 `uv run pytest services/api/tests/llm -q` (sem rede e sem chave).
+
+## Chat sem a pausa
+`criar_redator(sem_pausa=True)` ignora `LLM_INTERVALO_S` e monta o `Redator` com pausa zero. O `get_redator` do chat (`services/api/app/rotas/chat.py`, [[modulos/chat]]) usa essa opção. O worker de feedback ([[modulos/worker]]) continua com a pausa.
+
+- **Por quê:** o chat responde em até 45 s. Com `LLM_INTERVALO_S=65`, toda pergunta com ferramenta dormia 65 s entre as chamadas e estourava o teto.
+- **Limite por minuto no chat:** segue com o `provedor_limite` (#636), não com a pausa.
+- **Teste:** `test_chat_ignora_a_pausa_do_worker_entre_chamadas` em `services/api/tests/llm/test_conversar.py`.
+- Relacionadas: [[modulos/api]], [[modulos/chat]], [[modulos/worker]].
