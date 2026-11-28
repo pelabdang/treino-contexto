@@ -3,7 +3,7 @@ tipo: modulo
 status: em-uso
 dono: nina
 atualizado: 2026-11-28
-links: [[decisoes/0017-chat-do-atleta]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0016-login-e-deploy-do-piloto]], [[modulos/api]], [[modulos/banco]], [[modulos/camada-llm]], [[modulos/mobile]], [[metricas/checagens-chat]], [[metricas/ferramentas-chat]], [[metricas/chat-oraculo]], [[design/telas/chat]], [[produto/roadmap]], [[glossario]]
+links: [[decisoes/0017-chat-do-atleta]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0016-login-e-deploy-do-piloto]], [[modulos/api]], [[modulos/banco]], [[modulos/camada-llm]], [[modulos/mobile]], [[metricas/checagens-chat]], [[metricas/ferramentas-chat]], [[metricas/chat-oraculo]], [[produto/meta-14-como-rodar]], [[design/telas/chat]], [[produto/roadmap]], [[glossario]]
 ---
 # Módulo: chat do atleta
 
@@ -27,10 +27,10 @@ O atleta pergunta em texto livre, ou por uma pergunta pronta, qualquer coisa sen
 O provedor de LLM pela camada trocável (Groq por padrão; nada de pergunta, resultado ou resposta em log), o escopo por sessão da [[decisoes/0016-login-e-deploy-do-piloto]] e as métricas já calculadas pelo código (séries, carga, linha de base, recuperação).
 
 ## Como testar
-`services/api/tests/chat/`, `tests/rotas/test_chat*.py`, `tests/llm/test_conversar.py` e as fixtures de [[metricas/chat-oraculo]]. CI sem rede, com o provedor falso. O guia `meta-14-como-rodar` ainda não existe.
+`services/api/tests/chat/`, `tests/rotas/test_chat*.py`, `tests/llm/test_conversar.py` e as fixtures de [[metricas/chat-oraculo]]. CI sem rede, com o provedor falso. Passo a passo com banco, contas e rotas: [[produto/meta-14-como-rodar]]. Nele, o provedor falso ligado pelo `.env` só mostra o estado `erro`; a resposta vem dos testes ou do Groq.
 
 ## Pendências
 - Reconferir a rodada sintética no Groq com o `prompt_chat@3` (18 de 25 antes do ajuste). F01 conferida (passou). Faltam L01, R01 e o conjunto completo (33 perguntas), por causa do limite diário do Groq gratuito.
-- Guia `meta-14-como-rodar`, QA e resultado da meta ([[produto/roadmap]]).
+- QA (#603) e resultado da meta ([[produto/roadmap]]). Guia pronto: [[produto/meta-14-como-rodar]] (passo do Groq descrito, não rodado). Sugestão: um modo do provedor falso que responda ao chat sem roteiro de teste.
 - Termo de consentimento novo, com o aviso fixo "A sua pergunta vai a um serviço de IA." e o texto livre do check-in.
 - Chat do professor (Meta 16): as ferramentas já recebem "quem pergunta"; o professor não vê a Evolução nem as conversas do atleta.

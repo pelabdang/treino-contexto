@@ -3,7 +3,7 @@ tipo: modulo
 status: em-uso
 dono: rafa
 atualizado: 2026-11-28
-links: [[design/identidade-visual-v2]], [[design/telas/feedback]], [[decisoes/0013-feedback-automatico]], [[modulos/api]], [[modulos/api-client]], [[produto/roadmap]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/meta-2-como-rodar]], [[decisoes/0006-upload-de-fit]], [[design/guia-visual]], [[design/tokens]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[design/telas/treino]], [[design/telas/semana-padrao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[design/telas/checkin]], [[decisoes/0012-check-in-pos-treino]], [[design/telas/caixa-do-dia]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0017-chat-do-atleta]], [[design/telas/chat]], [[design/telas/inicio-v5-direcoes]]
+links: [[design/identidade-visual-v2]], [[design/telas/feedback]], [[decisoes/0013-feedback-automatico]], [[modulos/api]], [[modulos/api-client]], [[produto/roadmap]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/meta-2-como-rodar]], [[decisoes/0006-upload-de-fit]], [[design/guia-visual]], [[design/tokens]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[design/telas/treino]], [[design/telas/semana-padrao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[design/telas/checkin]], [[decisoes/0012-check-in-pos-treino]], [[design/telas/caixa-do-dia]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[design/telas/chat]], [[design/telas/inicio-v5-direcoes]]
 ---
 # Módulo: mobile
 
@@ -175,6 +175,7 @@ Spec: [[design/telas/chat]]. Contrato: adendo 16 da [[decisoes/0004-contrato-tel
 - **Constantes que ainda podem mudar** (`src/chat/textos.ts`): `PERGUNTAS_PRONTAS` (plano B), `ENTRADA_CHAT_NO_INICIO`.
 - **Estados:** respondida (texto e `links[]`), recusada (cartão tracejado neutro, sem erro), reprovada e erro (frase fixa e "Tentar de novo", sem o `motivo`), limite (faixa e campo desligado), sem rede (a pergunta fica no campo), 404 e espera (texto troca aos 10 s e 25 s, sem porcentagem).
 - **O app não calcula:** horas e dias são recortes do texto de `criada_em` (`src/chat/hora.ts`); o teste `TelaChat` varre o código atrás de `Math`, `toFixed` e afins.
+- **Guia:** [[produto/meta-14-como-rodar]] (passo 8: capturas `chat-conversa` e `chat-resposta-gostei`, rodadas; 49 testes das 4 suítes principais do chat, rodados). A tela contra a API de verdade fica para a QA (#603).
 - **Testes e capturas:** `TelaChat`, `TelaConversas`, `EntradaChat`, `chatApi`, `chatHora`; a API falsa responde o chat (gatilhos "receita", "mude", "quebrar", "reprovar", "demorar"; atletas 35, 36 e 37) e `npm run capturas -- --so=chat-...` gera as telas.
 
 ## Botão "Enviar arquivo FIT" (`BotaoEnviarFit`)
