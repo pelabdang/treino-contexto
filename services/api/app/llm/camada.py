@@ -340,14 +340,17 @@ def limpar_texto(texto: str) -> str:
     return "\n".join(linha.rstrip() for linha in texto.strip().splitlines())
 
 
-def criar_redator(config: Settings | None = None) -> Redator:
-    """Monta o `Redator` do `.env`. Sem provedor, sem modelo, sem chave ou provedor desconhecido: `nao configurado`."""
+def criar_redator(config: Settings | None = None, *, sem_pausa: bool = False) -> Redator:
+    """Monta o `Redator` do `.env`. Sem provedor, sem modelo, sem chave ou provedor desconhecido: `nao configurado`.
+
+    `sem_pausa=True` ignora `LLM_INTERVALO_S` (pausa do worker em lote): o chat responde em ate 45 s e nao pode dormir entre chamadas.
+    """
     from app.config import settings
 
     c = config or settings
     provedor = (c.llm_provider or "").strip().lower()
     modelo = (c.llm_model or "").strip()
-    comum = dict(timeout_s=c.llm_timeout_s, limite_chamadas=c.llm_limite_chamadas, intervalo_s=c.llm_intervalo_s)
+    comum = dict(timeout_s=c.llm_timeout_s, limite_chamadas=c.llm_limite_chamadas, intervalo_s=0.0 if sem_pausa else c.llm_intervalo_s)
     if provedor == PROVEDOR_FALSO:
         return Redator(ProvedorFalso(), PROVEDOR_FALSO, modelo or PROVEDOR_FALSO, **comum)
     campo = CHAVES.get(provedor)

@@ -54,7 +54,7 @@ _422 = {422: {"description": "Pergunta vazia ou grande demais. Nunca repete o qu
 
 def get_redator() -> Redator:
     """Um `Redator` por pergunta (o limite de chamadas da instancia vale por pergunta). Os testes trocam por um provedor falso."""
-    return criar_redator()
+    return criar_redator(sem_pausa=True)  # LLM_INTERVALO_S e do worker em lote; no chat, a pausa estoura os 45 s
 
 
 class PerguntaIn(BaseModel):
