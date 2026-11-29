@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Line, Polyline } from "react-native-svg";
 
+import { ocultoDoLeitorSvg } from "./ocultoDoLeitor";
 import { borda, espaco, fonte, raio, tamanho, useTema, type Tema } from "../tema";
 
 const LARGURA = 300;
@@ -48,7 +49,7 @@ export function CartaoQuinzena({ serie }: { serie: SerieCarga }) {
       </View>
       {!aprendendo && (
         <>
-          <Svg testID="grafico-quinzena" accessible={false} importantForAccessibility="no-hide-descendants" viewBox={`0 0 ${LARGURA} ${ALTURA}`} style={styles.grafico}>
+          <Svg testID="grafico-quinzena" {...ocultoDoLeitorSvg} viewBox={`0 0 ${LARGURA} ${ALTURA}`} style={styles.grafico}>
             <Line x1={MARGEM} x2={LARGURA - MARGEM} y1={ALTURA - MARGEM} y2={ALTURA - MARGEM} stroke={tema.cor["grafico.grade"]} strokeWidth={1} />
             <Polyline fill="none" stroke={cCond} strokeWidth={tamanho.graficoLinhaPrincipal} strokeLinecap="round" strokeLinejoin="round" points={pontos(ctl, maximo)} />
             <Polyline fill="none" stroke={cFad} strokeWidth={tamanho.graficoLinhaMedia} strokeDasharray="4 4" strokeLinecap="round" points={pontos(atl, maximo)} />

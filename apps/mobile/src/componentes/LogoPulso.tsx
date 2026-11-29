@@ -2,6 +2,7 @@
 // A marca é a mesma nos temas claro e escuro, mas no escuro o volt é o `cor.marca` do tema (#D2FF3C).
 import Svg, { Polyline, Rect } from "react-native-svg";
 
+import { ocultoDoLeitorSvg } from "./ocultoDoLeitor";
 import { useTema } from "../tema";
 
 type Props = { tamanho?: number };
@@ -10,7 +11,7 @@ type Props = { tamanho?: number };
 export function LogoPulso({ tamanho = 40 }: Props) {
   const { cor } = useTema();
   return (
-    <Svg testID="logo-pulso" width={tamanho} height={tamanho} viewBox="0 0 128 128" accessible={false} importantForAccessibility="no-hide-descendants">
+    <Svg testID="logo-pulso" width={tamanho} height={tamanho} viewBox="0 0 128 128" {...ocultoDoLeitorSvg}>
       <Rect width={128} height={128} rx={28} fill={cor.marca} />
       <Polyline
         fill="none"
