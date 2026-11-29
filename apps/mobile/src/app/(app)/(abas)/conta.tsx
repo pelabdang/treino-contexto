@@ -17,7 +17,7 @@ export default function Conta() {
       nome={estado.tipo === "dentro" ? estado.nome : ""}
       pedidos={pedidos}
       aoAbrirSemanaPadrao={() => router.push("/semana-padrao")}
-      aoAbrirConsentimento={() => router.push("/consentimento")}
+      aoAbrirConexoes={() => router.push("/conexoes")}
       aoTrocarSenha={() => router.push("/trocar-senha")}
       aoSair={sair}
       envio={{ apiUrl, atletaId, fetchFn, aoEnviar: () => router.navigate("/") }}

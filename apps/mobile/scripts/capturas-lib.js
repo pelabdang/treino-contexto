@@ -159,7 +159,7 @@ const ROTAS = [
   { nome: "chat-limite-sem-texto-pronto", caminho: "/chat", acesso: "atleta36", preencher: [["chat-campo", "Como foi minha semana?"]], clicar: ["chat-enviar"] },
   { nome: "chat-sem-rede", caminho: "/chat", acesso: "atleta37", preencher: [["chat-campo", "Como foi minha semana?"]], clicar: ["chat-enviar"] },
   { nome: "chat-conversa-nao-encontrada", caminho: "/chat/999" },
-  { nome: "aba-conta", caminho: "/conta" }, // atleta 1 tem pedido de consentimento: selo na aba e no item
+  { nome: "aba-conta", caminho: "/conta" }, // atleta 1 tem pedido antigo de professor: selo na aba e no item Conexões
   { nome: "aba-conta-sem-pedido", caminho: "/conta", acesso: "atleta2" },
   { nome: "aba-conta-professor", caminho: "/conta", acesso: "professor" },
   { nome: "aba-caixa-do-dia", caminho: "/caixa-do-dia" },
@@ -182,19 +182,21 @@ const ROTAS = [
   { nome: "alunos-erro-rede", caminho: "/alunos", acesso: "professor4" },
   { nome: "alunos-erro", caminho: "/alunos", acesso: "professor6" },
   { nome: "sair-dialogo", caminho: "/conta", clicar: ["conta-sair"] },
-  // Consentimento do atleta (#503, spec docs/design/telas/consentimento.md).
-  { nome: "consentimento", caminho: "/consentimento" },
-  { nome: "consentimento-registrado", caminho: "/consentimento?aviso=registrado" },
-  { nome: "consentimento-vazio", caminho: "/consentimento", acesso: "atleta2" },
-  { nome: "consentimento-erro-rede", caminho: "/consentimento", acesso: "atleta23" },
-  { nome: "consentimento-erro", caminho: "/consentimento", acesso: "atleta27" },
-  { nome: "consentimento-retirar", caminho: "/consentimento", clicar: ["retirar-12"] },
-  { nome: "consentimento-termo", caminho: "/consentimento/11" },
-  { nome: "consentimento-termo-marcado", caminho: "/consentimento/11", clicar: ["li-e-concordo"] },
-  { nome: "consentimento-termo-definitivo", caminho: "/consentimento/11", simular: "termo-definitivo" },
-  { nome: "consentimento-termo-erro-salvar", caminho: "/consentimento/11", acesso: "atleta25", clicar: ["li-e-concordo", "dar-consentimento"] },
-  { nome: "consentimento-termo-mudou", caminho: "/consentimento/11", acesso: "atleta24", clicar: ["li-e-concordo", "dar-consentimento"] },
-  { nome: "consentimento-termo-erro", caminho: "/consentimento/11", simular: "termo-erro" },
+  // Conexões por código (#664, spec docs/design/telas/professor-e-conexoes.md). Códigos sintéticos do cabeçalho de api-falsa.mjs.
+  { nome: "conexoes", caminho: "/conexoes" },
+  { nome: "conexoes-codigo", caminho: "/conexoes/codigo" },
+  { nome: "conexoes-codigo-preenchido", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "K7M29QXD"]] },
+  { nome: "conexoes-codigo-invalido", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "ZZZZ2222"]], clicar: ["continuar"] },
+  { nome: "conexoes-codigo-muitas-tentativas", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "MUCHAS22"]], clicar: ["continuar"] },
+  { nome: "conexoes-codigo-erro", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "FALHA222"]], clicar: ["continuar"] },
+  { nome: "conexoes-codigo-sem-rede", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "QUEDA222"]], clicar: ["continuar"] },
+  { nome: "conexoes-codigo-professor", caminho: "/conexoes/codigo", acesso: "professor" },
+  { nome: "conexoes-aceitar", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "K7M29QXD"]], clicar: ["continuar"] },
+  { nome: "conexoes-aceitar-marcado", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "K7M29QXD"]], clicar: ["continuar", "li-e-concordo"] },
+  { nome: "conexoes-aceitar-venceu", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "VENCEU22"]], clicar: ["continuar", "li-e-concordo", "aceitar-e-conectar"] },
+  { nome: "conexoes-aceitar-ja-conectado", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "JACONEC2"]], clicar: ["continuar", "li-e-concordo", "aceitar-e-conectar"] },
+  { nome: "conexoes-aceitar-mudou", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "MUDA2222"]], clicar: ["continuar", "li-e-concordo", "aceitar-e-conectar"] },
+  { nome: "conexoes-conectado", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "K7M29QXD"]], clicar: ["continuar", "li-e-concordo", "aceitar-e-conectar"] },
 ];
 
 // Acesso sintético que a captura guarda no navegador antes de abrir a rota (`null`: sem acesso).

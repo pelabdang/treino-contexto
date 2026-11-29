@@ -21,9 +21,11 @@ type Props = {
   campoRef?: Ref<RefCampo>;
   aoEnviar?: () => void;
   teclaEnter?: TextInputProps["returnKeyType"];
+  /** Campo alto, com o texto em número grande (código de convite). */
+  grande?: boolean;
 } & Pick<TextInputProps, "placeholder" | "maxLength" | "autoComplete" | "keyboardType" | "autoCapitalize" | "autoCorrect" | "textContentType">;
 
-export function CampoTexto({ rotulo, valor, aoMudar, secreto = false, desligado = false, dica, testID, campoRef, aoEnviar, teclaEnter, ...resto }: Props) {
+export function CampoTexto({ rotulo, valor, aoMudar, secreto = false, desligado = false, dica, testID, campoRef, aoEnviar, teclaEnter, grande = false, ...resto }: Props) {
   const tema = useTema();
   const styles = useMemo(() => criarEstilos(tema), [tema]);
   const [visivel, setVisivel] = useState(false);
@@ -47,7 +49,7 @@ export function CampoTexto({ rotulo, valor, aoMudar, secreto = false, desligado 
           onFocus={() => setEmFoco(true)}
           onBlur={() => setEmFoco(false)}
           placeholderTextColor={tema.cor["texto-2"]}
-          style={styles.entrada}
+          style={[styles.entrada, grande && styles.entradaGrande]}
           {...resto}
         />
         {secreto && (
@@ -85,6 +87,7 @@ function criarEstilos({ cor }: Tema) {
     campoFoco: { borderColor: cor.foco, borderWidth: borda.foco },
     campoDesligado: { backgroundColor: cor["superficie-2"] },
     entrada: { ...fonte.corpo, flex: 1, minHeight: tamanho.botaoAltura, paddingHorizontal: espaco[3], color: cor.texto, outlineStyle: "none" } as object,
+    entradaGrande: { ...fonte["numero-grande"], minHeight: 56, letterSpacing: 2 } as object,
     ver: { minWidth: tamanho.botaoAltura, height: tamanho.botaoAltura, alignItems: "center", justifyContent: "center", paddingHorizontal: espaco[3] },
     verTexto: { ...fonte.botao, color: cor.link },
     foco: { outlineWidth: borda.foco, outlineStyle: "solid", outlineColor: cor.foco, outlineOffset: -2 },

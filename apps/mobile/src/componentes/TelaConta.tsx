@@ -1,4 +1,4 @@
-// Aba "Conta": ajustes e manutenção, fora da frente do atleta. Atleta: Semana-padrão, Consentimento (com selo quando há pedido),
+// Aba "Conta": ajustes e manutenção, fora da frente do atleta. Atleta: Semana-padrão, Conexões (com selo quando há pedido antigo de professor),
 // Enviar arquivo FIT, Trocar senha e Sair. Professor: Trocar senha e Sair. Sair pede confirmação (diálogo com "Cancelar" primário).
 import { MaterialIcons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
@@ -12,17 +12,17 @@ import { borda, espaco, fonte, larguraConteudoMax, raio, tamanho, useMargemTela,
 type Props = {
   nome: string;
   papel: "atleta" | "professor";
-  /** Pedidos de professor aguardando resposta (selo no item Consentimento). */
+  /** Pedidos de professor aguardando resposta (selo no item Conexões). */
   pedidos?: number;
   aoAbrirSemanaPadrao?: () => void;
-  aoAbrirConsentimento?: () => void;
+  aoAbrirConexoes?: () => void;
   aoTrocarSenha: () => void;
   aoSair: () => void;
   /** Enviar FIT (só atleta): conexão com a API. */
   envio?: { apiUrl: string; atletaId: number; fetchFn?: typeof fetch; aoEnviar?: () => void };
 };
 
-export function TelaConta({ nome, papel, pedidos = 0, aoAbrirSemanaPadrao, aoAbrirConsentimento, aoTrocarSenha, aoSair, envio }: Props) {
+export function TelaConta({ nome, papel, pedidos = 0, aoAbrirSemanaPadrao, aoAbrirConexoes, aoTrocarSenha, aoSair, envio }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -38,14 +38,14 @@ export function TelaConta({ nome, papel, pedidos = 0, aoAbrirSemanaPadrao, aoAbr
         </Text>
         <View style={styles.lista}>
           {papel === "atleta" && aoAbrirSemanaPadrao && <Linha id="semana-padrao" icone="event" texto="Semana-padrão" aoPressionar={aoAbrirSemanaPadrao} styles={styles} tema={tema} />}
-          {papel === "atleta" && aoAbrirConsentimento && (
+          {papel === "atleta" && aoAbrirConexoes && (
             <Linha
-              id="consentimento"
-              icone="verified-user"
-              texto="Consentimento"
+              id="conexoes"
+              icone="people-outline"
+              texto="Conexões"
               selo={pedidos}
-              rotuloAcessivel={pedidos > 0 ? `Consentimento, ${pedidos} ${pedidos === 1 ? "pedido" : "pedidos"}` : "Consentimento"}
-              aoPressionar={aoAbrirConsentimento}
+              rotuloAcessivel={pedidos > 0 ? `Conexões, ${pedidos} ${pedidos === 1 ? "pedido" : "pedidos"}` : "Conexões"}
+              aoPressionar={aoAbrirConexoes}
               styles={styles}
               tema={tema}
             />
