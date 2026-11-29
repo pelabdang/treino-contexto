@@ -276,6 +276,7 @@ dia; aqui é **ordem alfabética**, para achar rápido.
   vale a ADR. Convite **vencido** sai da lista de abertos; **usado** vira aluno na lista abaixo (a etiqueta é apagada).
 - **Cancelar convite** pede confirmação curta ("Cancelar este convite? O código deixa de valer.") e some da lista. Depois de cancelar,
   quem tentar o código recebe o mesmo "Código não encontrado ou não vale mais.".
+- **Provisório até a ficha (Meta 16):** na Meta 15 não há ficha, então "Desfazer conexão" fica como botão **"Desfazer"** na linha do aluno (alvo 48, rótulo "Desfazer conexão com <nome>", diálogo com foco em "Cancelar"). Quando a ficha existir, o desfazer volta ao menu "⋯" dela e sai da linha. Sem treino, a linha diz "Sem treino nos últimos 14 dias" (rótulo fixo do app quando o texto da API vem vazio).
 - Computador: lista à esquerda (360) e ficha à direita (mestre e detalhe); no celular, telas empilhadas.
 
 ### Estados: alunos
