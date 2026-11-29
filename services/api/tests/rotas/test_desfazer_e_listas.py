@@ -89,13 +89,14 @@ def test_lista_direta_ordenada_por_nome_com_texto_do_ultimo_treino_sempre_preenc
     j = r.json()
     assert isinstance(j, list)  # lista direta, sem envelope
     assert [x["nome"] for x in j] == ["Aline Teste", "Ana Modelo", "Bruno Exemplo"]
-    assert all(set(x) == {"atleta_id", "nome", "conectado_desde", "ultimo_treino_texto"} for x in j)
+    assert all(set(x) == {"atleta_id", "nome", "conectado_desde", "conectado_texto", "ultimo_treino_texto"} for x in j)
     textos = {x["atleta_id"]: x["ultimo_treino_texto"] for x in j}
     assert textos[ANA] == "Último treino: qua, 25/11"
     assert textos[BIA] == "Sem treino nos últimos 14 dias"  # treino antigo
     assert textos[DUDU] == "Sem treino nos últimos 14 dias"  # nenhum treino
     assert all(x["ultimo_treino_texto"] for x in j)
     assert j[0]["conectado_desde"].startswith("2026-11-29T15:00:00")
+    assert all(x["conectado_texto"] == "Conectado desde 29/11/26" for x in j)
 
 
 def test_texto_do_ultimo_treino_usa_a_data_local_e_o_dia_da_semana(client, session):
@@ -259,12 +260,12 @@ def test_lista_do_atleta_com_estado_e_a_linha_pronta_seu_professor(client, sessi
     _conectar(client, session, "ana", ANA, LIA)
     j = client.get(f"/atletas/{ANA}/professores", headers=h).json()
     assert [p["nome"] for p in j["professores"]] == ["Carlos Exemplo", "Marina Teste"]  # ordem de nome, a mesma da linha
-    assert j["seu_professor"]["texto"] == "Carlos e mais 1 veem seus treinos e check-ins"
+    assert j["seu_professor"]["texto"] == "Carlos e mais 1 veem seus treinos"
     assert j["seu_professor"]["rotulo_falado"] == "Carlos Exemplo e Marina Teste veem seus treinos e check-ins. Abre suas conexões."
     _conectar(client, session, "ana", ANA, DAVI)
     j = client.get(f"/atletas/{ANA}/professores", headers=h).json()
     assert [p["nome"] for p in j["professores"]] == ["Carlos Exemplo", "Davi Ficticio", "Marina Teste"]
-    assert j["seu_professor"]["texto"] == "Carlos e mais 2 veem seus treinos e check-ins" and j["seu_professor"]["quantidade"] == 3
+    assert j["seu_professor"]["texto"] == "Carlos e mais 2 veem seus treinos" and j["seu_professor"]["quantidade"] == 3
     assert j["seu_professor"]["rotulo_falado"] == "Carlos Exemplo, Davi Ficticio e Marina Teste veem seus treinos e check-ins. Abre suas conexões."
 
 
@@ -275,6 +276,9 @@ def test_o_estado_de_cada_conexao(client, session):
     session.commit()
     j = client.get(f"/atletas/{ANA}/professores", headers=_h(client, "ana")).json()
     assert {p["nome"]: p["estado"] for p in j["professores"]} == {"Carlos Exemplo": "ativo", "Marina Teste": "aguardando", "Davi Ficticio": "termo_desatualizado"}
+    # o texto pronto da data so existe na conexao ativa
+    assert {p["nome"]: p["conectado_texto"] for p in j["professores"]} == {
+        "Carlos Exemplo": "Conectado desde 29/11/26", "Marina Teste": None, "Davi Ficticio": None}
     # so quem de fato ve os dados entra na linha
     assert j["seu_professor"]["quantidade"] == 1 and j["seu_professor"]["texto"] == "Carlos vê seus treinos e check-ins"
 
@@ -302,3 +306,12 @@ def test_excluir_o_atleta_apaga_convites_usados_tentativas_e_eventos(client, ses
     assert session.scalars(select(Convite).where(Convite.atleta_id == ANA)).first() is None
     assert session.scalar(select(func.count()).select_from(ConsentimentoEvento)) == 0
     assert session.get(Convite, aberto.convite_id) is not None  # convite aberto do professor nao e do atleta
+
+
+def test_conectado_texto_usa_a_data_local_e_dois_digitos_de_ano(client, session):
+    _conectar(client, session, "ana", ANA, PAULO)
+    v = session.get(VinculoProfessorAtleta, (PAULO, ANA))
+    v.consentimento_em = datetime(2026, 11, 10, 1, 30, tzinfo=timezone.utc)  # 09/11 22:30 em Sao Paulo
+    session.commit()
+    assert client.get(f"/atletas/{ANA}/professores", headers=_h(client, "ana")).json()["professores"][0]["conectado_texto"] == "Conectado desde 09/11/26"
+    assert _alunos(client).json()[0]["conectado_texto"] == "Conectado desde 09/11/26"
