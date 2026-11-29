@@ -76,13 +76,13 @@ def test_erros_de_operador_sao_mensagem_fixa_sem_email(fabrica, monkeypatch, cap
     assert "naoexiste" not in capsys.readouterr().err
 
 
-def test_vincular_nao_da_consentimento(fabrica, capsys):
-    assert cmd.main(["vincular", "--professor", "1", "--atleta", "1"]) == 0
-    assert cmd.main(["vincular", "--professor", "1", "--atleta", "1"]) == 0  # idempotente
+def test_o_comando_vincular_nao_existe_mais(fabrica, capsys):
+    """ADR 0018, decisao 10 (#670): so o convite liga professor e atleta; o operador nao cria vinculo."""
+    with pytest.raises(SystemExit) as e:
+        cmd.main(["vincular", "--professor", "1", "--atleta", "1"])
+    assert e.value.code == 2
     with fabrica() as s:
-        v = s.scalars(select(VinculoProfessorAtleta)).one()
-        assert v.consentimento_em is None and v.termo_versao is None
-    assert cmd.main(["vincular", "--professor", "9", "--atleta", "1"]) == 1
+        assert s.scalars(select(VinculoProfessorAtleta)).first() is None
 
 
 def test_redefinir_desativar_e_limpar(fabrica, monkeypatch, capsys):

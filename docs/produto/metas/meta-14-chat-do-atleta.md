@@ -112,7 +112,7 @@ provisório até a consulta de LGPD (o vínculo de teste dele cai e ele reconect
 
 **Do Theo:** `prompt_chat@3` (as saídas das ferramentas passaram a ser texto que o modelo pode copiar sem reprovar nas checagens); o chat
 ignora `LLM_INTERVALO_S` (a pausa do worker), porque com 65 s a pergunta com ferramenta passava do teto de 45 s; `provedor_limite` com uma
-espera curta antes de desistir; na ADR 0018 (29/11), SHA-256 simples do código, o `vincular` do operador fica até o fim da Meta 15, limites
+espera curta antes de desistir; na ADR 0018 (29/11), SHA-256 simples do código, o `vincular` do operador ficou até o fim da Meta 15 (removido na #670), limites
 de 20 abertos, 10 por hora e 5 falhas em 15 minutos, e o `termo@1` derruba os vínculos na `@0`.
 
 ## O que não foi verificado
