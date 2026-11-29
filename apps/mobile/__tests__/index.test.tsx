@@ -426,39 +426,10 @@ describe("Evolução v1: estados", () => {
   });
 });
 
-describe("botão de enviar e aviso de professor", () => {
+describe("botão de enviar", () => {
   it("enviar: secundário com dados, primário quando não há nada para mostrar", async () => {
     await render(tela(fetchEvolucao()));
     await screen.findByTestId("frase-evolucao");
     expect(screen.getByText("Enviar arquivo FIT")).toBeTruthy();
-  });
-
-  describe("aviso de pedido de professor (#503)", () => {
-    const base = fetchEvolucao();
-    const comPedidos = (professores: unknown[]) =>
-      jest.fn(async (input: RequestInfo | URL) =>
-        String(input).endsWith("/professores") ? resposta(200, { atleta_id: 1, termo_vigente: "t", professores }) : base(input),
-      ) as unknown as typeof fetch & jest.Mock;
-    const telaComAviso = (f: typeof fetch, aoAbrirConsentimento = jest.fn()) => (
-      <TelaEvolucao apiUrl="http://api.teste" atletaId={1} fetchFn={f} aoAbrirConsentimento={aoAbrirConsentimento} />
-    );
-    const v = (consentimento: boolean) => ({ professor_id: 1, nome: "Carlos Exemplo", consentimento });
-
-    it("com pedido aguardando mostra a linha e 'Ver' abre o consentimento", async () => {
-      const abrir = jest.fn();
-      await render(telaComAviso(comPedidos([v(false)]), abrir));
-      expect(await screen.findByText("Há um professor pedindo para ver seus treinos.")).toBeTruthy();
-      await fireEvent.press(screen.getByTestId("ver-pedido"));
-      expect(abrir).toHaveBeenCalled();
-      // Não é erro: região viva educada, nunca "alert" (seria lido toda vez que a tela abre).
-      expect(screen.getByTestId("aviso-consentimento").props.accessibilityRole).toBeUndefined();
-      expect(screen.getByTestId("aviso-consentimento").props.accessibilityLiveRegion).toBe("polite");
-    });
-
-    it("sem pedido, ou se a busca falhar, não há aviso", async () => {
-      await render(telaComAviso(comPedidos([v(true)])));
-      await screen.findByTestId("frase-evolucao");
-      expect(screen.queryByTestId("aviso-consentimento")).toBeNull();
-    });
   });
 });

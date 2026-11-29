@@ -23,10 +23,9 @@ export const ABAS_PROFESSOR: Aba[] = [
 ];
 export const abasDoPapel = (papel: Papel): Aba[] => (papel === "professor" ? ABAS_PROFESSOR : ABAS_ATLETA);
 
-/** Treinos: check-ins pendentes; Conta: pedidos de consentimento. */
-function unidadeDoSelo(rota: string, n: number): string {
-  if (rota === "treinos") return n === 1 ? "check-in pendente" : "check-ins pendentes";
-  return n === 1 ? "pedido" : "pedidos";
+/** Selo da aba Treinos: check-ins pendentes. */
+function unidadeDoSelo(_rota: string, n: number): string {
+  return n === 1 ? "check-in pendente" : "check-ins pendentes";
 }
 
 type Props = {
@@ -35,7 +34,7 @@ type Props = {
   aoEscolher: (rota: string) => void;
   /** Menu à esquerda (computador) em vez da barra na base. */
   lateral: boolean;
-  /** Selo numérico por rota (por exemplo, pedidos de consentimento na Conta). */
+  /** Selo numérico por rota (por exemplo, check-ins pendentes em Treinos). */
   selos?: Record<string, number>;
 };
 

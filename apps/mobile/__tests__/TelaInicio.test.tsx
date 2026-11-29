@@ -284,11 +284,64 @@ describe("início v5: perguntas prontas da API", () => {
   });
 });
 
-describe("início v5: professor (Meta 15)", () => {
-  it("fica fora enquanto a API não manda o dado (constante desligada)", async () => {
-    await render(tela(servidor(), { professor: { texto: "Carlos vê seus treinos e check-ins", aoAbrir: jest.fn() } }));
+describe("início v5: seu professor (#665, Meta 15)", () => {
+  const seu = (texto: string, quantidade: number, acao: string | null = null) => ({ texto, rotulo_falado: `${texto}. falado`, quantidade, acao });
+  const comProfessor = (corpo: unknown, status = 200) => {
+    const base = servidor();
+    return jest.fn(async (input: RequestInfo | URL) =>
+      String(input).endsWith("/atletas/1/professores") ? resposta(status, corpo) : base(input),
+    ) as unknown as jest.Mock & typeof fetch;
+  };
+  const ligacoes = () => ({ aoAbrirConexoes: jest.fn(), aoDigitarCodigo: jest.fn() });
+
+  it("um professor: a linha vem pronta da API, é lida com o rótulo falado e abre as conexões", async () => {
+    const l = ligacoes();
+    await render(tela(comProfessor({ atleta_id: 1, termo_vigente: "termo@1", professores: [], seu_professor: seu("Carlos vê seus treinos e check-ins", 1) }), l));
+    const linha = await screen.findByTestId("linha-professor");
+    expect(screen.getByText("Carlos vê seus treinos e check-ins")).toBeTruthy();
+    expect(linha.props.accessibilityLabel).toBe("Carlos vê seus treinos e check-ins. falado");
+    await fireEvent.press(linha);
+    expect(l.aoAbrirConexoes).toHaveBeenCalled();
+    expect(l.aoDigitarCodigo).not.toHaveBeenCalled();
+  });
+
+  it("dois ou mais: a linha resumida pronta ('Carlos e mais 1...') também abre as conexões", async () => {
+    const l = ligacoes();
+    await render(tela(comProfessor({ professores: [], seu_professor: seu("Carlos e mais 1 veem seus treinos e check-ins", 2) }), l));
+    await screen.findByText("Carlos e mais 1 veem seus treinos e check-ins");
+    expect(screen.getByText("[group]", { exact: false, includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("linha-professor"));
+    expect(l.aoAbrirConexoes).toHaveBeenCalled();
+    await render(tela(comProfessor({ professores: [], seu_professor: seu("Carlos e mais 2 veem seus treinos e check-ins", 3) }), l));
+    expect(await screen.findByText("Carlos e mais 2 veem seus treinos e check-ins")).toBeTruthy();
+  });
+
+  it("sem conexão: o convite 'Tem um código do seu professor?' com 'Digitar ›' abre o campo do código", async () => {
+    const l = ligacoes();
+    await render(tela(comProfessor({ professores: [], seu_professor: seu("Tem um código do seu professor?", 0, "Digitar") }), l));
+    await screen.findByText("Tem um código do seu professor?");
+    expect(screen.getByText("Digitar ›")).toBeTruthy();
+    expect(screen.getByText("[vpn-key]", { exact: false, includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("linha-professor"));
+    expect(l.aoDigitarCodigo).toHaveBeenCalled();
+    expect(l.aoAbrirConexoes).not.toHaveBeenCalled();
+  });
+
+  it("se a busca falha ou a resposta não traz a linha pronta, a linha some em silêncio", async () => {
+    await render(tela(comProfessor({}, 500), ligacoes()));
     await screen.findByTestId("tela-inicio");
     expect(screen.queryByTestId("linha-professor")).toBeNull();
+    await render(tela(comProfessor({ professores: [] }), ligacoes()));
+    await screen.findByTestId("tela-inicio");
+    expect(screen.queryByTestId("linha-professor")).toBeNull();
+  });
+
+  it("sem as ligações da rota, a linha não aparece e a API de conexões nem é chamada", async () => {
+    const f = comProfessor({ professores: [], seu_professor: seu("Carlos vê seus treinos e check-ins", 1) });
+    await render(tela(f));
+    await screen.findByTestId("tela-inicio");
+    expect(screen.queryByTestId("linha-professor")).toBeNull();
+    expect(f.mock.calls.some((c) => String(c[0]).endsWith("/atletas/1/professores"))).toBe(false);
   });
 });
 

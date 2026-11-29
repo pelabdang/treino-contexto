@@ -11,7 +11,6 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { buscarCheckinsPendentes } from "../checkin/api";
-import { buscarProfessores, totalAguardando } from "../consentimento/api";
 import { BotaoEnviarFit } from "./BotaoEnviarFit";
 import { EsqueletoEvolucao } from "./Esqueleto";
 import {
@@ -40,8 +39,6 @@ type Props = {
   aoAbrirSemanaPadrao?: () => void;
   /** Abre a lista de check-ins pendentes (#299). Sem ele, a linha "Check-ins pendentes" não aparece nem busca o total. */
   aoAbrirCheckinsPendentes?: () => void;
-  /** Abre a lista de consentimentos (#503). Sem ele, não busca nem mostra o aviso de pedido de professor. */
-  aoAbrirConsentimento?: () => void;
   /** Série pedida de fora (cartão do início): vence a última escolhida e a padrão. Mudar com a tela aberta troca a série. */
   serieInicial?: string;
   /** Esconde "Enviar arquivo FIT" (agora na aba Conta). No estado vazio o botão volta, porque o texto o cita. */
@@ -71,7 +68,6 @@ export function TelaEvolucao({
   aoAbrirTreino,
   aoAbrirSemanaPadrao,
   aoAbrirCheckinsPendentes,
-  aoAbrirConsentimento,
   serieInicial,
   ocultarEnviarFit = false,
   atualizar = 0,
@@ -176,20 +172,6 @@ export function TelaEvolucao({
     };
   }, [querPendentes, apiUrl, atletaId, fetchFn, atualizar]);
 
-  // Pedido de professor aguardando resposta (#503): uma chamada a mais; se falhar ou não vier lista, o aviso não aparece.
-  const [pedidos, setPedidos] = useState(0);
-  const querPedidos = !!aoAbrirConsentimento;
-  useEffect(() => {
-    if (!querPedidos) return;
-    let ativo = true;
-    buscarProfessores(atletaId, { baseUrl: apiUrl, fetch: fetchFn }).then((r) => {
-      if (ativo) setPedidos(r.ok && Array.isArray(r.dados.professores) ? totalAguardando(r.dados.professores) : 0);
-    });
-    return () => {
-      ativo = false;
-    };
-  }, [querPedidos, apiUrl, atletaId, fetchFn, atualizar]);
-
   const tentarDeNovo = useCallback(() => {
     setCatalogo((c) => (c.tipo === "erro" ? { tipo: "carregando" } : c));
     setSerie({ tipo: "carregando" });
@@ -207,15 +189,6 @@ export function TelaEvolucao({
       <Text accessibilityRole="header" style={styles.titulo}>
         Evolução
       </Text>
-      {aoAbrirConsentimento && pedidos > 0 && (
-        <View testID="aviso-consentimento" accessibilityLiveRegion="polite" style={styles.avisoPedido}>
-          <MaterialIcons name="info-outline" size={tamanho.iconeGrande} color={tema.cor["texto-2"]} accessible={false} />
-          <Text style={styles.avisoPedidoTexto}>Há um professor pedindo para ver seus treinos.</Text>
-          <Pressable testID="ver-pedido" accessibilityRole="button" accessibilityLabel="Ver o pedido do professor" onPress={aoAbrirConsentimento} style={styles.avisoPedidoBotao}>
-            <Text style={styles.verTreinoTexto}>Ver</Text>
-          </Pressable>
-        </View>
-      )}
       {aoAbrirSemanaPadrao && (
         <Pressable
           testID="abrir-semana-padrao"
@@ -554,9 +527,6 @@ function criarEstilos({ cor }: Tema, margem: number = espaco[4]) {
     },
     verTreinoTexto: { ...fonte.botao, color: cor.link },
     semanaPadrao: { gap: espaco[2], marginBottom: espaco[2] },
-    avisoPedido: { flexDirection: "row", alignItems: "center", gap: espaco[2], marginBottom: espaco[2], paddingLeft: espaco[3], borderRadius: raio.bloco, borderWidth: borda.fina, borderColor: cor.borda, backgroundColor: cor["superficie-2"] },
-    avisoPedidoTexto: { ...fonte.corpo, flex: 1, color: cor.texto, paddingVertical: espaco[2] },
-    avisoPedidoBotao: { minHeight: tamanho.botaoAltura, minWidth: tamanho.botaoAltura, alignItems: "center", justifyContent: "center", paddingHorizontal: espaco[3] },
     cartao: {
       marginTop: espaco[4],
       padding: espaco[4],

@@ -592,17 +592,6 @@ function responderChat(pergunta) {
 }
 const NAO_AUTENTICADO = { detail: "não autenticado" };
 
-// Consentimento do atleta e termo sintéticos (#503, ADR 0016 item 7): `GET /termo-de-consentimento` e, por atleta, em memória,
-// `GET /atletas/{id}/professores`, `PUT` e `DELETE .../professores/{pid}/consentimento`. Professores fictícios "Exemplo": 11 e 13 aguardando
-// (o 13 aceitou um termo antigo), 12 consentido. Atleta de teste (entre com atleta<id>@exemplo.com): 2 = sem vínculos; 23 = GET derruba a
-// conexão; 24 = PUT responde 409 (termo mudou); 25 = PUT derruba a conexão; 26 = DELETE derruba a conexão; 27 = GET responde 500.
-const TERMO_VERSAO = "termo@0-provisorio";
-const TERMO = {
-  versao: TERMO_VERSAO,
-  provisorio: true,
-  texto:
-    "Termo de consentimento (provisório). Ao aceitar, você autoriza o professor indicado a ver, no aplicativo, os seus treinos, o seu check-in (esforço percebido, sensação, atalhos e a observação que você escrever) e o feedback do treino.\nO professor não vê a sua carga de treino em números, a recuperação, o clima nem a sua semana-padrão, e não vê os dados de outros atletas. Você pode revogar quando quiser: a partir daí o professor deixa de ver os seus dados, mas o que ele já confirmou no seu treino (como o tipo) continua.\nEstes são dados pessoais de saúde. Texto sintético de exemplo.",
-};
 // Conexões por código de convite (#664, ADR 0018, itens 2 e 8), contrato da ADR: `POST /atletas/{id}/convites/consulta` e `POST /atletas/{id}/conexoes`.
 // Códigos sintéticos (maiúsculas e dígitos, sem hífen): K7M29QXD vale (professor "Carlos Exemplo", termo@1); MUCHAS22 responde 429 com espere_texto;
 // JACONEC2 consulta bem e o aceite dá 409 ja_conectado; VENCEU22 consulta bem e o aceite dá 404 (venceu no meio); MUDA2222 consulta bem e o primeiro
@@ -637,25 +626,34 @@ function conexoesDoConvite(req, pathname, falar, lerJson) {
       return falar(409, { detail: "termo_desatualizado" });
     }
     if (c?.termo_versao !== TERMO_CONEXAO.versao) return falar(409, { detail: "termo_desatualizado" });
+    const minhas = conexoesDe(atleta);
+    if (!minhas.some((v) => v.professor_id === 11)) minhas.push(vinculo(11, "ativo")); // a conexão passa a aparecer na lista
     falar(201, { professor_id: 11, nome: "Carlos Exemplo", consentimento_em: new Date().toISOString() });
   });
 }
-const vinculosPorAtleta = new Map();
-const vinculosDe = (atleta) => {
-  if (!vinculosPorAtleta.has(atleta)) {
-    vinculosPorAtleta.set(
-      atleta,
-      atleta === 2
-        ? []
-        : [
-            { professor_id: 11, nome: "Carlos Exemplo", consentimento: false, termo_versao: null, consentimento_em: null, consentimento_revogado_em: null, termo_desatualizado: false },
-            { professor_id: 12, nome: "Marina Exemplo", consentimento: true, termo_versao: TERMO_VERSAO, consentimento_em: "2026-11-10T12:00:00Z", consentimento_revogado_em: null, termo_desatualizado: false },
-            { professor_id: 13, nome: "Paulo Exemplo", consentimento: false, termo_versao: "termo@antigo", consentimento_em: "2026-10-01T12:00:00Z", consentimento_revogado_em: null, termo_desatualizado: true },
-          ],
-    );
+// Lista de conexões do atleta e "Seu professor" (#665, ADR 0018, itens 3 e 8; PR #684): `GET /atletas/{id}/professores` com `estado` e `seu_professor` (a
+// linha do Início, pronta), e `DELETE /atletas/{id}/conexoes/{professor_id}` (204; apaga a conexão). Professores fictícios "Exemplo". Atleta de teste
+// (entre com atleta<id>@exemplo.com): 1 = Carlos ativo e Paulo aguardando (vínculo antigo do operador); 2 = nenhum; 41 = dois ativos; 42 = três ativos;
+// 43 = o GET dá 500; 44 = o GET derruba a conexão; 45 = o DELETE derruba a conexão; 46 = o DELETE dá 500; os demais = só Carlos ativo.
+const NOMES_FALSOS = { 11: "Carlos Exemplo", 12: "Marina Exemplo", 13: "Paulo Exemplo", 14: "Renata Modelo" };
+const vinculo = (id, estado) => ({ professor_id: id, nome: NOMES_FALSOS[id], estado, termo_versao: estado === "ativo" ? "termo@1" : null, consentimento_em: estado === "ativo" ? "2026-11-10T12:00:00Z" : null });
+const conexoesPorAtleta = new Map();
+const conexoesDe = (atleta) => {
+  if (!conexoesPorAtleta.has(atleta)) {
+    const lista =
+      atleta === 2 ? [] : atleta === 1 ? [vinculo(11, "ativo"), vinculo(13, "aguardando")] : atleta === 41 ? [vinculo(11, "ativo"), vinculo(12, "ativo")] : atleta === 42 ? [vinculo(11, "ativo"), vinculo(12, "ativo"), vinculo(14, "ativo")] : [vinculo(11, "ativo")];
+    conexoesPorAtleta.set(atleta, lista);
   }
-  return vinculosPorAtleta.get(atleta);
+  return conexoesPorAtleta.get(atleta);
 };
+// A linha do Início, como a API do PR #684 a monta (o app só mostra).
+function seuProfessorDe(lista) {
+  const nomes = lista.filter((v) => v.estado === "ativo").map((v) => v.nome);
+  const primeiro = (n) => n.split(" ")[0];
+  if (nomes.length === 0) return { texto: "Tem um código do seu professor?", rotulo_falado: "Tem um código do seu professor? Digitar o código.", quantidade: 0, acao: "Digitar" };
+  if (nomes.length === 1) return { texto: `${primeiro(nomes[0])} vê seus treinos e check-ins`, rotulo_falado: `${nomes[0]} vê seus treinos e check-ins. Abre suas conexões.`, quantidade: 1, acao: null };
+  return { texto: `${primeiro(nomes[0])} e mais ${nomes.length - 1} veem seus treinos e check-ins`, rotulo_falado: `${nomes.join(", ")} veem seus treinos e check-ins. Abre suas conexões.`, quantidade: nomes.length, acao: null };
+}
 
 // Lista de treinos sintética (#adendo 13 da ADR 0004): `GET /atletas/{id}/atividades`, mais recente primeiro, 47 treinos paginados por cursor
 // (`antes_de` = o `proximo` anterior; aqui o cursor é a posição). Filtros `modalidade` e `checkin_pendente`. Atleta de teste (entre com
@@ -759,7 +757,7 @@ createServer((req, res) => {
   if (dono && ((dono[1] === "atletas") !== (sessaoDe.papel === "atleta") || Number(dono[2]) !== sessaoDe.id)) {
     return falar(404, dono[1] === "professores" ? professorInexistente : { detail: "não encontrado" });
   }
-  if (pathname === "/termo-de-consentimento" && req.method === "GET") return falar(200, TERMO);
+  if (pathname === "/termo-de-consentimento" && req.method === "GET") return falar(200, TERMO_CONEXAO);
   const prontas = pathname.match(/^\/atletas\/(\d+)\/chat\/perguntas-prontas$/);
   if (prontas && req.method === "GET") {
     const atleta = Number(prontas[1]);
@@ -821,30 +819,20 @@ createServer((req, res) => {
     }
   }
   if (req.method === "POST" && /^\/atletas\/\d+\/(convites\/consulta|conexoes)$/.test(pathname)) return conexoesDoConvite(req, pathname, falar, lerJson);
-  const co = pathname.match(/^\/atletas\/(\d+)\/professores(?:\/(\d+)\/consentimento)?$/);
+  const co = pathname.match(/^\/atletas\/(\d+)\/(?:professores|conexoes\/(\d+))$/);
   if (co) {
     const atleta = Number(co[1]);
-    const lista = vinculosDe(atleta);
+    const lista = conexoesDe(atleta);
     if (!co[2] && req.method === "GET") {
-      if (atleta === 23) return req.destroy();
-      if (atleta === 27) return falar(500, { detail: "erro sintético" });
-      return falar(200, { atleta_id: atleta, termo_vigente: TERMO_VERSAO, professores: lista });
-    }
-    const v = lista.find((x) => x.professor_id === Number(co[2]));
-    if (co[2] && req.method === "PUT") {
-      if (atleta === 25) return req.destroy();
-      lerJson(req).then((c) => {
-        if (!v) return falar(404, { detail: "vínculo não encontrado" });
-        if (atleta === 24 || c?.termo_versao !== TERMO_VERSAO) return falar(409, { detail: "o termo mudou: leia a versão atual" });
-        Object.assign(v, { consentimento: true, termo_versao: TERMO_VERSAO, consentimento_em: new Date().toISOString(), consentimento_revogado_em: null, termo_desatualizado: false });
-        falar(200, v);
-      });
-      return;
+      if (atleta === 43) return falar(500, { detail: "erro sintético" });
+      if (atleta === 44) return req.destroy();
+      return falar(200, { atleta_id: atleta, termo_vigente: "termo@1", professores: lista, seu_professor: seuProfessorDe(lista) });
     }
     if (co[2] && req.method === "DELETE") {
-      if (atleta === 26) return req.destroy();
-      if (!v) return falar(404, { detail: "vínculo não encontrado" });
-      Object.assign(v, { consentimento: false, consentimento_revogado_em: new Date().toISOString() });
+      if (atleta === 45) return req.destroy();
+      if (atleta === 46) return falar(500, { detail: "erro sintético" });
+      if (!lista.some((v) => v.professor_id === Number(co[2]))) return falar(404, { detail: "vínculo não encontrado" });
+      conexoesPorAtleta.set(atleta, lista.filter((v) => v.professor_id !== Number(co[2])));
       return falar(204);
     }
   }

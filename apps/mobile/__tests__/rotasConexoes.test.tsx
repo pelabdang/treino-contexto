@@ -33,6 +33,7 @@ describe("fluxo das conexões", () => {
   });
 
   it("/conexoes: 'Tenho um código' abre o campo e 'Conta' volta", async () => {
+    globalThis.fetch = jest.fn(async () => resposta(200, { atleta_id: 1, termo_vigente: "termo@1", professores: [], seu_professor: { texto: "x", rotulo_falado: "x", quantidade: 0 } })) as unknown as typeof fetch;
     await render(<ComSessao><Conexoes /></ComSessao>);
     await fireEvent.press(screen.getByTestId("tenho-um-codigo"));
     expect(mockRouter.push).toHaveBeenCalledWith("/conexoes/codigo");
@@ -59,8 +60,10 @@ describe("fluxo das conexões", () => {
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/conexoes"));
     await aceite.unmount();
 
+    globalThis.fetch = jest.fn(async () => resposta(200, { atleta_id: 1, termo_vigente: "termo@1", professores: [{ professor_id: 11, nome: "Carlos Exemplo", estado: "ativo" }], seu_professor: { texto: "x", rotulo_falado: "x", quantidade: 1 } })) as unknown as typeof fetch;
     await render(<ComSessao><Conexoes /></ComSessao>);
     expect(await screen.findByText("Você está conectado a Carlos Exemplo.")).toBeTruthy();
+    expect(await screen.findByTestId("conexao-11")).toBeTruthy(); // a lista da API aparece abaixo da faixa
   });
 
   it("/conexoes/aceitar sem consulta (página recarregada) volta ao campo", async () => {
