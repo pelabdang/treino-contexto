@@ -1431,7 +1431,7 @@
             "$ref": "#/components/schemas/ProfessorConsultaOut"
           },
           "termo": {
-            "$ref": "#/components/schemas/TermoComEscopo"
+            "$ref": "#/components/schemas/TermoOut"
           }
         },
         "required": [
@@ -4588,7 +4588,7 @@
         "title": "SeuProfessorOut",
         "type": "object"
       },
-      "TermoComEscopo": {
+      "TermoOut": {
         "properties": {
           "escopo": {
             "$ref": "#/components/schemas/Escopo"
@@ -4611,29 +4611,6 @@
           "provisorio",
           "texto",
           "escopo"
-        ],
-        "title": "TermoComEscopo",
-        "type": "object"
-      },
-      "TermoOut": {
-        "properties": {
-          "provisorio": {
-            "title": "Provisorio",
-            "type": "boolean"
-          },
-          "texto": {
-            "title": "Texto",
-            "type": "string"
-          },
-          "versao": {
-            "title": "Versao",
-            "type": "string"
-          }
-        },
-        "required": [
-          "versao",
-          "provisorio",
-          "texto"
         ],
         "title": "TermoOut",
         "type": "object"
