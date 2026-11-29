@@ -138,13 +138,14 @@ Todos genéricos; nada do dado real.
 - **Correção vinda da QA ganhou issue curta** (#691, #692, #693), como combinado no fim da Meta 14; nenhum PR de mais de uma hora entrou
   sem issue.
 - **O termo descreve o que ainda não existe ("pode")** para não pedir novo aceite quando a Meta 16 chegar. Isso cria dívida: as condições
-  do Caio viram critério de pronto da Meta 16, senão o termo sobe de versão.
+  do Caio viram critério de pronto da Meta 17 (feedback do professor), senão o termo sobe de versão.
 
 ## PRECISA DO ANGELO
 Na volta dele (o time segue em volta delas):
 1. **Migrar o banco local dele para a `0021`**: hoje na `0020`. O Theo não mexeu no banco real. Passo 10 de [[produto/meta-15-como-rodar]].
 2. **Reconectar o vínculo de teste por código** (também passo 10): com o `termo@1`, o vínculo antigo caiu para "sem consentimento".
-3. **Aprovar a proposta da Meta 16** (P1 a P19 e as cinco perguntas em [[produto/roadmap]], seção "Meta 16").
+3. ~~Aprovar a proposta da Meta 16.~~ **Respondida em 29/11** (PR #699): 1A, 2A, 3B, 4A e 5A; a área do professor virou as Metas 16 e
+   17 ([[produto/roadmap]], seções "Meta 16" e "Meta 17").
 
 ## Resultado
 **Meta 15 fechada em 29/11**, com cinco itens não verificados (celular, leitor de tela, aluno real, o passo 10 do Angelo e o Groq). Com
@@ -153,5 +154,6 @@ listas; qualquer um desfaz e a conexão some dos dois lados; o Início do atleta
 fica no banco, nada dele vai para log, os quatro códigos que não valem dão o mesmo `404`, e o `429` trava a conta depois de 5 falhas.
 Versões no fechamento: `termo@1` (provisório), `prompt_chat@4`, `checagens_chat@1`; migrações até a `0021`.
 
-Próxima: **Meta 16**, área do professor (ficha, rotas de leitura, caixa do dia v3, chat do professor, feedback escrito pelo professor com
-rascunho da IA, semanal e quinzenal). Proposta em [[produto/roadmap]], seção "Meta 16", **esperando o Angelo**; nenhuma issue aberta.
+Próxima: **Meta 16**, leitura do professor (ficha, rotas de leitura, caixa do dia v3 e chat do professor, com a ADR e a spec do feedback
+em paralelo), e depois a **Meta 17** (feedback escrito pelo professor com rascunho da IA, semanal e quinzenal). Aprovadas pelo Angelo em
+29/11 ([[produto/roadmap]], seções "Meta 16" e "Meta 17"); issues ainda não abertas.
