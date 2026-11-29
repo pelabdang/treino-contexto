@@ -32,9 +32,10 @@ describe("lista de conexões", () => {
     expect(screen.getByText("Conexões")).toBeTruthy();
     expect(screen.getByText("Quem pode ver os seus treinos.")).toBeTruthy();
     expect(screen.getAllByText(/Exemplo/).map((n) => n.props.children)).toEqual(["Carlos Exemplo", "Marina Exemplo"]);
-    expect(screen.getAllByText("Conectado")).toHaveLength(2);
-    expect(screen.getAllByText("Conectado desde 10/11/26")).toHaveLength(2); // texto pronto da API
-    expect(screen.getByTestId("desde-11")).toBeTruthy();
+    // "Conectado" aparece uma vez por cartão: o texto pronto da API ("Conectado desde ...") já diz tudo
+    expect(screen.getAllByText("Conectado desde 10/11/26")).toHaveLength(2);
+    expect(screen.queryByText("Conectado")).toBeNull();
+    expect(screen.getByTestId("estado-11").props.children).toBe("Conectado desde 10/11/26");
     expect(screen.getAllByText("[check-circle-outline]", { includeHiddenElements: true })).toHaveLength(2);
     expect(screen.getByTestId("ver-11").props.accessibilityLabel).toBe("O que Carlos Exemplo vê");
     expect(screen.getByTestId("desfazer-12").props.accessibilityLabel).toBe("Desfazer conexão com Marina Exemplo");
@@ -54,7 +55,6 @@ describe("lista de conexões", () => {
     expect(screen.getByText("Aguardando você")).toBeTruthy();
     expect(screen.getByText("Peça um código novo ao professor e toque em Tenho um código para conectar.")).toBeTruthy();
     expect(screen.queryByTestId("ver-13")).toBeNull();
-    expect(screen.queryByTestId("desde-13")).toBeNull();
     expect(screen.getByTestId("desfazer-13")).toBeTruthy();
   });
 
@@ -202,10 +202,23 @@ describe("O que ele vê", () => {
     expect(within(d).getByText("A sua Evolução")).toBeTruthy();
     expect(within(d).getByText("O que ele vê")).toBeTruthy();
     expect(within(d).getByText("O que ele NÃO vê")).toBeTruthy();
-    expect(within(d).getByTestId("termo-versao").props.children).toBe("Termo termo@1");
+    expect(within(d).getByText("Termo que você aceitou")).toBeTruthy();
+    expect(within(d).getByTestId("termo-versao").props.children).toBe("Versão termo@1");
+    expect(within(d).queryByTestId("termo-versao-atual")).toBeNull();
     expect(within(d).getByText("Segundo parágrafo sintético.")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("fechar-termo"));
     expect(screen.queryByTestId("dialogo-termo")).toBeNull();
+  });
+
+  it("mostra a versão que o atleta aceitou e avisa quando o texto é o da versão atual", async () => {
+    const aceito = { ...v(11, "Carlos Exemplo"), termo_versao: "termo@0" };
+    const f = servidor({ [GET]: () => resposta(200, lista([aceito])), [TERMO_ROTA]: () => resposta(200, TERMO) });
+    await render(tela(f));
+    await fireEvent.press(await screen.findByTestId("ver-11"));
+    const d = await screen.findByTestId("dialogo-termo");
+    expect(await within(d).findByText("Versão termo@0")).toBeTruthy();
+    expect(within(d).getByTestId("termo-versao-atual").props.children).toBe("O texto abaixo é o da versão atual, termo@1.");
+    expect(within(d).getByTestId("termo-texto")).toBeTruthy();
   });
 
   it("termo sem as listas (versão antiga da API): mostra versão e texto", async () => {

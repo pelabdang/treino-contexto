@@ -96,6 +96,17 @@ describe("Tenho um código: consulta", () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 
+  it("o 429 é faixa neutra (não alerta vermelho) e o botão desligado não leva anel de foco", async () => {
+    await render(tela(servidor(429, { detail: "x", espere_texto: "Tente de novo em 10 minutos." })));
+    await digitar("K7M29QXD");
+    await continuar();
+    const faixa = await screen.findByTestId("faixa-muitas");
+    expect(faixa.props.accessibilityRole).toBeUndefined();
+    expect(faixa.props.accessibilityLiveRegion).toBe("polite");
+    const estilo = screen.getByTestId("continuar").props.style;
+    expect(typeof estilo).not.toBe("function"); // sem `comFoco`: nada de anel quando o botão está desligado
+  });
+
   it("muitas tentativas sem o texto pronto: frase da spec", async () => {
     await render(tela(servidor(429, { detail: "x" })));
     await digitar("K7M29QXD");

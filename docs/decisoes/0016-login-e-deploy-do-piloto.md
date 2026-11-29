@@ -2,7 +2,7 @@
 tipo: decisao
 status: proposta
 dono: duda
-atualizado: 2026-11-17
+atualizado: 2026-11-29
 links: [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0006-upload-de-fit]], [[decisoes/0009-treino-de-transicao]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0013-feedback-automatico]], [[decisoes/0015-caixa-do-dia-do-professor]], [[produto/roadmap]], [[produto/meta-13-opcoes-deploy]], [[modulos/api]], [[modulos/banco]], [[glossario]]
 ---
 # ADR: 0016 Login, papéis, consentimento pelo atleta e deploy do piloto
@@ -89,7 +89,7 @@ A forma das rotas **não muda**: `/atletas/{atleta_id}/...` e `/professores/{pro
 
 ### 6. Operador, não administrador
 Sem painel e sem rota de administração. Quem cuida do piloto (o Angelo e o time, com acesso ao servidor) usa **comandos** do pacote da API, o mesmo caminho dos workers:
-`criar-conta` (no código, `python -m worker.conta criar`; os demais seguem o mesmo padrão: `vincular`, `redefinir-senha`, `desativar`, `limpar`; e-mail, atleta e/ou professor; pede a senha **sem eco**, nunca como argumento de linha de comando, para não cair no histórico do shell), `vincular` (professor e atleta, **sem** consentimento), `redefinir-senha`, `desativar-conta`, `excluir-conta` e `limpar-sessoes-expiradas`.
+`criar-conta` (no código, `python -m worker.conta criar`; os demais seguem o mesmo padrão: `redefinir-senha`, `desativar`, `limpar`; e-mail, atleta e/ou professor; pede a senha **sem eco**, nunca como argumento de linha de comando, para não cair no histórico do shell), `redefinir-senha`, `desativar-conta`, `excluir-conta` e `limpar-sessoes-expiradas`.
 - **Redefinição de senha sem e-mail (decisão 3 do Angelo):** o atleta pede ao operador (fora do app); `redefinir-senha` gera uma senha temporária aleatória, **mostra uma vez no terminal**, marca `deve_trocar_senha` e revoga todas as sessões. O app força a tela de troca antes de qualquer outra rota (as rotas, fora `PUT /conta/senha`, `GET /sessao` e `DELETE /sessao`, respondem `403` com `type` `troca_de_senha_obrigatoria` enquanto a marca estiver ligada; isso **não contradiz** o `404` para recurso de outra pessoa: o `403` vale para a própria conta, antes de qualquer checagem de recurso, e não revela nada de ninguém). O operador passa a senha temporária por um canal que o atleta confia; ela vale só até a troca.
 - Cada comando grava uma linha de log **sem e-mail, sem senha e sem dado de saúde**: só a ação, o `conta_id` e a hora.
 

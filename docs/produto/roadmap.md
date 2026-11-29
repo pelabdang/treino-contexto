@@ -1191,7 +1191,7 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
   | P12 | #667 | App do professor: Convidar aluno (gerar, código uma vez, copiar, compartilhar, etiqueta, 48 h, `409` do limite) | rafa-app (revisão da Lia) | #666; liga na real com a #659 | aberta |
   | P13 | #668 | Documentação: `meta-15-como-rodar`, [[modulos/api]], [[modulos/banco]], [[modulos/mobile]], glossário, diário | nina-docs | #662, #665, #667 | aberta |
   | P14 | #669 | QA de ponta a ponta: professor e dois atletas sintéticos, código usado, vencido e cancelado, `429`, corrida no aceite, desfazer pelos dois lados, `@0` derrubada, linha resumida com dois professores, tela viva contra a API e design-ok da Lia | bia-qa com lia-design | #668 | aberta |
-  | P15 | #670 | Tirar o `vincular` do operador (decisão 10 do Theo na ADR 0018) e trocar os guias que o usam pelo convite | duda-dados | #669 | aberta |
+  | P15 | #670 | Tirar o `vincular` do operador (decisão 10 do Theo na ADR 0018) e trocar os guias que o usam pelo convite | duda-dados | #669 | em revisão |
   | P16 | #671 | Resultado da meta e roteiro | paulo-planejador | #669, #670 | aberta |
 
   **Ordem:** na largada, em paralelo: #657 (este roteiro), #607 (PR #656 do aceite), #658 (Nina), #663 (Lia) e as paralelas. Com o aceite:

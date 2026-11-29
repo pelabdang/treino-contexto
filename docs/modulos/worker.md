@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: theo
-atualizado: 2026-11-16
+atualizado: 2026-11-29
 links: [[decisoes/0013-feedback-automatico]], [[modulos/camada-llm]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0006-upload-de-fit]], [[modulos/api]], [[modulos/grafico-tiros]], [[modulos/grafico-carga]], [[metricas/conferencia-carga]], [[modulos/infra]], [[modulos/ingestao-garmin]], [[modulos/banco]], [[modulos/clima]], [[decisoes/0008-deteccao-de-esforcos]], [[decisoes/0009-treino-de-transicao]], [[decisoes/0010-carga-de-treino]], [[metricas/transicao]], [[metricas/esforcos]], [[decisoes/0007-clima-da-atividade]], [[produto/meta-4-como-rodar]]
 ---
 # Módulo: worker
@@ -116,7 +116,7 @@ da importação e do cálculo de métricas, fora da [[modulos/api]].
 ## Como testar
 `uv run pytest -q` na raiz.
 
-- Contas e exclusão (Meta 13): `python -m worker.conta` (#499, criar, vincular, redefinir senha, desativar, limpar) e, na #505, `python -m worker.excluir_conta` (`excluir`, `reaplicar`) e `worker.conferir_restauracao` (contagem por tabela, sem valores). Backup e restauração em `infra/backup/`; guia em [[produto/meta-13-backup-e-restauracao]].
+- Contas e exclusão (Meta 13): `python -m worker.conta` (#499, criar, redefinir senha, desativar, limpar) e, na #505, `python -m worker.excluir_conta` (`excluir`, `reaplicar`) e `worker.conferir_restauracao` (contagem por tabela, sem valores). Backup e restauração em `infra/backup/`; guia em [[produto/meta-13-backup-e-restauracao]].
 - Carga do piloto (#506, Refs; ADR 0016, itens 6 e 10): `uv run python -m worker.carregar_piloto --fixtures <pasta> [--dominio piloto.exemplo.com] [--sem-consentimento]`, em `services/worker/worker/carregar_piloto.py`. Faz o que o `worker.carregar_professor` faz e cria **uma conta de teste por professor e por atleta da fixture**, com e-mail sintético `<papel>-<id>@piloto.exemplo.com` e **senha temporária aleatória** que obriga a troca no primeiro acesso. As senhas saem **uma vez no terminal**, nunca em arquivo, log ou repositório (anote fora do git); o comando não guarda senha. Idempotente: conta existente não é recriada nem ganha senha nova (use `worker.conta redefinir-senha`). `--sem-consentimento` deixa todos os vínculos "aguardando o atleta", porque o consentimento é ato do atleta. **Não carrega histórico real**: o do Angelo só entra depois da restauração testada ([[produto/meta-13-backup-e-restauracao]]), pelos importadores de sempre, com nada no repositório. Recusa um atleta que já exista com o nome de um da fixture e não tenha vindo desta carga. O passo a passo vai para o guia `meta-13-como-rodar` (#507).
 
 ## Pendências

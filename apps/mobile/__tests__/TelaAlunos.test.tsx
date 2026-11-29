@@ -1,3 +1,4 @@
+import { StyleSheet } from "react-native";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 
 import { TelaAlunos } from "../src/componentes/TelaAlunos";
@@ -77,6 +78,8 @@ describe("Alunos: lista", () => {
     const aoConvidar = jest.fn();
     await render(tela(servidor({ [GET_ALUNOS]: () => resposta(200, []), [GET_CONVITES]: () => resposta(200, []) }), { aoConvidar }));
     await screen.findByText("Gere um código e mande para o primeiro aluno.");
+    expect(screen.getByText("+ Convidar")).toBeTruthy();
+    expect(screen.getByTestId("convidar").props.accessibilityLabel).toBe("Convidar aluno");
     await fireEvent.press(screen.getByTestId("convidar"));
     expect(aoConvidar).toHaveBeenCalled();
   });
@@ -175,7 +178,11 @@ describe("Alunos: desfazer conexão", () => {
 
   it("o botão tem rótulo com o nome para o leitor de tela", async () => {
     await render(tela(cheio()));
-    expect((await screen.findByTestId("desfazer-101")).props.accessibilityLabel).toBe("Desfazer conexão com Ana Modelo");
+    const botao = await screen.findByTestId("desfazer-101");
+    expect(botao.props.accessibilityLabel).toBe("Desfazer conexão com Ana Modelo");
+    const estilo = StyleSheet.flatten(typeof botao.props.style === "function" ? botao.props.style({}) : botao.props.style);
+    expect(estilo.minHeight).toBeGreaterThanOrEqual(44); // alvo de toque mínimo
+    expect(estilo.borderWidth).toBeGreaterThan(0); // botão visível, não link solto
   });
 
   it("404 (já não existia): avisa e busca de novo; sem alunos, cai no vazio", async () => {

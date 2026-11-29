@@ -72,7 +72,7 @@ O `atleta_id` vem da **sessão** (como em todo o resto da ADR 0016): atleta cujo
 ### 4. O que muda nos itens 7 e 9 da ADR 0016 (se esta ADR for aceita)
 | ADR 0016 | Hoje | Depois |
 |---|---|---|
-| **Decisão 7 do Theo** (vínculo criado pelo operador, sem convite por e-mail) | operador cria | o **aceite do convite** cria o vínculo; o comando `vincular` do operador **fica** como válvula de emergência durante o piloto e sai quando a Meta 15 fechar (ver "A confirmar", 10). Continua **sem e-mail** |
+| **Decisão 7 do Theo** (vínculo criado pelo operador, sem convite por e-mail) | operador cria | o **aceite do convite** cria o vínculo; o comando `vincular` do operador ficou como válvula durante o piloto e **saiu na #670** (fim da Meta 15; ver "A confirmar", 10). Continua **sem e-mail** |
 | **Item 7, "o vínculo é do operador, o consentimento é do atleta e só dele"** | duas ações | **uma** ação do atleta cria os dois. O consentimento continua sendo **só dele**: quem gera o código não consente por ele |
 | **Item 7, rotas `GET`, `PUT` e `DELETE` de consentimento** | `PUT` aceita, `DELETE` revoga e mantém o vínculo | `GET /atletas/{id}/professores` vira a lista de conexões, **só as vivas**. O `PUT .../consentimento` **fica só para aceitar de novo uma versão nova do termo** num vínculo vivo. O `DELETE .../consentimento` **passa a ser o desconectar** do item 3 (mesmo efeito, mesmo caminho antigo como apelido, para o app antigo não quebrar) |
 | **Decisão 9 do Theo** (revogar **mantém** o vínculo e volta a "Aguardando você", sem aviso) | mantém | **muda**: desconectar encerra o vínculo e ele some das listas (o "Aguardando você" deixa de nascer do aceite, porque o vínculo já nasce consentido); o sem-aviso **continua**. Vínculos antigos criados pelo operador sem consentimento continuam "Aguardando você" até o atleta aceitar ou desfazer |
@@ -187,7 +187,7 @@ Uma migração `0021`, **aditiva** (tabelas novas e colunas anuláveis; nenhuma 
 
 ### Decididos pelo Theo (29/11)
 9. **Hash do código: SHA-256 simples, sem segredo** (aceito o limite registrado no item 1).
-10. **O comando `vincular` do operador fica durante o piloto** e sai ao fechar a Meta 15.
+10. **O comando `vincular` do operador ficou durante o piloto** e saiu ao fechar a Meta 15 (**removido na #670**; só o convite liga professor e atleta).
 11. **Limites como propostos:** 20 abertos (`409`), 10 criados por hora (`429`), 5 falhas em 15 minutos (`429`).
 12. **`termo@0` para `termo@1` derrubando os vínculos atuais** até o novo aceite: aprovado. **Modelo da migração `0021` (item 7): aprovado.**
 

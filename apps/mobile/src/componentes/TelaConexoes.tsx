@@ -151,10 +151,9 @@ export function TelaConexoes({ apiUrl, atletaId, fetchFn, aviso = null, atualiza
               <View style={styles.estadoLinha}>
                 <MaterialIcons name={ativo ? "check-circle-outline" : "hourglass-empty"} size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />
                 <Text testID={`estado-${v.professor_id}`} style={styles.texto}>
-                  {ativo ? "Conectado" : v.estado === "termo_desatualizado" ? "O termo mudou" : "Aguardando você"}
+                  {ativo ? (v.conectado_texto || "Conectado") : v.estado === "termo_desatualizado" ? "O termo mudou" : "Aguardando você"}
                 </Text>
               </View>
-              {ativo && v.conectado_texto ? <Text testID={`desde-${v.professor_id}`} style={styles.texto}>{v.conectado_texto}</Text> : null}
               {!ativo && <Text style={styles.texto}>{DICA_NOVO_CODIGO}</Text>}
               <View style={styles.acoes}>
                 {ativo && (
@@ -203,6 +202,7 @@ export function TelaConexoes({ apiUrl, atletaId, fetchFn, aviso = null, atualiza
       <DialogoTermo
         visivel={vendo !== null}
         nome={vendo?.nome ?? ""}
+        versaoAceita={vendo?.termo_versao}
         estado={termo}
         aoFechar={() => setVendo(null)}
         aoTentar={() => setTentativaTermo((n) => n + 1)}

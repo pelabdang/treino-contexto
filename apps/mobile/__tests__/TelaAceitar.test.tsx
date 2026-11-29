@@ -162,6 +162,7 @@ describe("aceitar: conectar", () => {
     await marcar();
     await aceitar();
     expect(await screen.findByText("Muitas tentativas. Tente de novo em 5 minutos.")).toBeTruthy();
+    expect(screen.getByTestId("faixa-erro").props.accessibilityRole).toBeUndefined(); // faixa neutra, não alerta vermelho
     expect(screen.getByTestId("li-e-concordo").props.accessibilityState.checked).toBe(true);
   });
 
