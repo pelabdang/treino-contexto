@@ -2,7 +2,7 @@
 tipo: decisao
 status: proposta
 dono: duda
-atualizado: 2026-11-28
+atualizado: 2026-11-29
 links: [[design/telas/professor-e-conexoes]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0016-login-e-deploy-do-piloto]], [[decisoes/0017-chat-do-atleta]], [[produto/roadmap]], [[modulos/api]], [[modulos/banco]], [[glossario]]
 ---
 # ADR: 0018 Conexões professor e atleta por código de convite
@@ -179,7 +179,7 @@ Uma migração `0021`, **aditiva** (tabelas novas e colunas anuláveis; nenhuma 
 3. **Desfazer apaga a conexão**; voltar exige código novo. Muda a decisão 9 do Theo (revogar mantém o vínculo). (Lia 2)
 4. **Atleta com mais de um professor: permitido.** (Lia 4)
 5. **Ao encerrar, as conversas do chat do professor sobre o aluno são apagadas** (na mesma transação do desfazer; a `conversa` do professor precisa guardar o `atleta_id`, ponto da ADR 0017 na Meta 16). (Lia 5 e dúvida E)
-6. **Etiqueta opcional no convite, só o professor vê.** Este texto a apaga ao usar, cancelar ou vencer (padrão da ADR; o Angelo não pediu o apagamento, o Theo confirma). (Lia 6)
+6. **Etiqueta opcional no convite, só o professor vê.** Esta ADR a apaga ao usar, cancelar ou vencer o convite (o Angelo não pediu o apagamento; o Theo confirmou em 29/11). (Lia 6)
 7. **O aluno some da lista do professor** (e a conexão da do atleta), sem aviso. (Lia 7)
 
 8. **"Evolução" para o professor é só a tela e as séries ao longo do tempo** (Angelo, 29/11). Carga, linha de base, recuperação e a **observação livre do check-in** aparecem ao professor; o `termo@1` precisa dizer.
@@ -191,7 +191,7 @@ Uma migração `0021`, **aditiva** (tabelas novas e colunas anuláveis; nenhuma 
 12. **`termo@0` para `termo@1` derrubando os vínculos atuais** até o novo aceite: aprovado. **Modelo da migração `0021` (item 7): aprovado.**
 
 ### Delegado
-13. **Nome do app no texto de compartilhar** (Lia 8): sem o nome até a marca ser confirmada; é do app.
+13. **Nome do app no texto de compartilhar** (Lia 8): **decidido pelo Angelo, usa "Pulso"**. É texto do app, não da API.
 14. **Texto do termo** (Nina, Meta 15): os sete pontos do item 6 e o `escopo` do item 9 são o escopo; a redação e a revisão jurídica ficam com ela e com a consulta de LGPD.
 
 ## Consequências
