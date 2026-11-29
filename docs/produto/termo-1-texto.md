@@ -23,7 +23,7 @@ A versão é `termo@1` (como na ADR 0018). O "provisório" vai na flag e na prim
 Parágrafos separados por uma linha em branco (`"\n\n"` no código). Os tópicos com `- ` ficam como linhas do mesmo parágrafo.
 
 ```
-Termo de consentimento (provisório). Este texto ainda será revisado por um advogado e vale só para o piloto, com dados de teste.
+Termo de consentimento (provisório). Este texto ainda será revisado por um advogado e vale só para o piloto, antes de qualquer aluno real.
 
 Ao aceitar o código de convite, você liga a sua conta ao professor que aparece nesta tela. Aceitar é o seu consentimento. Estes são dados pessoais de saúde.
 
