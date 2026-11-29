@@ -14,7 +14,7 @@ não rodou**. Decisão: [[decisoes/0017-chat-do-atleta]]. Mapa do módulo: [[mod
 arquivo do repositório, numa issue, num PR ou numa captura.
 
 **Reverificação (#650, Nina, 29/11):** os passos 3 (atalho `worker.carregar_chat`), 4, 5 e 6 foram refeitos numa worktree da branch da #648 (`9e00cb3`), com Postgres
-próprio (`treino-nina650`, porta 5482, API na 8092), **sem rede e sem chave**. Saiu como descrito abaixo, com os valores do atalho (atletas `Chat A` e `Chat B`, ids 9 e 10).
+próprio (`treino-nina650`, porta 5482, API na 8092), **sem rede e sem chave**. Saiu como descrito abaixo, com os valores do atalho (atletas `Chat A` e `Chat B`, ids 9 e 10 **nessa rodada**, porque o banco já tinha os 8 atletas da Meta 11; os ids dependem do banco).
 
 **Situação da verificação (#602, Nina, 28/11):** os passos 1 a 8 foram rodados de verdade numa worktree limpa do `main` (`34069df`), com o banco
 `treino-meta14` (Postgres na 5481, API na 8091). Os números abaixo são os que saíram. Banco e API foram derrubados no fim; **nada usou a rede**.
@@ -91,7 +91,7 @@ with SessionLocal() as s:
      Rode `uv run python - < /caminho/saida/carregar_chat.py`. Esperado: `5 treinos sinteticos gravados` (4 da Ana, 1 do Bruno).
    - **Atalho, o carregador das fixtures do chat (#648):** em vez do script acima, `(cd services/api && uv run python -m worker.carregar_chat)` grava no banco local os atletas `Atleta Fixture Chat A`
      (corredora, 11 treinos em 11 semanas, com check-ins) e `Atleta Fixture Chat B` (natação e ciclismo, 5 treinos), lidos de `services/api/tests/fixtures/chat/atletas.json`, e calcula a carga.
-     Esperado: `atletas=2 treinos=16` e a linha `atleta_a=<id>  atleta_b=<id>` (**use os ids que o comando imprime**: eles mudam conforme o banco, por exemplo `9` e `10` depois da carga do professor; ponha-os nos comandos abaixo no lugar de 1 e 4 e na criação das contas, `--atleta <id impresso>`).
+     Esperado: `atletas=2 treinos=16` e a linha `atleta_a=<id>  atleta_b=<id>` (**use os ids que o comando imprime**: eles mudam conforme o banco, `9` e `10` só são o exemplo de um banco com os 8 atletas da Meta 11 já carregados; com o `carregar_chat` **sozinho num banco vazio** saem `1` e `2`; ponha-os nos comandos abaixo no lugar de 1 e 4 e na criação das contas, `--atleta <id impresso>`).
      O comando roda de `services/api` (o `carregar_professor` acima roda na raiz). Idempotente: rodar de novo só
      leva as datas para hoje (os treinos são relativos a hoje). Recusa um atleta de mesmo nome que não veio da carga. Os valores não reproduzem os 33 casos de `perguntas.json`.
    - As contas (senha sintética, só para esta máquina):
@@ -126,7 +126,7 @@ with SessionLocal() as s:
    - **Segunda pergunta:** `POST .../atletas/1/conversas/1/mensagens` com `{"pergunta":"E o anterior?"}` dá `200` e a mesma resposta, com `ordem` 2.
    - **Pergunta vazia** (`"   "`): `422` "a pergunta não pode ser vazia". O corpo do erro nunca repete o que foi enviado.
    - **Avaliar:** `PUT .../mensagens/<id>/avaliacao` com `{"valor":1}` na resposta dá `200` com `avaliacao` 1; `{"valor":null}` desfaz. Só a `respondida` leva 👍/👎: a mensagem de
-     `erro` dá `409` "só a resposta pode ser avaliada" (para ver o `erro`, suba a API **sem** `LLM_PROVIDER`: o chat responde `erro` / `provedor_erro` e o texto "Não consegui responder agora. Tente de novo em instantes.").
+     `erro` dá `409` "só a resposta pode ser avaliada" (para ver o `erro`, suba a API **sem** `LLM_PROVIDER`: o chat responde `erro` / `provedor_nao_configurado` (sem provedor configurado; `provedor_erro` é falha do provedor, como rede ou resposta vazia) e o texto "Não consegui responder agora. Tente de novo em instantes.").
    - **Listar e apagar:** `GET .../atletas/1/conversas` lista a conversa; `DELETE .../conversas/1` dá `204` e a lista volta vazia. No banco,
      `select (select count(*) from conversa), (select count(*) from mensagem)` dá `0 | 0` (as mensagens vão junto).
 
