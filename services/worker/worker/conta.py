@@ -2,7 +2,6 @@
 
     uv run python -m worker.conta criar --email a@exemplo.com --atleta 3        # pede a senha, sem eco
     uv run python -m worker.conta criar --email p@exemplo.com --professor 1 --gerar-senha-temporaria
-    uv run python -m worker.conta vincular --professor 1 --atleta 3             # vinculo SEM consentimento
     uv run python -m worker.conta redefinir-senha --email a@exemplo.com         # senha temporaria, mostrada uma vez
     uv run python -m worker.conta desativar --email a@exemplo.com
     uv run python -m worker.conta limpar                                        # sessoes vencidas e tentativas de mais de 30 dias
@@ -20,7 +19,6 @@ import argparse
 import getpass
 import sys
 
-from app.db.models import Atleta, Professor, VinculoProfessorAtleta
 from app.servicos import conta as svc
 
 
@@ -51,17 +49,6 @@ def criar(session, args) -> int:
     print("conta criada")
     if temporaria:
         print(f"senha temporaria (mostrada uma vez): {senha}")
-    return 0
-
-
-def vincular(session, args) -> int:
-    if session.get(Professor, args.professor) is None or session.get(Atleta, args.atleta) is None:
-        print("erro: professor ou atleta nao encontrado", file=sys.stderr)
-        return 1
-    if session.get(VinculoProfessorAtleta, (args.professor, args.atleta)) is None:
-        session.add(VinculoProfessorAtleta(professor_id=args.professor, atleta_id=args.atleta))  # sem consentimento: e do atleta
-        session.commit()
-    print("vinculo criado, sem consentimento")
     return 0
 
 
@@ -105,9 +92,6 @@ def main(argv: list[str] | None = None) -> int:
     s = c.add_mutually_exclusive_group()
     s.add_argument("--senha-stdin", action="store_true")
     s.add_argument("--gerar-senha-temporaria", action="store_true")
-    v = sub.add_parser("vincular")
-    v.add_argument("--professor", type=int, required=True)
-    v.add_argument("--atleta", type=int, required=True)
     for nome in ("redefinir-senha", "desativar"):
         x = sub.add_parser(nome)
         x.add_argument("--email", required=True)
@@ -116,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from app.db.session import SessionLocal  # usa DATABASE_URL
 
-    acao = {"criar": criar, "vincular": vincular, "redefinir-senha": redefinir, "desativar": desativar, "limpar": limpar}[args.cmd]
+    acao = {"criar": criar, "redefinir-senha": redefinir, "desativar": desativar, "limpar": limpar}[args.cmd]
     with SessionLocal() as session:
         return acao(session, args)
 
