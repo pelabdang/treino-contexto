@@ -607,7 +607,7 @@ const TERMO = {
 // `DELETE` 204, 404 `convite_inexistente`, 409 `convite_nao_aberto`). Alunos fictícios "Exemplo/Modelo", em memória por professor.
 // Professor de teste (entre com professor<id>@exemplo.com): 1 = alunos e convites; 2 = nada; 3 = só convites abertos; 4 = o GET derruba a conexão;
 // 6 = o GET dá 500 (o 5 cai no 404 uniforme de professor). No professor 1: cancelar o convite 903 dá 409, o 904 dá 500; desfazer o aluno 103 dá 404 (já
-// não existe) e o 104 dá 500. `ultimo_treino_texto` vem pronto (o app não calcula); o aluno 102 não tem treino (texto nulo).
+// não existe) e o 104 dá 500. `ultimo_treino_texto` vem pronto (o app não calcula); o aluno 102 não tem treino (a API manda a frase pronta).
 const convitesPorProfessor = new Map();
 const alunosPorProfessor = new Map();
 const convitesDe = (p) => {
@@ -628,7 +628,7 @@ const alunosDe = (p) => {
       p,
       p === 1 || p === 4 || p === 6
         ? [
-            { atleta_id: 102, nome: "Bruno Exemplo", conectado_desde: "2099-11-10T12:00:00Z", ultimo_treino_texto: null },
+            { atleta_id: 102, nome: "Bruno Exemplo", conectado_desde: "2099-11-10T12:00:00Z", ultimo_treino_texto: "Sem treino nos últimos 14 dias" },
             { atleta_id: 101, nome: "Ana Modelo", conectado_desde: "2099-11-05T12:00:00Z", ultimo_treino_texto: "Último treino: ter, 25/11" },
             { atleta_id: 103, nome: "Carla Exemplo", conectado_desde: "2099-11-12T12:00:00Z", ultimo_treino_texto: "Último treino: qui, 27/11" },
             { atleta_id: 104, nome: "Diego Modelo", conectado_desde: "2099-11-15T12:00:00Z", ultimo_treino_texto: "Último treino: sex, 28/11" },
@@ -841,7 +841,7 @@ createServer((req, res) => {
       const lista = alunosDe(prof);
       if (id === 103 || !lista.some((a) => a.atleta_id === id)) {
         alunosPorProfessor.set(prof, lista.filter((a) => a.atleta_id !== id)); // já tinha sido desfeita por outro lado
-        return falar(404, { detail: "não encontrado" });
+        return falar(404, { detail: "atleta_nao_encontrado" }); // 404 uniforme do PR #684
       }
       alunosPorProfessor.set(prof, lista.filter((a) => a.atleta_id !== id));
       return falar(204);

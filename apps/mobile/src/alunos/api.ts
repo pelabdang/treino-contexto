@@ -10,6 +10,7 @@ export type EstadoConvite = "aberto" | "usado" | "cancelado" | "vencido";
 /** `expira_texto` vem pronto da API (PR #682): "Vale até 30/11, 14:20" (aberto), "Venceu em ..." (vencido), nulo em usado e cancelado. */
 export type Convite = { convite_id: number; estado: EstadoConvite; criado_em: string; expira_em: string; expira_texto?: string | null; etiqueta?: string | null };
 export type Aluno = { atleta_id: number; nome: string; conectado_desde?: string | null; ultimo_treino_texto?: string | null };
+// `GET /professores/{id}/alunos` (PR #684): lista direta; `ultimo_treino_texto` sempre preenchido e pronto, `conectado_desde` sempre presente.
 
 const professor = (id: number) => `/professores/${encodeURIComponent(String(id))}`;
 const json = { Accept: "application/json" };

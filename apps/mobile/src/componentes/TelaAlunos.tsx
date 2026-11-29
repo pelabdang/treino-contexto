@@ -1,6 +1,6 @@
 // Alunos do professor (#666, spec docs/design/telas/professor-e-conexoes.md, "Professor: lista de alunos"): convites abertos (etiqueta, validade e
 // "Cancelar convite"), alunos conectados em ordem alfabética e "Desfazer conexão". Tocar no aluno NÃO abre ficha (Meta 16): a linha não é link.
-// Convites abertos não têm "Copiar": a API só mostra o código ao gerar. O app não calcula nada: validade (`expira_texto`), "último treino" e os estados vêm da API.
+// Convites abertos não têm "Copiar": a API só mostra o código ao gerar. O app não calcula nada: validade (`expira_texto`), "último treino" (sempre preenchido pela API, inclusive "Sem treino nos últimos 14 dias") e os estados vêm da API.
 import { MaterialIcons } from "@expo/vector-icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -25,8 +25,6 @@ type Props = {
 type Estado = { tipo: "carregando" } | { tipo: "ok"; alunos: Aluno[]; convites: Convite[] } | { tipo: "erro"; rede: boolean };
 type Pedido = { tipo: "convite"; convite: Convite } | { tipo: "aluno"; aluno: Aluno };
 type Aviso = { tipo: "info" | "erro"; texto: string };
-
-export const TEXTO_SEM_TREINO = "Sem treino nos últimos 14 dias";
 
 export function TelaAlunos({ apiUrl, professorId, fetchFn, atualizar = 0, aoConvidar }: Props) {
   const tema = useTema();
@@ -172,13 +170,13 @@ export function TelaAlunos({ apiUrl, professorId, fetchFn, atualizar = 0, aoConv
             <View style={styles.cartao}>
               {dados.alunos.map((a, i) => (
                 <View key={a.atleta_id} testID={`aluno-${a.atleta_id}`} style={[styles.aluno, i > 0 && styles.divisoria]}>
-                  <View accessible accessibilityLabel={`${a.nome}. ${a.ultimo_treino_texto || TEXTO_SEM_TREINO}`} style={styles.alunoTexto}>
+                  <View accessible accessibilityLabel={a.ultimo_treino_texto ? `${a.nome}. ${a.ultimo_treino_texto}` : a.nome} style={styles.alunoTexto}>
                     <View style={styles.iniciais}>
                       <Text style={styles.iniciaisTexto}>{iniciais(a.nome)}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.nome}>{a.nome}</Text>
-                      <Text style={styles.legenda}>{a.ultimo_treino_texto || TEXTO_SEM_TREINO}</Text>
+                      {a.ultimo_treino_texto ? <Text style={styles.legenda}>{a.ultimo_treino_texto}</Text> : null}
                     </View>
                   </View>
                   <Pressable
