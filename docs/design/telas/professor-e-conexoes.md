@@ -2,7 +2,7 @@
 tipo: design
 status: rascunho
 dono: lia
-atualizado: 2026-11-28
+atualizado: 2026-11-29
 links: [[design/identidade-visual-v3]], [[design/guia-visual]], [[design/tokens]], [[design/telas/consentimento]], [[design/telas/entrar]], [[design/telas/caixa-do-dia]], [[design/telas/chat]], [[design/telas/semana-padrao]], [[design/telas/treino]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0016-login-e-deploy-do-piloto]], [[decisoes/0017-chat-do-atleta]], [[produto/roadmap]], [[modulos/mobile]]
 ---
 # Telas: conexões por código de convite e área do professor
@@ -88,7 +88,7 @@ sistema), e o professor manda pelo canal que já usa.
   em dois grupos de 4 com hífen; o campo do atleta aceita com ou sem hífen, maiúscula ou minúscula.
 - **Leitor de tela** lê o código **caractere a caractere** ("K, 7, M, 2, ...") com `accessibilityLabel` próprio, não a palavra.
 - **Copiar** → anúncio e faixa curta "Código copiado." (3 s, visível e anunciada). **Compartilhar** manda a frase pronta (vem do app, sem
-  dado de saúde): "Seu código para conectar ao meu acompanhamento: K7M2-9QXD. Vale até 30/11, 14:20." (sem o nome do app, que ainda é de trabalho: pergunta 8).
+  dado de saúde): "Seu código para conectar ao meu acompanhamento no Pulso: K7M2-9QXD. Vale até 30/11, 14:20." (o Angelo decidiu usar o nome Pulso: pergunta 8).
 - Validade e uso único **vêm da API** (`expira_em`); o app só formata a data. Os números 48 h e uso único são **proposta** (pergunta 3).
 - Um professor pode ter **vários convites abertos** (um por aluno novo); cada "Gerar código" cria outro.
 
@@ -409,14 +409,15 @@ F. **Ficha:** `GET /professores/{id}/alunos` (nome, `conectado_desde`, `ultimo_t
 G. **Papel na sessão:** o app precisa saber o papel (`atleta` ou `professor`) na resposta do login para escolher as abas.
 H. Textos de dado (pace `m:ss`, FC em bpm, carga com 1 casa) **iguais** aos do atleta; o app não recalcula para o professor.
 
-## Perguntas que mudam o produto (para o Angelo)
-1. **Quem pode desfazer?** Os dois lados, a qualquer hora, sem aviso ao outro. *Recomendo assim:* é a proteção do atleta e libera o professor.
-2. **Desfazer apaga a conexão** (voltar exige código novo), em vez de só retirar o consentimento? *Recomendo apagar:* sem "aguardando" não há tela morta.
-3. **Validade do código:** 48 h e uso único? *Recomendo 48 h, uso único:* tempo de o aluno ver a mensagem; código vazado serve a uma pessoa.
-4. **Atleta com mais de um professor** (corrida e natação)? *Recomendo permitir:* o multisporte é o público; o custo é só a lista.
-5. **Conversas do chat do professor** quando a conexão acaba: apagar junto ou guardar com o professor? *Recomendo apagar:* são perguntas sobre dado que ele deixou de poder ver.
-6. **Convite com o nome do aluno** (o professor digita "Ana" ao gerar, para se achar na lista de convites abertos)? *Recomendo sim, opcional:* só vira etiqueta do convite, nunca aparece ao atleta.
-7. **Aluno some da lista do professor ou fica "desconectado"** por um tempo? *Recomendo sumir:* não deixa dado nem nome do atleta para trás.
-8. **Nome do app no texto de compartilhar** ("Pulso" é nome de trabalho). *Recomendo sem o nome* até a marca ser confirmada (já está assim no esboço).
+## Decisões do Angelo (29/11)
+As 8 perguntas foram respondidas no PR #645. Todas ficaram como a Lia recomendou, **menos a 8**.
+1. **Quem desfaz:** os dois lados, a qualquer hora, sem aviso ao outro.
+2. **Desfazer apaga a conexão:** voltar exige código novo.
+3. **Validade do código:** 48 h, uso único.
+4. **Mais de um professor por atleta:** permitido.
+5. **Conversas do chat do professor:** apagadas quando a conexão acaba.
+6. **Etiqueta no convite:** o professor pode dar um nome ao convite (opcional), visível só para ele. *A tela de gerar ainda não tem o campo; entra na implementação da Meta 15 como "Nome do aluno (opcional)".*
+7. **Aluno some da lista do professor** quando a conexão acaba.
+8. **Texto de compartilhar USA o nome Pulso** (diferente da recomendação). Se a marca mudar, o texto muda junto.
 
-Para o Theo: dúvidas A a H acima; a 5 e a E são a mesma decisão.
+O contrato (A a H) fica com a Duda na ADR 0018 (#607).
