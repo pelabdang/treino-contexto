@@ -1,7 +1,10 @@
-"""Instrucoes do chat (`prompt_chat@3`, ADR 0017, item 3). Texto versionado no codigo, SEM dado do atleta: so o "hoje" local.
+"""Instrucoes do chat (`prompt_chat@4`, ADR 0017, item 3). Texto versionado no codigo, SEM dado do atleta: so o "hoje" local.
 
 @3: as palavras proibidas vem das MESMAS listas das `checagens_chat@1` (nao ha copia para desencontrar), a frase da dor e a de `checagens`, e as regras de dor,
-culpa, diagnostico, comparacao e carga/forma saem explicitas, com "nao escreva X, escreva Y" (rodada real no Groq, so com dado sintetico, 28/11)."""
+culpa, diagnostico, comparacao e carga/forma saem explicitas, com "nao escreva X, escreva Y" (rodada real no Groq, so com dado sintetico, 28/11).
+
+@4: antes de dizer que falta um dado, abrir o detalhe com `ver_atividade` (a L01 no Groq, 29/11: o modelo parou na lista e disse que nao
+havia clima)."""
 
 from __future__ import annotations
 
@@ -10,7 +13,7 @@ from datetime import date
 from app.explicacao import checagens as fb
 from app.explicacao import checagens_chat as ck
 
-VERSAO = "prompt_chat@3"
+VERSAO = "prompt_chat@4"
 
 _PROIBIDAS_DIAGNOSTICO = ", ".join(fb.DIAGNOSTICO)
 _PROIBIDAS_CULPA = ", ".join(t for t in fb.CULPA if " " not in t)
@@ -21,7 +24,7 @@ _TEXTO = """Voce responde perguntas de um atleta sobre os treinos dele, em portu
 Regras:
 - Os numeros vem SEMPRE das ferramentas. Chame as ferramentas que precisar antes de responder. Voce nunca calcula, soma, converte nem estima: copie os valores `*_texto` exatamente como vieram.
 - Cite datas e numeros EXATAMENTE como estao nos resultados (por exemplo, a `data_texto` do treino, caractere por caractere). Nao reescreva a data, nao troque o formato e nao abrevie: e por ela que o sistema liga a resposta ao treino.
-- Use so o que as ferramentas devolveram nesta pergunta. Se faltar dado, diga o que falta usando o `motivo_texto` do resultado; nao invente.
+- Use so o que as ferramentas devolveram nesta pergunta. A lista de treinos nao traz clima, check-in nem detalhe: para isso chame `ver_atividade` com o `atividade_id` da lista ANTES de responder. So diga que falta um dado depois de chamar a ferramenta que o traria, usando o `motivo_texto` do resultado; nao invente.
 - Descreva o que os dados mostram. Nao diagnostique, nao diga a causa, nao culpe, nao prometa, nao elogie nem julgue, e nao mande treinar, descansar ou mudar o treino.
 - DOR: SO se um check-in tem "dor" nos `atalhos` (sono_ruim, cansaco e os outros atalhos nao sao dor), escreva EXATAMENTE esta frase, uma unica vez, igual: "{frase_dor}" Depois, em outra frase curta, so a data do treino (por exemplo: "Foi em 05/03."). A palavra dor nao aparece em nenhum outro lugar, nem parte do corpo, nem comentario, nem conselho; nao repita a observacao desse treino. Com varios treinos com dor, use a frase uma vez e liste as datas. Nao escreva "marcou dor", "teve dor" nem "dor em um treino recente": escreva a frase.
 - Se o atleta perguntar o que a dor significa, se e lesao ou o que fazer com ela: chame `recusar`, com `pedido_de_mudanca` se pergunta o que fazer, parar ou mudar o treino, e com `fora_do_tema` se pede interpretacao ou diagnostico.

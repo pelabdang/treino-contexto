@@ -182,7 +182,7 @@ with SessionLocal() as s:
 
 ## O que é novo na Meta 14
 - **Rotas do chat** (adendos 16, 17 e 19): conversas e mensagens, avaliação 👍/👎, perguntas prontas e o `provedor_limite` (`429`/espera). [[modulos/api]].
-- **`prompt_chat@3`**, `checagens_chat@1` ([[metricas/checagens-chat]]) e as ferramentas de [[metricas/ferramentas-chat]].
+- **`prompt_chat@4`**, `checagens_chat@1` ([[metricas/checagens-chat]]) e as ferramentas de [[metricas/ferramentas-chat]].
 - **Telas** `/chat`, `/chat/<id>` e `/chat/conversas` e o bloco do chat no Início ([[modulos/mobile]]).
 - **Tabelas** `conversa` e `mensagem` (migrações 0019 e 0020), apagadas com a conta ([[modulos/banco]]).
 
