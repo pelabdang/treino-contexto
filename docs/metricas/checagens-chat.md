@@ -3,7 +3,7 @@ tipo: metrica
 status: rascunho
 dono: caio
 atualizado: 2026-11-28
-links: [[decisoes/0017-chat-do-atleta]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/chat-oraculo]], [[produto/roadmap]], [[glossario]]
+links: [[decisoes/0017-chat-do-atleta]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/chat-oraculo]], [[produto/meta-14-como-rodar]], [[produto/roadmap]], [[glossario]]
 ---
 # Checagens do texto do chat (`checagens_chat@1`)
 
@@ -40,5 +40,5 @@ O oráculo é [[metricas/chat-oraculo]]: as 24 respostas boas de treino passam e
 `services/api/tests/explicacao/test_checagens_chat.py`.
 
 ## Limitações e quando não usar
-É lista de palavras: não entende o sentido (uma causa dita sem palavra da lista passa). A rodada real com o Groq (#603) é que mede isso. A observação do atleta
+É lista de palavras: não entende o sentido (uma causa dita sem palavra da lista passa). A rodada real com o Groq (#603) é que mede isso; o passo está descrito, sem ter sido rodado, em [[produto/meta-14-como-rodar]] (passo 9). A observação do atleta
 citada entre aspas vale como fala dele para `forma` e `linguagem_quem_fala`, mas diagnóstico, causa e prescrição dentro dela ainda reprovam (ADR 0017, item 6).

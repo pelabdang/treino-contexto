@@ -3,7 +3,7 @@ tipo: modulo
 status: em-uso
 dono: theo
 atualizado: 2026-11-28
-links: [[decisoes/0017-chat-do-atleta]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]]
+links: [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]]
 ---
 # Módulo: api
 
@@ -340,7 +340,7 @@ literal). O cliente gerado (#68) está em [[modulos/api-client]]: depois de muda
 - [[modulos/banco]] (Postgres 16 via [[modulos/infra]]).
 
 ## Como testar
-`uv run pytest -q` na raiz. Roda em SQLite local e em Postgres no CI.
+`uv run pytest -q` na raiz. Roda em SQLite local e em Postgres no CI. Chat: `tests/chat/`, `tests/rotas/test_chat*.py` e `tests/llm/test_conversar.py` (429 testes, sem rede); passo a passo com banco e contas em [[produto/meta-14-como-rodar]]. Com `LLM_PROVIDER=falso` no ambiente o chat responde sempre `erro` (`provedor_erro`): o provedor falso só responde ao chat com o roteiro dos testes.
 
 ## Pendências
 - Contrato da Meta 2 em [[decisoes/0004-contrato-tela-evolucao]]; cliente TypeScript em [[modulos/api-client]]. Ver [[produto/roadmap]].
