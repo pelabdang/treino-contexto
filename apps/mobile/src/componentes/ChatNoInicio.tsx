@@ -49,7 +49,7 @@ export function ChatNoInicio({ aoAbrirChat, aoPerguntar, aoAbrirConversas, pergu
         </View>
       )}
       {!semProntas && perguntas !== null && (
-        <ScrollView testID="inicio-prontas" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.prontas}>
+        <ScrollView testID="inicio-prontas" horizontal accessibilityLabel="Perguntas sugeridas" keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={styles.prontas}>
           {perguntas.slice(0, PERGUNTAS_PRONTAS_NO_INICIO).map((q, i) => (
             <Pressable key={q} testID={`inicio-pronta-${i}`} accessibilityRole="button" onPress={() => aoPerguntar(i)} style={comFoco(styles.pronta, styles.foco)}>
               <Text style={styles.prontaTexto}>{q}</Text>
