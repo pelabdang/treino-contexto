@@ -1,11 +1,11 @@
 // Alunos do professor (#666, spec docs/design/telas/professor-e-conexoes.md, "Professor: lista de alunos"): convites abertos (etiqueta, validade e
 // "Cancelar convite"), alunos conectados em ordem alfabética e "Desfazer conexão". Tocar no aluno NÃO abre ficha (Meta 16): a linha não é link.
-// Convites abertos não têm "Copiar": a API só mostra o código ao gerar. O app não calcula nada: validade, "último treino" e os estados vêm da API.
+// Convites abertos não têm "Copiar": a API só mostra o código ao gerar. O app não calcula nada: validade (`expira_texto`), "último treino" e os estados vêm da API.
 import { MaterialIcons } from "@expo/vector-icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { cancelarConvite, desfazerConexao, iniciais, listarAlunos, listarConvitesAbertos, porNome, validadeCurta, type Aluno, type Convite } from "../alunos/api";
+import { cancelarConvite, desfazerConexao, iniciais, listarAlunos, listarConvitesAbertos, porNome, type Aluno, type Convite } from "../alunos/api";
 import { comFoco } from "../tema/foco";
 import { DialogoConfirmar } from "./DialogoConfirmar";
 import { EsqueletoPendentes } from "./Esqueleto";
@@ -136,7 +136,10 @@ export function TelaAlunos({ apiUrl, professorId, fetchFn, atualizar = 0, aoConv
             <View style={styles.cartao}>
               {dados.convites.map((c, i) => (
                 <View key={c.convite_id} testID={`convite-${c.convite_id}`} style={[styles.convite, i > 0 && styles.divisoria]}>
-                  <Text style={styles.nome}>{`${c.etiqueta?.trim() || "Sem nome"} · vale até ${validadeCurta(c.expira_em)}`}</Text>
+                  <View>
+                    <Text style={styles.nome}>{c.etiqueta?.trim() || "Sem nome"}</Text>
+                    {c.expira_texto ? <Text style={styles.legenda}>{c.expira_texto}</Text> : null}
+                  </View>
                   <Pressable
                     testID={`cancelar-convite-${c.convite_id}`}
                     accessibilityRole="button"
@@ -152,6 +155,7 @@ export function TelaAlunos({ apiUrl, professorId, fetchFn, atualizar = 0, aoConv
           </View>
         )}
 
+        {/* Vazio sem o botão "Convidar" e sem "Gere um código..." até a rota de convidar (#667) ligar `aoConvidar`. */}
         {semAlunos && (
           <View testID="estado-vazio" style={styles.estado}>
             <MaterialIcons name="group" size={tamanho.iconeEstado} color={tema.cor["texto-2"]} accessible={false} />

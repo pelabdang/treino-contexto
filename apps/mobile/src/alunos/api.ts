@@ -7,7 +7,8 @@ import type { OpcoesCliente, Resultado } from "@treino/api-client";
 import { chamar } from "../checkin/api";
 
 export type EstadoConvite = "aberto" | "usado" | "cancelado" | "vencido";
-export type Convite = { convite_id: number; estado: EstadoConvite; criado_em: string; expira_em: string; etiqueta?: string | null };
+/** `expira_texto` vem pronto da API (PR #682): "Vale até 30/11, 14:20" (aberto), "Venceu em ..." (vencido), nulo em usado e cancelado. */
+export type Convite = { convite_id: number; estado: EstadoConvite; criado_em: string; expira_em: string; expira_texto?: string | null; etiqueta?: string | null };
 export type Aluno = { atleta_id: number; nome: string; conectado_desde?: string | null; ultimo_treino_texto?: string | null };
 
 const professor = (id: number) => `/professores/${encodeURIComponent(String(id))}`;
@@ -40,15 +41,4 @@ export function iniciais(nome: string): string {
   const p = nome.trim().split(/\s+/).filter(Boolean);
   if (p.length === 0) return "?";
   return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
-}
-
-/** "30/11, 14:20" no fuso do aparelho; a validade em si (`expira_em`) é da API, o app só formata. */
-export function validadeCurta(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mi = String(d.getMinutes()).padStart(2, "0");
-  return `${dd}/${mm}, ${hh}:${mi}`;
 }

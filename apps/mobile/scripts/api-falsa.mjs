@@ -613,10 +613,10 @@ const alunosPorProfessor = new Map();
 const convitesDe = (p) => {
   if (!convitesPorProfessor.has(p)) {
     const abertos = [
-      { convite_id: 901, estado: "aberto", criado_em: "2099-11-29T14:20:00Z", expira_em: "2099-12-01T14:20:00Z", etiqueta: "Ana" },
-      { convite_id: 902, estado: "aberto", criado_em: "2099-11-29T15:00:00Z", expira_em: "2099-12-01T15:00:00Z", etiqueta: null },
-      { convite_id: 903, estado: "aberto", criado_em: "2099-11-29T16:00:00Z", expira_em: "2099-12-01T16:00:00Z", etiqueta: "Bruno" },
-      { convite_id: 904, estado: "aberto", criado_em: "2099-11-29T17:00:00Z", expira_em: "2099-12-01T17:00:00Z", etiqueta: "Carla" },
+      { convite_id: 901, estado: "aberto", criado_em: "2099-11-29T14:20:00Z", expira_em: "2099-12-01T14:20:00Z", expira_texto: "Vale até 01/12, 11:20", etiqueta: "Ana" },
+      { convite_id: 902, estado: "aberto", criado_em: "2099-11-29T15:00:00Z", expira_em: "2099-12-01T15:00:00Z", expira_texto: "Vale até 01/12, 12:00", etiqueta: null },
+      { convite_id: 903, estado: "aberto", criado_em: "2099-11-29T16:00:00Z", expira_em: "2099-12-01T16:00:00Z", expira_texto: "Vale até 01/12, 13:00", etiqueta: "Bruno" },
+      { convite_id: 904, estado: "aberto", criado_em: "2099-11-29T17:00:00Z", expira_em: "2099-12-01T17:00:00Z", expira_texto: "Vale até 01/12, 14:00", etiqueta: "Carla" },
     ];
     convitesPorProfessor.set(p, p === 1 ? abertos : p === 3 ? abertos.slice(0, 2) : []);
   }

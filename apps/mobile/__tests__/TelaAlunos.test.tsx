@@ -7,7 +7,7 @@ jest.setTimeout(20000);
 
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
 const aluno = (id: number, nome: string, texto: string | null = "Último treino: ter, 25/11") => ({ atleta_id: id, nome, conectado_desde: "2099-11-05T12:00:00Z", ultimo_treino_texto: texto });
-const convite = (id: number, etiqueta: string | null) => ({ convite_id: id, estado: "aberto", criado_em: "2099-11-29T14:20:00", expira_em: "2099-12-01T14:20:00", etiqueta });
+const convite = (id: number, etiqueta: string | null) => ({ convite_id: id, estado: "aberto", criado_em: "2099-11-29T14:20:00", expira_em: "2099-12-01T14:20:00", expira_texto: "Vale até 01/12, 14:20", etiqueta });
 const ALUNOS = [aluno(102, "Bruno Exemplo", null), aluno(101, "Ana Modelo")];
 const CONVITES = [convite(901, "Ana"), convite(902, null)];
 
@@ -30,8 +30,9 @@ describe("Alunos: lista", () => {
     await render(tela(cheio()));
     await screen.findByTestId("aluno-101");
     expect(screen.getByText("Alunos")).toBeTruthy();
-    expect(screen.getByText("Ana · vale até 01/12, 14:20")).toBeTruthy();
-    expect(screen.getByText("Sem nome · vale até 01/12, 14:20")).toBeTruthy();
+    expect(screen.getByText("Ana")).toBeTruthy();
+    expect(screen.getByText("Sem nome")).toBeTruthy();
+    expect(screen.getAllByText("Vale até 01/12, 14:20")).toHaveLength(2);
     expect(screen.getByTestId("cancelar-convite-901")).toBeTruthy();
     expect(screen.queryByText(/Copiar/)).toBeNull();
     expect(screen.getByText("Alunos · 2")).toBeTruthy();

@@ -1,4 +1,4 @@
-import { cancelarConvite, desfazerConexao, iniciais, listarAlunos, listarConvitesAbertos, porNome, validadeCurta } from "../src/alunos/api";
+import { cancelarConvite, desfazerConexao, iniciais, listarAlunos, listarConvitesAbertos, porNome } from "../src/alunos/api";
 
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
 const fetchCom = (status: number, corpo?: unknown) => jest.fn(async (..._a: Parameters<typeof fetch>) => resposta(status, corpo)) as jest.Mock & typeof fetch;
@@ -59,9 +59,5 @@ describe("apresentação", () => {
     expect(iniciais("Bruno")).toBe("B");
     expect(iniciais("ana maria de souza")).toBe("AS");
     expect(iniciais("  ")).toBe("?");
-  });
-  it("validade: dd/mm, hh:mm; data ruim vira vazio", () => {
-    expect(validadeCurta("2099-12-01T14:20:00")).toBe("01/12, 14:20");
-    expect(validadeCurta("lixo")).toBe("");
   });
 });
