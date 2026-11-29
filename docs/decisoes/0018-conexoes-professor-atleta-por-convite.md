@@ -10,9 +10,9 @@ links: [[design/telas/professor-e-conexoes]], [[decisoes/0004-contrato-tela-evol
 > **Proposta** (issue #607, Meta 14 em paralelo; implementação na Meta 15), para o Theo revisar e o Angelo aceitar antes da Meta 15.
 > **Nenhuma linha de código nem migração muda neste PR.** Todos os códigos, nomes e números abaixo são **sintéticos**.
 > Consentimento e vínculo falam de dado pessoal e de saúde: nada disso, real, no repositório, em log, em captura ou em fixture.
-> **Decididas pelo Angelo em 29/11:** código de 48 h e uso único; desfazer pelos dois lados, sem aviso, apagando a conexão; vários professores por atleta; conversas do chat do professor apagadas ao encerrar; etiqueta opcional; aluno some da lista. Resta a pergunta 8 de "A confirmar".
+> **Decididas pelo Angelo em 29/11:** código de 48 h e uso único; desfazer pelos dois lados, sem aviso, apagando a conexão; vários professores por atleta; conversas do chat do professor apagadas ao encerrar; etiqueta opcional; aluno some da lista. Também respondida: Evolução é só a tela e as séries (item 8). O Theo decidiu os itens 9 a 12 em 29/11. **Nada mais em aberto**; o status segue `proposta` até o aceite, antes da Meta 15.
 > A Lia desenhou as telas em [[design/telas/professor-e-conexoes]] (#606, PR #645) e deixou dúvidas de contrato A a H: o item 9 responde uma a uma.
-> O que o Angelo precisa decidir está em "A confirmar", com o que foi decidido e o que falta (só o item 8 segue aberto).
+> O que o Angelo precisa decidir está em "A confirmar", tudo decidido.
 
 ## Contexto
 Hoje o vínculo professor-atleta é criado **pelo operador**, por comando, sem consentimento; o atleta aceita depois, em "Aguardando você" (ADR 0016, itens 7 e 9, decisões 7 e 9 do Theo). Isso serviu ao piloto de 1 professor e 10 atletas sintéticos, mas não escala e põe o operador no meio de uma relação que é entre os dois.
@@ -115,7 +115,7 @@ O `atleta_id` vem da **sessão** (como em todo o resto da ADR 0016): atleta cujo
 
 Como será feito: as rotas de leitura que o professor ganha ficam sob `/professores/{id}/alunos/{atleta_id}/...`, reusam os **mesmos serviços** do atleta e passam por `atleta_visivel` (o filtro, sempre com o `professor_id` da sessão). **Nenhuma** rota `/atletas/{id}/...` passa a aceitar o professor: o contrato "só o dono" da ADR 0016 (item 5) segue como está. O `professor_da_sessao` e o teste de cobertura valem como antes. As ferramentas do chat do professor (Meta 16) não recebem `ler_serie` nem `comparar_periodos` (ADR 0017, item 2), o que bate com o "sem a Evolução".
 
-**Pontos que o Angelo precisa confirmar** (A confirmar, 8): o que conta como "Evolução" (a tela e as séries ao longo do tempo, **sim**; a carga do dia e a linha de base como **número** no treino, **não**, porque senão a "ficha do aluno" da Meta 16 fica sem carga e sem normal) e se o professor vê a **observação livre** do check-in (hoje vê; a decisão 7 não a exclui, e o termo precisa dizer).
+**Decidido pelo Angelo em 29/11** (A confirmar, 8): o que conta como "Evolução" (a tela e as séries ao longo do tempo, **sim**; a carga do dia e a linha de base como **número** no treino, **não**, porque senão a "ficha do aluno" da Meta 16 fica sem carga e sem normal) e se o professor vê a **observação livre** do check-in (hoje vê; a decisão 7 não a exclui, e o termo precisa dizer).
 
 **Impacto no termo de consentimento.** O texto é da **Nina, na Meta 15** (o rascunho de hoje é provisório e fica marcado). O que o novo termo (`termo@1`) precisa cobrir, e que **não** está no `@0`:
 1. o professor passa a ver também **carga em números, recuperação, clima e semana-padrão** (o `@0` diz o contrário);
@@ -182,15 +182,17 @@ Uma migração `0021`, **aditiva** (tabelas novas e colunas anuláveis; nenhuma 
 6. **Etiqueta opcional no convite, só o professor vê.** Este texto a apaga ao usar, cancelar ou vencer (padrão da ADR; o Angelo não pediu o apagamento, o Theo confirma). (Lia 6)
 7. **O aluno some da lista do professor** (e a conexão da do atleta), sem aviso. (Lia 7)
 
-### Em aberto
-8. **O que é "Evolução" para o professor, e a observação livre do check-in** (Angelo). Opções: **(a) Evolução = a tela e as séries ao longo do tempo (`/evolucao/...`); carga, linha de base e recuperação como número no treino e no dia aparecem; a observação do check-in também** (recomendada: a ficha do aluno da Meta 16 precisa desses números, e a observação ele já vê hoje); (b) o professor também não vê carga nem linha de base; (c) esconder a observação do professor e do chat dele.
+8. **"Evolução" para o professor é só a tela e as séries ao longo do tempo** (Angelo, 29/11). Carga, linha de base, recuperação e a **observação livre do check-in** aparecem ao professor; o `termo@1` precisa dizer.
 
-Os demais pontos, com a recomendação e quem confirma:
-9. **Hash do código** (Theo). **SHA-256 simples**, sem segredo novo (a ADR 0016 evitou segredo de assinatura). Alternativa: HMAC com segredo do provedor, mais seguro se o banco vazar, um segredo a mais para rotacionar.
-10. **Comando `vincular` do operador** (Theo). **Fica durante o piloto** e sai ao fechar a Meta 15. Alternativa: sai já.
-11. **Limites** (Theo): 8 caracteres, 20 abertos, 10 criados por hora, 5 falhas em 15 minutos (valores nossos, sem fonte; o de falhas segue o do login). **Sim.**
-12. **Nome do app no texto de compartilhar** (Lia 8): **sem o nome** até a marca ser confirmada. Não depende da API (a frase é do app).
-13. **Texto do termo** (Nina, Meta 15): os sete pontos do item 6 e o `escopo` do item 9 são o escopo; a redação e a revisão jurídica ficam com ela e com a consulta de LGPD.
+### Decididos pelo Theo (29/11)
+9. **Hash do código: SHA-256 simples, sem segredo** (aceito o limite registrado no item 1).
+10. **O comando `vincular` do operador fica durante o piloto** e sai ao fechar a Meta 15.
+11. **Limites como propostos:** 20 abertos (`409`), 10 criados por hora (`429`), 5 falhas em 15 minutos (`429`).
+12. **`termo@0` para `termo@1` derrubando os vínculos atuais** até o novo aceite: aprovado. **Modelo da migração `0021` (item 7): aprovado.**
+
+### Delegado
+13. **Nome do app no texto de compartilhar** (Lia 8): sem o nome até a marca ser confirmada; é do app.
+14. **Texto do termo** (Nina, Meta 15): os sete pontos do item 6 e o `escopo` do item 9 são o escopo; a redação e a revisão jurídica ficam com ela e com a consulta de LGPD.
 
 ## Consequências
 - **Bom:** vínculo e consentimento num ato só do atleta, com o texto à frente; o operador sai do meio; o desfazer é imediato e por qualquer lado; o filtro continua único.
