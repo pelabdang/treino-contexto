@@ -250,12 +250,12 @@ def test_lista_do_atleta_com_estado_e_a_linha_pronta_seu_professor(client, sessi
     h = _h(client, "ana")
     j = client.get(f"/atletas/{ANA}/professores", headers=h).json()
     assert j["professores"] == [] and j["seu_professor"] == {
-        "texto": "Tem um código do seu professor?", "rotulo_falado": "Tem um código do seu professor? Digitar o código.",
+        "texto": "Tem um código do professor?", "rotulo_falado": "Tem um código do seu professor? Digitar o código.",
         "quantidade": 0, "acao": "Digitar"}
     _conectar(client, session, "ana", ANA, PAULO)
     j = client.get(f"/atletas/{ANA}/professores", headers=h).json()
     assert [p["estado"] for p in j["professores"]] == ["ativo"]
-    assert j["seu_professor"] == {"texto": "Carlos vê seus treinos e check-ins", "quantidade": 1, "acao": None,
+    assert j["seu_professor"] == {"texto": "Carlos vê seus treinos", "quantidade": 1, "acao": None,
                                   "rotulo_falado": "Carlos Exemplo vê seus treinos e check-ins. Abre suas conexões."}
     _conectar(client, session, "ana", ANA, LIA)
     j = client.get(f"/atletas/{ANA}/professores", headers=h).json()
@@ -280,7 +280,7 @@ def test_o_estado_de_cada_conexao(client, session):
     assert {p["nome"]: p["conectado_texto"] for p in j["professores"]} == {
         "Carlos Exemplo": "Conectado desde 29/11/26", "Marina Teste": None, "Davi Ficticio": None}
     # so quem de fato ve os dados entra na linha
-    assert j["seu_professor"]["quantidade"] == 1 and j["seu_professor"]["texto"] == "Carlos vê seus treinos e check-ins"
+    assert j["seu_professor"]["quantidade"] == 1 and j["seu_professor"]["texto"] == "Carlos vê seus treinos"
 
 
 def test_nada_do_desfazer_vai_ao_log(client, session, caplog):

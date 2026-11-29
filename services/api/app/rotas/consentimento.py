@@ -62,7 +62,7 @@ class VinculoOut(BaseModel):
 class SeuProfessorOut(BaseModel):
     """A linha "Seu professor" do Inicio, pronta (spec do Inicio v5): o app so mostra, nao monta frase."""
 
-    texto: str  # "Carlos vê seus treinos e check-ins", "Carlos e mais 1 veem ...", ou "Tem um código do seu professor?"
+    texto: str  # curto: "Tem um código do professor?" (0), "Carlos vê seus treinos" (1), "Carlos e mais N veem seus treinos" (2+)
     rotulo_falado: str  # completo, com todos os nomes, para leitor de tela
     quantidade: int  # conexoes ativas (quem de fato ve os dados)
     acao: str | None  # "Digitar" sem conexao ativa; nulo nas outras (o app desenha o ›)
