@@ -173,6 +173,14 @@ const ROTAS = [
   { nome: "convidar-erro", caminho: "/alunos/convidar", acesso: "professor4", clicar: ["gerar"] },
   { nome: "convidar-resposta-perdida", caminho: "/alunos/convidar", acesso: "professor5", clicar: ["gerar"] },
   { nome: "convidar-sem-rede", caminho: "/alunos/convidar", acesso: "professor6", clicar: ["gerar"] },
+  // Alunos do professor (#666, spec docs/design/telas/professor-e-conexoes.md). Professores de teste do cabeçalho de api-falsa.mjs.
+  { nome: "alunos", caminho: "/alunos", acesso: "professor" },
+  { nome: "alunos-cancelar-convite", caminho: "/alunos", acesso: "professor", clicar: ["cancelar-convite-901"] },
+  { nome: "alunos-desfazer", caminho: "/alunos", acesso: "professor", clicar: ["desfazer-101"] },
+  { nome: "alunos-vazio", caminho: "/alunos", acesso: "professor2" },
+  { nome: "alunos-so-convites", caminho: "/alunos", acesso: "professor3" },
+  { nome: "alunos-erro-rede", caminho: "/alunos", acesso: "professor4" },
+  { nome: "alunos-erro", caminho: "/alunos", acesso: "professor6" },
   { nome: "sair-dialogo", caminho: "/conta", clicar: ["conta-sair"] },
   // Consentimento do atleta (#503, spec docs/design/telas/consentimento.md).
   { nome: "consentimento", caminho: "/consentimento" },

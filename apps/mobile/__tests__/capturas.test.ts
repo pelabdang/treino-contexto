@@ -205,3 +205,14 @@ describe("rotas de convidar aluno (#667)", () => {
     for (const r of conv) expect(acessoDaRota(r)).toMatch(/^token-sintetico-professor-/);
   });
 });
+
+describe("rotas dos alunos do professor (#666)", () => {
+  const alunos = ROTAS.filter((r: any) => r.nome.startsWith("alunos"));
+  it("cobre a lista, os diálogos, o vazio, só convites e os erros", () => {
+    const nomes = alunos.map((r: any) => r.nome);
+    for (const n of ["alunos", "alunos-cancelar-convite", "alunos-desfazer", "alunos-vazio", "alunos-so-convites", "alunos-erro-rede", "alunos-erro"]) expect(nomes).toContain(n);
+  });
+  it("todo acesso pedido existe e é de professor", () => {
+    for (const r of alunos) expect(acessoDaRota(r)).toMatch(/^token-sintetico-professor-/);
+  });
+});

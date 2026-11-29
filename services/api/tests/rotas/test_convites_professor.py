@@ -44,13 +44,19 @@ def test_criar_devolve_codigo_formatado_e_grava_so_o_hash(client, session):
     r = client.post(URL, json={"etiqueta": "Ana"})
     assert r.status_code == 201
     corpo = r.json()
-    assert set(corpo) == {"convite_id", "codigo", "expira_em"}
+    assert set(corpo) == {"convite_id", "codigo", "expira_em", "expira_texto"}
     assert PADRAO.match(corpo["codigo"])
     assert datetime.fromisoformat(corpo["expira_em"]) == AGORA + timedelta(hours=48)
     c = session.scalars(select(Convite)).one()
     assert c.codigo_hash == svc.hash_do_codigo(corpo["codigo"]) and len(c.codigo_hash) == 64
     assert corpo["codigo"].replace("-", "") not in c.codigo_hash and c.etiqueta == "Ana"
     assert c.professor_id == PROF and c.usado_em is None and c.cancelado_em is None
+
+
+def test_texto_pronto_da_validade_no_horario_de_sao_paulo(client):
+    r = client.post(URL)
+    assert r.json()["expira_texto"] == "Vale até 01/12, 12:00"  # 29/11 15:00 UTC + 48 h = 01/12 15:00 UTC = 12:00 em Sao Paulo
+    assert client.get(URL).json()[0]["expira_texto"] == "Vale até 01/12, 12:00"
 
 
 def test_criar_sem_corpo_e_com_etiqueta_vazia(client, session):
@@ -97,6 +103,8 @@ def test_lista_nao_traz_codigo_e_so_a_etiqueta_dos_abertos(client, session, temp
                                                            c["convite_id"]: "usado", d["convite_id"]: "vencido"}
     assert por_id[a["convite_id"]]["etiqueta"] == "Aberto"
     assert all(por_id[x["convite_id"]]["etiqueta"] is None for x in (b, c, d))
+    assert por_id[d["convite_id"]]["expira_texto"] == "Venceu em 29/11, 11:59"
+    assert por_id[b["convite_id"]]["expira_texto"] is None and por_id[c["convite_id"]]["expira_texto"] is None
     assert "codigo" not in r.text and a["codigo"] not in r.text
     assert [i["estado"] for i in client.get(URL, params={"estado": "aberto"}).json()] == ["aberto"]
     assert client.get(URL, params={"estado": "qualquer"}).status_code == 422
