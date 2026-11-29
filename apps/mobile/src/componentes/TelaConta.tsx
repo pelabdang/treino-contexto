@@ -1,4 +1,4 @@
-// Aba "Conta": ajustes e manutenção, fora da frente do atleta. Atleta: Semana-padrão, Conexões (com selo quando há pedido antigo de professor),
+// Aba "Conta": ajustes e manutenção, fora da frente do atleta. Atleta: Semana-padrão, Conexões (com o número de conexões),
 // Enviar arquivo FIT, Trocar senha e Sair. Professor: Trocar senha e Sair. Sair pede confirmação (diálogo com "Cancelar" primário).
 import { MaterialIcons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
@@ -12,8 +12,8 @@ import { borda, espaco, fonte, larguraConteudoMax, raio, tamanho, useMargemTela,
 type Props = {
   nome: string;
   papel: "atleta" | "professor";
-  /** Pedidos de professor aguardando resposta (selo no item Conexões). */
-  pedidos?: number;
+  /** Conexões ativas com professor: "Conexões · 1". Zero ou ausente: só "Conexões". */
+  conexoes?: number;
   aoAbrirSemanaPadrao?: () => void;
   aoAbrirConexoes?: () => void;
   aoTrocarSenha: () => void;
@@ -22,7 +22,7 @@ type Props = {
   envio?: { apiUrl: string; atletaId: number; fetchFn?: typeof fetch; aoEnviar?: () => void };
 };
 
-export function TelaConta({ nome, papel, pedidos = 0, aoAbrirSemanaPadrao, aoAbrirConexoes, aoTrocarSenha, aoSair, envio }: Props) {
+export function TelaConta({ nome, papel, conexoes = 0, aoAbrirSemanaPadrao, aoAbrirConexoes, aoTrocarSenha, aoSair, envio }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -42,9 +42,7 @@ export function TelaConta({ nome, papel, pedidos = 0, aoAbrirSemanaPadrao, aoAbr
             <Linha
               id="conexoes"
               icone="people-outline"
-              texto="Conexões"
-              selo={pedidos}
-              rotuloAcessivel={pedidos > 0 ? `Conexões, ${pedidos} ${pedidos === 1 ? "pedido" : "pedidos"}` : "Conexões"}
+              texto={conexoes > 0 ? `Conexões · ${conexoes}` : "Conexões"}
               aoPressionar={aoAbrirConexoes}
               styles={styles}
               tema={tema}
@@ -74,12 +72,11 @@ export function TelaConta({ nome, papel, pedidos = 0, aoAbrirSemanaPadrao, aoAbr
 
 type Estilos = ReturnType<typeof criarEstilos>;
 
-function Linha({ id, icone, texto, aoPressionar, selo = 0, rotuloAcessivel, ultima = false, styles, tema }: {
+function Linha({ id, icone, texto, aoPressionar, rotuloAcessivel, ultima = false, styles, tema }: {
   id: string;
   icone: React.ComponentProps<typeof MaterialIcons>["name"];
   texto: string;
   aoPressionar: () => void;
-  selo?: number;
   rotuloAcessivel?: string;
   ultima?: boolean;
   styles: Estilos;
@@ -95,11 +92,6 @@ function Linha({ id, icone, texto, aoPressionar, selo = 0, rotuloAcessivel, ulti
     >
       <MaterialIcons name={icone} size={tamanho.iconeGrande} color={tema.cor["texto-2"]} accessible={false} />
       <Text style={styles.linhaTexto}>{texto}</Text>
-      {selo > 0 && (
-        <View testID={`conta-selo-${id}`} style={styles.selo}>
-          <Text style={styles.seloTexto}>{selo === 1 ? "1 pedido" : `${selo} pedidos`}</Text>
-        </View>
-      )}
       <MaterialIcons name="chevron-right" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />
     </Pressable>
   );
@@ -115,8 +107,6 @@ function criarEstilos({ cor }: Tema, margem: number) {
     linha: { minHeight: tamanho.listaLinhaAltura, flexDirection: "row", alignItems: "center", gap: espaco[3], paddingHorizontal: espaco[4] },
     linhaDivisoria: { borderBottomWidth: borda.fina, borderBottomColor: cor.borda },
     linhaTexto: { ...fonte.corpo, color: cor.texto, flex: 1 },
-    selo: { paddingHorizontal: espaco[2], paddingVertical: 2, borderRadius: raio.pilula, backgroundColor: cor["marca-suave"] },
-    seloTexto: { ...fonte.legenda, color: cor.link, fontFamily: fonte["corpo-forte"].fontFamily },
     envio: { gap: espaco[2] },
     rotuloSecao: { ...fonte.rotulo, color: cor["texto-2"] },
     foco: { outlineWidth: borda.foco, outlineStyle: "solid", outlineColor: cor.foco, outlineOffset: -2 },

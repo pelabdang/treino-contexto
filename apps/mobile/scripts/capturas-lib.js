@@ -38,6 +38,14 @@ const ACESSOS = {
   atleta37: "token-sintetico-atleta-37",
   // Início v5: o atleta 7 não tem check-in pendente (check-ins em dia).
   atleta7: "token-sintetico-atleta-7",
+  // Conexões (#665): 41 dois professores ativos, 42 três, 43 o GET dá 500, 44 o GET derruba a conexão, 45 o DELETE derruba a conexão, 46 o DELETE dá 500.
+  atleta41: "token-sintetico-atleta-41",
+  atleta42: "token-sintetico-atleta-42",
+  atleta43: "token-sintetico-atleta-43",
+  atleta44: "token-sintetico-atleta-44",
+  atleta45: "token-sintetico-atleta-45",
+  atleta46: "token-sintetico-atleta-46",
+  atleta47: "token-sintetico-atleta-47", // Carlos ativo e Renata com o termo desatualizado
   // Convidar aluno (#667): 2 limite de 20 abertos, 3 limite por hora, 4 responde 500, 5 resposta sem o código, 6 derruba a conexão.
   professor2: "token-sintetico-professor-2",
   professor3: "token-sintetico-professor-3",
@@ -183,7 +191,20 @@ const ROTAS = [
   { nome: "alunos-erro", caminho: "/alunos", acesso: "professor6" },
   { nome: "sair-dialogo", caminho: "/conta", clicar: ["conta-sair"] },
   // Conexões por código (#664, spec docs/design/telas/professor-e-conexoes.md). Códigos sintéticos do cabeçalho de api-falsa.mjs.
-  { nome: "conexoes", caminho: "/conexoes" },
+  { nome: "conexoes", caminho: "/conexoes" }, // atleta 1: Carlos conectado e Paulo "Aguardando você"
+  { nome: "conexoes-vazio", caminho: "/conexoes", acesso: "atleta2" },
+  { nome: "conexoes-termo-mudou", caminho: "/conexoes", acesso: "atleta47" },
+  { nome: "conexoes-dois", caminho: "/conexoes", acesso: "atleta41" },
+  { nome: "conexoes-erro-rede", caminho: "/conexoes", acesso: "atleta44" },
+  { nome: "conexoes-erro", caminho: "/conexoes", acesso: "atleta43" },
+  { nome: "conexoes-o-que-ve", caminho: "/conexoes", clicar: ["ver-11"] },
+  { nome: "conexoes-desfazer", caminho: "/conexoes", clicar: ["desfazer-11"] },
+  { nome: "conexoes-desfeita", caminho: "/conexoes", clicar: ["desfazer-11", "confirmar"] },
+  { nome: "conexoes-erro-ao-desfazer", caminho: "/conexoes", acesso: "atleta46", clicar: ["desfazer-11", "confirmar"] },
+  { nome: "inicio-v5-professor-um", caminho: "/", acesso: "atleta7" },
+  { nome: "inicio-v5-professor-dois", caminho: "/", acesso: "atleta41" },
+  { nome: "inicio-v5-professor-tres", caminho: "/", acesso: "atleta42" },
+  { nome: "inicio-v5-professor-convite", caminho: "/", acesso: "atleta2" },
   { nome: "conexoes-codigo", caminho: "/conexoes/codigo" },
   { nome: "conexoes-codigo-preenchido", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "K7M29QXD"]] },
   { nome: "conexoes-codigo-invalido", caminho: "/conexoes/codigo", preencher: [["campo-codigo", "ZZZZ2222"]], clicar: ["continuar"] },

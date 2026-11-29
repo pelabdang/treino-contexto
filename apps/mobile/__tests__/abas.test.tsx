@@ -43,13 +43,8 @@ describe("barra de abas", () => {
     expect(screen.getAllByTestId("aba-treinos").at(-1)!.props.accessibilityLabel).toBe("Treinos, 1 check-in pendente");
   });
 
-  it("selo na Conta: número visível e dito ao leitor de tela; sem pedido não há selo", async () => {
-    await render(<BarraDeAbas abas={ABAS_ATLETA} ativa="index" aoEscolher={jest.fn()} lateral={false} selos={{ conta: 2 }} />);
-    expect(screen.getByTestId("selo-conta")).toBeTruthy();
-    expect(screen.getByTestId("aba-conta").props.accessibilityLabel).toBe("Conta, 2 pedidos");
-    await render(<BarraDeAbas abas={ABAS_ATLETA} ativa="index" aoEscolher={jest.fn()} lateral={false} selos={{ conta: 1 }} />);
-    expect(screen.getByTestId("aba-conta").props.accessibilityLabel).toBe("Conta, 1 pedido");
-    await render(<BarraDeAbas abas={ABAS_ATLETA} ativa="index" aoEscolher={jest.fn()} lateral={false} selos={{ conta: 0 }} />);
+  it("a Conta não tem selo (o pedido do operador virou o estado 'Aguardando você' na lista de conexões)", async () => {
+    await render(<BarraDeAbas abas={ABAS_ATLETA} ativa="index" aoEscolher={jest.fn()} lateral={false} selos={{ treinos: 2 }} />);
     expect(screen.queryByTestId("selo-conta")).toBeNull();
   });
 });
@@ -93,11 +88,11 @@ describe("aba Conta", () => {
     expect(screen.queryByText("Enviar arquivo FIT")).toBeNull();
   });
 
-  it("selo em Conexões quando há pedido, com texto", async () => {
-    await render(conta({ pedidos: 1 }));
-    expect(screen.getByText("1 pedido")).toBeTruthy();
-    expect(screen.getByTestId("conta-conexoes").props.accessibilityLabel).toBe("Conexões, 1 pedido");
-    await render(conta({ pedidos: 0 }));
+  it("Conexões mostra o número de conexões ativas, e só quando há", async () => {
+    await render(conta({ conexoes: 2 }));
+    expect(screen.getByText("Conexões · 2")).toBeTruthy();
+    await render(conta({ conexoes: 0 }));
+    expect(screen.getByText("Conexões")).toBeTruthy();
     expect(screen.queryByTestId("conta-selo-conexoes")).toBeNull();
   });
 

@@ -8,9 +8,6 @@ export const ENTRADA_CHAT_NO_INICIO = true;
 export const PERGUNTAS_PRONTAS_NO_INICIO = 3;
 export const EXEMPLO_DA_CAIXA = "Ex.: como foi minha semana?";
 
-/** Início v5, bloco "Seu professor" (conexão e convite são da Meta 15; a API ainda não manda o dado). Ligar só quando vier. */
-export const PROFESSOR_NO_INICIO = false;
-
 /** Decisão do Angelo pendente: "Copiar resposta" e 👍/👎 ficam de fora da primeira versão. Ligar não faz nada ainda (sem tela). */
 export const COPIAR_E_AVALIAR = false;
 

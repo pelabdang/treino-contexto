@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { usePerguntasProntas } from "../chat/prontas";
-import { PROFESSOR_NO_INICIO } from "../chat/textos";
+import { buscarConexoes, type Conexoes } from "../conexoes/lista";
 import { buscarCheckinsPendentes } from "../checkin/api";
 import { comFoco } from "../tema/foco";
 import { buscarTreinos, type ItemTreino } from "../treinos/api";
@@ -48,8 +48,9 @@ type Props = {
   aoAbrirChat?: () => void;
   aoPerguntar?: (indice: number) => void;
   aoAbrirConversas?: () => void;
-  /** "Seu professor" (Meta 15): só aparece com `PROFESSOR_NO_INICIO` ligado e o dado vindo da API. */
-  professor?: { texto: string; aoAbrir: () => void };
+  /** "Seu professor" (#665, Meta 15): a linha vem pronta da API (`seu_professor`). Com conexão, `aoAbrirConexoes` abre Conta, Conexões; sem conexão, `aoDigitarCodigo` abre o campo do código. Sem `aoAbrirConexoes` a linha não aparece nem busca. */
+  aoAbrirConexoes?: () => void;
+  aoDigitarCodigo?: () => void;
   /** Muda quando a aba volta ao foco: tudo é buscado de novo. */
   atualizar?: number;
   fetchFn?: typeof fetch;
@@ -89,7 +90,7 @@ function useBusca<T>(buscar: () => Promise<Resultado<T>>, entidade: string, refr
 
 const IDS_NO_TOPO = ["esta_semana", "hoje_na_semana"];
 
-export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderCheckin, aoVerTodos, aoVerPendentes, aoAbrirDestino, aoAbrirChat, aoPerguntar, aoAbrirConversas, professor, atualizar = 0, fetchFn, agora = () => new Date() }: Props) {
+export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderCheckin, aoVerTodos, aoVerPendentes, aoAbrirDestino, aoAbrirChat, aoPerguntar, aoAbrirConversas, aoAbrirConexoes, aoDigitarCodigo, atualizar = 0, fetchFn, agora = () => new Date() }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -101,6 +102,14 @@ export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderC
   const [quinzena, recarregarQuinzena] = useBusca<SerieCarga>(() => buscarCarga(atletaId, { ultimos: 14 }, opcoes), `quinzena-${atletaId}-${opcoes.baseUrl}`, atualizar);
   // Extras: se a busca falha, o bloco some em silêncio (o erro do último treino e da quinzena continuam visíveis).
   const [numeros] = useBusca<CartoesInicio>(() => buscarCartoesInicio(atletaId, opcoes), `numeros-${atletaId}-${opcoes.baseUrl}`, atualizar);
+
+  // "Seu professor": extra. Se a busca falha ou a resposta não tem a linha pronta, ela some em silêncio.
+  const [conexoes] = useBusca<Conexoes>(
+    () => (aoAbrirConexoes ? buscarConexoes(atletaId, opcoes) : Promise.resolve({ ok: false, erro: { tipo: "http", status: 0 } } as Resultado<Conexoes>)),
+    `conexoes-${atletaId}-${opcoes.baseUrl}-${aoAbrirConexoes ? "sim" : "nao"}`,
+    atualizar,
+  );
+  const seuProfessor = aoAbrirConexoes && conexoes.tipo === "ok" ? conexoes.dados.seu_professor : null;
 
   const todosCartoes = aoAbrirDestino && numeros.tipo === "ok" && Array.isArray(numeros.dados.cartoes) ? numeros.dados.cartoes : [];
   const semana = todosCartoes.find((c) => c.id === "esta_semana");
@@ -206,10 +215,20 @@ export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderC
           </View>
         )}
 
-        {PROFESSOR_NO_INICIO && professor && (
-          <Pressable testID="linha-professor" accessibilityRole="button" onPress={professor.aoAbrir} style={comFoco(styles.emDia, styles.foco)}>
-            <Text style={styles.sobretitulo}>SEU PROFESSOR</Text>
-            <Text style={styles.emDiaTexto}>{professor.texto}</Text>
+        {seuProfessor && (
+          <Pressable
+            testID="linha-professor"
+            accessibilityRole="button"
+            accessibilityLabel={seuProfessor.rotulo_falado}
+            onPress={seuProfessor.quantidade > 0 ? aoAbrirConexoes : (aoDigitarCodigo ?? aoAbrirConexoes)}
+            style={comFoco([styles.professor, seuProfessor.quantidade === 0 && styles.professorConvite], styles.foco)}
+          >
+            <MaterialIcons name={seuProfessor.quantidade === 0 ? "vpn-key" : seuProfessor.quantidade === 1 ? "person-outline" : "group"} size={tamanho.iconeGrande} color={tema.cor["texto-2"]} accessible={false} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.sobretitulo}>SEU PROFESSOR</Text>
+              <Text numberOfLines={1} style={styles.emDiaTexto}>{seuProfessor.texto}</Text>
+            </View>
+            {seuProfessor.acao ? <Text style={styles.linkTexto}>{`${seuProfessor.acao} ›`}</Text> : <MaterialIcons name="chevron-right" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />}
           </Pressable>
         )}
 
@@ -267,6 +286,8 @@ function criarEstilos({ cor }: Tema, margem: number) {
     valorPequeno: { ...fonte["numero-grande"], color: cor.texto },
     apoioPequeno: { ...fonte.rotulo, color: cor["texto-2"] },
     emDia: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: espaco[2], paddingHorizontal: espaco[3], borderRadius: raio.cartao, backgroundColor: cor["sucesso-suave"] },
+    professor: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: espaco[3], paddingHorizontal: espaco[3], paddingVertical: espaco[2], borderRadius: raio.cartao, borderWidth: borda.fina, borderColor: cor.borda, backgroundColor: cor.superficie },
+    professorConvite: { borderStyle: "dashed", borderColor: cor["borda-forte"] },
     emDiaTexto: { ...fonte["corpo-forte"], color: cor.texto, flex: 1 },
     foco: { outlineWidth: borda.foco, outlineStyle: "solid", outlineColor: cor.foco, outlineOffset: 2 },
   });

@@ -24,6 +24,8 @@ export default function Inicio() {
       aoAbrirChat={ENTRADA_CHAT_NO_INICIO ? () => router.push({ pathname: "/chat", params: { foco: "1" } }) : undefined}
       aoPerguntar={(i) => router.push({ pathname: "/chat", params: { pronta: String(i) } })}
       aoAbrirConversas={() => router.push("/chat/conversas")}
+      aoAbrirConexoes={() => router.push("/conexoes")}
+      aoDigitarCodigo={() => router.push("/conexoes/codigo")}
       aoAbrirDestino={(d) => {
         // `destino` da API: a Evolução (já com a série), a semana-padrão ou um treino.
         if (d.tela === "treino" && d.atividade_id != null) router.push(`/treino/${d.atividade_id}`);
