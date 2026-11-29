@@ -330,6 +330,7 @@ Corpo: lista de `{atividade_id, tipo_treino}` (1 a 200; `tipo_treino` é um dos 
 - **Feedback:** `motivos_desatualizado` ganhou o motivo `tipo` (`tipo_hoje` = `tipo_atual(atividade)`; `tipo_visto` nulo não compara); a geração grava `tipo_visto`; o cartão diz "O tipo do treino mudou depois deste feedback. O feedback será refeito.".
 
 ## Professor: convites em `/professores/{professor_id}/convites` (#659, [[decisoes/0018-conexoes-professor-atleta-por-convite]] itens 1, 5 e 8)
+Passo a passo com professor e atletas sintéticos (gerar, consultar, aceitar, 404 igual, 429, `termo@0` e desfazer): [[produto/meta-15-como-rodar]].
 Código em `app/rotas/convites.py` e `app/servicos/convite.py`; testes em `tests/rotas/test_convites_professor.py`. Entra por `professor_da_rota` (404 uniforme); conta de atleta recebe o 404 de sempre.
 - `POST` (corpo opcional `{etiqueta}`, até 40 caracteres): `201 {convite_id, codigo, expira_em}`. O `codigo` (`XXXX-XXXX`, 8 caracteres de `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, de `secrets.choice`) **só vem nesta resposta**; o banco guarda o SHA-256 do código normalizado (sem hífen e espaço, maiúsculas), sem pepper. Vale 48 h e uso único. Nunca vai a log, caminho nem query string (teste confere).
 - Limites: 20 convites **abertos** (`409 limite_de_convites_abertos`) e 10 **criados na última hora** (`429` com `espere_s`, `espere_texto` e `Retry-After`; cancelar não zera a contagem da hora). Os dois são por professor.
