@@ -107,7 +107,7 @@ export function TelaCodigo({ papel, apiUrl, atletaId, fetchFn, aviso = null, aoV
         />
         {venceu && <Faixa tipo="erro" testID="faixa-venceu" texto={TEXTO_CODIGO_VENCEU} />}
         {erro?.tipo === "convite_invalido" && <Faixa tipo="erro" testID="faixa-invalido" texto={TEXTO_CODIGO_INVALIDO} />}
-        {erro?.tipo === "muitas_tentativas" && <Faixa tipo="erro" testID="faixa-muitas" texto={`Muitas tentativas. ${erro.espere ?? TEXTO_ESPERA_PADRAO}`} />}
+        {erro?.tipo === "muitas_tentativas" && <Faixa tipo="info" testID="faixa-muitas" texto={`Muitas tentativas. ${erro.espere ?? TEXTO_ESPERA_PADRAO}`} />}
         {erro?.tipo === "rede" && <Faixa tipo="erro" testID="faixa-rede" texto="Não foi possível falar com o servidor. Tente de novo." />}
         {(erro?.tipo === "servidor" || erro?.tipo === "termo_desatualizado") && (
           <Faixa tipo="erro" testID="faixa-servidor" texto="Algo deu errado do nosso lado. Tente de novo mais tarde." />
@@ -126,7 +126,7 @@ export function TelaCodigo({ papel, apiUrl, atletaId, fetchFn, aviso = null, aoV
           accessibilityState={{ disabled: !pronto, busy: consultando }}
           disabled={!pronto}
           onPress={continuar}
-          style={comFoco([styles.botao, pronto ? styles.primario : styles.desligado], styles.foco)}
+          style={pronto ? comFoco([styles.botao, styles.primario], styles.foco) : [styles.botao, styles.desligado]}
         >
           <Text style={pronto ? styles.primarioTexto : styles.desligadoTexto}>{consultando ? "Verificando..." : "Continuar"}</Text>
         </Pressable>

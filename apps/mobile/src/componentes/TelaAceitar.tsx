@@ -130,7 +130,7 @@ export function TelaAceitar({ apiUrl, atletaId, fetchFn, codigo, consulta, aoVol
         {aviso === "mudou" && <Faixa tipo="info" testID="faixa-mudou" texto="O texto do termo mudou. Leia de novo antes de aceitar." />}
         {aviso === "rede" && <Faixa tipo="erro" testID="faixa-erro" texto="Não foi possível conectar. Tente de novo." />}
         {aviso === "servidor" && <Faixa tipo="erro" testID="faixa-erro" texto="Algo deu errado do nosso lado. Tente de novo mais tarde." />}
-        {aviso === "muitas_tentativas" && <Faixa tipo="erro" testID="faixa-erro" texto={`Muitas tentativas. ${espere ?? "Tente de novo em alguns minutos."}`} />}
+        {aviso === "muitas_tentativas" && <Faixa tipo="info" testID="faixa-erro" texto={`Muitas tentativas. ${espere ?? "Tente de novo em alguns minutos."}`} />}
 
         <Pressable
           testID="aceitar-e-conectar"
@@ -138,7 +138,7 @@ export function TelaAceitar({ apiUrl, atletaId, fetchFn, codigo, consulta, aoVol
           accessibilityState={{ disabled: !pode, busy: conectando }}
           disabled={!pode}
           onPress={aceitar}
-          style={comFoco([styles.botao, pode ? styles.primario : styles.desligado], styles.foco)}
+          style={pode ? comFoco([styles.botao, styles.primario], styles.foco) : [styles.botao, styles.desligado]}
         >
           <Text style={pode ? styles.primarioTexto : styles.desligadoTexto}>{conectando ? "Conectando..." : "Aceitar e conectar"}</Text>
         </Pressable>

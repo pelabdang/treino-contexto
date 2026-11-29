@@ -97,8 +97,8 @@ export function TelaAlunos({ apiUrl, professorId, fetchFn, atualizar = 0, aoConv
             Alunos
           </Text>
           {aoConvidar && (
-            <Pressable testID="convidar" accessibilityRole="button" onPress={aoConvidar} style={comFoco([styles.botao, styles.primario], styles.foco)}>
-              <Text style={styles.primarioTexto}>Convidar</Text>
+            <Pressable testID="convidar" accessibilityRole="button" accessibilityLabel="Convidar aluno" onPress={aoConvidar} style={comFoco([styles.botao, styles.primario], styles.foco)}>
+              <Text style={styles.primarioTexto}>+ Convidar</Text>
             </Pressable>
           )}
         </View>
@@ -186,7 +186,7 @@ export function TelaAlunos({ apiUrl, professorId, fetchFn, atualizar = 0, aoConv
                     onPress={() => setPedido({ tipo: "aluno", aluno: a })}
                     style={comFoco(styles.desfazer, styles.foco)}
                   >
-                    <Text style={styles.link}>Desfazer</Text>
+                    <Text style={styles.secundarioTexto}>Desfazer</Text>
                   </Pressable>
                 </View>
               ))}
@@ -233,8 +233,7 @@ function criarEstilos({ cor }: Tema, margem: number) {
     iniciaisTexto: { ...fonte["corpo-forte"], color: cor.texto },
     nome: { ...fonte["corpo-forte"], color: cor.texto },
     legenda: { ...fonte.rotulo, color: cor["texto-2"] },
-    desfazer: { minHeight: tamanho.botaoAltura, minWidth: tamanho.botaoAltura, paddingHorizontal: espaco[3], alignItems: "center", justifyContent: "center" },
-    link: { ...fonte.botao, color: cor.link },
+    desfazer: { minHeight: tamanho.botaoAltura, minWidth: tamanho.botaoAltura, paddingHorizontal: espaco[3], marginRight: espaco[3], alignItems: "center", justifyContent: "center", borderRadius: raio.botao, borderWidth: borda.fina, borderColor: cor["borda-forte"], backgroundColor: cor.superficie },
     botao: { minHeight: tamanho.botaoAltura, alignItems: "center", justifyContent: "center", borderRadius: raio.botao, paddingHorizontal: espaco[4] },
     primario: { backgroundColor: cor.botao },
     primarioTexto: { ...fonte.botao, color: cor["sobre-botao"] },
