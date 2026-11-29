@@ -12,6 +12,7 @@ const v = (id: number, nome: string, consentimento: boolean): Vinculo => ({
   consentimento_em: consentimento ? "2026-11-10T12:00:00Z" : null,
   consentimento_revogado_em: null,
   termo_desatualizado: false,
+  estado: consentimento ? "ativo" : "aguardando",
 });
 
 describe("api do consentimento", () => {

@@ -149,7 +149,8 @@ def test_antes_do_aceite_o_professor_nao_ve_o_aluno_e_depois_ve(client, mundo):
     assert mundo["ana"] in _alunos(client, mundo) and mundo["bia"] not in _alunos(client, mundo)
 
 
-def test_retirar_tira_o_aluno_da_caixa_na_hora_e_mantem_o_vinculo_e_os_dados(client, session, mundo):
+def test_retirar_tira_o_aluno_da_caixa_na_hora_apaga_o_vinculo_e_mantem_os_dados(client, session, mundo):
+    """ADR 0018, item 3: desfazer apaga a conexao (antes mantinha o vinculo revogado). O DELETE antigo e o apelido."""
     _aceitar(client, mundo)
     assert mundo["ana"] in _alunos(client, mundo)
     r = client.delete(f"/atletas/{mundo['ana']}/professores/{mundo['paulo']}/consentimento", headers=_h(client, "ana"))
@@ -157,12 +158,10 @@ def test_retirar_tira_o_aluno_da_caixa_na_hora_e_mantem_o_vinculo_e_os_dados(cli
     assert _alunos(client, mundo) == []  # na mesma leitura seguinte
     corpo = client.get(f"/professores/{mundo['paulo']}/caixa-do-dia", headers=_h(client, "paulo")).text
     assert "Ana Teste" not in corpo
-    v = session.get(VinculoProfessorAtleta, (mundo["paulo"], mundo["ana"]))
-    assert v is not None and v.consentimento_revogado_em is not None  # o vinculo fica
+    assert session.get(VinculoProfessorAtleta, (mundo["paulo"], mundo["ana"])) is None  # a conexao some
     assert session.scalars(select(Atividade).where(Atividade.atleta_id == mundo["ana"])).first() is not None  # os dados ficam
     assert [e.acao for e in session.scalars(select(ConsentimentoEvento).order_by(ConsentimentoEvento.id))] == ["aceito", "revogado"]
-    j = client.get(f"/atletas/{mundo['ana']}/professores", headers=_h(client, "ana")).json()["professores"][0]
-    assert j["consentimento"] is False and j["consentimento_revogado_em"] is not None  # volta a "Aguardando voce"
+    assert client.get(f"/atletas/{mundo['ana']}/professores", headers=_h(client, "ana")).json()["professores"] == []  # some da lista do atleta
 
 
 def test_retirar_barra_o_put_em_lote_do_tipo_com_o_mesmo_404_de_inexistente(client, session, mundo):
@@ -188,23 +187,19 @@ def test_retirar_nao_muda_a_caixa_dos_outros_alunos(client, mundo):
     assert mundo["bia"] in resto and mundo["ana"] not in resto
 
 
-def test_aceitar_de_novo_depois_de_retirar_devolve_o_aluno(client, session, mundo):
+def test_depois_de_retirar_o_aceite_de_novo_pede_codigo_novo(client, session, mundo):
     _aceitar(client, mundo)
     client.delete(f"/atletas/{mundo['ana']}/professores/{mundo['paulo']}/consentimento", headers=_h(client, "ana"))
-    assert _aceitar(client, mundo).status_code == 200
-    assert mundo["ana"] in _alunos(client, mundo)
-    v = session.get(VinculoProfessorAtleta, (mundo["paulo"], mundo["ana"]))
-    assert v.consentimento_revogado_em is None
-    assert [e.acao for e in session.scalars(select(ConsentimentoEvento).order_by(ConsentimentoEvento.id))] == ["aceito", "revogado", "aceito"]
+    assert _aceitar(client, mundo).status_code == 404  # o vinculo acabou; reconectar e com codigo (#660)
+    assert mundo["ana"] not in _alunos(client, mundo)
 
 
-def test_retirar_sem_consentimento_ou_duas_vezes_nao_grava_evento(client, session, mundo):
+def test_retirar_duas_vezes_da_404_e_nao_grava_evento_novo(client, session, mundo):
     url = f"/atletas/{mundo['ana']}/professores/{mundo['paulo']}/consentimento"
     h = _h(client, "ana")
-    assert client.delete(url, headers=h).status_code == 204
-    _aceitar(client, mundo)
-    assert client.delete(url, headers=h).status_code == 204 and client.delete(url, headers=h).status_code == 204
-    assert [e.acao for e in session.scalars(select(ConsentimentoEvento))] == ["aceito", "revogado"]
+    assert client.delete(url, headers=h).status_code == 204  # vinculo do operador sem aceite: some, sem evento
+    assert list(session.scalars(select(ConsentimentoEvento))) == []
+    assert client.delete(url, headers=h).status_code == 404
 
 
 def test_retirar_de_professor_sem_vinculo_da_404(client, mundo):

@@ -38,6 +38,11 @@ const ACESSOS = {
   atleta37: "token-sintetico-atleta-37",
   // Início v5: o atleta 7 não tem check-in pendente (check-ins em dia).
   atleta7: "token-sintetico-atleta-7",
+  // Alunos do professor (#666): 2 sem nada, 3 só convites abertos, 4 derruba a conexão, 6 responde 500.
+  professor2: "token-sintetico-professor-2",
+  professor3: "token-sintetico-professor-3",
+  professor4: "token-sintetico-professor-4",
+  professor6: "token-sintetico-professor-6",
   // Perguntas prontas da API (#629): 38 a rota dá 500 (plano B), 39 demora 6 s (esqueletos), 40 a avaliação dá 500.
   atleta38: "token-sintetico-atleta-38",
   atleta39: "token-sintetico-atleta-39",
@@ -157,6 +162,14 @@ const ROTAS = [
   { nome: "aba-conta-sem-pedido", caminho: "/conta", acesso: "atleta2" },
   { nome: "aba-conta-professor", caminho: "/conta", acesso: "professor" },
   { nome: "aba-caixa-do-dia", caminho: "/caixa-do-dia" },
+  // Alunos do professor (#666, spec docs/design/telas/professor-e-conexoes.md). Professores de teste do cabeçalho de api-falsa.mjs.
+  { nome: "alunos", caminho: "/alunos", acesso: "professor" },
+  { nome: "alunos-cancelar-convite", caminho: "/alunos", acesso: "professor", clicar: ["cancelar-convite-901"] },
+  { nome: "alunos-desfazer", caminho: "/alunos", acesso: "professor", clicar: ["desfazer-101"] },
+  { nome: "alunos-vazio", caminho: "/alunos", acesso: "professor2" },
+  { nome: "alunos-so-convites", caminho: "/alunos", acesso: "professor3" },
+  { nome: "alunos-erro-rede", caminho: "/alunos", acesso: "professor4" },
+  { nome: "alunos-erro", caminho: "/alunos", acesso: "professor6" },
   { nome: "sair-dialogo", caminho: "/conta", clicar: ["conta-sair"] },
   // Conexões por código (#664, spec docs/design/telas/professor-e-conexoes.md). Códigos sintéticos do cabeçalho de api-falsa.mjs.
   { nome: "conexoes", caminho: "/conexoes" },

@@ -1,14 +1,14 @@
-// Conexões por código de convite, lado do atleta (#664, ADR 0018, itens 2, 5 e 8). Os tipos estão aqui porque o cliente gerado ainda não traz as
-// rotas novas (#660 e #662); quando entrarem, troque os tipos por `components["schemas"][...]` e mantenha as funções.
+// Conexões por código de convite, lado do atleta (#664, ADR 0018, itens 2, 5 e 8; API do PR #682).
 // Privacidade: o código, o nome do professor e o corpo das respostas NUNCA vão para log, console, endereço da tela nem mensagem de erro.
-import type { OpcoesCliente } from "@treino/api-client";
+import type { components, OpcoesCliente } from "@treino/api-client";
 
 const BASE_PADRAO = "http://localhost:8000";
 
-export type Escopo = { ve: string[]; nao_ve: string[] };
-export type TermoConvite = { versao: string; provisorio: boolean; texto: string; escopo: Escopo };
+// Tipos do cliente gerado (PR #682, ADR 0018). As chamadas moram aqui porque o pacote só exporta os tipos.
+export type Escopo = components["schemas"]["Escopo"];
+export type TermoConvite = components["schemas"]["TermoComEscopo"];
 /** `200` de `POST /atletas/{id}/convites/consulta`: só o nome de quem convidou e o termo. Nada é criado nem consumido. */
-export type ConsultaConvite = { professor: { nome: string }; termo: TermoConvite };
+export type ConsultaConvite = components["schemas"]["ConsultaOut"];
 
 /** Por que a chamada falhou, já no vocabulário da tela. `espere` é o texto pronto da API (`espere_texto`), nunca calculado aqui. */
 export type MotivoErro =
