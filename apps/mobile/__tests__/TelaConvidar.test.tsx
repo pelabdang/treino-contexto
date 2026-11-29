@@ -7,7 +7,7 @@ jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(async () => true) }
 jest.setTimeout(20000);
 
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
-const CRIADO = { convite_id: 5, codigo: "K7M2-9QXD", expira_em: "2099-11-30T14:20:00" };
+const CRIADO = { convite_id: 5, codigo: "K7M2-9QXD", expira_em: "2099-11-30T14:20:00", expira_texto: "Vale até 30/11, 14:20" };
 const servidor = (status: number, corpo?: unknown) => jest.fn(async (..._a: Parameters<typeof fetch>) => resposta(status, corpo)) as jest.Mock & typeof fetch;
 
 const tela = (f: typeof fetch, extra = {}) => (

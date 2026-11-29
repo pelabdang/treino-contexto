@@ -1,11 +1,11 @@
 // Convidar aluno (#667, spec docs/design/telas/professor-e-conexoes.md, "Professor: gerar o código"). O professor dá um nome opcional (a etiqueta, só ele vê),
-// gera o código e o manda por fora do app: "Copiar" e "Compartilhar". O código aparece UMA vez (a API só guarda o hash). Validade e uso único vêm da API.
+// gera o código e o manda por fora do app: "Copiar" e "Compartilhar". O código aparece UMA vez (a API só guarda o hash). Validade (`expira_texto`, pronto) e uso único vêm da API.
 import { MaterialIcons } from "@expo/vector-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 
 import { copiarTexto } from "../chat/copiar";
-import { codigoSoletrado, ETIQUETA_MAX, gerarConvite, textoParaCompartilhar, validadeCurta, type ConviteCriado, type ErroGerar } from "../convites/api";
+import { codigoSoletrado, ETIQUETA_MAX, gerarConvite, textoParaCompartilhar, type ConviteCriado, type ErroGerar } from "../convites/api";
 import { comFoco } from "../tema/foco";
 import { CampoTexto } from "./CampoTexto";
 import { Faixa } from "./Faixa";
@@ -74,7 +74,7 @@ export function TelaConvidar({ apiUrl, professorId, fetchFn, aoVoltar, aoVerConv
     if (!convite) return;
     setFalhaAcao(null);
     try {
-      await compartilhar(textoParaCompartilhar(convite.codigo, convite.expira_em));
+      await compartilhar(textoParaCompartilhar(convite.codigo, convite.expira_texto));
     } catch {
       setFalhaAcao("compartilhar");
     }
@@ -155,7 +155,7 @@ export function TelaConvidar({ apiUrl, professorId, fetchFn, aoVoltar, aoVerConv
               <Text testID="codigo" accessibilityLabel={`Seu código: ${codigoSoletrado(convite.codigo)}`} style={styles.codigo} selectable>
                 {convite.codigo}
               </Text>
-              <Text style={styles.rotulo}>{`Vale até ${validadeCurta(convite.expira_em)}.`}</Text>
+              <Text style={styles.rotulo}>{`${convite.expira_texto}.`}</Text>
               <Text style={styles.rotulo}>Serve para uma pessoa só.</Text>
               <View style={styles.acoes}>
                 <Pressable testID="copiar" accessibilityRole="button" onPress={aoCopiar} style={comFoco([styles.botao, styles.secundario, styles.acao], styles.foco)}>

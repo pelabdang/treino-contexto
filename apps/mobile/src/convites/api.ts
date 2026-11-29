@@ -9,7 +9,8 @@ export const ETIQUETA_MAX = 40;
 /** Nome do app no texto de compartilhar: decisão do Angelo (29/11). Uma constante só, para trocar num lugar se a marca mudar. */
 export const NOME_DO_APP = "Pulso";
 
-export type ConviteCriado = { convite_id: number; codigo: string; expira_em: string };
+/** `expira_texto` vem pronto da API ("Vale até 30/11, 14:20", horário de São Paulo): o app não formata nem calcula data. */
+export type ConviteCriado = { convite_id: number; codigo: string; expira_em: string; expira_texto: string };
 
 export type ErroGerar =
   | { tipo: "rede" }
@@ -22,10 +23,10 @@ export type RetornoGerar = { ok: true; dados: ConviteCriado } | { ok: false; err
 
 const ehConvite = (j: unknown): j is ConviteCriado => {
   const c = j as Partial<ConviteCriado> | null;
-  return !!c && typeof c.codigo === "string" && c.codigo.length > 0 && typeof c.expira_em === "string" && typeof c.convite_id === "number";
+  return !!c && typeof c.codigo === "string" && c.codigo.length > 0 && typeof c.expira_em === "string" && typeof c.expira_texto === "string" && c.expira_texto.length > 0 && typeof c.convite_id === "number";
 };
 
-/** `201`: `{convite_id, codigo, expira_em}`. `409`: 20 abertos; `429`: 10 por hora, com `espere_texto` pronto; `404`: conta que não é de professor. */
+/** `201`: `{convite_id, codigo, expira_em, expira_texto}`. `409`: 20 abertos; `429`: 10 por hora, com `espere_texto` pronto; `404`: conta que não é de professor. */
 export async function gerarConvite(professorId: number, etiqueta: string, opcoes: OpcoesCliente = {}): Promise<RetornoGerar> {
   const base = (opcoes.baseUrl ?? BASE_PADRAO).replace(/\/+$/, "");
   const nome = etiqueta.trim().slice(0, ETIQUETA_MAX);
@@ -55,17 +56,9 @@ export async function gerarConvite(professorId: number, etiqueta: string, opcoes
   return { ok: false, erro: { tipo: "servidor" } };
 }
 
-/** "30/11, 14:20" no fuso do aparelho; a validade é da API (`expira_em`), o app só formata. */
-export function validadeCurta(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${p(d.getDate())}/${p(d.getMonth() + 1)}, ${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-
 /** A frase pronta da spec, sem etiqueta nem nome de aluno e sem dado de saúde. */
-export const textoParaCompartilhar = (codigo: string, expiraEm: string): string =>
-  `Seu código para conectar ao meu acompanhamento no ${NOME_DO_APP}: ${codigo}. Vale até ${validadeCurta(expiraEm)}.`;
+export const textoParaCompartilhar = (codigo: string, expiraTexto: string): string =>
+  `Seu código para conectar ao meu acompanhamento no ${NOME_DO_APP}: ${codigo}. ${expiraTexto}.`;
 
 /** O leitor de tela lê o código caractere a caractere: "K, 7, M, 2, 9, Q, X, D". */
 export const codigoSoletrado = (codigo: string): string => codigo.replace(/[^A-Za-z0-9]/g, "").split("").join(", ");

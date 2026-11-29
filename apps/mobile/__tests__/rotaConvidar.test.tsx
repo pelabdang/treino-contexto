@@ -19,7 +19,7 @@ describe("rota /alunos/convidar", () => {
     jest.clearAllMocks();
   });
   it("gera o convite do professor da sessão e o código não vai ao endereço", async () => {
-    const f = jest.fn(async (..._a: unknown[]) => ({ ok: true, status: 201, json: async () => ({ convite_id: 1, codigo: "K7M2-9QXD", expira_em: "2099-12-01T14:20:00" }) }) as Response);
+    const f = jest.fn(async (..._a: unknown[]) => ({ ok: true, status: 201, json: async () => ({ convite_id: 1, codigo: "K7M2-9QXD", expira_em: "2099-12-01T14:20:00", expira_texto: "Vale até 01/12, 11:20" }) }) as Response);
     globalThis.fetch = f as unknown as typeof fetch;
     await render(<ComSessao sessao={criarSessaoFalsa(dentroProfessor(3))}><Convidar /></ComSessao>);
     await fireEvent.press(screen.getByTestId("gerar"));

@@ -794,7 +794,7 @@ createServer((req, res) => {
       if (prof === 3) return falar(429, { detail: "muitos convites na última hora", espere_s: 720, espere_texto: "Tente de novo em 12 minutos." });
       if (prof === 4) return falar(500, { detail: "erro sintético" });
       if (prof === 5) return falar(201, {});
-      falar(201, { convite_id: 900 + Math.floor(Math.random() * 90), codigo: "K7M2-9QXD", expira_em: "2099-12-01T14:20:00Z" });
+      falar(201, { convite_id: 900 + Math.floor(Math.random() * 90), codigo: "K7M2-9QXD", expira_em: "2099-12-01T14:20:00Z", expira_texto: "Vale até 01/12, 11:20" });
     });
     return;
   }

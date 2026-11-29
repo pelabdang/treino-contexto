@@ -1,9 +1,9 @@
-import { codigoSoletrado, gerarConvite, NOME_DO_APP, textoParaCompartilhar, validadeCurta } from "../src/convites/api";
+import { codigoSoletrado, gerarConvite, NOME_DO_APP, textoParaCompartilhar } from "../src/convites/api";
 
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
 const fetchCom = (status: number, corpo?: unknown) => jest.fn(async (..._a: Parameters<typeof fetch>) => resposta(status, corpo)) as jest.Mock & typeof fetch;
 const base = { baseUrl: "http://api.teste" };
-const CRIADO = { convite_id: 5, codigo: "K7M2-9QXD", expira_em: "2099-12-01T14:20:00" };
+const CRIADO = { convite_id: 5, codigo: "K7M2-9QXD", expira_em: "2099-12-01T14:20:00", expira_texto: "Vale até 01/12, 11:20" };
 
 describe("gerar convite", () => {
   it("POST com a etiqueta aparada e cortada em 40; sem etiqueta, corpo vazio", async () => {
@@ -33,6 +33,9 @@ describe("gerar convite", () => {
     expect(await gerarConvite(7, "", { ...base, fetch: fetchCom(429, {}) })).toEqual({ ok: false, erro: { tipo: "muitos_por_hora", espere: undefined } });
     expect(await gerarConvite(7, "", { ...base, fetch: fetchCom(500, {}) })).toEqual({ ok: false, erro: { tipo: "servidor" } });
   });
+  it("201 sem o texto da validade também é resposta perdida (o app não formata data)", async () => {
+    expect(await gerarConvite(7, "", { ...base, fetch: fetchCom(201, { convite_id: 5, codigo: "K7M2-9QXD", expira_em: "2099-12-01T14:20:00" }) })).toEqual({ ok: false, erro: { tipo: "resposta_perdida" } });
+  });
   it("201 sem o código é resposta perdida; queda de rede é rede", async () => {
     expect(await gerarConvite(7, "", { ...base, fetch: fetchCom(201, {}) })).toEqual({ ok: false, erro: { tipo: "resposta_perdida" } });
     const f = jest.fn(async () => {
@@ -45,13 +48,9 @@ describe("gerar convite", () => {
 describe("textos", () => {
   it("compartilhar: a frase da spec com o nome do app e a validade, sem etiqueta", () => {
     expect(NOME_DO_APP).toBe("Pulso");
-    expect(textoParaCompartilhar("K7M2-9QXD", "2099-11-30T14:20:00")).toBe("Seu código para conectar ao meu acompanhamento no Pulso: K7M2-9QXD. Vale até 30/11, 14:20.");
+    expect(textoParaCompartilhar("K7M2-9QXD", "Vale até 30/11, 14:20")).toBe("Seu código para conectar ao meu acompanhamento no Pulso: K7M2-9QXD. Vale até 30/11, 14:20.");
   });
   it("leitor de tela: caractere a caractere", () => {
     expect(codigoSoletrado("K7M2-9QXD")).toBe("K, 7, M, 2, 9, Q, X, D");
-  });
-  it("validade: dd/mm, hh:mm; data ruim vira vazio", () => {
-    expect(validadeCurta("2099-12-01T14:20:00")).toBe("01/12, 14:20");
-    expect(validadeCurta("lixo")).toBe("");
   });
 });
