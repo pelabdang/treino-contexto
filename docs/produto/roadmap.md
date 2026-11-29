@@ -26,8 +26,8 @@ Ao fechar uma meta, o Paulo registra o resultado em `docs/produto/metas/` e revi
 | 11 | Caixa do dia do professor (piloto local, sem login, atletas sintéticos) | feita (fixtures, sem rede; design-ok da Lia na tela rodando; celular, leitor de tela, login e aluno real não verificados; [[produto/metas/meta-11-caixa-do-dia]]) |
 | 12 | O treino inteiro na tela do atleta (linha de base, carga, esforços) | feita (fixtures, sem rede; tela viva contra a API e design-ok da Lia; celular, leitor de tela, login e aluno real não verificados; [[produto/metas/meta-12-treino-inteiro]]) |
 | 13 | Login e deploy do piloto | **pausada** (login, consentimento e backup local no `main`; deploy parado desde 18/11 e, por decisão do Angelo em 28/11, nada vai para servidor por enquanto; #504 a #509 abertas) |
-| 14 | Chat do atleta: perguntas sobre os próprios treinos, com ferramentas de consulta | feita (dado sintético, sem rede; login de verdade nos e2e; tela viva contra a API; **reconferência no Groq pendente do Angelo**, pergunta 1; celular, leitor de tela e aluno real não verificados; [[produto/metas/meta-14-chat-do-atleta]]) |
-| **15** | **Conexões professor e atleta por convite, Início v5 com "Seu professor" e `termo@1`** | **proposta** (P1 a P16, esperando as perguntas 1 a 7 do Angelo) |
+| 14 | Chat do atleta: perguntas sobre os próprios treinos, com ferramentas de consulta | **aberta até a reconferência da L01 no Groq** (decisão 1 do Angelo, 29/11; rodada de 29/11: F01, C04, R01 e K02 passaram, L01 falhou pela fixture); o resto feito com dado sintético, sem rede, login de verdade nos e2e e tela viva contra a API; celular, leitor de tela e aluno real não verificados; [[produto/metas/meta-14-chat-do-atleta]] |
+| **15** | **Conexões professor e atleta por convite, Início v5 com "Seu professor" e `termo@1`** | **aberta em 29/11** (#657 a #671 e a #607; em paralelo ao fechamento da Meta 14) |
 | 16 | Área do professor: ficha do aluno, caixa do dia v3 e chat do professor | esboço (depois da Meta 15) |
 
 Entre a Meta 13 e a Meta 14 (18 a 28/11, sem número): identidade e UX v3 (início, treino, selos do normal), Evolução v1 (catálogo,
@@ -1058,11 +1058,13 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
   transacional (decisão 4), portanto sem "esqueci a senha" por e-mail; link mágico e login social; API oficial da Garmin (depende do
   CNPJ); painel da coordenação; agente (Meta 14).
 
-### Meta 14: chat do atleta, perguntas sobre os próprios treinos (feita)
-> **Feita em 29/11, com a reconferência no Groq pendente.** Resultado em [[produto/metas/meta-14-chat-do-atleta]] (#604). Todas as issues
-> fechadas menos a #607 (ADR 0018 em `proposta`, aceite antes da Meta 15) e a #604 (este fechamento). QA da Bia na #603 (PR #651): 28 e2e
-> com login de verdade, todos verdes, e a tela viva contra a API. A rodada no Groq ficou parcial (18 de 25 antes do `prompt_chat@3`; depois,
-> só a F01, que passou): fechar assim é a pergunta 1.
+### Meta 14: chat do atleta, perguntas sobre os próprios treinos (aberta até a reconferência da L01 no Groq)
+> **Aberta até a reconferência da L01 no Groq real** (decisão 1 do Angelo, 29/11). Resultado em [[produto/metas/meta-14-chat-do-atleta]]
+> (#604). Rodada de 29/11 (Theo, com o sim do Angelo na hora; `prompt_chat@3`, só fixtures): **F01, C04, R01 e K02 passaram; L01 falhou**
+> com `ferramenta_erro` porque a fixture não tinha `listar_atividades`, que o modelo usou para achar o último treino (limitação da
+> fixture, não do modelo). O Theo abre uma issue para corrigir a fixture e reconferir só a L01; a #604 fecha depois. O resto está feito: todas as
+> issues fechadas menos a #604 e a #607 (ADR 0018, aceita em 29/11, que virou a P2 da Meta 15); QA da Bia na #603 (PR #651) com 28 e2e com
+> login de verdade, todos verdes, e a tela viva contra a API. Antes do `prompt_chat@3`, 18 de 25.
 
 > **Aberta em 28/11.** Proposta do Paulo ao Theo; o Angelo respondeu às 8 perguntas em 28/11 (abaixo). Issues #590 a #607 (P1 a P17;
 > a P15, #605, foi fechada como duplicada da #589, que a Lia já tinha aberto). Substitui a antiga "Meta 14: agente do atleta, primeiras
@@ -1133,11 +1135,20 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
   Evolução; a spec da Lia pode propor); resumos semanal, quinzenal e mensal; a IA mudar o plano ou prescrever treino; conversa sobre temas
   fora de treino; servidor e deploy (Meta 13 pausada).
 
-### Meta 15: conexões por convite, Início v5 com "Seu professor" e `termo@1` (proposta)
-> **Proposta do Paulo em 29/11** (#604), para o Angelo responder às perguntas 1 a 7 de "PRECISA DO ANGELO" ("Meta 14 e proposta da
-> Meta 15"). **Nenhuma issue aberta ainda.** Entradas prontas: ADR 0018 (#607, em `proposta`, tudo decidido pelo Angelo e pelo Theo em
-> 29/11), a spec [[design/telas/professor-e-conexoes]] (#606, PR #645) e a linha "Seu professor" da [[design/telas/inicio-v5-direcoes]]
-> (item 5 da #631). Toca **consentimento e dados de alunos**: segue só com dado sintético e o do Angelo, sem aluno real.
+### Meta 15: conexões por convite, Início v5 com "Seu professor" e `termo@1` (aberta)
+> **Aberta em 29/11.** Proposta do Paulo (#604); o Angelo respondeu às perguntas 1 a 7 em 29/11 (comentário do Theo no PR #655) e disse
+> "pode criar" às issues (pergunta 3). Issues **#657 a #671** e a **#607** (P2). Abre em paralelo ao fechamento da Meta 14, que espera só a
+> rodada no Groq. Entradas: ADR 0018 **aceita** (#607, PR #656), a spec [[design/telas/professor-e-conexoes]] (#606, PR #645) e a linha
+> "Seu professor" da [[design/telas/inicio-v5-direcoes]] (item 5 da #631). Toca **consentimento e dados de alunos**: segue só com dado
+> sintético e o do Angelo, sem aluno real.
+
+- **Decisões do Angelo (29/11) que valem para esta meta:**
+  4. ADR 0018 aceita: libera a migração `0021` (#659);
+  5. a ficha do aluno e as rotas de leitura do professor ficam na **Meta 16**; aqui o professor ganha as abas, a lista de alunos e o convite
+     e continua lendo o aluno só pela caixa do dia;
+  6. vários professores no Início do atleta = **uma linha resumida** ("Carlos e mais 1…"); tocar abre a lista de conexões (#663 e #665);
+  7. `termo@1` **provisório e marcado** até a consulta de LGPD; o vínculo de teste do Angelo cai para "sem consentimento" e ele reconecta
+     por código (#658 e #662).
 
 - **Por que esta e não outra.** É a ordem decidida pelo Angelo em 28/11 (decisão 1 da Meta 14). A Meta 16 (ficha do aluno e chat do
   professor) só tem aluno para mostrar depois que existe a conexão por convite com o consentimento no `termo@1`.
@@ -1162,51 +1173,61 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
   - a exclusão de conta apaga os convites e as tentativas (o teste que percorre as tabelas com `atleta_id` cobre a tabela nova);
   - telas do atleta e do professor e a linha "Seu professor" com teste por estado e **design-ok da Lia na tela rodando**;
   - QA num clone limpo seguindo só o guia, com um professor e dois atletas sintéticos em sessões separadas, sem rede.
-- **Issues e ordem** (propostas; cada uma até 1 dia; nenhuma aberta até o "sim" da pergunta 3):
+- **Issues e ordem** (cada uma até 1 dia; abertas em 29/11; o critério curto de cada uma está na própria issue):
 
-  | Proposta | Título | Dono | Depende de |
-  |---|---|---|---|
-  | P1 | Roteiro da Meta 15 com as respostas do Angelo | paulo-planejador | perguntas 1 a 7 |
-  | P2 | ADR 0018 aceita (a #607, sem issue nova); a ADR 0016 aponta os itens 7 e 9 para a 0018; a ADR 0017 passa a citar o `prompt_chat@3` | duda-dados com nina-docs (aceite do Theo) | pergunta 4 |
-  | P3 | Texto do `termo@1` e do `escopo` (`ve[]`, `nao_ve[]`): os sete pontos do item 6 da ADR 0018, o aviso "A sua pergunta vai a um serviço de IA" e a observação livre no chat | nina-docs (revisão do Caio no que vai à IA e do Theo) | P2 (adianta com a ADR em revisão) |
-  | P4 | API: migração `0021` e convites do professor (gerar, listar, cancelar; limites de 20 abertos e 10 por hora; hash; nada em log) | duda-dados | P2 |
-  | P5 | API: consulta e aceite do código (transação única, `404` uniforme, `429` por conta, `ja_conectado`, `termo_desatualizado`) | duda-dados | P4 |
-  | P6 | API: desfazer pelos dois lados, `GET /professores/{id}/alunos`, `GET /atletas/{id}/professores` com `estado`, o `DELETE .../consentimento` antigo como apelido, exclusão da conta com convites e tentativas | duda-dados (o Theo assume se a Duda atrasar) | P4 (adianta com a P5) |
-  | P7 | API: `termo@1` no código (`TERMO_TEXTO`, `escopo` no `GET` do termo e na consulta, derruba a `@0`); adendo da ADR 0004 com as rotas da P4 a P6 e cliente regerado | duda-dados (o adendo e o cliente podem ir com o Theo) | P3, P5, P6 |
-  | P8 | Desenho: o que falta na spec para a Meta 15: campo "Nome do aluno (opcional)" na tela de gerar, texto de compartilhar com "Pulso", "Seu professor" com mais de um professor (pergunta 6), estados que faltam | lia-design | nenhuma |
-  | P9 | App do atleta: Conta → Conexões, "Tenho um código", digitar, quem convidou e termo, aceitar (substitui `/consentimento`) | rafa-app (revisão da Lia) | P8; contra a API falsa com o contrato do item 8 da ADR 0018; liga na real com a P5 e a P7 |
-  | P10 | App do atleta: lista de conexões, "O que ele vê", desfazer; linha "Seu professor" no Início v5 (item 5; fecha a #631) | rafa-app (revisão da Lia) | P6, P9 |
-  | P11 | App do professor: 3 abas (Caixa do dia, Alunos, Conta) e a lista de Alunos com convites abertos, cancelar e desfazer | rafa-app (revisão da Lia) | P8; liga na real com a P4 e a P6 |
-  | P12 | App do professor: Convidar aluno (gerar, código uma vez, copiar, compartilhar, etiqueta, 48 h, `409` do limite) | rafa-app (revisão da Lia) | P11; liga na real com a P4 |
-  | P13 | Documentação: `meta-15-como-rodar`, [[modulos/api]], [[modulos/banco]], [[modulos/mobile]], glossário, diário | nina-docs | P7, P10, P12 |
-  | P14 | QA de ponta a ponta: professor e dois atletas sintéticos, código usado, vencido e cancelado, `429`, corrida no aceite, desfazer pelos dois lados, `@0` derrubada, tela viva contra a API e design-ok da Lia | bia-qa com lia-design | P13 |
-  | P15 | Tirar o `vincular` do operador (decisão 10 do Theo na ADR 0018) e trocar os guias que o usam pelo convite | duda-dados | P14 |
-  | P16 | Resultado da meta e roteiro | paulo-planejador | P14, P15 |
+  | Proposta | Issue | Título | Dono | Depende de | Situação |
+  |---|---|---|---|---|---|
+  | P1 | #657 | Roteiro da Meta 15 com as respostas do Angelo | paulo-planejador | nenhuma | PR #655 |
+  | P2 | #607 | ADR 0018 aceita; a ADR 0016 aponta os itens 7 e 9 para a 0018; a ADR 0017 passa a citar o `prompt_chat@3` | duda-dados com nina-docs (aceite do Theo) | nenhuma | aceita em 29/11; PR #656 |
+  | P3 | #658 | Texto do `termo@1` e do `escopo` (`ve[]`, `nao_ve[]`): os sete pontos do item 6 da ADR 0018, o aviso "A sua pergunta vai a um serviço de IA" e a observação livre no chat; provisório e marcado (decisão 7) | nina-docs (revisão do Caio no que vai à IA e do Theo) | #607 (adianta com o PR #656) | aberta |
+  | P4 | #659 | API: migração `0021` e convites do professor (gerar, listar, cancelar; limites de 20 abertos e 10 por hora; hash; nada em log) | duda-dados | #607 | aberta |
+  | P5 | #660 | API: consulta e aceite do código (transação única, `404` uniforme, `429` por conta, `ja_conectado`, `termo_desatualizado`) | duda-dados | #659 | aberta |
+  | P6 | #661 | API: desfazer pelos dois lados, `GET /professores/{id}/alunos`, `GET /atletas/{id}/professores` com `estado`, o `DELETE .../consentimento` antigo como apelido, exclusão da conta com convites e tentativas; sem rotas de leitura do aluno (decisão 5) | duda-dados (o Theo assume se a Duda atrasar) | #659 (adianta com a #660) | aberta |
+  | P7 | #662 | API: `termo@1` no código (`TERMO_TEXTO`, `escopo` no `GET` do termo e na consulta, derruba a `@0`); adendo da ADR 0004 com as rotas da P4 a P6 e cliente regerado | duda-dados (o adendo e o cliente podem ir com o Theo) | #658, #660, #661 | aberta |
+  | P8 | #663 | Desenho: o que falta na spec: linha resumida para vários professores (decisão 6), campo "Nome do aluno (opcional)" na tela de gerar, texto de compartilhar com "Pulso", estados que faltam | lia-design | nenhuma | aberta |
+  | P9 | #664 | App do atleta: Conta → Conexões, "Tenho um código", digitar, quem convidou e termo, aceitar (substitui `/consentimento`) | rafa-app (revisão da Lia) | #663; contra a API falsa com o contrato do item 8 da ADR 0018; liga na real com a #660 e a #662 | aberta |
+  | P10 | #665 | App do atleta: lista de conexões, "O que ele vê", desfazer; linha "Seu professor" no Início v5, resumida com vários professores (item 5; fecha a #631) | rafa-app (revisão da Lia) | #661, #664 | aberta |
+  | P11 | #666 | App do professor: 3 abas (Caixa do dia, Alunos, Conta) e a lista de Alunos com convites abertos, cancelar e desfazer; sem ficha do aluno (decisão 5) | rafa-app (revisão da Lia) | #663; liga na real com a #659 e a #661 | aberta |
+  | P12 | #667 | App do professor: Convidar aluno (gerar, código uma vez, copiar, compartilhar, etiqueta, 48 h, `409` do limite) | rafa-app (revisão da Lia) | #666; liga na real com a #659 | aberta |
+  | P13 | #668 | Documentação: `meta-15-como-rodar`, [[modulos/api]], [[modulos/banco]], [[modulos/mobile]], glossário, diário | nina-docs | #662, #665, #667 | aberta |
+  | P14 | #669 | QA de ponta a ponta: professor e dois atletas sintéticos, código usado, vencido e cancelado, `429`, corrida no aceite, desfazer pelos dois lados, `@0` derrubada, linha resumida com dois professores, tela viva contra a API e design-ok da Lia | bia-qa com lia-design | #668 | aberta |
+  | P15 | #670 | Tirar o `vincular` do operador (decisão 10 do Theo na ADR 0018) e trocar os guias que o usam pelo convite | duda-dados | #669 | aberta |
+  | P16 | #671 | Resultado da meta e roteiro | paulo-planejador | #669, #670 | aberta |
 
-  **Ordem:** na largada, em paralelo: P1, P2 (aceite), P3 (Nina, com a ADR), P8 (Lia) e as paralelas. Depois do aceite: P4; em seguida P5
-  e P6 juntas; P7 junta o termo e as rotas. O Rafa **não espera a API**: começa a P9 e a P11 contra a API falsa com o contrato do item 8 da
-  ADR 0018 (como na Meta 12), e liga na real quando a P5 e a P6 entram. **Caminho crítico:** P2 → P4 → P5 → P7 → P10 → P13 → P14 → P16.
+  **Ordem:** na largada, em paralelo: #657 (este roteiro), #607 (PR #656 do aceite), #658 (Nina), #663 (Lia) e as paralelas. Com o aceite:
+  #659; em seguida #660 e #661 juntas; #662 junta o termo e as rotas. O Rafa **não espera a API**: começa a #664 e a #666 contra a API
+  falsa com o contrato do item 8 da ADR 0018 (como na Meta 12), e liga na real quando a #660 e a #661 entram. **Caminho crítico:** #607 →
+  #659 → #660 → #662 → #665 → #668 → #669 → #671.
   **Risco:** a Duda tem P4 a P7 e P15 (cinco dias seguidos): é o gargalo, como na Meta 13. Se atrasar, o Theo assume a P6 ou o adendo e o
   cliente da P7. **Risco 2:** o Rafa tem quatro telas (P9 a P12); se a semana apertar, a P12 sai com o código e o copiar, e o compartilhar
   vira ajuste.
-- **Paralelas (fora do critério):** reconferência no Groq com o `prompt_chat@3` (L01, R01 e as 33 perguntas sintéticas; caio-ciencia, **só
-  com o sim do Angelo na hora**, pergunta 2; no repositório só a contagem); #521 e #586
-  (ajustes de app, se o Rafa tiver folga).
+- **Paralelas (fora do critério):** #521 e #586 (ajustes de app, se o Rafa tiver folga). A reconferência da L01 no Groq **não** é paralela desta
+  meta: é o que falta para fechar a Meta 14 (decisão 1 de 29/11), com a issue do Theo da fixture.
 - **Quem:** duda-dados (ADR, migração, rotas, termo no código), nina-docs (termo, guia), lia-design (spec e revisão), rafa-app (telas),
-  bia-qa, caio-ciencia (revisão do termo no que vai à IA; Groq, paralela), Theo (aceite da ADR, migração, adendo), Angelo (perguntas 1 a 7;
-  o sim da rodada no Groq).
+  bia-qa, caio-ciencia (revisão do termo no que vai à IA), Theo (aceite da ADR, migração, adendo), Angelo (reconectar o vínculo de teste
+  por código depois da #662, localmente).
 - **Fora:** a ficha do aluno e as rotas de leitura do professor em `/professores/{id}/alunos/{atleta_id}/...`, a caixa do dia v3 e o chat
-  do professor (Meta 16, pergunta 5); e-mail ou link de convite; aviso por push; aluno real e a revisão jurídica do termo (consulta de
-  LGPD); servidor e deploy (Meta 13 pausada).
+  do professor (Meta 16, decisão 5 de 29/11); o feedback escrito pelo professor e o rascunho da IA (decididos em 29/11, Meta 16); e-mail
+  ou link de convite; aviso por push; aluno real e a revisão jurídica do termo (consulta de LGPD); servidor e deploy (Meta 13 pausada).
 
 ### Meta 16: área do professor (esboço, depois da Meta 15)
 - **Objetivo:** ficha do aluno (treinos, check-ins com a observação livre, feedback, carga, linha de base, recuperação, clima,
   semana-padrão), com as rotas de leitura em `/professores/{id}/alunos/{atleta_id}/...` (item 6 da ADR 0018), caixa do dia na v3 e o
   **chat do professor** sobre cada aluno, com as ferramentas da Meta 14 no escopo do professor (sem `ler_serie` nem `comparar_periodos`,
-  sem a Evolução e sem as conversas do atleta). A lista de alunos e o convite entram antes, na Meta 15.
+  sem a Evolução e sem as conversas do atleta). A lista de alunos e o convite entram antes, na Meta 15. A ficha e as rotas de leitura
+  ficam aqui por decisão do Angelo de 29/11 (pergunta 5).
 - **Entra também:** a `conversa` do professor guarda o `atleta_id` do aluno e é apagada quando a conexão acaba (decisão do Angelo de 29/11).
 - **Quem:** lia-design (#606), rafa-app, duda-dados, caio-ciencia, bia-qa.
-- **Fora:** devolutivas do professor, semanais e quinzenais, até o tema 7 de "PRECISA DO ANGELO" (em discussão) ter decisão.
+- **Feedback do professor (decisão do Angelo de 29/11, entra na proposta desta meta):**
+  - o **professor escreve o feedback** de cada treino;
+  - a IA aprende com ele **sem treinar modelo**: os últimos feedbacks do professor vão como exemplos no pedido; o termo precisa dizer que
+    o texto do professor vai à IA (a `@1` da Meta 15 não diz; a Meta 16 sobe o termo, com a Nina);
+  - o professor pode pegar o **rascunho da IA**, revisar e enviar **no nome dele**; **nada sai sem o toque dele**;
+  - o aluno vê os dois: o do professor **em cima**; o da IA só quando o aluno toca **"Gerar feedback da IA"**, marcado como "da IA"; o
+    botão aparece mesmo quando o professor já escreveu;
+  - isso **acaba com o feedback automático por check-in** da ADR 0013: a Meta 16 precisa de uma **ADR nova que substitui esse item** da
+    0013 (envio, quem aciona, o que vai ao provedor, checagens do rascunho, marca "da IA").
+- **Fora:** feedbacks **semanais e quinzenais** (sem decisão; tema 7 de "PRECISA DO ANGELO").
 
 ### Candidatas sem número
 - **Tela dos esforços e dos treinos de transição no app** (rafa-app, com a Lia): na Meta 12 (#467). A Meta 5 entregou só a API. A tela de
@@ -1447,22 +1468,16 @@ stack Expo). A chave do provedor de LLM foi entregue e está no `.env` (fora do 
    9. **Ensaio com professor e atletas reais.** *Recomendação:* fica fora da Meta 13; vira a meta seguinte, depois do "sim" da pergunta 5
       (consulta de LGPD feita).
 
-- **Meta 14 e proposta da Meta 15: perguntas de 29/11 (#604), esperando resposta.** O time segue com as recomendações onde não há conta,
-  dinheiro nem aluno real; as issues da Meta 15 só abrem com o "sim" da 3. "Ok para todas" vale como "sim" a cada uma.
-   1. **Fechar a Meta 14 com a reconferência no Groq pendente.** *Recomendação:* fechar; a reconferência vira issue paralela da Meta 15
-      (caio-ciencia), fora do critério. Alternativa: manter a meta aberta até a rodada.
-   2. **Quando rodar a reconferência no Groq** (L01, R01 e as 33 perguntas sintéticas, com o `prompt_chat@3`; só fixtures). *Recomendação:*
-      uma rodada só, num dia de cota cheia, rodada localmente pelo Caio quando você disser "pode chamar" na hora; no repositório, só a
-      contagem. Ninguém chama o Groq sem esse sim.
-   3. **Abrir as issues da Meta 15** com a lista P1 a P16 da seção "Meta 15". *Recomendação:* sim.
-   4. **Aceitar a ADR 0018 como está** (tudo decidido por você e pelo Theo em 29/11). *Recomendação:* sim; o aceite libera a migração
-      `0021`.
-   5. **Ficha do aluno e as rotas de leitura do professor ficam na Meta 16.** *Recomendação:* sim; na Meta 15 o professor ganha as abas, a
-      lista de alunos e o convite, e continua lendo o aluno só pela caixa do dia. Assim a meta cabe numa semana.
-   6. **"Seu professor" no Início quando há mais de um professor.** *Recomendação:* uma linha só, "Carlos e mais 1 veem seus treinos e
-      check-ins", que abre Conexões. Alternativa: uma linha por professor.
-   7. **`termo@1` provisório e marcado até a consulta de LGPD.** *Recomendação:* sim; sem aluno real. Efeito: o seu vínculo de teste local
-      cai para "sem consentimento" com o `termo@1` e você reconecta pelo app com um código novo.
+- **Meta 14 e proposta da Meta 15: respondidas em 29/11** (comentário do Theo no PR #655).
+   1. **Fechar a Meta 14 com a reconferência no Groq pendente:** **não**. A meta fica aberta até a rodada no Groq real (F01, C04, L01, R01
+      e K02).
+   2. **Quando rodar a reconferência:** **hoje (29/11)**, uma rodada, com o sim do Angelo na hora da chamada; roda o Theo. No repositório,
+      só a contagem. Feita em 29/11: 4 de 5 (L01 falhou pela fixture); a reconferência só da L01 pede outro sim na hora.
+   3. **Abrir as issues da Meta 15:** **sim** ("pode criar"). Abertas: #657 a #671, com a #607 como P2.
+   4. **ADR 0018:** **aceita**; libera a migração `0021` (#659). Aceite registrado no PR #656.
+   5. **Ficha do aluno e rotas de leitura do professor:** **Meta 16**.
+   6. **Vários professores no Início:** **uma linha resumida** ("Carlos e mais 1…"); tocar abre a lista (#663, #665).
+   7. **`termo@1` provisório até a consulta de LGPD:** **sim**; o vínculo de teste do Angelo cai e ele reconecta por código (#662).
 
 Pendentes com o Angelo (o time segue em volta delas):
 1. **Celular de verdade** (Expo Go, iOS ou Android): na QA da Meta 13 (#508, decisão 8), cerca de 15 minutos com o Expo Go apontando
@@ -1477,7 +1492,7 @@ Pendentes com o Angelo (o time segue em volta delas):
 5. **Feedback dos treinos reais com a `linha_base@3`:** refazer localmente quando você quiser (nada no repositório).
 6. **Antes do primeiro aluno real:** termo de consentimento (o do app fica provisório e marcado até lá), contrato com a assessoria,
    consulta de LGPD e CNPJ (decisões 3, 4 e 7 da Meta 11; decisão 5 da Meta 13); login e deploy na Meta 13.
-7. **Em discussão (28/11), sem decisão: devolutivas e o papel do professor.** Nasceu da frase "o professor é quem vai gerar o
+7. **Devolutivas e o papel do professor: feedback por treino decidido em 29/11; semanal e quinzenal sem decisão.** Nasceu da frase "o professor é quem vai gerar o
    feedback". O Angelo respondeu em 28/11:
    - **sempre existe a devolutiva automática** de cada treino com check-in (o feedback de hoje, Meta 9, ADR 0013);
    - ele quer também **devolutivas semanais e quinzenais**;
@@ -1493,11 +1508,15 @@ Pendentes com o Angelo (o time segue em volta delas):
    seria uma mensagem em nome dele; caberia discutir se ela vai assinada como automática, se passa pela aprovação dele ou se a regra muda.
    Também é preciso lembrar que o semanal do plano compara com o planejado, que hoje vem só da semana-padrão.
 
-   Até a decisão, o feedback automático segue como está e nada disso entra na Meta 14. O tema volta no desenho da Meta 16 (#606).
+   **Decidido em 29/11 para o feedback por treino** (detalhe na seção "Meta 16"): o professor escreve; a IA aprende com os últimos
+   feedbacks dele como exemplos no pedido, sem treinar modelo; o rascunho da IA só sai revisado e enviado pelo professor, no nome dele; o
+   aluno vê o do professor em cima e o da IA só ao tocar "Gerar feedback da IA", marcado "da IA". Isso responde ao ponto da linha 137:
+   nada sai em nome do professor sem o toque dele. **Acaba o feedback automático por check-in** da ADR 0013 (ADR nova na Meta 16). Até a
+   Meta 16, o feedback automático segue como está. **Segue sem decisão:** os feedbacks semanais e quinzenais.
 8. ~~Pergunta aberta (Meta 14): a observação livre do check-in no chat.~~ **Respondida em 28/11** (ADR 0017, item 6): ela **pode** ir ao
    Groq no chat; no feedback automático continua fora. O `termo@1` (Meta 15) precisa dizer isso.
-9. **Reconferência no Groq com o `prompt_chat@3`** (Meta 14): L01, R01 e as 33 perguntas sintéticas. Só com o seu sim na hora (pergunta 2
-   acima).
+9. **Reconferência no Groq com o `prompt_chat@3`** (Meta 14): rodada de 29/11 com 4 de 5; falta **só a L01**, depois da correção da
+   fixture (issue do Theo). Chama o Groq de novo: **pede o seu sim na hora**.
 
 Em aberto:
 1. **Próximas metas, sem pressa:** CNPJ e pedido da API da Garmin; pedido da API do TrainingPeaks com a assessoria;
