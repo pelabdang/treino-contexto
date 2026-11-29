@@ -89,7 +89,7 @@ sistema), e o professor manda pelo canal que já usa.
 - **Leitor de tela** lê o código **caractere a caractere** ("K, 7, M, 2, ...") com `accessibilityLabel` próprio, não a palavra.
 - **Copiar** → anúncio e faixa curta "Código copiado." (3 s, visível e anunciada). **Compartilhar** manda a frase pronta (vem do app, sem
   dado de saúde): "Seu código para conectar ao meu acompanhamento no Pulso: K7M2-9QXD. Vale até 30/11, 14:20." (o Angelo decidiu usar o nome Pulso: pergunta 8).
-- Validade e uso único **vêm da API** (`expira_em`); o app só formata a data. Os números 48 h e uso único são **proposta** (pergunta 3).
+- Validade e uso único **vêm da API** (`expira_em`); o app só formata a data. Validade de 48 h e uso único: **decidido** (pergunta 3).
 - Um professor pode ter **vários convites abertos** (um por aluno novo); cada "Gerar código" cria outro.
 
 ### Estados: gerar
@@ -101,7 +101,7 @@ sistema), e o professor manda pelo canal que já usa.
 | erro de rede | faixa de erro acima do botão | "Não foi possível gerar o código. Tente de novo." |
 | limite de convites abertos (`429` ou `409`) | faixa neutra | "Você já tem muitos convites abertos. Cancele um que não vai usar." |
 | sem acesso (`401`) | `/entrar` | "Seu acesso expirou. Entre de novo." |
-| conta não é de professor (`403`) | volta ao início da conta | (sem texto) |
+| conta não é de professor (`404`, uniforme da ADR 0018) | volta ao início da conta | (sem texto) |
 
 ## Atleta: digitar o código (`/conexoes/codigo`)
 **Objetivo:** digitar sem errar e saber para quem está indo.
@@ -262,7 +262,7 @@ dia; aqui é **ordem alfabética**, para achar rápido.
 ## Quando a conexão acaba (qualquer um desfaz)
 - **Para o atleta:** o cartão some da lista.
 - **Para o professor:** o aluno **some na leitura seguinte**, junto da caixa do dia e dos treinos. Quem está **dentro da ficha** vê, na
-  próxima chamada (`403` ou `404`), a tela cheia: `info-outline`, "Esta conexão foi desfeita." e o botão "Voltar para Alunos". Não
+  próxima chamada (`404`, nunca `403`: a API não confirma que a conexão existiu), a tela cheia: `info-outline`, "Esta conexão foi desfeita." e o botão "Voltar para Alunos". Não
   diz **quem** desfez nem por quê.
 - **Professor desfaz:** "Desfazer conexão" no menu "⋯" da ficha, com o diálogo: "Você deixa de ver os treinos de Ana Modelo. Para voltar a
   ver, ela precisa aceitar um código novo." O que o professor já gravou (por exemplo o tipo corrigido de um treino, [[design/telas/caixa-do-dia]])
@@ -338,7 +338,7 @@ não montou a semana-padrão."
 | seção sem dado | frase da seção (acima) | |
 | carga "aprendendo" | cartão com selo | texto da API ("aprendendo") |
 | erro de rede | `wifi-off` e "Tentar de novo" | "Não foi possível falar com o servidor" |
-| conexão desfeita (`403`/`404`) | tela cheia | "Esta conexão foi desfeita." |
+| conexão desfeita (`404`) | tela cheia | "Esta conexão foi desfeita." |
 | `401` | `/entrar` | "Seu acesso expirou. Entre de novo." |
 
 ## Caixa do dia v3 (`/caixa-do-dia`)
@@ -393,7 +393,8 @@ Mesma tela de [[design/telas/chat]], com estas diferenças. A implementação é
 | "Retirar consentimento" deixa o vínculo "aguardando" | "Desfazer" encerra a conexão; voltar exige código novo |
 | termo fala de um professor "pedindo" | termo novo (Nina, Meta 15): o que o professor vê e **não** vê |
 
-## Dúvidas de contrato (para o Theo e a ADR 0018)
+## Dúvidas de contrato (respondidas na ADR 0018, item 9)
+A lista abaixo é o que a tela pediu; **vale o que a ADR 0018 decidiu**. Diferenças que importam à tela: o código inválido, vencido ou usado volta `404` `convite_invalido` (no lugar do campo `valido` de B) e o papel errado e o aluno desfeito voltam `404` uniforme, nunca `403`. Como a API não diz "papel errado", o app escolhe a tela "Esta conta é de professor" **pelo papel da sessão** (G), sem esperar o erro.
 A. **Escopo no termo:** `GET /termo-de-consentimento` devolver também `escopo.ve[]` e `escopo.nao_ve[]` (textos prontos), para a tela
    do aceite e o diálogo "O que ele vê" nunca divergirem do texto.
 B. **Consulta antes de aceitar:** uma rota que, dado o código, devolva só `professor.nome` e `valido` **sem criar nada**; aceitar é
@@ -401,8 +402,8 @@ B. **Consulta antes de aceitar:** uma rota que, dado o código, devolva só `pro
 C. **Convite:** campos `codigo`, `expira_em`, `estado` (`aberto`, `usado`, `cancelado`, `vencido`); listar os abertos do professor;
    `DELETE` para cancelar; limite de convites abertos por professor; código **sem** `0 O 1 I L`, 8 caracteres.
 D. **Aceitar:** uma operação que cria a conexão e grava `termo_versao` + hora; `409` se a versão do termo mudou; `409` se a conta é
-   de professor (ou `403`; dizer qual).
-E. **Desfazer:** `DELETE` da conexão pelos **dois** lados; após isso, leituras do professor devolvem `403`/`404`; o que fazer com as
+   de professor: `404` uniforme (ADR 0018).
+E. **Desfazer:** `DELETE` da conexão pelos **dois** lados; após isso, leituras do professor devolvem `404`; o que fazer com as
    **conversas do chat do professor** sobre aquele aluno (apagar, guardar?).
 F. **Ficha:** `GET /professores/{id}/alunos` (nome, `conectado_desde`, `ultimo_treino_texto` pronto) e rotas da ficha com o mesmo
    contrato dos treinos do atleta, **sem** Evolução e **sem** chat.
@@ -410,7 +411,7 @@ G. **Papel na sessão:** o app precisa saber o papel (`atleta` ou `professor`) n
 H. Textos de dado (pace `m:ss`, FC em bpm, carga com 1 casa) **iguais** aos do atleta; o app não recalcula para o professor.
 
 ## Decisões do Angelo (29/11)
-As 8 perguntas foram respondidas no PR #645. Todas ficaram como a Lia recomendou, **menos a 8**.
+As 8 perguntas foram respondidas no PR #645. Todas ficaram como a Lia recomendou, **menos a do nome no texto de compartilhar** (item 9 aqui; a numeração da ADR 0018 é outra).
 1. **Quem desfaz:** os dois lados, a qualquer hora, sem aviso ao outro.
 2. **Desfazer apaga a conexão:** voltar exige código novo.
 3. **Validade do código:** 48 h, uso único.
@@ -418,6 +419,7 @@ As 8 perguntas foram respondidas no PR #645. Todas ficaram como a Lia recomendou
 5. **Conversas do chat do professor:** apagadas quando a conexão acaba.
 6. **Etiqueta no convite:** o professor pode dar um nome ao convite (opcional), visível só para ele. *A tela de gerar ainda não tem o campo; entra na implementação da Meta 15 como "Nome do aluno (opcional)".*
 7. **Aluno some da lista do professor** quando a conexão acaba.
-8. **Texto de compartilhar USA o nome Pulso** (diferente da recomendação). Se a marca mudar, o texto muda junto.
+8. **Evolução para o professor é só a tela e as séries ao longo do tempo** (Angelo, 29/11). Carga, linha de base, recuperação e a **observação livre do check-in** aparecem ao professor. A observação continua só dentro do treino aberto, nunca na lista. (Na ADR 0018 esta é a decisão 8.)
+9. **Texto de compartilhar USA o nome Pulso** (diferente da recomendação). Se a marca mudar, o texto muda junto.
 
 O contrato (A a H) fica com a Duda na ADR 0018 (#607).
