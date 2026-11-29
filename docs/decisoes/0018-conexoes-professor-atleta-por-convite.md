@@ -10,8 +10,9 @@ links: [[design/telas/professor-e-conexoes]], [[decisoes/0004-contrato-tela-evol
 > **Proposta** (issue #607, Meta 14 em paralelo; implementação na Meta 15), para o Theo revisar e o Angelo aceitar antes da Meta 15.
 > **Nenhuma linha de código nem migração muda neste PR.** Todos os códigos, nomes e números abaixo são **sintéticos**.
 > Consentimento e vínculo falam de dado pessoal e de saúde: nada disso, real, no repositório, em log, em captura ou em fixture.
+> **Decididas pelo Angelo em 29/11:** código de 48 h e uso único; desfazer pelos dois lados, sem aviso, apagando a conexão; vários professores por atleta; conversas do chat do professor apagadas ao encerrar; etiqueta opcional; aluno some da lista. Resta a pergunta 8 de "A confirmar".
 > A Lia desenhou as telas em [[design/telas/professor-e-conexoes]] (#606, PR #645) e deixou dúvidas de contrato A a H: o item 9 responde uma a uma.
-> O que o Angelo precisa decidir está em "A confirmar", cada ponto com opções e uma recomendação (itens 1 a 8 mudam o produto).
+> O que o Angelo precisa decidir está em "A confirmar", com o que foi decidido e o que falta (só o item 8 segue aberto).
 
 ## Contexto
 Hoje o vínculo professor-atleta é criado **pelo operador**, por comando, sem consentimento; o atleta aceita depois, em "Aguardando você" (ADR 0016, itens 7 e 9, decisões 7 e 9 do Theo). Isso serviu ao piloto de 1 professor e 10 atletas sintéticos, mas não escala e põe o operador no meio de uma relação que é entre os dois.
@@ -52,7 +53,7 @@ Dois passos, para o atleta **ver o termo e o professor antes** de consentir (con
 1. `POST /atletas/{id}/convites/consulta`, corpo `{codigo}`: **não cria nada e não consome**. `200` com `{professor: {nome}, termo: {versao, provisorio, texto, escopo: {ve[], nao_ve[]}}}`; qualquer código que não valha dá o mesmo `404` `convite_invalido` (a spec pensou num campo `valido`; fica o `404`, para a resposta não ensinar a adivinhar). Falha conta na janela do item 5, e o `429` traz `espere_s` **e** `espere_texto` pronto (como o chat), para o app não calcular o tempo.
 2. `POST /atletas/{id}/conexoes`, corpo `{codigo, termo_versao}`: numa **única transação**,
    - marca o convite (`usado_em`, `atleta_id`) com `UPDATE ... WHERE usado_em IS NULL AND cancelado_em IS NULL AND expira_em > :agora` e confere que **uma** linha mudou (duas pessoas usando o mesmo código ao mesmo tempo: só uma ganha, a outra recebe o erro uniforme);
-   - cria o vínculo, ou **reativa** o existente (criado pelo operador, ou desfeito antes): `consentimento_em = agora`, `termo_versao = TERMO_VIGENTE`, `consentimento_revogado_em = NULL`, `desfeito_em = NULL`, `convite_id` do convite;
+   - cria o vínculo (como o desfazer **apaga** a linha, reconectar é sempre uma linha nova; se existir um vínculo antigo do operador sem consentimento, ele é preenchido): `consentimento_em = agora`, `termo_versao = TERMO_VIGENTE`, `consentimento_revogado_em = NULL`, `convite_id` do convite;
    - acrescenta `consentimento_evento` `aceito` (mesma regra do item 7 da ADR 0016) e um evento de conexão (item 3);
    - recusa com `409` `termo_desatualizado` se `termo_versao` não for a vigente (o app refaz a consulta e mostra o termo novo).
    - Se o atleta **já tem** esse professor com consentimento ativo: `409` `ja_conectado`, **sem gastar** o código.
@@ -60,19 +61,19 @@ Dois passos, para o atleta **ver o termo e o professor antes** de consentir (con
 O `atleta_id` vem da **sessão** (como em todo o resto da ADR 0016): atleta cujo id não é o da sessão recebe o `404` de sempre. O professor não é avisado por push nem e-mail; o aluno aparece na lista dele (item 4).
 
 ### 3. Desfazer, pelos dois lados
-- **Atleta desconecta** (`DELETE /atletas/{id}/conexoes/{professor_id}`): grava `consentimento_revogado_em = agora`, `desfeito_em = agora`, `desfeito_por = 'atleta'`. **Efeito imediato**: o professor deixa de ver o atleta na próxima leitura (o filtro é calculado a cada leitura). Dados do atleta **não** são apagados (apagar é a exclusão de conta, ADR 0016, item 9). O tipo que o professor confirmou no treino **continua** (como no item 7 da ADR 0016).
-- **Professor desfaz** (`DELETE /professores/{id}/alunos/{atleta_id}`): grava `desfeito_em = agora`, `desfeito_por = 'professor'`. Não mexe no consentimento do atleta (ele não revogou nada), mas sem vínculo o professor não vê mais nada. Aluno que não está no filtro: o mesmo `404` de aluno inexistente.
-- **Reconectar** é sempre com **código novo** (o aceite reativa a mesma linha do vínculo, ver item 2). Assim ninguém é religado por engano e o consentimento é sempre um ato novo, com a versão do termo vigente.
+- **Atleta desconecta** (`DELETE /atletas/{id}/conexoes/{professor_id}`): **apaga a linha do vínculo** e acrescenta o evento `revogado`. **Efeito imediato**: o professor deixa de ver o atleta na próxima leitura (o filtro é calculado a cada leitura). Dados do atleta **não** são apagados (apagar é a exclusão de conta, ADR 0016, item 9). O tipo que o professor confirmou no treino **continua** (como no item 7 da ADR 0016).
+- **Professor desfaz** (`DELETE /professores/{id}/alunos/{atleta_id}`): **apaga a linha do vínculo** e acrescenta o evento `desfeito_pelo_professor`. O atleta não revogou nada, mas sem vínculo o professor não vê mais nada. Aluno que não está no filtro: o mesmo `404` de aluno inexistente.
+- **Reconectar** é sempre com **código novo** (o aceite cria uma linha nova, item 2). Assim ninguém é religado por engano e o consentimento é sempre um ato novo, com a versão do termo vigente.
 - **Evento:** `consentimento_evento` ganha as ações `desfeito_pelo_professor` (o `CHECK` passa a `aceito`, `revogado`, `desfeito_pelo_professor`) e a coluna `convite_id` anulável. Continua **só acrescenta, nunca altera**.
-- **O que cada lado vê depois:** a conexão **some das duas listas** (a spec da Lia: sem tela morta). A linha do vínculo fica no banco como **registro** (`desfeito_em`, `desfeito_por`, nunca devolvidos por rota) para a trilha de LGPD. O professor que estava dentro da ficha recebe, na leitura seguinte, o mesmo `404` de aluno inexistente (**não `403`**: não confirma que existiu) e o app mostra "Esta conexão foi desfeita", sem dizer quem desfez. Sem aviso por push a nenhum lado (ver "A confirmar", 7).
-- **Conversas do chat do professor sobre aquele aluno** (Meta 16): **apagadas na mesma transação** do desfazer (são perguntas sobre dado que ele deixou de poder ver). Reconectar não as traz de volta. Alternativa em "A confirmar", 5. Isso exige que a `conversa` do professor guarde o `atleta_id` do aluno (ADR 0017, item 7, a confirmar na Meta 16).
+- **O que cada lado vê depois:** a conexão **some das duas listas** (a spec da Lia: sem tela morta). **Nada** do vínculo fica na tabela; a única memória é o `consentimento_evento` (quem, quando e qual ação), que só se acrescenta e é apagado com a conta (ADR 0016, item 9). O professor que estava dentro da ficha recebe, na leitura seguinte, o mesmo `404` de aluno inexistente (**não `403`**: não confirma que existiu) e o app mostra "Esta conexão foi desfeita", sem dizer quem desfez. Sem aviso por push a nenhum lado (decidido pelo Angelo).
+- **Conversas do chat do professor sobre aquele aluno** (Meta 16): **apagadas na mesma transação** do desfazer (são perguntas sobre dado que ele deixou de poder ver). Reconectar não as traz de volta. Isso exige que a `conversa` do professor guarde o `atleta_id` do aluno (ADR 0017, item 7, a confirmar na Meta 16).
 
 ### 4. O que muda nos itens 7 e 9 da ADR 0016 (se esta ADR for aceita)
 | ADR 0016 | Hoje | Depois |
 |---|---|---|
 | **Decisão 7 do Theo** (vínculo criado pelo operador, sem convite por e-mail) | operador cria | o **aceite do convite** cria o vínculo; o comando `vincular` do operador **fica** como válvula de emergência durante o piloto e sai quando a Meta 15 fechar (ver "A confirmar", 10). Continua **sem e-mail** |
 | **Item 7, "o vínculo é do operador, o consentimento é do atleta e só dele"** | duas ações | **uma** ação do atleta cria os dois. O consentimento continua sendo **só dele**: quem gera o código não consente por ele |
-| **Item 7, rotas `GET`, `PUT` e `DELETE` de consentimento** | `PUT` aceita, `DELETE` revoga e mantém o vínculo | `GET /atletas/{id}/professores` vira a lista de conexões, **só as vivas** (sem `desfeito_*`). O `PUT .../consentimento` **fica só para aceitar de novo uma versão nova do termo** num vínculo vivo. O `DELETE .../consentimento` **passa a ser o desconectar** do item 3 (mesmo efeito, mesmo caminho antigo como apelido, para o app antigo não quebrar) |
+| **Item 7, rotas `GET`, `PUT` e `DELETE` de consentimento** | `PUT` aceita, `DELETE` revoga e mantém o vínculo | `GET /atletas/{id}/professores` vira a lista de conexões, **só as vivas**. O `PUT .../consentimento` **fica só para aceitar de novo uma versão nova do termo** num vínculo vivo. O `DELETE .../consentimento` **passa a ser o desconectar** do item 3 (mesmo efeito, mesmo caminho antigo como apelido, para o app antigo não quebrar) |
 | **Decisão 9 do Theo** (revogar **mantém** o vínculo e volta a "Aguardando você", sem aviso) | mantém | **muda**: desconectar encerra o vínculo e ele some das listas (o "Aguardando você" deixa de nascer do aceite, porque o vínculo já nasce consentido); o sem-aviso **continua**. Vínculos antigos criados pelo operador sem consentimento continuam "Aguardando você" até o atleta aceitar ou desfazer |
 | **Item 7, "reaceite devolve o histórico todo"** | vale | **vale**, e agora fica explícito no termo e na tela do aceite (o atleta que reconecta com código novo é visto desde o começo do histórico) |
 | **Item 7, termo e versão** | `termo@0-provisorio` | `termo@1` (item 6); vínculos na `@0` valem como sem consentimento até o novo aceite |
@@ -97,7 +98,7 @@ O `atleta_id` vem da **sessão** (como em todo o resto da ADR 0016): atleta cujo
 **Distinção importante:** `atletas_do_professor` decide **quem** o professor vê. A decisão 7 muda **o quê**. Por isso o filtro quase não muda; o que cresce é a lista de rotas que o professor pode chamar.
 
 **No filtro `atletas_do_professor`** (a única mudança):
-- ganha `AND desfeito_em IS NULL` (item 3). A assinatura, o `agora` com fuso e o uso único na caixa, no `detalhe`, na lista, na contagem e em `checkin_vencendo` ficam como estão. O teste da #501 continua: depois de desconectar, **nenhuma** resposta traz o atleta nem muda uma contagem.
+- **não muda**: desfazer apaga a linha (item 3), então o filtro já deixa de ver o aluno. A assinatura, o `agora` com fuso e o uso único na caixa, no `detalhe`, na lista, na contagem e em `checkin_vencendo` ficam como estão. O teste da #501 continua: depois de desconectar, **nenhuma** resposta traz o atleta nem muda uma contagem.
 
 **Nas rotas** (o novo escopo, mapa `recurso x papel`):
 | Recurso | Atleta dono | Professor com vínculo ativo |
@@ -133,11 +134,11 @@ Uma migração `0021`, **aditiva** (tabelas novas e colunas anuláveis; nenhuma 
 |---|---|---|
 | `convite` (nova) | `id`; `professor_id` FK `professor.id`; `codigo_hash` (texto 64, **único**); `etiqueta` (texto 40, anulável); `criado_em`; `expira_em`; `usado_em` anulável; `atleta_id` FK `atleta.id` anulável; `cancelado_em` anulável | `CHECK ((usado_em IS NULL) = (atleta_id IS NULL))`. Índice em `(professor_id, criado_em)`. O código em claro **não** existe aqui. Estado derivado (`aberto`, `usado`, `cancelado`, `vencido`), nunca guardado |
 | `tentativa_convite` (nova) | `id`; `conta_id` FK `conta.id` `ON DELETE CASCADE`; `ocorrida_em` | só falhas; limpeza do item 5; índice em `(conta_id, ocorrida_em)` |
-| `vinculo_professor_atleta` | **+** `convite_id` FK `convite.id` anulável; **+** `desfeito_em` datetime com fuso anulável; **+** `desfeito_por` texto 10 anulável | `CHECK ((desfeito_em IS NULL) = (desfeito_por IS NULL))` e `CHECK (desfeito_por IN ('atleta','professor'))`. `desfeito_em` entra no `atletas_do_professor` |
-| `consentimento_evento` | `CHECK` de `acao` passa a `('aceito','revogado','desfeito_pelo_professor')`; **+** `convite_id` anulável | continua só acrescentando |
+| `vinculo_professor_atleta` | **+** `convite_id` FK `convite.id` anulável | origem do vínculo (nulo nos criados pelo operador). **Sem** `desfeito_*`: desfazer apaga a linha. O `atletas_do_professor` não muda |
+| `consentimento_evento` | `CHECK` de `acao` passa a `('aceito','revogado','desfeito_pelo_professor')`; **+** `convite_id` anulável | continua só acrescentando; é a única memória de quem desfez |
 
-**Reversão:** `downgrade` apaga as colunas e as tabelas novas e volta o `CHECK` (no SQLite dos testes, com `batch_alter_table`). **Exclusão:** `excluir_atleta` apaga os `convite` com `atleta_id` dele e as tentativas pela conta; `excluir professor`, quando existir, apaga os convites dele. O teste que percorre as tabelas com `atleta_id` falha se `convite` ficar de fora.
-**Na API:** `desfeito_em` e `desfeito_por` **não saem** em nenhuma rota. A lista do atleta mostra `estado` `ativa` ou `aguardando_voce` (só para vínculos antigos do operador).
+**Reversão:** `downgrade` apaga a coluna e as tabelas novas e volta o `CHECK` (no SQLite dos testes, com `batch_alter_table`). **Exclusão:** `excluir_atleta` apaga os `convite` com `atleta_id` dele e as tentativas pela conta; `excluir professor`, quando existir, apaga os convites dele. O teste que percorre as tabelas com `atleta_id` falha se `convite` ficar de fora.
+**Na API:** nenhuma rota devolve quem desfez. A lista do atleta mostra `estado` `ativa` ou `aguardando_voce` (só para vínculos antigos do operador).
 
 ### 8. Rotas novas e alteradas (contrato, para o OpenAPI)
 | Rota | Quem | O que faz |
@@ -159,7 +160,7 @@ Uma migração `0021`, **aditiva** (tabelas novas e colunas anuláveis; nenhuma 
 | B | Consulta antes de aceitar | `POST /atletas/{id}/convites/consulta` (item 2): só `professor.nome` e o termo, sem criar nada; inválido é `404` uniforme em vez de `valido: false`; `429` com `espere_s` e `espere_texto` |
 | C | Convite | campos `codigo` (só na criação), `expira_em`, `estado` (`aberto`, `usado`, `cancelado`, `vencido`), `etiqueta`; lista dos abertos; `DELETE` cancela; limite de 20 abertos (`409`); alfabeto sem `0 O 1 I L`, 8 caracteres (item 1) |
 | D | Aceitar | `POST /atletas/{id}/conexoes`: cria o vínculo e grava `termo_versao` e a hora **na mesma transação**; `409` `termo_desatualizado`; conta de professor recebe `404` (item 5), não `403` |
-| E | Desfazer | `DELETE` pelos **dois** lados (item 3); depois, as leituras do professor dão o `404` de aluno inexistente; **conversas do chat do professor** sobre o aluno **apagadas** (item 3; alternativa em "A confirmar", 5) |
+| E | Desfazer | `DELETE` pelos **dois** lados (item 3); depois, as leituras do professor dão o `404` de aluno inexistente; **conversas do chat do professor** sobre o aluno **apagadas** (item 3, decidido pelo Angelo) |
 | F | Ficha | `GET /professores/{id}/alunos` (item 8) e as rotas da ficha em `/professores/{id}/alunos/{atleta_id}/...` com o contrato dos treinos do atleta, **sem** Evolução e **sem** chat (item 6) |
 | G | Papel na sessão | **já existe**: `POST /sessao` e `GET /sessao` devolvem `papel` (`atleta` ou `professor`) desde a ADR 0016, item 4. Nada novo |
 | H | Textos de dado | os serviços do atleta são reusados, então pace `m:ss`, FC em bpm e carga com 1 casa saem **iguais**; o app não recalcula (item 6) |
@@ -169,18 +170,19 @@ Uma migração `0021`, **aditiva** (tabelas novas e colunas anuláveis; nenhuma 
 - **Atleta gera o código e o professor aceita.** Inverte o consentimento: quem consente passaria a ser o professor.
 - **Vínculo no aceite, consentimento depois (como hoje).** Mantém o "Aguardando você" e o professor com vínculo sem poder ver nada; é o que a decisão 5 quis tirar.
 - **Link com o token em vez de código digitado.** Exigiria domínio e esquema de link no app; sem domínio próprio (decisão 3 do Angelo, ADR 0016) fica para depois.
-- **Apagar de vez a linha do vínculo ao desconectar.** A conexão some para os dois lados de qualquer jeito (item 3); a linha fica só como registro de auditoria, pequena, e some com a exclusão da conta.
+- **Manter a linha do vínculo marcada como desfeita** (`desfeito_em`, `desfeito_por`). Era a proposta anterior; o Angelo decidiu apagar a conexão, e a trilha fica nos eventos.
 
-## A confirmar (cada ponto com opções e **recomendação**; sem resposta, vale a recomendação)
-Os itens 1 a 8 são os que o Theo leva ao Angelo (a numeração da pergunta da Lia está entre parênteses).
+## A confirmar
+### Decididos pelo Angelo em 29/11 (comentário no PR #645, relatado pelo Theo)
+1. **Código de 48 horas e uso único.** (Lia 3)
+2. **Os dois lados podem desfazer, a qualquer hora, sem aviso ao outro.** (Lia 1)
+3. **Desfazer apaga a conexão**; voltar exige código novo. Muda a decisão 9 do Theo (revogar mantém o vínculo). (Lia 2)
+4. **Atleta com mais de um professor: permitido.** (Lia 4)
+5. **Ao encerrar, as conversas do chat do professor sobre o aluno são apagadas** (na mesma transação do desfazer; a `conversa` do professor precisa guardar o `atleta_id`, ponto da ADR 0017 na Meta 16). (Lia 5 e dúvida E)
+6. **Etiqueta opcional no convite, só o professor vê.** Este texto a apaga ao usar, cancelar ou vencer (padrão da ADR; o Angelo não pediu o apagamento, o Theo confirma). (Lia 6)
+7. **O aluno some da lista do professor** (e a conexão da do atleta), sem aviso. (Lia 7)
 
-1. **Validade e uso único do código** (Lia 3). Opções: **(a) 48 horas, uso único** (recomendada: tempo de o aluno ver a mensagem, e um código vazado serve a uma pessoa por pouco tempo); (b) 7 dias, uso único (mais folga, mais exposição); (c) uso múltiplo (recusada, item 1).
-2. **Quem pode desfazer** (Lia 1). Opções: **(a) os dois lados, a qualquer hora** (recomendada: é a proteção do atleta e libera o professor); (b) só o atleta (o professor ficaria preso a alunos que não quer, com a lista cheia).
-3. **Desfazer apaga ou só revoga o consentimento** (Lia 2; muda a decisão 9 do Theo). Opções: **(a) encerra a conexão** (recomendada: some das listas e voltar exige código novo; no banco fica só o registro de auditoria, sem rota); (b) manter o vínculo e o "Aguardando você" e acrescentar um "remover" (duas ações para o atleta entender, tela de estado morto).
-4. **Mais de um professor por atleta** (Lia 4). Opções: **(a) permitir** (recomendada: multisporte é o público; já é a chave composta, o custo é só a lista); (b) um por vez (obriga a desfazer um para conectar outro).
-5. **Conversas do chat do professor quando a conexão acaba** (Lia 5 e dúvida E). Opções: **(a) apagar na mesma transação** (recomendada: são perguntas sobre dado que ele deixou de poder ver); (b) guardar com o professor (o texto da resposta pode repetir dado do aluno que ele já não pode ler).
-6. **Etiqueta no convite** (Lia 6). Opções: **(a) opcional, até 40 caracteres, só do professor, apagada ao usar, cancelar ou vencer** (recomendada); (b) sem etiqueta (menos dado de pessoa, lista de abertos sem como distinguir).
-7. **Aluno some ou fica "desconectado"** (Lia 7; muda a decisão 9 do Theo). Opções: **(a) some das duas listas, sem aviso por push** (recomendada: não deixa nome nem dado para trás; o professor dentro da ficha vê "Esta conexão foi desfeita", sem quem); (b) fica "desconectado" por um tempo, com data e quem desfez (o professor entende o que houve, mas guarda o nome de quem o desligou).
+### Em aberto
 8. **O que é "Evolução" para o professor, e a observação livre do check-in** (Angelo). Opções: **(a) Evolução = a tela e as séries ao longo do tempo (`/evolucao/...`); carga, linha de base e recuperação como número no treino e no dia aparecem; a observação do check-in também** (recomendada: a ficha do aluno da Meta 16 precisa desses números, e a observação ele já vê hoje); (b) o professor também não vê carga nem linha de base; (c) esconder a observação do professor e do chat dele.
 
 Os demais pontos, com a recomendação e quem confirma:
