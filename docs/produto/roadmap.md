@@ -1190,7 +1190,7 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
   cliente da P7. **Risco 2:** o Rafa tem quatro telas (P9 a P12); se a semana apertar, a P12 sai com o código e o copiar, e o compartilhar
   vira ajuste.
 - **Paralelas (fora do critério):** reconferência no Groq com o `prompt_chat@3` (L01, R01 e as 33 perguntas sintéticas; caio-ciencia, **só
-  com o sim do Angelo na hora**, pergunta 2; no repositório só a contagem); #652 (aviso de console, PR #654 em revisão); #521 e #586
+  com o sim do Angelo na hora**, pergunta 2; no repositório só a contagem); #521 e #586
   (ajustes de app, se o Rafa tiver folga).
 - **Quem:** duda-dados (ADR, migração, rotas, termo no código), nina-docs (termo, guia), lia-design (spec e revisão), rafa-app (telas),
   bia-qa, caio-ciencia (revisão do termo no que vai à IA; Groq, paralela), Theo (aceite da ADR, migração, adendo), Angelo (perguntas 1 a 7;

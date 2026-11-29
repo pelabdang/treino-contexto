@@ -8,7 +8,7 @@ links: [[produto/roadmap]], [[produto/meta-14-como-rodar]], [[decisoes/0017-chat
 # Meta 14: chat do atleta, "Pergunte ao seu treino"
 
 > **Situação: feita, com a reconferência no Groq pendente do Angelo** e quatro itens não verificados (Groq com o `prompt_chat@3`, celular
-> de verdade, leitor de tela real e aluno real). Código, documentação e QA no `main` (PRs #608 a #653, de 28 a 29/11). A Bia conferiu o
+> de verdade, leitor de tela real e aluno real). Código, documentação e QA no `main` (PRs #608 a #654, de 28 a 29/11). A Bia conferiu o
 > critério de pronto com `tests/test_e2e_meta14.py` (28 testes, **com login de verdade**, só dado sintético, sem rede) e seguiu o
 > [[produto/meta-14-como-rodar]] numa worktree limpa, com a **tela viva contra a API de um banco limpo** (#603, PR #651).
 > **Fechar com o Groq pendente é a pergunta 1** ao Angelo (recomendação: fechar e levar a reconferência para uma issue paralela). Fechamento: #604.
@@ -71,6 +71,7 @@ Resultado de cada item conforme a QA da Bia na #603 (PR #651), só com dado sint
 | #602 | Guia [[produto/meta-14-como-rodar]], glossário e notas do chat; achados da QA no guia | #647, #653 |
 | #648 | Provedor falso que responde ao chat pelo `.env` e carregador das fixtures | #650 |
 | #603 | QA de ponta a ponta, `tests/test_e2e_meta14.py` | #651 |
+| #652 | Aviso de console do React na web ("does not recognize the ... prop"), achado da QA | #654 |
 | #604 | Resultado da meta e roteiro | este |
 
 **Paralelas, fora do critério:**
@@ -82,7 +83,7 @@ Resultado de cada item conforme a QA da Bia na #603 (PR #651), só com dado sint
 | #607 | ADR 0018, conexões por convite, em `proposta` | #646 |
 
 Em aberto, fora do fechamento: **#607** (ADR 0018 em `proposta` até o aceite, antes da Meta 15: pergunta 4); **#631** (só o item 5, a
-linha "Seu professor", que entra na Meta 15); **#652** (aviso de console do React na web, em revisão no PR #654); #521 e #586 (ajustes de
+linha "Seu professor", que entra na Meta 15); #521 e #586 (ajustes de
 app); #497 e #504 a #509 (Meta 13, pausada).
 
 ## Decisões (regra de produto)
@@ -128,7 +129,6 @@ Detalhes em [[modulos/chat]], [[metricas/checagens-chat]] e no guia. Todas em te
   só se começar com a cota cheia.
 - **Campo a mais no corpo da pergunta** (por exemplo, um `atleta_id`) é ignorado, não dá `422`. Seguro: a conversa nasce do atleta da
   sessão (testado).
-- **Aviso de console do React na web** ("does not recognize the ... prop") em todas as telas: #652, correção em revisão no PR #654.
 - **A ADR 0017 ainda cita o `prompt_chat@1`**; a versão atual (`@3`) está em [[modulos/api]].
 
 ## Achados
