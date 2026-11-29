@@ -35,10 +35,16 @@ router = APIRouter(prefix="/atletas/{atleta_id}/professores", tags=["consentimen
 router_termo = APIRouter(tags=["consentimento"], route_class=RotaConsentimento)
 
 
+class Escopo(BaseModel):
+    ve: list[str]  # textos prontos; o app mostra e nao decide permissao (ADR 0018, item 9, A)
+    nao_ve: list[str]
+
+
 class TermoOut(BaseModel):
     versao: str
     provisorio: bool  # o app mostra a faixa "Texto provisório, ainda sem revisão jurídica"
     texto: str
+    escopo: Escopo  # mesma constante e versao do texto
 
 
 class VinculoOut(BaseModel):
@@ -49,6 +55,7 @@ class VinculoOut(BaseModel):
     consentimento_em: datetime | None
     consentimento_revogado_em: datetime | None
     termo_desatualizado: bool  # aceitou uma versao antiga: o professor nao ve ate aceitar de novo
+    conectado_texto: str | None  # "Conectado desde 10/11/26" (data local), pronto; nulo se o estado nao e `ativo`
     estado: Literal["ativo", "aguardando", "termo_desatualizado", "revogado"]  # `revogado` so em linha legada; desfazer agora apaga a linha
 
 
@@ -122,4 +129,4 @@ def retirar(atleta_id: int, professor_id: int, session: Session = Depends(get_se
 @router_termo.get("/termo-de-consentimento", response_model=TermoOut, operation_id="termoDeConsentimento",
                   responses={401: {"model": Erro, "description": MSG_401}})
 def termo(_: ContaAtual = Depends(conta_liberada)) -> TermoOut:
-    return TermoOut(versao=svc.TERMO_VIGENTE, provisorio=svc.TERMO_PROVISORIO, texto=svc.TERMO_TEXTO)
+    return TermoOut(versao=svc.TERMO_VIGENTE, provisorio=svc.TERMO_PROVISORIO, texto=svc.TERMO_TEXTO, escopo=Escopo(**svc.TERMO_ESCOPO))

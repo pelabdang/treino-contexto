@@ -65,6 +65,7 @@ class AlunoOut:
     atleta_id: int
     nome: str
     conectado_desde: datetime
+    conectado_texto: str  # "Conectado desde 10/11/26"
     ultimo_treino_texto: str
 
 
@@ -89,7 +90,7 @@ def alunos_do_professor(session: Session, professor_id: int, agora: datetime) ->
         .join(VinculoProfessorAtleta, (VinculoProfessorAtleta.atleta_id == Atleta.id) & (VinculoProfessorAtleta.professor_id == professor_id))
         .where(Atleta.id.in_(atletas_do_professor(professor_id, agora))).order_by(Atleta.nome, Atleta.id)
     ).all()
-    return [AlunoOut(i, nome, com_fuso(desde), ultimo_treino_texto(session, i, agora)) for i, nome, desde in linhas]
+    return [AlunoOut(i, nome, com_fuso(desde), cons.conectado_texto(desde), ultimo_treino_texto(session, i, agora)) for i, nome, desde in linhas]
 
 
 # ---------- linha "Seu professor" do Inicio ----------
@@ -117,5 +118,5 @@ def linha_seu_professor(nomes_ativos: list[str]) -> LinhaSeuProfessor:
     if n == 1:
         return LinhaSeuProfessor(f"{primeiro} vê seus treinos e check-ins",
                                  f"{nomes_ativos[0]} vê seus treinos e check-ins. Abre suas conexões.", 1, None)
-    return LinhaSeuProfessor(f"{primeiro} e mais {n - 1} veem seus treinos e check-ins",
+    return LinhaSeuProfessor(f"{primeiro} e mais {n - 1} veem seus treinos",
                              f"{_lista_falada(nomes_ativos)} veem seus treinos e check-ins. Abre suas conexões.", n, None)
