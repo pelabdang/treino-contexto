@@ -955,6 +955,32 @@
    "hoje": "2030-03-15",
    "ferramentas_esperadas": [
     {
+     "nome": "listar_atividades",
+     "argumentos": {
+      "periodo": "ultimos_7_dias",
+      "ordem": "recentes",
+      "limite": 1
+     },
+     "resultado": {
+      "versao": "lista_atividades@1",
+      "estado": "ok",
+      "total": 1,
+      "atividades": [
+       {
+        "atividade_id": 9001,
+        "data_texto": "14/03",
+        "modalidade": "corrida",
+        "tipo_treino": "leve",
+        "distancia_texto": "8,20 km",
+        "duracao_texto": "47 min",
+        "pace_texto": "5:44/km",
+        "fc_media_texto": "146 bpm",
+        "checkin": "feito"
+       }
+      ]
+     }
+    },
+    {
      "nome": "ver_atividade",
      "argumentos": {
       "atividade_id": 9001

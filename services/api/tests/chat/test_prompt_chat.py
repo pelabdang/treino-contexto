@@ -43,7 +43,7 @@ def _rodar(id_, *textos):
 
 
 def test_a_versao_e_as_listas_do_prompt_vem_das_checagens():
-    assert prompt.VERSAO == "prompt_chat@3"
+    assert prompt.VERSAO == "prompt_chat@4"
     for lista in (fb.DIAGNOSTICO, ck.COMPARACAO):
         assert all(t in SISTEMA for t in lista)
     assert all(t in SISTEMA for t in fb.CULPA if " " not in t)

@@ -17,7 +17,7 @@ O atleta pergunta em texto livre, ou por uma pergunta pronta, qualquer coisa sen
 - **Saída:** `MensagemOut` com `estado` (`respondida`, `recusada`, `reprovada`, `erro`), `texto` pronto, `links[]` e `avaliacao`. Texto reprovado nunca é gravado nem devolvido.
 
 ## Arquivos principais
-- `services/api/app/chat/`: registro e executor das ferramentas (`registro.py`, `esquema.py`, `periodo.py`), ferramentas de atividades e check-ins, o laço (`laco.py`), a recusa (`recusa.py`), o prompt (`prompt.py`, hoje `prompt_chat@3`) e as perguntas prontas. Ver [[modulos/api]].
+- `services/api/app/chat/`: registro e executor das ferramentas (`registro.py`, `esquema.py`, `periodo.py`), ferramentas de atividades e check-ins, o laço (`laco.py`), a recusa (`recusa.py`), o prompt (`prompt.py`, hoje `prompt_chat@4`) e as perguntas prontas. Ver [[modulos/api]].
 - `services/api/app/explicacao/`: `checagens_chat.py` ([[metricas/checagens-chat]]) e `ferramentas_chat.py` ([[metricas/ferramentas-chat]]).
 - `services/api/app/llm/camada.py`: método `conversar`, com o provedor falso nos testes ([[modulos/camada-llm]]).
 - Tabelas `conversa` e `mensagem` (migrações 0019 e 0020, [[modulos/banco]]), apagadas com a conta.
@@ -30,7 +30,7 @@ O provedor de LLM pela camada trocável (Groq por padrão; nada de pergunta, res
 `services/api/tests/chat/`, `tests/rotas/test_chat*.py`, `tests/llm/test_conversar.py` e as fixtures de [[metricas/chat-oraculo]]. CI sem rede, com o provedor falso. Passo a passo com banco, contas e rotas: [[produto/meta-14-como-rodar]]. Nele, o provedor falso ligado pelo `.env` só mostra o estado `erro`; a resposta vem dos testes ou do Groq.
 
 ## Pendências
-- Reconferir a rodada sintética no Groq com o `prompt_chat@3` (18 de 25 antes do ajuste). F01 conferida (passou). Faltam L01, R01 e o conjunto completo (33 perguntas), por causa do limite diário do Groq gratuito.
+- Rodada de 29/11 no Groq (só fixtures): F01, C04, R01 e K02 passaram com o `prompt_chat@3`. A L01 parou na lista de treinos e disse que não havia clima; a `@4` manda abrir o `ver_atividade` antes de dizer que falta dado (#672). O conjunto completo (33 perguntas) ainda não rodou.
 - QA (#603) e resultado da meta ([[produto/roadmap]]). Guia pronto: [[produto/meta-14-como-rodar]] (passo do Groq descrito, não rodado). Sugestão: um modo do provedor falso que responda ao chat sem roteiro de teste.
 - Termo de consentimento novo, com o aviso fixo "A sua pergunta vai a um serviço de IA." e o texto livre do check-in.
 - Chat do professor (Meta 16): as ferramentas já recebem "quem pergunta"; o professor não vê a Evolução nem as conversas do atleta.

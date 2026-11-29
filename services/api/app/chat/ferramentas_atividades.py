@@ -78,7 +78,8 @@ def _fc_texto(a: Atividade) -> dict[str, str]:
 @registrar(
     "listar_atividades",
     "Lista os treinos do atleta (mais recentes ou maiores), com data, modalidade, tipo, distancia, duracao, pace ou velocidade e FC "
-    "media em texto pronto. Use para achar um treino e o `atividade_id` dele, ou contar treinos num periodo.",
+    "media em texto pronto. Use para achar um treino e o `atividade_id` dele, ou contar treinos num periodo. Nao traz clima, check-in, "
+    "esforcos nem detalhe do treino: para isso chame `ver_atividade` com o `atividade_id`.",
     {"modalidade": {"type": "string", "enum": list(MODALIDADES_CHAT)}, "periodo": _PERIODO, "de": _DE, "ate": _ATE,
      "tipo_treino": {"type": "string", "enum": list(TIPOS_TREINO)},
      "ordem": {"type": "string", "enum": ["recentes", "maiores"], "description": "`maiores` ordena pela distancia"},
