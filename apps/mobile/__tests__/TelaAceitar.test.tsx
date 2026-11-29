@@ -131,6 +131,11 @@ describe("aceitar: conectar", () => {
     await aceitar();
     expect(await screen.findByText("O texto do termo mudou. Leia de novo antes de aceitar.")).toBeTruthy();
     expect(screen.getByText("Texto novo sintético.")).toBeTruthy();
+    // a faixa fica junto do botão (logo antes dele), à vista de quem acabou de tocar
+    const filhos = screen.getByTestId("faixa-mudou").parent?.children ?? [];
+    const idx = (id: string) => filhos.findIndex((c) => typeof c !== "string" && (c as { props?: { testID?: string } }).props?.testID === id);
+    expect(idx("faixa-mudou")).toBeGreaterThan(idx("li-e-concordo"));
+    expect(idx("faixa-mudou")).toBeLessThan(idx("aceitar-e-conectar"));
     expect(screen.getByTestId("li-e-concordo").props.accessibilityState.checked).toBe(false);
     expect(screen.getByTestId("aceitar-e-conectar").props.accessibilityState.disabled).toBe(true);
     expect(aoConectar).not.toHaveBeenCalled();

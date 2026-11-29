@@ -82,6 +82,20 @@ describe("Tenho um código: consulta", () => {
     expect(await screen.findByText("Muitas tentativas. Tente de novo em 10 minutos.")).toBeTruthy();
   });
 
+  it("depois do 429 o Continuar fica desligado, mesmo com o código completo e editado, e não chama a API de novo", async () => {
+    const f = servidor(429, { detail: "x", espere_texto: "Tente de novo em 10 minutos." });
+    await render(tela(f));
+    await digitar("K7M29QXD");
+    await continuar();
+    await screen.findByTestId("faixa-muitas");
+    expect(screen.getByTestId("continuar").props.accessibilityState.disabled).toBe(true);
+    await digitar("K7M29QXE");
+    expect(screen.getByTestId("faixa-muitas")).toBeTruthy();
+    expect(screen.getByTestId("continuar").props.accessibilityState.disabled).toBe(true);
+    await continuar();
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
   it("muitas tentativas sem o texto pronto: frase da spec", async () => {
     await render(tela(servidor(429, { detail: "x" })));
     await digitar("K7M29QXD");

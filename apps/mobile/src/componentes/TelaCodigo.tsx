@@ -41,7 +41,9 @@ export function TelaCodigo({ papel, apiUrl, atletaId, fetchFn, aviso = null, aoV
   const [venceu, setVenceu] = useState(aviso?.tipo === "venceu");
   const opcoes = useMemo(() => ({ baseUrl: apiUrl, fetch: fetchFn }), [apiUrl, fetchFn]);
 
-  const pronto = codigoCompleto(texto) && !consultando;
+  // Depois de um 429 a API recusa até o código certo: o botão fica desligado enquanto a faixa de espera está na tela (sair e voltar libera).
+  const esperando = erro?.tipo === "muitas_tentativas";
+  const pronto = codigoCompleto(texto) && !consultando && !esperando;
 
   const continuar = useCallback(async () => {
     if (!pronto) return;
@@ -91,7 +93,7 @@ export function TelaCodigo({ papel, apiUrl, atletaId, fetchFn, aviso = null, aoV
           valor={formatarCodigo(normalizarCodigo(texto))}
           aoMudar={(t) => {
             setTexto(normalizarCodigo(t));
-            setErro(null);
+            setErro((e) => (e?.tipo === "muitas_tentativas" ? e : null));
           }}
           aoEnviar={continuar}
           teclaEnter="go"

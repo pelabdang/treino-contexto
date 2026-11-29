@@ -82,8 +82,6 @@ export function TelaAceitar({ apiUrl, atletaId, fetchFn, codigo, consulta, aoVol
           Conectar com seu professor
         </Text>
 
-        {aviso === "mudou" && <Faixa tipo="info" testID="faixa-mudou" texto="O texto do termo mudou. Leia de novo antes de aceitar." />}
-
         {atual.termo.provisorio && (
           <View testID="faixa-provisorio" accessible accessibilityRole="alert" style={styles.provisorio}>
             <MaterialIcons name="warning-amber" size={tamanho.iconeGrande} color={tema.cor.alerta} accessible={false} />
@@ -128,6 +126,8 @@ export function TelaAceitar({ apiUrl, atletaId, fetchFn, codigo, consulta, aoVol
           <Text style={styles.caixaTexto}>Li e concordo</Text>
         </Pressable>
 
+        {/* Junto do botão, onde o olho está depois do toque: o termo novo está acima, e a faixa avisa que precisa reler. */}
+        {aviso === "mudou" && <Faixa tipo="info" testID="faixa-mudou" texto="O texto do termo mudou. Leia de novo antes de aceitar." />}
         {aviso === "rede" && <Faixa tipo="erro" testID="faixa-erro" texto="Não foi possível conectar. Tente de novo." />}
         {aviso === "servidor" && <Faixa tipo="erro" testID="faixa-erro" texto="Algo deu errado do nosso lado. Tente de novo mais tarde." />}
         {aviso === "muitas_tentativas" && <Faixa tipo="erro" testID="faixa-erro" texto={`Muitas tentativas. ${espere ?? "Tente de novo em alguns minutos."}`} />}
