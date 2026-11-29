@@ -6,7 +6,7 @@ const BASE_PADRAO = "http://localhost:8000";
 
 // Tipos do cliente gerado (PR #682, ADR 0018). As chamadas moram aqui porque o pacote só exporta os tipos.
 export type Escopo = components["schemas"]["Escopo"];
-export type TermoConvite = components["schemas"]["TermoComEscopo"];
+export type TermoConvite = components["schemas"]["TermoOut"];
 /** `200` de `POST /atletas/{id}/convites/consulta`: só o nome de quem convidou e o termo. Nada é criado nem consumido. */
 export type ConsultaConvite = components["schemas"]["ConsultaOut"];
 

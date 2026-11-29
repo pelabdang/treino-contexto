@@ -6,7 +6,7 @@ jest.mock("@expo/vector-icons", () => require("../__fixtures__/iconesFalsos"));
 jest.setTimeout(20000);
 
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
-const v = (id: number, nome: string, estado = "ativo") => ({ professor_id: id, nome, estado, termo_versao: estado === "ativo" ? "termo@1" : null, consentimento_em: null });
+const v = (id: number, nome: string, estado = "ativo") => ({ professor_id: id, nome, estado, termo_versao: estado === "ativo" ? "termo@1" : null, consentimento_em: null, conectado_texto: estado === "ativo" ? "Conectado desde 10/11/26" : null });
 const SEU = { texto: "x", rotulo_falado: "x", quantidade: 1, acao: null };
 const lista = (professores: unknown[]) => ({ atleta_id: 1, termo_vigente: "termo@1", professores, seu_professor: SEU });
 const TERMO = { versao: "termo@1", provisorio: true, texto: "Primeiro parágrafo sintético.\nSegundo parágrafo sintético.", escopo: { ve: ["Treinos, check-ins e feedback"], nao_ve: ["A sua Evolução"] } };
@@ -33,6 +33,8 @@ describe("lista de conexões", () => {
     expect(screen.getByText("Quem pode ver os seus treinos.")).toBeTruthy();
     expect(screen.getAllByText(/Exemplo/).map((n) => n.props.children)).toEqual(["Carlos Exemplo", "Marina Exemplo"]);
     expect(screen.getAllByText("Conectado")).toHaveLength(2);
+    expect(screen.getAllByText("Conectado desde 10/11/26")).toHaveLength(2); // texto pronto da API
+    expect(screen.getByTestId("desde-11")).toBeTruthy();
     expect(screen.getAllByText("[check-circle-outline]", { includeHiddenElements: true })).toHaveLength(2);
     expect(screen.getByTestId("ver-11").props.accessibilityLabel).toBe("O que Carlos Exemplo vê");
     expect(screen.getByTestId("desfazer-12").props.accessibilityLabel).toBe("Desfazer conexão com Marina Exemplo");
@@ -52,6 +54,7 @@ describe("lista de conexões", () => {
     expect(screen.getByText("Aguardando você")).toBeTruthy();
     expect(screen.getByText("Peça um código novo ao professor e toque em Tenho um código para conectar.")).toBeTruthy();
     expect(screen.queryByTestId("ver-13")).toBeNull();
+    expect(screen.queryByTestId("desde-13")).toBeNull();
     expect(screen.getByTestId("desfazer-13")).toBeTruthy();
   });
 

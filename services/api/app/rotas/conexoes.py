@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from app.autenticacao import ContaAtual, conta_liberada
 from app.db.session import get_session
 from app.rotas.checkin import RotaCheckin as _RotaSemEco
-from app.rotas.consentimento import TermoOut, desfazer_como_atleta
+from app.rotas.consentimento import Escopo, TermoOut, desfazer_como_atleta
 from app.rotas.evolucao import Erro
 from app.servicos import conexao as svc
 from app.servicos import consentimento as cons
@@ -48,22 +48,13 @@ class AceiteConexaoIn(CodigoIn):
     termo_versao: str = Field(min_length=1, max_length=40)
 
 
-class Escopo(BaseModel):
-    ve: list[str]
-    nao_ve: list[str]
-
-
-class TermoComEscopo(TermoOut):
-    escopo: Escopo
-
-
 class ProfessorConsultaOut(BaseModel):
     nome: str
 
 
 class ConsultaOut(BaseModel):
     professor: ProfessorConsultaOut
-    termo: TermoComEscopo
+    termo: TermoOut
 
 
 class ConexaoOut(BaseModel):
@@ -73,7 +64,7 @@ class ConexaoOut(BaseModel):
     termo_versao: str
 
 
-class Muitas(BaseModel):
+class MuitasTentativasConvite(BaseModel):
     detail: str
     espere_s: int
     espere_texto: str
@@ -96,7 +87,7 @@ def _muitas(e: svc.ForcaBruta) -> JSONResponse:
 _RESP = {
     404: {"model": Erro, "description": "`convite_invalido` (uniforme: inexistente, vencido, usado, cancelado ou de professor sem conta ativa); "
                                         "ou o 404 de sempre para atleta de outro e conta de professor. Corpo: `detail[0].type`"},
-    429: {"model": Muitas, "description": "5 falhas em 15 minutos para a conta, ate com o codigo certo; `espere_s`, `espere_texto` e `Retry-After`"},
+    429: {"model": MuitasTentativasConvite, "description": "5 falhas em 15 minutos para a conta, ate com o codigo certo; `espere_s`, `espere_texto` e `Retry-After`"},
 }
 
 
@@ -114,7 +105,7 @@ def consultar(corpo: CodigoIn, atleta_id: int, conta: ContaAtual = Depends(conta
         log.info("convite: consulta recusada atleta=%s", atleta_id)
         raise _invalido() from None
     return ConsultaOut(professor=ProfessorConsultaOut(nome=c.professor_nome),
-                       termo=TermoComEscopo(versao=cons.TERMO_VIGENTE, provisorio=cons.TERMO_PROVISORIO, texto=cons.TERMO_TEXTO,
+                       termo=TermoOut(versao=cons.TERMO_VIGENTE, provisorio=cons.TERMO_PROVISORIO, texto=cons.TERMO_TEXTO,
                                             escopo=Escopo(**cons.TERMO_ESCOPO)))
 
 

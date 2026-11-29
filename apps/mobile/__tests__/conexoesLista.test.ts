@@ -4,7 +4,17 @@ const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && st
 const fetchCom = (status: number, corpo?: unknown) => jest.fn(async (..._a: Parameters<typeof fetch>) => resposta(status, corpo)) as jest.Mock & typeof fetch;
 const base = { baseUrl: "http://api.teste" };
 const SEU = { texto: "Carlos vê seus treinos e check-ins", rotulo_falado: "Carlos Exemplo vê seus treinos e check-ins. Abre suas conexões.", quantidade: 1, acao: null };
-const v = (id: number, estado: Vinculo["estado"]): Vinculo => ({ professor_id: id, nome: `Professor ${id}`, estado });
+const v = (id: number, estado: Vinculo["estado"]): Vinculo => ({
+  professor_id: id,
+  nome: `Professor ${id}`,
+  estado,
+  consentimento: estado === "ativo",
+  consentimento_em: null,
+  consentimento_revogado_em: null,
+  termo_desatualizado: estado === "termo_desatualizado",
+  termo_versao: null,
+  conectado_texto: estado === "ativo" ? "Conectado desde 10/11/26" : null,
+});
 
 describe("conexões do atleta", () => {
   it("GET /atletas/{id}/professores devolve as conexões e a linha pronta", async () => {

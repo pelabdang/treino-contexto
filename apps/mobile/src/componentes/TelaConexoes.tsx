@@ -154,6 +154,7 @@ export function TelaConexoes({ apiUrl, atletaId, fetchFn, aviso = null, atualiza
                   {ativo ? "Conectado" : v.estado === "termo_desatualizado" ? "O termo mudou" : "Aguardando você"}
                 </Text>
               </View>
+              {ativo && v.conectado_texto ? <Text testID={`desde-${v.professor_id}`} style={styles.texto}>{v.conectado_texto}</Text> : null}
               {!ativo && <Text style={styles.texto}>{DICA_NOVO_CODIGO}</Text>}
               <View style={styles.acoes}>
                 {ativo && (

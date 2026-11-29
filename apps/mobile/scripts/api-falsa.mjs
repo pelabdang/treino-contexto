@@ -671,7 +671,7 @@ const alunosDe = (p) => {
 // (entre com atleta<id>@exemplo.com): 1 = Carlos ativo e Paulo aguardando (vínculo antigo do operador); 2 = nenhum; 41 = dois ativos; 42 = três ativos;
 // 43 = o GET dá 500; 44 = o GET derruba a conexão; 45 = o DELETE derruba a conexão; 46 = o DELETE dá 500; 47 = Carlos ativo e Renata com o termo desatualizado; os demais = só Carlos ativo.
 const NOMES_FALSOS = { 11: "Carlos Exemplo", 12: "Marina Exemplo", 13: "Paulo Exemplo", 14: "Renata Modelo" };
-const vinculo = (id, estado) => ({ professor_id: id, nome: NOMES_FALSOS[id], estado, termo_versao: estado === "ativo" ? "termo@1" : null, consentimento_em: estado === "ativo" ? "2026-11-10T12:00:00Z" : null });
+const vinculo = (id, estado) => ({ professor_id: id, nome: NOMES_FALSOS[id], estado, termo_versao: estado === "ativo" ? "termo@1" : null, consentimento_em: estado === "ativo" ? "2026-11-10T12:00:00Z" : null, conectado_texto: estado === "ativo" ? "Conectado desde 10/11/26" : null });
 const conexoesPorAtleta = new Map();
 const conexoesDe = (atleta) => {
   if (!conexoesPorAtleta.has(atleta)) {

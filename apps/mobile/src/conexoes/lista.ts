@@ -1,22 +1,17 @@
-// Lista de conexões do atleta (#665, ADR 0018, itens 3 e 8; API do PR #684). Tipos escritos à mão até o cliente regerado trazer os do #684.
+// Lista de conexões do atleta (#665, ADR 0018, itens 3 e 8; API dos PRs #684 e #685).
 // Privacidade: nome do professor, versão do termo e o fato de estar conectado NUNCA vão para log, console nem mensagem de erro.
-import type { OpcoesCliente, Resultado } from "@treino/api-client";
+import type { components, OpcoesCliente, Resultado } from "@treino/api-client";
 
 import { chamar } from "../checkin/api";
 
-/** `ativo` vê os dados; `aguardando` é vínculo antigo do operador sem aceite; `termo_desatualizado` aceitou uma versão antiga; `revogado` é linha legada. */
-export type EstadoVinculo = "ativo" | "aguardando" | "termo_desatualizado" | "revogado";
-export type Vinculo = {
-  professor_id: number;
-  nome: string;
-  estado: EstadoVinculo;
-  termo_versao?: string | null;
-  consentimento_em?: string | null;
-};
+// Tipos do cliente gerado (PRs #684 e #685). `estado`: `ativo` vê os dados; `aguardando` é vínculo antigo do operador sem aceite; `termo_desatualizado`
+// aceitou uma versão antiga; `revogado` é linha legada. `conectado_texto` ("Conectado desde 10/11/26") vem pronto e só nos ativos.
+export type Vinculo = components["schemas"]["VinculoOut"];
+export type EstadoVinculo = Vinculo["estado"];
 /** A linha "Seu professor" do Início, pronta: o app só mostra (não monta frase). `acao` é "Digitar" sem conexão ativa e nulo nas outras. */
-export type SeuProfessor = { texto: string; rotulo_falado: string; quantidade: number; acao?: string | null };
-export type Conexoes = { atleta_id: number; termo_vigente: string; professores: Vinculo[]; seu_professor: SeuProfessor };
-export type TermoAtual = { versao: string; provisorio?: boolean; texto: string; escopo?: { ve: string[]; nao_ve: string[] } };
+export type SeuProfessor = components["schemas"]["SeuProfessorOut"];
+export type Conexoes = components["schemas"]["ProfessoresOut"];
+export type TermoAtual = components["schemas"]["TermoOut"];
 
 const atleta = (id: number) => `/atletas/${encodeURIComponent(String(id))}`;
 const json = { Accept: "application/json" };
