@@ -1,7 +1,7 @@
-// Gerar convite (#667, ADR 0018, itens 1 e 8; API no PR #678): `POST /professores/{id}/convites`. Tipos escritos à mão até o cliente regerado trazer os do #678.
+// Gerar convite (#667, ADR 0018, itens 1 e 8; API no PR #678): `POST /professores/{id}/convites`. Tipos do cliente gerado (`ConviteCriadoOut`).
 // Privacidade: o código só existe na resposta do POST e na tela logo depois; a etiqueta (nome do aluno) só vai no corpo. Nada disso vai para log, console,
 // endereço, texto de erro nem texto de compartilhar (o compartilhar leva o código, de propósito, e nunca a etiqueta).
-import type { OpcoesCliente } from "@treino/api-client";
+import type { components, OpcoesCliente } from "@treino/api-client";
 
 const BASE_PADRAO = "http://localhost:8000";
 
@@ -10,7 +10,7 @@ export const ETIQUETA_MAX = 40;
 export const NOME_DO_APP = "Pulso";
 
 /** `expira_texto` vem pronto da API ("Vale até 30/11, 14:20", horário de São Paulo): o app não formata nem calcula data. */
-export type ConviteCriado = { convite_id: number; codigo: string; expira_em: string; expira_texto: string };
+export type ConviteCriado = components["schemas"]["ConviteCriadoOut"];
 
 export type ErroGerar =
   | { tipo: "rede" }

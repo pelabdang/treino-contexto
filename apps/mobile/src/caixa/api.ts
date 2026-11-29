@@ -4,7 +4,7 @@
 import type { components, ErroApi, ErroNaoEncontrado, ErroValidacao, OpcoesCliente, Resultado } from "@treino/api-client";
 
 export type CaixaDoDia = components["schemas"]["CaixaDoDiaOut"];
-export type AlunoCaixa = components["schemas"]["app__rotas__caixa_do_dia__AlunoOut"];
+export type AlunoCaixa = components["schemas"]["AlunoOut"];
 export type TreinoComMotivo = components["schemas"]["TreinoComMotivoOut"];
 export type TreinoNovo = components["schemas"]["NovoOut"];
 export type DetalheTreino = components["schemas"]["DetalheOut"];

@@ -3,6 +3,7 @@ import { cancelarConvite, desfazerConexao, iniciais, listarAlunos, listarConvite
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
 const fetchCom = (status: number, corpo?: unknown) => jest.fn(async (..._a: Parameters<typeof fetch>) => resposta(status, corpo)) as jest.Mock & typeof fetch;
 const base = { baseUrl: "http://api.teste" };
+const al = (atleta_id: number, nome: string) => ({ atleta_id, nome, conectado_desde: "2099-11-05T12:00:00Z", conectado_texto: "Conectado desde 05/11/26", ultimo_treino_texto: "Sem treino nos últimos 14 dias" });
 
 describe("chamadas do professor", () => {
   it("convites abertos: GET com ?estado=aberto, lista simples", async () => {
@@ -52,7 +53,7 @@ describe("chamadas do professor", () => {
 
 describe("apresentação", () => {
   it("ordem alfabética em pt-BR", () => {
-    expect(porNome([{ atleta_id: 1, nome: "Zélia" }, { atleta_id: 2, nome: "Ana" }, { atleta_id: 3, nome: "Álvaro" }]).map((a) => a.nome)).toEqual(["Álvaro", "Ana", "Zélia"]);
+    expect(porNome([al(1, "Zélia"), al(2, "Ana"), al(3, "Álvaro")]).map((a) => a.nome)).toEqual(["Álvaro", "Ana", "Zélia"]);
   });
   it("iniciais: primeira e última palavra", () => {
     expect(iniciais("Ana Modelo")).toBe("AM");

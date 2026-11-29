@@ -628,10 +628,10 @@ const alunosDe = (p) => {
       p,
       p === 1 || p === 4 || p === 6
         ? [
-            { atleta_id: 102, nome: "Bruno Exemplo", conectado_desde: "2099-11-10T12:00:00Z", ultimo_treino_texto: "Sem treino nos últimos 14 dias" },
-            { atleta_id: 101, nome: "Ana Modelo", conectado_desde: "2099-11-05T12:00:00Z", ultimo_treino_texto: "Último treino: ter, 25/11" },
-            { atleta_id: 103, nome: "Carla Exemplo", conectado_desde: "2099-11-12T12:00:00Z", ultimo_treino_texto: "Último treino: qui, 27/11" },
-            { atleta_id: 104, nome: "Diego Modelo", conectado_desde: "2099-11-15T12:00:00Z", ultimo_treino_texto: "Último treino: sex, 28/11" },
+            { atleta_id: 102, nome: "Bruno Exemplo", conectado_desde: "2099-11-10T12:00:00Z", conectado_texto: "Conectado desde 10/11/26", ultimo_treino_texto: "Sem treino nos últimos 14 dias" },
+            { atleta_id: 101, nome: "Ana Modelo", conectado_desde: "2099-11-05T12:00:00Z", conectado_texto: "Conectado desde 05/11/26", ultimo_treino_texto: "Último treino: ter, 25/11" },
+            { atleta_id: 103, nome: "Carla Exemplo", conectado_desde: "2099-11-12T12:00:00Z", conectado_texto: "Conectado desde 12/11/26", ultimo_treino_texto: "Último treino: qui, 27/11" },
+            { atleta_id: 104, nome: "Diego Modelo", conectado_desde: "2099-11-15T12:00:00Z", conectado_texto: "Conectado desde 15/11/26", ultimo_treino_texto: "Último treino: sex, 28/11" },
           ]
         : [],
     );
