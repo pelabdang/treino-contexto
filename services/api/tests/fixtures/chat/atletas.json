@@ -3,10 +3,263 @@
  "aviso": "Atletas e números 100% sintéticos; nada vem de conta, relógio ou treino de ninguém.",
  "atletas": {
   "atleta_a": {
-   "descricao": "corredora fictícia, 14 semanas de histórico, 11 treinos leves, intervalados e longões, clima e check-ins completos"
+   "descricao": "corredora fictícia, 14 semanas de histórico, 11 treinos leves, intervalados e longões, clima e check-ins completos",
+   "nome": "Atleta Fixture Chat A",
+   "treinos": [
+    {
+     "fonte_id": "chat-a-01",
+     "dias_atras": 2,
+     "modalidade": "corrida",
+     "minutos": 46,
+     "distancia_m": 8200,
+     "tipo_treino": "leve",
+     "fc_media": 146,
+     "checkin": {
+      "pse": 4,
+      "sensacao": 4,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-a-02",
+     "dias_atras": 5,
+     "modalidade": "corrida",
+     "minutos": 62,
+     "distancia_m": 12500,
+     "tipo_treino": "longo",
+     "fc_media": 152,
+     "checkin": {
+      "pse": 6,
+      "sensacao": 3,
+      "atalhos": [
+       "cansaco"
+      ],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-a-03",
+     "dias_atras": 9,
+     "modalidade": "corrida",
+     "minutos": 44,
+     "distancia_m": 7500,
+     "tipo_treino": "intervalado",
+     "fc_media": 164,
+     "checkin": {
+      "pse": 8,
+      "sensacao": 3,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-a-04",
+     "dias_atras": 12,
+     "modalidade": "corrida",
+     "minutos": 40,
+     "distancia_m": 7000,
+     "tipo_treino": "leve",
+     "fc_media": 144,
+     "checkin": {
+      "pse": 3,
+      "sensacao": 5,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-a-05",
+     "dias_atras": 16,
+     "modalidade": "corrida",
+     "minutos": 70,
+     "distancia_m": 14000,
+     "tipo_treino": "longo",
+     "fc_media": 150,
+     "checkin": {
+      "pse": 6,
+      "sensacao": 4,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-a-06",
+     "dias_atras": 20,
+     "modalidade": "corrida",
+     "minutos": 42,
+     "distancia_m": 8000,
+     "tipo_treino": "leve",
+     "fc_media": 145,
+     "checkin": {
+      "pse": 4,
+      "sensacao": 4,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-a-07",
+     "dias_atras": 26,
+     "modalidade": "corrida",
+     "minutos": 48,
+     "distancia_m": 9000,
+     "tipo_treino": "intervalado",
+     "fc_media": 166,
+     "checkin": {
+      "pse": 8,
+      "sensacao": 3,
+      "atalhos": [
+       "calor"
+      ],
+      "texto": "Dia quente, terminei cansada."
+     }
+    },
+    {
+     "fonte_id": "chat-a-08",
+     "dias_atras": 33,
+     "modalidade": "corrida",
+     "minutos": 45,
+     "distancia_m": 8000,
+     "tipo_treino": "leve",
+     "fc_media": 147,
+     "checkin": {
+      "pse": 4,
+      "sensacao": 4,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-a-09",
+     "dias_atras": 47,
+     "modalidade": "corrida",
+     "minutos": 65,
+     "distancia_m": 13000,
+     "tipo_treino": "longo",
+     "fc_media": 151,
+     "checkin": {
+      "pse": 6,
+      "sensacao": 4,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-a-10",
+     "dias_atras": 61,
+     "modalidade": "corrida",
+     "minutos": 43,
+     "distancia_m": 7600,
+     "tipo_treino": "leve",
+     "fc_media": 146,
+     "checkin": {
+      "pse": 3,
+      "sensacao": 5,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-a-11",
+     "dias_atras": 75,
+     "modalidade": "corrida",
+     "minutos": 50,
+     "distancia_m": 9200,
+     "tipo_treino": "moderado",
+     "fc_media": 155,
+     "checkin": {
+      "pse": 5,
+      "sensacao": 4,
+      "atalhos": [],
+      "texto": null
+     }
+    }
+   ]
   },
   "atleta_b": {
-   "descricao": "atleta fictício de natação e ciclismo, pouco histórico (começou há semanas), alguns treinos indoor"
+   "descricao": "atleta fictício de natação e ciclismo, pouco histórico (começou há semanas), alguns treinos indoor",
+   "nome": "Atleta Fixture Chat B",
+   "treinos": [
+    {
+     "fonte_id": "chat-b-01",
+     "dias_atras": 1,
+     "modalidade": "natacao",
+     "minutos": 45,
+     "distancia_m": 1800,
+     "tipo_treino": null,
+     "fc_media": 128,
+     "checkin": {
+      "pse": 5,
+      "sensacao": 4,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-b-02",
+     "dias_atras": 4,
+     "modalidade": "ciclismo",
+     "minutos": 75,
+     "distancia_m": 28000,
+     "tipo_treino": null,
+     "fc_media": 138,
+     "checkin": {
+      "pse": 5,
+      "sensacao": 4,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-b-03",
+     "dias_atras": 8,
+     "modalidade": "natacao",
+     "minutos": 40,
+     "distancia_m": 1500,
+     "tipo_treino": null,
+     "fc_media": 126,
+     "checkin": {
+      "pse": 4,
+      "sensacao": 4,
+      "atalhos": [],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-b-04",
+     "dias_atras": 15,
+     "modalidade": "ciclismo",
+     "minutos": 90,
+     "distancia_m": 36000,
+     "tipo_treino": null,
+     "fc_media": 140,
+     "checkin": {
+      "pse": 6,
+      "sensacao": 3,
+      "atalhos": [
+       "sono_ruim"
+      ],
+      "texto": null
+     }
+    },
+    {
+     "fonte_id": "chat-b-05",
+     "dias_atras": 19,
+     "modalidade": "natacao",
+     "minutos": 35,
+     "distancia_m": 1200,
+     "tipo_treino": null,
+     "fc_media": 125,
+     "checkin": {
+      "pse": 4,
+      "sensacao": 5,
+      "atalhos": [],
+      "texto": null
+     }
+    }
+   ]
   }
- }
+ },
+ "assessoria": "Assessoria Fixture Chat"
 }

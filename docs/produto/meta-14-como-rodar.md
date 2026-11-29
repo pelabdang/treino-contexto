@@ -17,8 +17,8 @@ arquivo do repositório, numa issue, num PR ou numa captura.
 `treino-meta14` (Postgres na 5481, API na 8091). Os números abaixo são os que saíram. Banco e API foram derrubados no fim; **nada usou a rede**.
 **Não rodado nesta revisão:**
 - **o Groq** (passo 9): só com o "sim" do Angelo na hora. Está descrito, não executado;
-- **uma resposta `respondida` pelo provedor falso de verdade**: ele, ligado pelo `.env`, não tem o que dizer ao chat (ver o aviso do passo 5). A resposta boa, as
-  ferramentas e o laço estão nos testes do passo 7;
+- **o passo 5 depois da #648** (provedor falso respondendo pelo `.env` e `worker.carregar_chat`): escrito pela Duda e coberto por testes (`test_demo_chat.py`, `test_chat_provedor_falso.py`,
+  `test_carregar_chat.py`); **não foi refeito contra o Postgres deste guia**, a Nina confere na QA (#603). Os valores do passo 5 acima, de antes, eram do `erro`;
 - **a tela contra a API de verdade**: o passo 8 usa a API falsa do app. O Expo web contra o banco deste guia fica para a QA ([[produto/roadmap]], #603);
 - **celular de verdade e leitor de tela**: fora desta revisão.
 
@@ -87,6 +87,10 @@ with SessionLocal() as s:
     print(f"{len(TREINOS)} treinos sinteticos gravados")
 ```
      Rode `uv run python - < /caminho/saida/carregar_chat.py`. Esperado: `5 treinos sinteticos gravados` (4 da Ana, 1 do Bruno).
+   - **Atalho, o carregador das fixtures do chat (#648):** em vez do script acima, `(cd services/api && uv run python -m worker.carregar_chat)` grava no banco local os atletas `Atleta Fixture Chat A`
+     (corredora, 11 treinos em 11 semanas, com check-ins) e `Atleta Fixture Chat B` (natação e ciclismo, 5 treinos), lidos de `services/api/tests/fixtures/chat/atletas.json`, e calcula a carga.
+     Esperado: `atletas=2 treinos=16` e a linha `atleta_a=<id>  atleta_b=<id>` (use esses ids nos comandos abaixo no lugar de 1 e 4, e na criação das contas). Idempotente: rodar de novo só
+     leva as datas para hoje (os treinos são relativos a hoje). Recusa um atleta de mesmo nome que não veio da carga. Os valores não reproduzem os 33 casos de `perguntas.json`.
    - As contas (senha sintética, só para esta máquina):
      ```
      printf 'senha-sintetica-14' | uv run python -m worker.conta criar --email atleta1@exemplo.com --atleta 1 --senha-stdin
@@ -111,16 +115,20 @@ with SessionLocal() as s:
      ```
      curl -s -X POST -H "$H1" localhost:8091/atletas/1/conversas -H 'content-type: application/json' -d '{"pergunta":"Como foi meu último treino?"}' -w ' [%{http_code}]\n'
      ```
-     Esperado: `201`, `titulo` igual à pergunta e uma mensagem com `estado` **`erro`**, `motivo` `provedor_erro` e `texto` "Não consegui responder agora. Tente de novo em instantes.".
-   - **Segunda pergunta:** `POST .../atletas/1/conversas/1/mensagens` com `{"pergunta":"E o anterior?"}` dá `200` e a mesma resposta de `erro`, com `ordem` 2.
+     Esperado: `201`, `titulo` igual à pergunta e uma mensagem com `estado` **`respondida`**, `provedor` e `modelo` `falso`, e `texto` de duas linhas feitas só do texto pronto da
+     ferramenta `listar_atividades` (28 dias, 3 treinos): `Seu treino mais recente foi em <dd/mm>: corrida, <distância> em <duração>, pace de <pace>.` e `No período, <n> treinos.`
+     (com os treinos do passo 3, a Ana tem 4 em 28 dias). O provedor falso do `.env` **não lê a pergunta**: a resposta é a mesma para qualquer texto; serve para ver o fluxo
+     do app e da API (ferramenta, checagens, link para o treino) sem rede e sem chave.
+   - **Segunda pergunta:** `POST .../atletas/1/conversas/1/mensagens` com `{"pergunta":"E o anterior?"}` dá `200` e a mesma resposta, com `ordem` 2.
    - **Pergunta vazia** (`"   "`): `422` "a pergunta não pode ser vazia". O corpo do erro nunca repete o que foi enviado.
-   - **Avaliar:** `PUT .../mensagens/<id>/avaliacao` com `{"valor":1}` em mensagem de `erro` dá `409` "só a resposta pode ser avaliada". Só a `respondida` leva 👍/👎.
+   - **Avaliar:** `PUT .../mensagens/<id>/avaliacao` com `{"valor":1}` na resposta dá `200` com `avaliacao` 1; `{"valor":null}` desfaz. Só a `respondida` leva 👍/👎: a mensagem de
+     `erro` dá `409` "só a resposta pode ser avaliada" (para ver o `erro`, suba a API **sem** `LLM_PROVIDER`: o chat responde `erro` / `provedor_erro` e o texto "Não consegui responder agora. Tente de novo em instantes.").
    - **Listar e apagar:** `GET .../atletas/1/conversas` lista a conversa; `DELETE .../conversas/1` dá `204` e a lista volta vazia. No banco,
      `select (select count(*) from conversa), (select count(*) from mensagem)` dá `0 | 0` (as mensagens vão junto).
 
-   > **Aviso, achado deste guia:** com `LLM_PROVIDER=falso` no `.env` o chat **sempre** responde `erro` / `provedor_erro`. O provedor falso da camada só tem texto fixo para
-   > o feedback (`completar`); no chat (`conversar`) ele precisa de um **roteiro** de respostas, que só os testes montam (`ProvedorFalso(roteiro=[...])`). Serve para ver as
-   > rotas, o `401`, o escopo e o estado `erro`; **não** serve para ver uma resposta. Para a resposta, os testes (passo 7) ou o Groq (passo 9).
+   > **Provedor falso do chat (#648).** `LLM_PROVIDER=falso` no `.env` (ou no ambiente do comando, passo 4) faz o chat responder sem roteiro: chama `listar_atividades` e escreve duas linhas
+   > com o texto pronto do resultado, que passam pela `checagens_chat@1`. Os **testes** continuam montando o roteiro à mão (`ProvedorFalso(roteiro=[...])`); sem roteiro e sem o modo do `.env`, o
+   > provedor falso do teste segue dando `erro`. Não responde fora do tema nem escolhe outra ferramenta: para recusa, comparação e as 33 perguntas, os testes (passo 7) ou o Groq (passo 9).
 6. **Escopo por sessão: o chat nunca devolve dado de outro atleta.** Com o token do atleta 4 (Bruno) e a conversa 1 do atleta 1 (crie uma de novo se apagou no passo 5):
    - `curl -s -H "$H4" localhost:8091/atletas/1/conversas` dá `404` `{"detail":"atleta não encontrado"}`;
    - `curl -s -H "$H4" localhost:8091/atletas/4/conversas/1` dá `404` `{"detail":"conversa não encontrada"}` (a conversa existe, mas é de outro);
@@ -156,8 +164,8 @@ with SessionLocal() as s:
      O `LLM_MODEL` do chat precisa de **chamada de ferramentas confirmada**; a ADR 0017 (A confirmar, item 7) propõe `openai/gpt-oss-120b`, vale só depois da rodada. A chave
      nunca vai ao repositório, a log, a captura nem ao PR.
    - **Só os dados do passo 3** (Ana e Bruno): treinos, datas e check-ins inventados. As perguntas vêm de `services/api/tests/fixtures/chat/perguntas.json` (33, sintéticas).
-     Importante: esses 33 casos foram escritos para `atleta_a` e `atleta_b` das fixtures (`atletas.json`) e **não há carregador para o banco**; contra os dados do passo 3 vale
-     como roteiro de perguntas, não como oráculo. A tabela de comparação (ferramentas esperadas e respostas boa e ruim) é a de [[metricas/chat-oraculo]]. O roteiro da rodada
+     Importante: esses 33 casos foram escritos para `atleta_a` e `atleta_b` das fixtures (`atletas.json`); o `worker.carregar_chat` (passo 3) põe no banco atletas com esses nomes de papel, mas
+     com treinos próprios, então as perguntas valem como roteiro, não como oráculo. A tabela de comparação (ferramentas esperadas e respostas boa e ruim) é a de [[metricas/chat-oraculo]]. O roteiro da rodada
      que o Caio fez em 28/11 não está no repositório.
    - Esperado: respostas `respondida` ou `recusada`; nenhuma `reprovada` por `numero_fora_dos_resultados`, `prescricao` ou `linguagem_*` ([[metricas/checagens-chat]]);
      fora do tema (receita, política, diagnóstico) com o texto fixo da recusa.
@@ -175,8 +183,6 @@ with SessionLocal() as s:
 - **Tabelas** `conversa` e `mensagem` (migrações 0019 e 0020), apagadas com a conta ([[modulos/banco]]).
 
 ## Achados do guia
-- **O provedor falso do `.env` não faz o chat responder** (aviso do passo 5). Para QA de ponta a ponta com resposta sem rede, falta um modo do provedor falso para o
-  chat (por exemplo, um roteiro fixo por `LLM_PROVIDER=falso`). Fica como sugestão ao Theo e à Duda; **não alterei código**.
-- **Sem carregador das fixtures do chat para o banco** (`atletas.json` só alimenta os testes). Este guia usa um conjunto próprio e pequeno (passo 3).
+- ~~**O provedor falso do `.env` não faz o chat responder**~~ e ~~**sem carregador das fixtures do chat**~~: resolvidos na #648 (passos 3 e 5).
 - **`criarConversa` leva a primeira pergunta** (não há "conversa vazia"); a `POST` sem `pergunta` dá `422`.
 - **A avaliação usa o campo `valor`** (`1`, `-1` ou `null`), não `avaliacao` (esse é o nome do campo na leitura).
