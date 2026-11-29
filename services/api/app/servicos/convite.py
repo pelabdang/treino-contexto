@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Convite
+from app.servicos.fuso import FUSO_PADRAO
 
 ALFABETO = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # 31 simbolos: sem 0, O, 1, I e L
 TAMANHO = 8
@@ -52,6 +53,7 @@ class ConviteCriado:
     convite_id: int
     codigo: str  # so aqui
     expira_em: datetime
+    expira_texto: str
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,7 @@ class ConviteListado:
     criado_em: datetime
     expira_em: datetime
     etiqueta: str | None
+    expira_texto: str | None
 
 
 def normalizar(codigo: str) -> str:
@@ -84,6 +87,14 @@ def formatar_codigo(codigo: str) -> str:
 
 def com_fuso(dt: datetime) -> datetime:
     return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
+
+
+def expira_texto(expira_em: datetime, estado: str = "aberto") -> str | None:
+    """Texto pronto da validade, no horario de Sao Paulo ("Vale até 30/11, 14:20"); o app so mostra. Convite usado ou cancelado: `None`."""
+    if estado not in ("aberto", "vencido"):
+        return None
+    quando = com_fuso(expira_em).astimezone(FUSO_PADRAO).strftime("%d/%m, %H:%M")
+    return f"{'Vale até' if estado == 'aberto' else 'Venceu em'} {quando}"
 
 
 def estado_de(c: Convite, agora: datetime) -> str:
@@ -122,7 +133,7 @@ def criar(session: Session, professor_id: int, etiqueta: str | None, agora: date
     c = Convite(professor_id=professor_id, codigo_hash=h, etiqueta=texto, criado_em=agora, expira_em=agora + VALIDADE)
     session.add(c)
     session.flush()
-    return ConviteCriado(convite_id=c.id, codigo=formatar_codigo(codigo), expira_em=c.expira_em)
+    return ConviteCriado(convite_id=c.id, codigo=formatar_codigo(codigo), expira_em=c.expira_em, expira_texto=expira_texto(c.expira_em))
 
 
 def listar(session: Session, professor_id: int, agora: datetime, estado: str | None = None) -> list[ConviteListado]:
@@ -133,7 +144,7 @@ def listar(session: Session, professor_id: int, agora: datetime, estado: str | N
         e = estado_de(c, agora)
         if estado is not None and e != estado:
             continue
-        saida.append(ConviteListado(c.id, e, com_fuso(c.criado_em), com_fuso(c.expira_em), c.etiqueta if e == "aberto" else None))
+        saida.append(ConviteListado(c.id, e, com_fuso(c.criado_em), com_fuso(c.expira_em), c.etiqueta if e == "aberto" else None, expira_texto(c.expira_em, e)))
     return saida
 
 

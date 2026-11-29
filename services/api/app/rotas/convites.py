@@ -36,6 +36,7 @@ class ConviteCriadoOut(BaseModel):
     convite_id: int
     codigo: str  # "XXXX-XXXX"; so nesta resposta
     expira_em: datetime
+    expira_texto: str  # pronto, no horario de Sao Paulo: "Vale até 30/11, 14:20"
 
 
 class ConviteOut(BaseModel):
@@ -44,6 +45,7 @@ class ConviteOut(BaseModel):
     criado_em: datetime
     expira_em: datetime
     etiqueta: str | None = None  # so nos abertos
+    expira_texto: str | None = None  # "Vale até 30/11, 14:20" (aberto) ou "Venceu em ..." (vencido); nulo em usado e cancelado
 
 
 class MuitosPorHora(BaseModel):
@@ -85,7 +87,7 @@ def criar_convite(
                             content={"detail": "muitos convites na última hora", "espere_s": e.espere_s, "espere_texto": _espere_texto(e.espere_s)})
     session.commit()
     log.info("convites: criado professor=%s convite=%s", professor_id, c.convite_id)
-    return ConviteCriadoOut(convite_id=c.convite_id, codigo=c.codigo, expira_em=c.expira_em)
+    return ConviteCriadoOut(convite_id=c.convite_id, codigo=c.codigo, expira_em=c.expira_em, expira_texto=c.expira_texto)
 
 
 @router.get("", response_model=list[ConviteOut])
