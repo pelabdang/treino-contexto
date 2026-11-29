@@ -628,10 +628,10 @@ const alunosDe = (p) => {
       p,
       p === 1 || p === 4 || p === 6
         ? [
-            { atleta_id: 102, nome: "Bruno Exemplo", conectado_desde: "2099-11-10T12:00:00Z", ultimo_treino_texto: "Sem treino nos últimos 14 dias" },
-            { atleta_id: 101, nome: "Ana Modelo", conectado_desde: "2099-11-05T12:00:00Z", ultimo_treino_texto: "Último treino: ter, 25/11" },
-            { atleta_id: 103, nome: "Carla Exemplo", conectado_desde: "2099-11-12T12:00:00Z", ultimo_treino_texto: "Último treino: qui, 27/11" },
-            { atleta_id: 104, nome: "Diego Modelo", conectado_desde: "2099-11-15T12:00:00Z", ultimo_treino_texto: "Último treino: sex, 28/11" },
+            { atleta_id: 102, nome: "Bruno Exemplo", conectado_desde: "2099-11-10T12:00:00Z", conectado_texto: "Conectado desde 10/11/26", ultimo_treino_texto: "Sem treino nos últimos 14 dias" },
+            { atleta_id: 101, nome: "Ana Modelo", conectado_desde: "2099-11-05T12:00:00Z", conectado_texto: "Conectado desde 05/11/26", ultimo_treino_texto: "Último treino: ter, 25/11" },
+            { atleta_id: 103, nome: "Carla Exemplo", conectado_desde: "2099-11-12T12:00:00Z", conectado_texto: "Conectado desde 12/11/26", ultimo_treino_texto: "Último treino: qui, 27/11" },
+            { atleta_id: 104, nome: "Diego Modelo", conectado_desde: "2099-11-15T12:00:00Z", conectado_texto: "Conectado desde 15/11/26", ultimo_treino_texto: "Último treino: sex, 28/11" },
           ]
         : [],
     );
@@ -817,6 +817,21 @@ createServer((req, res) => {
       });
       return;
     }
+  }
+  // Gerar convite (#667, ADR 0018 e PR #678): `POST /professores/{id}/convites`. Professor de teste: 1 = 201 com o código sintético K7M2-9QXD; 2 = 409
+  // `limite_de_convites_abertos`; 3 = 429 com `espere_texto`; 4 = 500; 5 = 201 sem o código (resposta que se perdeu); 6 = derruba a conexão.
+  const gv = pathname.match(/^\/professores\/(\d+)\/convites$/);
+  if (gv && req.method === "POST") {
+    const prof = Number(gv[1]);
+    if (prof === 6) return req.destroy();
+    lerJson(req).then(() => {
+      if (prof === 2) return falar(409, { detail: [{ loc: ["body"], msg: "convites abertos demais", type: "limite_de_convites_abertos" }] });
+      if (prof === 3) return falar(429, { detail: "muitos convites na última hora", espere_s: 720, espere_texto: "Tente de novo em 12 minutos." });
+      if (prof === 4) return falar(500, { detail: "erro sintético" });
+      if (prof === 5) return falar(201, {});
+      falar(201, { convite_id: 900 + Math.floor(Math.random() * 90), codigo: "K7M2-9QXD", expira_em: "2099-12-01T14:20:00Z", expira_texto: "Vale até 01/12, 11:20" });
+    });
+    return;
   }
   const cv = pathname.match(/^\/professores\/(\d+)\/(convites|alunos)(?:\/(\d+))?$/);
   if (cv) {

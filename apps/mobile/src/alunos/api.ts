@@ -1,16 +1,14 @@
-// Alunos e convites do professor (#666, ADR 0018, item 8). Convites: contrato real do PR #678 (`GET`, `DELETE`). Alunos e desfazer: contrato da ADR
-// (rotas da #661, ainda sem API). Os tipos estão aqui porque o cliente gerado ainda não os traz; trocar pelos gerados quando entrarem.
+// Alunos e convites do professor (#666, ADR 0018, item 8; API dos PRs #678, #684 e #685). Tipos do cliente gerado; as chamadas moram aqui porque o pacote só exporta os tipos.
 // Privacidade: nome do aluno, etiqueta e corpo das respostas NUNCA vão para log, console nem mensagem de erro. O código do convite não existe aqui
 // (a API só o mostra na criação, e a lista nunca o traz).
-import type { OpcoesCliente, Resultado } from "@treino/api-client";
+import type { components, OpcoesCliente, Resultado } from "@treino/api-client";
 
 import { chamar } from "../checkin/api";
 
-export type EstadoConvite = "aberto" | "usado" | "cancelado" | "vencido";
-/** `expira_texto` vem pronto da API (PR #682): "Vale até 30/11, 14:20" (aberto), "Venceu em ..." (vencido), nulo em usado e cancelado. */
-export type Convite = { convite_id: number; estado: EstadoConvite; criado_em: string; expira_em: string; expira_texto?: string | null; etiqueta?: string | null };
-export type Aluno = { atleta_id: number; nome: string; conectado_desde?: string | null; ultimo_treino_texto?: string | null };
-// `GET /professores/{id}/alunos` (PR #684): lista direta; `ultimo_treino_texto` sempre preenchido e pronto, `conectado_desde` sempre presente.
+export type Convite = components["schemas"]["ConviteOut"];
+export type EstadoConvite = Convite["estado"];
+/** `GET /professores/{id}/alunos`: lista direta; `ultimo_treino_texto` e `conectado_texto` ("Conectado desde 10/11/26") sempre preenchidos e prontos. */
+export type Aluno = components["schemas"]["AlunoConectadoOut"];
 
 const professor = (id: number) => `/professores/${encodeURIComponent(String(id))}`;
 const json = { Accept: "application/json" };
