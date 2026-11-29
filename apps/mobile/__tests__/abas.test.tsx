@@ -10,9 +10,9 @@ jest.mock("@expo/vector-icons", () => require("../__fixtures__/iconesFalsos"));
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn() }));
 
 describe("barra de abas", () => {
-  it("o atleta tem Início, Treinos, Evolução e Conta; o professor, Caixa do dia e Conta", () => {
+  it("o atleta tem Início, Treinos, Evolução e Conta; o professor, Caixa do dia, Alunos e Conta", () => {
     expect(ABAS_ATLETA.map((a) => a.rotulo)).toEqual(["Início", "Treinos", "Evolução", "Conta"]);
-    expect(ABAS_PROFESSOR.map((a) => a.rotulo)).toEqual(["Caixa do dia", "Conta"]);
+    expect(ABAS_PROFESSOR.map((a) => a.rotulo)).toEqual(["Caixa do dia", "Alunos", "Conta"]);
     expect(abasDoPapel("atleta")).toBe(ABAS_ATLETA);
     expect(abasDoPapel("professor")).toBe(ABAS_PROFESSOR);
   });
@@ -55,6 +55,8 @@ describe("papéis e a rota /conta", () => {
     expect(caminhoDoPapel("professor", "/conta")).toBe(true);
     for (const r of ["/", "/treinos", "/evolucao", "/treino/1", "/consentimento"]) expect(caminhoDoPapel("professor", r)).toBe(false);
     expect(caminhoDoPapel("atleta", "/caixa-do-dia")).toBe(false);
+    expect(caminhoDoPapel("atleta", "/alunos")).toBe(false);
+    expect(caminhoDoPapel("professor", "/alunos")).toBe(true);
   });
 });
 

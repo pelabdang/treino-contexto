@@ -1,5 +1,5 @@
 // Navegação por abas (UX, auditoria da Lia docs/design/auditoria-ux-e-inicio-do-atleta.md): na base no celular, menu à esquerda no
-// computador (a partir de 600). Atleta: Início, Treinos, Evolução, Conta. Professor: Caixa do dia, Conta. Estado em ícone e palavra;
+// computador (a partir de 600). Atleta: Início, Treinos, Evolução, Conta. Professor: Caixa do dia, Alunos, Conta. Estado em ícone e palavra;
 // a aba ativa tem fundo suave além da cor; o selo da Conta é um número com texto para o leitor de tela.
 import { MaterialIcons } from "@expo/vector-icons";
 import { useMemo } from "react";
@@ -19,6 +19,7 @@ export const ABAS_ATLETA: Aba[] = [
 ];
 export const ABAS_PROFESSOR: Aba[] = [
   { rota: "caixa-do-dia", rotulo: "Caixa do dia", icone: "inbox" },
+  { rota: "alunos", rotulo: "Alunos", icone: "people" },
   { rota: "conta", rotulo: "Conta", icone: "person" },
 ];
 export const abasDoPapel = (papel: Papel): Aba[] => (papel === "professor" ? ABAS_PROFESSOR : ABAS_ATLETA);

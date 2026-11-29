@@ -1,6 +1,28 @@
 {
   "components": {
     "schemas": {
+      "AceiteConexaoIn": {
+        "properties": {
+          "codigo": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Codigo",
+            "type": "string"
+          },
+          "termo_versao": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Termo Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "termo_versao"
+        ],
+        "title": "AceiteConexaoIn",
+        "type": "object"
+      },
       "AceiteIn": {
         "properties": {
           "termo_versao": {
@@ -33,49 +55,6 @@
           "expira_em"
         ],
         "title": "AcessoOut",
-        "type": "object"
-      },
-      "AlunoOut": {
-        "properties": {
-          "atleta_id": {
-            "title": "Atleta Id",
-            "type": "integer"
-          },
-          "nome": {
-            "title": "Nome",
-            "type": "string"
-          },
-          "sem_motivo": {
-            "title": "Sem Motivo",
-            "type": "boolean"
-          },
-          "texto_sem_motivo": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Texto Sem Motivo"
-          },
-          "treinos": {
-            "items": {
-              "$ref": "#/components/schemas/TreinoComMotivoOut"
-            },
-            "title": "Treinos",
-            "type": "array"
-          }
-        },
-        "required": [
-          "atleta_id",
-          "nome",
-          "sem_motivo",
-          "texto_sem_motivo",
-          "treinos"
-        ],
-        "title": "AlunoOut",
         "type": "object"
       },
       "AtalhoOut": {
@@ -601,7 +580,7 @@
         "properties": {
           "alunos": {
             "items": {
-              "$ref": "#/components/schemas/AlunoOut"
+              "$ref": "#/components/schemas/app__rotas__caixa_do_dia__AlunoOut"
             },
             "title": "Alunos",
             "type": "array"
@@ -1369,6 +1348,21 @@
         "title": "ClimaOut",
         "type": "object"
       },
+      "CodigoIn": {
+        "properties": {
+          "codigo": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Codigo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo"
+        ],
+        "title": "CodigoIn",
+        "type": "object"
+      },
       "ComparacaoOut": {
         "properties": {
           "a": {
@@ -1400,6 +1394,51 @@
           "total"
         ],
         "title": "ComparacaoOut",
+        "type": "object"
+      },
+      "ConexaoOut": {
+        "properties": {
+          "consentimento_em": {
+            "format": "date-time",
+            "title": "Consentimento Em",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "professor_id": {
+            "title": "Professor Id",
+            "type": "integer"
+          },
+          "termo_versao": {
+            "title": "Termo Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "professor_id",
+          "nome",
+          "consentimento_em",
+          "termo_versao"
+        ],
+        "title": "ConexaoOut",
+        "type": "object"
+      },
+      "ConsultaOut": {
+        "properties": {
+          "professor": {
+            "$ref": "#/components/schemas/ProfessorConsultaOut"
+          },
+          "termo": {
+            "$ref": "#/components/schemas/TermoComEscopo"
+          }
+        },
+        "required": [
+          "professor",
+          "termo"
+        ],
+        "title": "ConsultaOut",
         "type": "object"
       },
       "ConversaOut": {
@@ -1468,6 +1507,111 @@
           "atualizada_em"
         ],
         "title": "ConversaResumoOut",
+        "type": "object"
+      },
+      "ConviteCriadoOut": {
+        "properties": {
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "convite_id": {
+            "title": "Convite Id",
+            "type": "integer"
+          },
+          "expira_em": {
+            "format": "date-time",
+            "title": "Expira Em",
+            "type": "string"
+          },
+          "expira_texto": {
+            "title": "Expira Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "convite_id",
+          "codigo",
+          "expira_em",
+          "expira_texto"
+        ],
+        "title": "ConviteCriadoOut",
+        "type": "object"
+      },
+      "ConviteIn": {
+        "properties": {
+          "etiqueta": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etiqueta"
+          }
+        },
+        "title": "ConviteIn",
+        "type": "object"
+      },
+      "ConviteOut": {
+        "properties": {
+          "convite_id": {
+            "title": "Convite Id",
+            "type": "integer"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "aberto",
+              "usado",
+              "cancelado",
+              "vencido"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "etiqueta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etiqueta"
+          },
+          "expira_em": {
+            "format": "date-time",
+            "title": "Expira Em",
+            "type": "string"
+          },
+          "expira_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expira Texto"
+          }
+        },
+        "required": [
+          "convite_id",
+          "estado",
+          "criado_em",
+          "expira_em"
+        ],
+        "title": "ConviteOut",
         "type": "object"
       },
       "CorrecaoIn": {
@@ -2066,6 +2210,30 @@
           "detail"
         ],
         "title": "Erro",
+        "type": "object"
+      },
+      "Escopo": {
+        "properties": {
+          "nao_ve": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Nao Ve",
+            "type": "array"
+          },
+          "ve": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ve",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ve",
+          "nao_ve"
+        ],
+        "title": "Escopo",
         "type": "object"
       },
       "EsforcosOut": {
@@ -3373,6 +3541,29 @@
         "title": "MotivoOut",
         "type": "object"
       },
+      "MuitosPorHora": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "espere_s": {
+            "title": "Espere S",
+            "type": "integer"
+          },
+          "espere_texto": {
+            "title": "Espere Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail",
+          "espere_s",
+          "espere_texto"
+        ],
+        "title": "MuitosPorHora",
+        "type": "object"
+      },
       "NovoOut": {
         "properties": {
           "atividade_id": {
@@ -3816,6 +4007,19 @@
         "title": "PontoSerieOut",
         "type": "object"
       },
+      "ProfessorConsultaOut": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "title": "ProfessorConsultaOut",
+        "type": "object"
+      },
       "ProfessoresOut": {
         "properties": {
           "atleta_id": {
@@ -3829,6 +4033,9 @@
             "title": "Professores",
             "type": "array"
           },
+          "seu_professor": {
+            "$ref": "#/components/schemas/SeuProfessorOut"
+          },
           "termo_vigente": {
             "title": "Termo Vigente",
             "type": "string"
@@ -3837,7 +4044,8 @@
         "required": [
           "atleta_id",
           "termo_vigente",
-          "professores"
+          "professores",
+          "seu_professor"
         ],
         "title": "ProfessoresOut",
         "type": "object"
@@ -4342,6 +4550,69 @@
           "tiros"
         ],
         "title": "SessaoOut",
+        "type": "object"
+      },
+      "SeuProfessorOut": {
+        "description": "A linha \"Seu professor\" do Inicio, pronta (spec do Inicio v5): o app so mostra, nao monta frase.",
+        "properties": {
+          "acao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acao"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          },
+          "rotulo_falado": {
+            "title": "Rotulo Falado",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "rotulo_falado",
+          "quantidade",
+          "acao"
+        ],
+        "title": "SeuProfessorOut",
+        "type": "object"
+      },
+      "TermoComEscopo": {
+        "properties": {
+          "escopo": {
+            "$ref": "#/components/schemas/Escopo"
+          },
+          "provisorio": {
+            "title": "Provisorio",
+            "type": "boolean"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versao",
+          "provisorio",
+          "texto",
+          "escopo"
+        ],
+        "title": "TermoComEscopo",
         "type": "object"
       },
       "TermoOut": {
@@ -4860,6 +5131,16 @@
             ],
             "title": "Consentimento Revogado Em"
           },
+          "estado": {
+            "enum": [
+              "ativo",
+              "aguardando",
+              "termo_desatualizado",
+              "revogado"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
           "nome": {
             "title": "Nome",
             "type": "string"
@@ -4891,9 +5172,82 @@
           "termo_versao",
           "consentimento_em",
           "consentimento_revogado_em",
-          "termo_desatualizado"
+          "termo_desatualizado",
+          "estado"
         ],
         "title": "VinculoOut",
+        "type": "object"
+      },
+      "app__rotas__alunos__AlunoOut": {
+        "properties": {
+          "atleta_id": {
+            "title": "Atleta Id",
+            "type": "integer"
+          },
+          "conectado_desde": {
+            "format": "date-time",
+            "title": "Conectado Desde",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "ultimo_treino_texto": {
+            "title": "Ultimo Treino Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "atleta_id",
+          "nome",
+          "conectado_desde",
+          "ultimo_treino_texto"
+        ],
+        "title": "AlunoOut",
+        "type": "object"
+      },
+      "app__rotas__caixa_do_dia__AlunoOut": {
+        "properties": {
+          "atleta_id": {
+            "title": "Atleta Id",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "sem_motivo": {
+            "title": "Sem Motivo",
+            "type": "boolean"
+          },
+          "texto_sem_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto Sem Motivo"
+          },
+          "treinos": {
+            "items": {
+              "$ref": "#/components/schemas/TreinoComMotivoOut"
+            },
+            "title": "Treinos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "atleta_id",
+          "nome",
+          "sem_motivo",
+          "texto_sem_motivo",
+          "treinos"
+        ],
+        "title": "AlunoOut",
         "type": "object"
       },
       "app__rotas__chat__Muitas": {
@@ -4915,6 +5269,29 @@
           "detail",
           "espere_texto",
           "espere_s"
+        ],
+        "title": "Muitas",
+        "type": "object"
+      },
+      "app__rotas__conexoes__Muitas": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "espere_s": {
+            "title": "Espere S",
+            "type": "integer"
+          },
+          "espere_texto": {
+            "title": "Espere Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail",
+          "espere_s",
+          "espere_texto"
         ],
         "title": "Muitas",
         "type": "object"
@@ -5815,6 +6192,154 @@
         ]
       }
     },
+    "/atletas/{atleta_id}/conexoes": {
+      "post": {
+        "description": "Passo 2: numa transacao, usa o codigo, cria o vinculo com consentimento e acrescenta o evento `aceito`.",
+        "operationId": "aceitarConvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AceiteConexaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConexaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "`convite_invalido` (uniforme: inexistente, vencido, usado, cancelado ou de professor sem conta ativa); ou o 404 de sempre para atleta de outro e conta de professor. Corpo: `detail[0].type`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "`ja_conectado` (consentimento ativo com esse professor; o codigo nao e gasto) ou `termo_desatualizado` (refazer a consulta). Corpo: `detail[0].type`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__rotas__conexoes__Muitas"
+                }
+              }
+            },
+            "description": "5 falhas em 15 minutos para a conta, ate com o codigo certo; `espere_s`, `espere_texto` e `Retry-After`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Aceitar",
+        "tags": [
+          "conexoes"
+        ]
+      }
+    },
+    "/atletas/{atleta_id}/conexoes/{professor_id}": {
+      "delete": {
+        "description": "Desconecta (ADR 0018, item 3): apaga a conexão, sem aviso ao professor. Efeito imediato; para voltar, código novo.",
+        "operationId": "desfazerConexao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem conexão com esse professor, ou o 404 de sempre (atleta de outro, conta de professor)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Desfazer",
+        "tags": [
+          "conexoes"
+        ]
+      }
+    },
     "/atletas/{atleta_id}/conversas": {
       "get": {
         "description": "As conversas do atleta, da mais recente para a mais antiga (so as dele).",
@@ -6244,6 +6769,84 @@
         "summary": "Avaliar Mensagem",
         "tags": [
           "chat"
+        ]
+      }
+    },
+    "/atletas/{atleta_id}/convites/consulta": {
+      "post": {
+        "description": "Passo 1: o nome do professor e o termo, sem consumir o codigo. Falha conta na janela de 5 em 15 minutos.",
+        "operationId": "consultarConvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodigoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "`convite_invalido` (uniforme: inexistente, vencido, usado, cancelado ou de professor sem conta ativa); ou o 404 de sempre para atleta de outro e conta de professor. Corpo: `detail[0].type`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__rotas__conexoes__Muitas"
+                }
+              }
+            },
+            "description": "5 falhas em 15 minutos para a conta, ate com o codigo certo; `espere_s`, `espere_texto` e `Retry-After`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Consultar",
+        "tags": [
+          "conexoes"
         ]
       }
     },
@@ -6694,6 +7297,7 @@
     },
     "/atletas/{atleta_id}/professores/{professor_id}/consentimento": {
       "delete": {
+        "description": "Apelido antigo do desfazer (`DELETE /atletas/{id}/conexoes/{professor_id}`), para o app antigo nao quebrar. Mesmo efeito.",
         "operationId": "retirarConsentimento",
         "parameters": [
           {
@@ -7218,6 +7822,118 @@
         "summary": "Health"
       }
     },
+    "/professores/{professor_id}/alunos": {
+      "get": {
+        "description": "Lista direta (sem envelope) das conexões vivas, em ordem de nome.",
+        "operationId": "alunosDoProfessor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__rotas__alunos__AlunoOut"
+                  },
+                  "title": "Response Alunosdoprofessor",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Alunos",
+        "tags": [
+          "professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}": {
+      "delete": {
+        "description": "Desfaz a conexão (ADR 0018, item 3): apaga o vínculo, acrescenta `desfeito_pelo_professor` e apaga as conversas do chat do professor sobre o aluno.",
+        "operationId": "desfazerAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente ou fora do vínculo e consentimento (`atleta_nao_encontrado`, uniforme)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Desfazer",
+        "tags": [
+          "professor"
+        ]
+      }
+    },
     "/professores/{professor_id}/caixa-do-dia": {
       "get": {
         "description": "Os alunos do professor com consentimento, por `atencao@2`, e os treinos novos com tipo sugerido (calculado a cada leitura).",
@@ -7271,6 +7987,235 @@
           }
         ],
         "summary": "Buscar Caixa Do Dia",
+        "tags": [
+          "professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/convites": {
+      "get": {
+        "description": "Os convites do professor, sem o codigo. A etiqueta so aparece nos abertos.",
+        "operationId": "listar_convites_professores__professor_id__convites_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`aberto` lista so os abertos",
+            "in": "query",
+            "name": "estado",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "aberto",
+                    "usado",
+                    "cancelado",
+                    "vencido"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`aberto` lista so os abertos",
+              "title": "Estado"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConviteOut"
+                  },
+                  "title": "Response Listar Convites Professores  Professor Id  Convites Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar Convites",
+        "tags": [
+          "professor"
+        ]
+      },
+      "post": {
+        "description": "Gera um convite de uso unico e 48 h. O `codigo` so vem aqui; o banco guarda o hash.",
+        "operationId": "criar_convite_professores__professor_id__convites_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ConviteIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Corpo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConviteCriadoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "20 convites abertos (`limite_de_convites_abertos`); cancele um"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MuitosPorHora"
+                }
+              }
+            },
+            "description": "10 convites criados na ultima hora; `espere_s`, `espere_texto` e `Retry-After`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Criar Convite",
+        "tags": [
+          "professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/convites/{convite_id}": {
+      "delete": {
+        "description": "Cancela um convite aberto: o codigo deixa de valer e a etiqueta e apagada.",
+        "operationId": "cancelar_convite_professores__professor_id__convites__convite_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "convite_id",
+            "required": true,
+            "schema": {
+              "title": "Convite Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Convite inexistente ou de outro professor (`convite_inexistente`)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Convite que nao esta aberto (`convite_nao_aberto`)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancelar Convite",
         "tags": [
           "professor"
         ]

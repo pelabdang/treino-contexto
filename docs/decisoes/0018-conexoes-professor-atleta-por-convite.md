@@ -193,7 +193,7 @@ Uma migração `0021`, **aditiva** (tabelas novas e colunas anuláveis; nenhuma 
 
 ### Delegado
 13. **Nome do app no texto de compartilhar** (Lia 8): **decidido pelo Angelo, usa "Pulso"**. É texto do app, não da API.
-14. **Texto do termo** (Nina, Meta 15): os sete pontos do item 6 e o `escopo` do item 9 são o escopo; a redação e a revisão jurídica ficam com ela e com a consulta de LGPD.
+14. **Texto do termo** (Nina, Meta 15; escrito em [[produto/termo-1-texto]], #658): os sete pontos do item 6 e o `escopo` do item 9 são o escopo; a redação e a revisão jurídica ficam com ela e com a consulta de LGPD.
 
 ## Consequências
 - **Bom:** vínculo e consentimento num ato só do atleta, com o texto à frente; o operador sai do meio; o desfazer é imediato e por qualquer lado; o filtro continua único.
