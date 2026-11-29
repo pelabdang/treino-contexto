@@ -1141,7 +1141,7 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
 > guia seguido numa worktree limpa e tela viva contra a API; **design-ok da Lia na tela rodando**, com os ajustes no PR #697 e os textos
 > curtos da linha "Seu professor" na #691 (spec no PR #696; API no PR #695, em revisão, fora do critério). Fora da meta: #680 (eslint) e
 > #687 (`tsc` no CI). Não verificados: celular, leitor de tela real, aluno real, o passo 10 do guia (o banco do Angelo segue na `0020`) e o
-> Groq. Sobra sem issue: "Sem treino nos últimos 14 dias" quebra em duas linhas na lista de Alunos (texto da API; entra na P8 da Meta 16).
+> Groq. Sobra sem issue: "Sem treino nos últimos 14 dias" quebra em duas linhas na lista de Alunos (texto da API; entra na P4 da Meta 16).
 
 > **Aberta em 29/11.** Proposta do Paulo (#604); o Angelo respondeu às perguntas 1 a 7 em 29/11 (comentário do Theo no PR #655) e disse
 > "pode criar" às issues (pergunta 3). Issues **#657 a #671** e a **#607** (P2). Abre em paralelo ao fechamento da Meta 14, que espera só a
