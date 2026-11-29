@@ -38,6 +38,15 @@ TERMO_TEXTO = (
 )
 
 
+# Escopo em listas de textos prontos (ADR 0018, item 9, A): o app mostra e nao decide permissao. Sintetico, do texto acima; o `termo@1` (#662) troca.
+TERMO_ESCOPO = {
+    "ve": ["Seus treinos", "O seu check-in: esforço percebido, sensação, atalhos e a observação que você escrever",
+           "O feedback do treino, que pode citar o seu sono e a sua variabilidade da frequência cardíaca"],
+    "nao_ve": ["A sua carga de treino em números", "A sua recuperação", "O clima dos treinos", "A sua semana-padrão",
+               "Os dados de outros atletas"],
+}
+
+
 class VinculoNaoEncontrado(Exception):
     pass
 
