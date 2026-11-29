@@ -281,7 +281,7 @@ def test_pergunta_pronta_vira_conversa_respondida_com_link_do_treino(ctx):
     assert _sql(ctx, "select atleta_id from atividade where id = :i", i=m["links"][0]["atividade_id"]) == [(ctx["a"],)]
     ctx["conversa_a"] = j["id"]
     gravada = _sql(ctx, "select estado, provedor, modelo, versao_checagens, versao_prompt from mensagem")[0]
-    assert gravada == ("respondida", "falso", "falso", "checagens_chat@1", "prompt_chat@3")
+    assert gravada == ("respondida", "falso", "falso", "checagens_chat@1", "prompt_chat@4")
 
 
 def test_segunda_pergunta_na_mesma_conversa_e_ordem_2(ctx):
