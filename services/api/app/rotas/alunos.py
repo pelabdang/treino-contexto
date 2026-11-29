@@ -24,7 +24,7 @@ log = logging.getLogger(__name__)
 router = APIRouter(prefix="/professores/{professor_id}/alunos", tags=["professor"], route_class=RotaProfessor)
 
 
-class AlunoOut(BaseModel):
+class AlunoConectadoOut(BaseModel):
     atleta_id: int
     nome: str
     conectado_desde: datetime  # o `consentimento_em`
@@ -32,10 +32,10 @@ class AlunoOut(BaseModel):
     ultimo_treino_texto: str  # sempre preenchido e pronto: "Último treino: ter, 25/11" ou "Sem treino nos últimos 14 dias"
 
 
-@router.get("", response_model=list[AlunoOut], operation_id="alunosDoProfessor")
+@router.get("", response_model=list[AlunoConectadoOut], operation_id="alunosDoProfessor")
 def alunos(professor_id: int = Depends(professor_da_rota), session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)):
     """Lista direta (sem envelope) das conexões vivas, em ordem de nome."""
-    return [AlunoOut(**a.__dict__) for a in vivas.alunos_do_professor(session, professor_id, agora)]
+    return [AlunoConectadoOut(**a.__dict__) for a in vivas.alunos_do_professor(session, professor_id, agora)]
 
 
 @router.delete(

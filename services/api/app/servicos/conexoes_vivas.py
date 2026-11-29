@@ -118,5 +118,5 @@ def linha_seu_professor(nomes_ativos: list[str]) -> LinhaSeuProfessor:
     if n == 1:
         return LinhaSeuProfessor(f"{primeiro} vê seus treinos e check-ins",
                                  f"{nomes_ativos[0]} vê seus treinos e check-ins. Abre suas conexões.", 1, None)
-    return LinhaSeuProfessor(f"{primeiro} e mais {n - 1} veem seus treinos e check-ins",
+    return LinhaSeuProfessor(f"{primeiro} e mais {n - 1} veem seus treinos",
                              f"{_lista_falada(nomes_ativos)} veem seus treinos e check-ins. Abre suas conexões.", n, None)

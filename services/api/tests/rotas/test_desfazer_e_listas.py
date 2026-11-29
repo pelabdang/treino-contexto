@@ -260,12 +260,12 @@ def test_lista_do_atleta_com_estado_e_a_linha_pronta_seu_professor(client, sessi
     _conectar(client, session, "ana", ANA, LIA)
     j = client.get(f"/atletas/{ANA}/professores", headers=h).json()
     assert [p["nome"] for p in j["professores"]] == ["Carlos Exemplo", "Marina Teste"]  # ordem de nome, a mesma da linha
-    assert j["seu_professor"]["texto"] == "Carlos e mais 1 veem seus treinos e check-ins"
+    assert j["seu_professor"]["texto"] == "Carlos e mais 1 veem seus treinos"
     assert j["seu_professor"]["rotulo_falado"] == "Carlos Exemplo e Marina Teste veem seus treinos e check-ins. Abre suas conexões."
     _conectar(client, session, "ana", ANA, DAVI)
     j = client.get(f"/atletas/{ANA}/professores", headers=h).json()
     assert [p["nome"] for p in j["professores"]] == ["Carlos Exemplo", "Davi Ficticio", "Marina Teste"]
-    assert j["seu_professor"]["texto"] == "Carlos e mais 2 veem seus treinos e check-ins" and j["seu_professor"]["quantidade"] == 3
+    assert j["seu_professor"]["texto"] == "Carlos e mais 2 veem seus treinos" and j["seu_professor"]["quantidade"] == 3
     assert j["seu_professor"]["rotulo_falado"] == "Carlos Exemplo, Davi Ficticio e Marina Teste veem seus treinos e check-ins. Abre suas conexões."
 
 

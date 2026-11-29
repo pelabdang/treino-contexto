@@ -64,7 +64,7 @@ class ConexaoOut(BaseModel):
     termo_versao: str
 
 
-class Muitas(BaseModel):
+class MuitasTentativasConvite(BaseModel):
     detail: str
     espere_s: int
     espere_texto: str
@@ -87,7 +87,7 @@ def _muitas(e: svc.ForcaBruta) -> JSONResponse:
 _RESP = {
     404: {"model": Erro, "description": "`convite_invalido` (uniforme: inexistente, vencido, usado, cancelado ou de professor sem conta ativa); "
                                         "ou o 404 de sempre para atleta de outro e conta de professor. Corpo: `detail[0].type`"},
-    429: {"model": Muitas, "description": "5 falhas em 15 minutos para a conta, ate com o codigo certo; `espere_s`, `espere_texto` e `Retry-After`"},
+    429: {"model": MuitasTentativasConvite, "description": "5 falhas em 15 minutos para a conta, ate com o codigo certo; `espere_s`, `espere_texto` e `Retry-After`"},
 }
 
 

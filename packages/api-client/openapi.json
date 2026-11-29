@@ -57,6 +57,83 @@
         "title": "AcessoOut",
         "type": "object"
       },
+      "AlunoConectadoOut": {
+        "properties": {
+          "atleta_id": {
+            "title": "Atleta Id",
+            "type": "integer"
+          },
+          "conectado_desde": {
+            "format": "date-time",
+            "title": "Conectado Desde",
+            "type": "string"
+          },
+          "conectado_texto": {
+            "title": "Conectado Texto",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "ultimo_treino_texto": {
+            "title": "Ultimo Treino Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "atleta_id",
+          "nome",
+          "conectado_desde",
+          "conectado_texto",
+          "ultimo_treino_texto"
+        ],
+        "title": "AlunoConectadoOut",
+        "type": "object"
+      },
+      "AlunoOut": {
+        "properties": {
+          "atleta_id": {
+            "title": "Atleta Id",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "sem_motivo": {
+            "title": "Sem Motivo",
+            "type": "boolean"
+          },
+          "texto_sem_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto Sem Motivo"
+          },
+          "treinos": {
+            "items": {
+              "$ref": "#/components/schemas/TreinoComMotivoOut"
+            },
+            "title": "Treinos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "atleta_id",
+          "nome",
+          "sem_motivo",
+          "texto_sem_motivo",
+          "treinos"
+        ],
+        "title": "AlunoOut",
+        "type": "object"
+      },
       "AtalhoOut": {
         "properties": {
           "chave": {
@@ -580,7 +657,7 @@
         "properties": {
           "alunos": {
             "items": {
-              "$ref": "#/components/schemas/app__rotas__caixa_do_dia__AlunoOut"
+              "$ref": "#/components/schemas/AlunoOut"
             },
             "title": "Alunos",
             "type": "array"
@@ -3541,6 +3618,29 @@
         "title": "MotivoOut",
         "type": "object"
       },
+      "MuitasTentativasConvite": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "espere_s": {
+            "title": "Espere S",
+            "type": "integer"
+          },
+          "espere_texto": {
+            "title": "Espere Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail",
+          "espere_s",
+          "espere_texto"
+        ],
+        "title": "MuitasTentativasConvite",
+        "type": "object"
+      },
       "MuitosPorHora": {
         "properties": {
           "detail": {
@@ -5167,83 +5267,6 @@
         "title": "VinculoOut",
         "type": "object"
       },
-      "app__rotas__alunos__AlunoOut": {
-        "properties": {
-          "atleta_id": {
-            "title": "Atleta Id",
-            "type": "integer"
-          },
-          "conectado_desde": {
-            "format": "date-time",
-            "title": "Conectado Desde",
-            "type": "string"
-          },
-          "conectado_texto": {
-            "title": "Conectado Texto",
-            "type": "string"
-          },
-          "nome": {
-            "title": "Nome",
-            "type": "string"
-          },
-          "ultimo_treino_texto": {
-            "title": "Ultimo Treino Texto",
-            "type": "string"
-          }
-        },
-        "required": [
-          "atleta_id",
-          "nome",
-          "conectado_desde",
-          "conectado_texto",
-          "ultimo_treino_texto"
-        ],
-        "title": "AlunoOut",
-        "type": "object"
-      },
-      "app__rotas__caixa_do_dia__AlunoOut": {
-        "properties": {
-          "atleta_id": {
-            "title": "Atleta Id",
-            "type": "integer"
-          },
-          "nome": {
-            "title": "Nome",
-            "type": "string"
-          },
-          "sem_motivo": {
-            "title": "Sem Motivo",
-            "type": "boolean"
-          },
-          "texto_sem_motivo": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Texto Sem Motivo"
-          },
-          "treinos": {
-            "items": {
-              "$ref": "#/components/schemas/TreinoComMotivoOut"
-            },
-            "title": "Treinos",
-            "type": "array"
-          }
-        },
-        "required": [
-          "atleta_id",
-          "nome",
-          "sem_motivo",
-          "texto_sem_motivo",
-          "treinos"
-        ],
-        "title": "AlunoOut",
-        "type": "object"
-      },
       "app__rotas__chat__Muitas": {
         "properties": {
           "detail": {
@@ -5263,29 +5286,6 @@
           "detail",
           "espere_texto",
           "espere_s"
-        ],
-        "title": "Muitas",
-        "type": "object"
-      },
-      "app__rotas__conexoes__Muitas": {
-        "properties": {
-          "detail": {
-            "title": "Detail",
-            "type": "string"
-          },
-          "espere_s": {
-            "title": "Espere S",
-            "type": "integer"
-          },
-          "espere_texto": {
-            "title": "Espere Texto",
-            "type": "string"
-          }
-        },
-        "required": [
-          "detail",
-          "espere_s",
-          "espere_texto"
         ],
         "title": "Muitas",
         "type": "object"
@@ -6256,7 +6256,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__rotas__conexoes__Muitas"
+                  "$ref": "#/components/schemas/MuitasTentativasConvite"
                 }
               }
             },
@@ -6826,7 +6826,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__rotas__conexoes__Muitas"
+                  "$ref": "#/components/schemas/MuitasTentativasConvite"
                 }
               }
             },
@@ -7837,7 +7837,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/app__rotas__alunos__AlunoOut"
+                    "$ref": "#/components/schemas/AlunoConectadoOut"
                   },
                   "title": "Response Alunosdoprofessor",
                   "type": "array"
