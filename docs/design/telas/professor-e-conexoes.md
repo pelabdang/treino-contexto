@@ -113,7 +113,7 @@ sistema), e o professor manda pelo canal que já usa.
 | erro de rede | faixa de erro acima do botão; **o nome digitado fica** | "Não foi possível gerar o código. Tente de novo." |
 | gerou mas a resposta se perdeu | o app não tem o código (a API só o mostra uma vez); o convite sem código aparece em "Convites abertos" | "Não deu para mostrar o código. Cancele o convite em Alunos e gere outro." (raro; evita código duplicado) |
 | limite de **20 convites abertos** (`409` `limite_de_convites_abertos`) | faixa neutra (`info-outline`) acima do botão, com o botão "Ver convites abertos" que leva a `/alunos` | "Você já tem 20 convites abertos. Cancele um que não vai usar e tente de novo." Não há tempo a esperar |
-| limite de **10 criados por hora** (`429` com `espere_texto`) | faixa neutra, botão desligado | "Você criou muitos convites nesta hora. Tente de novo em {espere_texto}." (o texto vem pronto da API; o app não calcula) |
+| limite de **10 criados por hora** (`429` com `espere_texto`) | faixa neutra, botão desligado | "Você criou muitos convites nesta hora. " + `espere_texto` (frase inteira pronta da API, ex.: "Tente de novo em 12 minutos."; o app não calcula) |
 | campo com mais de 40 caracteres | o campo corta em 40 e mostra o contador "40/40" (texto, não só cor) | |
 | sem conexão com a internet | faixa de erro, botão continua ativo | "Sem conexão com a internet. Confira o sinal e tente de novo." (vale também para erro de rede) |
 | sem acesso (`401`) | `/entrar` | "Seu acesso expirou. Entre de novo." |
@@ -150,7 +150,7 @@ sistema), e o professor manda pelo canal que já usa.
 | consultando | botão "Verificando..." desligado |
 | código inválido | "Código não encontrado ou não vale mais. Peça um novo ao seu professor." (`error-outline`, junto do campo) |
 | código vencido, usado ou cancelado | o **mesmo** texto de "código inválido", sem dizer qual dos três (decisão da ADR 0018) |
-| muitas tentativas (`429`, 5 falhas em 15 min) | faixa neutra (`info-outline`) acima do botão, botão desligado: "Muitas tentativas. Tente de novo em {espere_texto}." Ex.: "em 12 minutos". Sem `espere_texto`, cai em "em alguns minutos" |
+| muitas tentativas (`429`, 5 falhas em 15 min) | faixa neutra (`info-outline`) acima do botão, botão desligado: "Muitas tentativas. " + `espere_texto`, que é **frase inteira** pronta da API (ex.: "Tente de novo em 12 minutos."). Sem `espere_texto`: "Muitas tentativas. Tente de novo em alguns minutos." |
 | sem conexão com a internet | "Sem conexão com a internet. Confira o sinal e tente de novo." (o campo mantém o código) |
 | erro de rede | "Não foi possível falar com o servidor. Tente de novo." |
 | **conta é de professor** | tela inteira no lugar do campo: `info-outline` e "Esta conta é de professor. Para conectar como atleta, entre com outra conta." |
@@ -200,7 +200,7 @@ provisório, caixa "Li e concordo" desmarcada) e agora **o botão conecta**.
 | conectando | botão "Conectando..." desligado |
 | **conectado** | volta a `/conexoes` com o cartão novo e a faixa visível "Você está conectado a Carlos Exemplo." (fica até sair da tela; anunciada) |
 | código venceu, foi usado ou cancelado entre a consulta e o aceite (`404` `convite_invalido`) | volta ao campo, com o aviso: "Este código não vale mais. Peça um novo ao seu professor." |
-| muitas tentativas (`429`) no aceite | faixa acima do botão, caixa continua marcada: "Muitas tentativas. Tente de novo em {espere_texto}." |
+| muitas tentativas (`429`) no aceite | faixa acima do botão, caixa continua marcada: "Muitas tentativas. " + `espere_texto` (frase inteira da API) |
 | já conectado (`409` `ja_conectado`) | "Você já está conectado a Carlos Exemplo." com "Ver conexões" |
 | sem conexão com a internet | faixa acima do botão, caixa continua marcada: "Sem conexão com a internet. Confira o sinal e tente de novo." |
 | termo mudou (`409`) | termo recarregado, caixa desmarcada: "O texto do termo mudou. Leia de novo antes de aceitar." |
