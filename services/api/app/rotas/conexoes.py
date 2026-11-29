@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from app.autenticacao import ContaAtual, conta_liberada
 from app.db.session import get_session
 from app.rotas.checkin import RotaCheckin as _RotaSemEco
-from app.rotas.consentimento import TermoOut
+from app.rotas.consentimento import TermoOut, desfazer_como_atleta
 from app.rotas.evolucao import Erro
 from app.servicos import conexao as svc
 from app.servicos import consentimento as cons
@@ -144,3 +144,12 @@ def aceitar(corpo: AceiteConexaoIn, atleta_id: int, conta: ContaAtual = Depends(
     session.commit()
     log.info("convite: aceito atleta=%s professor=%s", atleta_id, r.professor_id)
     return ConexaoOut(professor_id=r.professor_id, nome=r.nome, consentimento_em=r.consentimento_em, termo_versao=r.termo_versao)
+
+
+@router.delete(
+    "/conexoes/{professor_id}", status_code=204, operation_id="desfazerConexao",
+    responses={404: {"model": Erro, "description": "Sem conexão com esse professor, ou o 404 de sempre (atleta de outro, conta de professor)"}},
+)
+def desfazer(atleta_id: int, professor_id: int, session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> Response:
+    """Desconecta (ADR 0018, item 3): apaga a conexão, sem aviso ao professor. Efeito imediato; para voltar, código novo."""
+    return desfazer_como_atleta(atleta_id, professor_id, session, agora)

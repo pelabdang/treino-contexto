@@ -64,6 +64,15 @@ class VinculoOut:
     consentimento_em: datetime | None
     consentimento_revogado_em: datetime | None
     termo_desatualizado: bool  # aceitou uma versao que nao e mais a vigente: precisa aceitar de novo
+    estado: str = "ativo"  # `ativo`, `aguardando` (vinculo do operador sem aceite), `termo_desatualizado` ou `revogado` (legado, de antes do desfazer apagar o vinculo)
+
+
+def estado_do_vinculo(v: VinculoProfessorAtleta, agora: datetime) -> str:
+    if v.consentimento_em is None:
+        return "aguardando"
+    if v.consentimento_revogado_em is not None:
+        return "revogado"
+    return "ativo" if ativo(v, agora) else "termo_desatualizado"
 
 
 def ativo(v: VinculoProfessorAtleta, agora: datetime) -> bool:
@@ -77,6 +86,7 @@ def _saida(v: VinculoProfessorAtleta, nome: str, agora: datetime) -> VinculoOut:
         professor_id=v.professor_id, nome=nome, consentimento=ativo(v, agora), termo_versao=v.termo_versao,
         consentimento_em=v.consentimento_em, consentimento_revogado_em=v.consentimento_revogado_em,
         termo_desatualizado=(v.consentimento_em is not None and v.consentimento_revogado_em is None and v.termo_versao != TERMO_VIGENTE),
+        estado=estado_do_vinculo(v, agora),
     )
 
 
@@ -111,13 +121,3 @@ def aceitar(session: Session, atleta_id: int, professor_id: int, termo_versao: s
                                         ocorrida_em=agora))
         session.flush()
     return _saida(v, nome, agora)
-
-
-def revogar(session: Session, atleta_id: int, professor_id: int, agora: datetime) -> None:
-    """Nao faz commit. So registra se havia consentimento a retirar (aceito e ainda nao revogado), seja qual for a versao."""
-    v, _ = _vinculo(session, atleta_id, professor_id)
-    if v.consentimento_em is not None and v.consentimento_revogado_em is None:
-        v.consentimento_revogado_em = agora
-        session.add(ConsentimentoEvento(atleta_id=atleta_id, professor_id=professor_id, acao="revogado",
-                                        termo_versao=v.termo_versao or TERMO_VIGENTE, ocorrida_em=agora))
-        session.flush()
