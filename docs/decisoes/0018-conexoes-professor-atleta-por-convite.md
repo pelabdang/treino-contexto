@@ -1,16 +1,17 @@
 ---
 tipo: decisao
-status: proposta
+status: aceita
 dono: duda
 atualizado: 2026-11-29
 links: [[design/telas/professor-e-conexoes]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0016-login-e-deploy-do-piloto]], [[decisoes/0017-chat-do-atleta]], [[produto/roadmap]], [[modulos/api]], [[modulos/banco]], [[glossario]]
 ---
 # ADR: 0018 Conexões professor e atleta por código de convite
 
-> **Proposta** (issue #607, Meta 14 em paralelo; implementação na Meta 15), para o Theo revisar e o Angelo aceitar antes da Meta 15.
-> **Nenhuma linha de código nem migração muda neste PR.** Todos os códigos, nomes e números abaixo são **sintéticos**.
+> **Aceita pelo Angelo em 29/11** (issue #607, Meta 14 em paralelo; implementação na Meta 15). Proposta aberta no PR #645/#646.
+> **Este documento não muda código.** A migração `0021` (item 7) vai em PR à parte. Todos os códigos, nomes e números abaixo são **sintéticos**.
 > Consentimento e vínculo falam de dado pessoal e de saúde: nada disso, real, no repositório, em log, em captura ou em fixture.
-> **Decididas pelo Angelo em 29/11:** código de 48 h e uso único; desfazer pelos dois lados, sem aviso, apagando a conexão; vários professores por atleta; conversas do chat do professor apagadas ao encerrar; etiqueta opcional; aluno some da lista. Também respondida: Evolução é só a tela e as séries (item 8). O Theo decidiu os itens 9 a 12 em 29/11. **Nada mais em aberto**; o status segue `proposta` até o aceite, antes da Meta 15.
+> **Decididas pelo Angelo em 29/11:** código de 48 h e uso único; desfazer pelos dois lados, sem aviso, apagando a conexão; vários professores por atleta; conversas do chat do professor apagadas ao encerrar; etiqueta opcional; aluno some da lista. Também respondida: Evolução é só a tela e as séries (item 8). O Theo decidiu os itens 9 a 12 em 29/11. **Nada mais em aberto.**
+> **Registro do aceite (29/11):** hash SHA-256 sem pepper; 48 h e uso único; `vincular` do operador fica até o fim da Meta 15; limites de 20 convites abertos, 10 por hora e 5 falhas em 15 minutos; `termo@1`; migração `0021` aprovada. **Novo hoje:** o `termo@1` é **provisório até a revisão de LGPD** (o vínculo de teste existente cai e reconecta por código); a **ficha do aluno e as rotas de leitura do professor** (item 6) ficam para a **Meta 16**, não para a Meta 15.
 > A Lia desenhou as telas em [[design/telas/professor-e-conexoes]] (#606, PR #645) e deixou dúvidas de contrato A a H: o item 9 responde uma a uma.
 > O que o Angelo precisa decidir está em "A confirmar", tudo decidido.
 
