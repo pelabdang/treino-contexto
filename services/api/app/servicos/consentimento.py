@@ -78,7 +78,16 @@ class VinculoOut:
     consentimento_em: datetime | None
     consentimento_revogado_em: datetime | None
     termo_desatualizado: bool  # aceitou uma versao que nao e mais a vigente: precisa aceitar de novo
+    conectado_texto: str | None = None  # "Conectado desde 10/11/26" (data local) so se `ativo`; senao nulo
     estado: str = "ativo"  # `ativo`, `aguardando` (vinculo do operador sem aceite), `termo_desatualizado` ou `revogado` (legado, de antes do desfazer apagar o vinculo)
+
+
+def conectado_texto(desde: datetime) -> str:
+    """"Conectado desde 10/11/26", na data local de Sao Paulo. Pronto: o app nao formata data."""
+    from app.servicos.convite import com_fuso
+    from app.servicos.fuso import FUSO_PADRAO
+
+    return f"Conectado desde {com_fuso(desde).astimezone(FUSO_PADRAO).strftime('%d/%m/%y')}"
 
 
 def estado_do_vinculo(v: VinculoProfessorAtleta, agora: datetime) -> str:
@@ -101,6 +110,7 @@ def _saida(v: VinculoProfessorAtleta, nome: str, agora: datetime) -> VinculoOut:
         consentimento_em=v.consentimento_em, consentimento_revogado_em=v.consentimento_revogado_em,
         termo_desatualizado=(v.consentimento_em is not None and v.consentimento_revogado_em is None and v.termo_versao != TERMO_VIGENTE),
         estado=estado_do_vinculo(v, agora),
+        conectado_texto=conectado_texto(v.consentimento_em) if ativo(v, agora) else None,
     )
 
 

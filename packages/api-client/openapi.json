@@ -5080,6 +5080,17 @@
       },
       "VinculoOut": {
         "properties": {
+          "conectado_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conectado Texto"
+          },
           "consentimento": {
             "title": "Consentimento",
             "type": "boolean"
@@ -5150,6 +5161,7 @@
           "consentimento_em",
           "consentimento_revogado_em",
           "termo_desatualizado",
+          "conectado_texto",
           "estado"
         ],
         "title": "VinculoOut",
@@ -5166,6 +5178,10 @@
             "title": "Conectado Desde",
             "type": "string"
           },
+          "conectado_texto": {
+            "title": "Conectado Texto",
+            "type": "string"
+          },
           "nome": {
             "title": "Nome",
             "type": "string"
@@ -5179,6 +5195,7 @@
           "atleta_id",
           "nome",
           "conectado_desde",
+          "conectado_texto",
           "ultimo_treino_texto"
         ],
         "title": "AlunoOut",

@@ -55,6 +55,7 @@ class VinculoOut(BaseModel):
     consentimento_em: datetime | None
     consentimento_revogado_em: datetime | None
     termo_desatualizado: bool  # aceitou uma versao antiga: o professor nao ve ate aceitar de novo
+    conectado_texto: str | None  # "Conectado desde 10/11/26" (data local), pronto; nulo se o estado nao e `ativo`
     estado: Literal["ativo", "aguardando", "termo_desatualizado", "revogado"]  # `revogado` so em linha legada; desfazer agora apaga a linha
 
 
