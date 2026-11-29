@@ -13,9 +13,9 @@ export function destinoValido(caminho: string | null | undefined): caminho is st
   return !/^\/(entrar|trocar-senha)(\/|\?|#|$)/.test(caminho);
 }
 
-const SO_PROFESSOR = ["/caixa-do-dia"];
+const SO_PROFESSOR = ["/caixa-do-dia", "/alunos"];
 
-/** O papel pode abrir esse caminho? A caixa é do professor; a Conta é dos dois; as demais telas (início, treinos, evolução, treino, check-in, semana-padrão, consentimento) são do atleta. */
+/** O papel pode abrir esse caminho? A caixa do dia e os alunos são do professor; a Conta é dos dois; as demais telas (início, treinos, evolução, treino, check-in, semana-padrão, consentimento) são do atleta. */
 export function caminhoDoPapel(papel: Papel, caminho: string): boolean {
   const raiz = "/" + (caminho.split(/[?#]/)[0].split("/")[1] ?? "");
   if (raiz === "/entrar" || raiz === "/trocar-senha" || raiz === "/conta") return true; // a Conta é das duas abas

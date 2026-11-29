@@ -603,6 +603,41 @@ const TERMO = {
   texto:
     "Termo de consentimento (provisório). Ao aceitar, você autoriza o professor indicado a ver, no aplicativo, os seus treinos, o seu check-in (esforço percebido, sensação, atalhos e a observação que você escrever) e o feedback do treino.\nO professor não vê a sua carga de treino em números, a recuperação, o clima nem a sua semana-padrão, e não vê os dados de outros atletas. Você pode revogar quando quiser: a partir daí o professor deixa de ver os seus dados, mas o que ele já confirmou no seu treino (como o tipo) continua.\nEstes são dados pessoais de saúde. Texto sintético de exemplo.",
 };
+// Alunos e convites abertos do professor (#666, ADR 0018, item 8; convites com o contrato do PR #678: lista simples, sem código, `?estado=aberto`;
+// `DELETE` 204, 404 `convite_inexistente`, 409 `convite_nao_aberto`). Alunos fictícios "Exemplo/Modelo", em memória por professor.
+// Professor de teste (entre com professor<id>@exemplo.com): 1 = alunos e convites; 2 = nada; 3 = só convites abertos; 4 = o GET derruba a conexão;
+// 6 = o GET dá 500 (o 5 cai no 404 uniforme de professor). No professor 1: cancelar o convite 903 dá 409, o 904 dá 500; desfazer o aluno 103 dá 404 (já
+// não existe) e o 104 dá 500. `ultimo_treino_texto` vem pronto (o app não calcula); o aluno 102 não tem treino (a API manda a frase pronta).
+const convitesPorProfessor = new Map();
+const alunosPorProfessor = new Map();
+const convitesDe = (p) => {
+  if (!convitesPorProfessor.has(p)) {
+    const abertos = [
+      { convite_id: 901, estado: "aberto", criado_em: "2099-11-29T14:20:00Z", expira_em: "2099-12-01T14:20:00Z", expira_texto: "Vale até 01/12, 11:20", etiqueta: "Ana" },
+      { convite_id: 902, estado: "aberto", criado_em: "2099-11-29T15:00:00Z", expira_em: "2099-12-01T15:00:00Z", expira_texto: "Vale até 01/12, 12:00", etiqueta: null },
+      { convite_id: 903, estado: "aberto", criado_em: "2099-11-29T16:00:00Z", expira_em: "2099-12-01T16:00:00Z", expira_texto: "Vale até 01/12, 13:00", etiqueta: "Bruno" },
+      { convite_id: 904, estado: "aberto", criado_em: "2099-11-29T17:00:00Z", expira_em: "2099-12-01T17:00:00Z", expira_texto: "Vale até 01/12, 14:00", etiqueta: "Carla" },
+    ];
+    convitesPorProfessor.set(p, p === 1 ? abertos : p === 3 ? abertos.slice(0, 2) : []);
+  }
+  return convitesPorProfessor.get(p);
+};
+const alunosDe = (p) => {
+  if (!alunosPorProfessor.has(p)) {
+    alunosPorProfessor.set(
+      p,
+      p === 1 || p === 4 || p === 6
+        ? [
+            { atleta_id: 102, nome: "Bruno Exemplo", conectado_desde: "2099-11-10T12:00:00Z", ultimo_treino_texto: "Sem treino nos últimos 14 dias" },
+            { atleta_id: 101, nome: "Ana Modelo", conectado_desde: "2099-11-05T12:00:00Z", ultimo_treino_texto: "Último treino: ter, 25/11" },
+            { atleta_id: 103, nome: "Carla Exemplo", conectado_desde: "2099-11-12T12:00:00Z", ultimo_treino_texto: "Último treino: qui, 27/11" },
+            { atleta_id: 104, nome: "Diego Modelo", conectado_desde: "2099-11-15T12:00:00Z", ultimo_treino_texto: "Último treino: sex, 28/11" },
+          ]
+        : [],
+    );
+  }
+  return alunosPorProfessor.get(p);
+};
 const vinculosPorAtleta = new Map();
 const vinculosDe = (atleta) => {
   if (!vinculosPorAtleta.has(atleta)) {
@@ -781,6 +816,35 @@ createServer((req, res) => {
         }, demora);
       });
       return;
+    }
+  }
+  const cv = pathname.match(/^\/professores\/(\d+)\/(convites|alunos)(?:\/(\d+))?$/);
+  if (cv) {
+    const prof = Number(cv[1]);
+    if (cv[3] === undefined && req.method === "GET") {
+      if (prof === 4) return req.destroy();
+      if (prof === 6) return falar(500, { detail: "erro sintético" });
+      if (cv[2] === "alunos") return falar(200, alunosDe(prof));
+      return falar(200, convitesDe(prof)); // só há abertos aqui, então `?estado=aberto` não muda nada
+    }
+    if (cv[3] !== undefined && req.method === "DELETE") {
+      const id = Number(cv[3]);
+      if (cv[2] === "convites") {
+        if (id === 904 && prof === 1) return falar(500, { detail: "erro sintético" });
+        if (id === 903 && prof === 1) return falar(409, { detail: [{ loc: [], msg: "convite não está aberto", type: "convite_nao_aberto" }] });
+        const lista = convitesDe(prof);
+        if (!lista.some((c) => c.convite_id === id)) return falar(404, { detail: [{ loc: [], msg: "convite inexistente", type: "convite_inexistente" }] });
+        convitesPorProfessor.set(prof, lista.filter((c) => c.convite_id !== id));
+        return falar(204);
+      }
+      if (id === 104 && prof === 1) return falar(500, { detail: "erro sintético" });
+      const lista = alunosDe(prof);
+      if (id === 103 || !lista.some((a) => a.atleta_id === id)) {
+        alunosPorProfessor.set(prof, lista.filter((a) => a.atleta_id !== id)); // já tinha sido desfeita por outro lado
+        return falar(404, { detail: "atleta_nao_encontrado" }); // 404 uniforme do PR #684
+      }
+      alunosPorProfessor.set(prof, lista.filter((a) => a.atleta_id !== id));
+      return falar(204);
     }
   }
   const co = pathname.match(/^\/atletas\/(\d+)\/professores(?:\/(\d+)\/consentimento)?$/);
