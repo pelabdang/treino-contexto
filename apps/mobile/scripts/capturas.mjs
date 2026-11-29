@@ -130,7 +130,11 @@ async function principal() {
     const acesso = acessoDaRota(rota);
     if (acesso) await ctx.addInitScript((t) => sessionStorage.setItem("treino.acesso", t), acesso);
     const pagina = await ctx.newPage();
-    if (rota.avancarMs) await pagina.clock.install(); // relógio da página, para ver a espera longa do chat sem esperar 25 s
+    // Relógio da página fixo na sexta 21/03/2025 (a data da API falsa), para o cabeçalho bater com os dias da semana em qualquer dia em que as capturas rodem.
+    // Com avancarMs o relógio anda só quando mandamos, para ver a espera longa do chat sem esperar 25 s.
+    const SEXTA_FIXA = new Date("2025-03-21T12:00:00-03:00");
+    if (rota.avancarMs) await pagina.clock.install({ time: SEXTA_FIXA });
+    else await pagina.clock.setFixedTime(SEXTA_FIXA);
     const sim = rota.simular ? SIMULACOES[rota.simular] : null;
     if (sim?.abortar || sim?.alterar || sim?.status) {
       await pagina.route("**/professores/*/caixa-do-dia", async (r) => {

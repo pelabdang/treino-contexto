@@ -84,6 +84,8 @@ describe("início v5: com check-in pendente", () => {
     await screen.findByTestId("checkin-grande");
     expect(await screen.findByTestId("semana-linha")).toBeTruthy();
     expect(screen.getByText("3 treinos · 2 h 37 min")).toBeTruthy();
+    // hierarquia: "3 treinos" em destaque (corpo-forte, texto), o apoio mais leve (texto-2)
+    expect(screen.getByText(" · 2 h 37 min")).toBeTruthy();
     expect(screen.queryByTestId("semana-valor")).toBeNull();
     expect(screen.queryByTestId("hoje-e-ultimo")).toBeNull();
     expect(screen.queryByTestId("checkins-em-dia")).toBeNull();
