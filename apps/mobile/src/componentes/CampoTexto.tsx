@@ -21,7 +21,7 @@ type Props = {
   campoRef?: Ref<RefCampo>;
   aoEnviar?: () => void;
   teclaEnter?: TextInputProps["returnKeyType"];
-} & Pick<TextInputProps, "autoComplete" | "keyboardType" | "autoCapitalize" | "autoCorrect" | "textContentType">;
+} & Pick<TextInputProps, "placeholder" | "maxLength" | "autoComplete" | "keyboardType" | "autoCapitalize" | "autoCorrect" | "textContentType">;
 
 export function CampoTexto({ rotulo, valor, aoMudar, secreto = false, desligado = false, dica, testID, campoRef, aoEnviar, teclaEnter, ...resto }: Props) {
   const tema = useTema();

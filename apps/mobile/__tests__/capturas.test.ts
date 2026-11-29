@@ -194,3 +194,14 @@ describe("criarEncerramento", () => {
     expect(ordem).toEqual(["a"]);
   });
 });
+
+describe("rotas de convidar aluno (#667)", () => {
+  const conv = ROTAS.filter((r: any) => r.nome.startsWith("convidar"));
+  it("cobre o formulário, o código, copiado e cada erro", () => {
+    const nomes = conv.map((r: any) => r.nome);
+    for (const n of ["convidar", "convidar-codigo", "convidar-codigo-copiado", "convidar-limite-abertos", "convidar-limite-por-hora", "convidar-erro", "convidar-resposta-perdida", "convidar-sem-rede"]) expect(nomes).toContain(n);
+  });
+  it("todo acesso pedido existe e é de professor", () => {
+    for (const r of conv) expect(acessoDaRota(r)).toMatch(/^token-sintetico-professor-/);
+  });
+});

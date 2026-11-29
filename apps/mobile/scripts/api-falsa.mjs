@@ -783,6 +783,21 @@ createServer((req, res) => {
       return;
     }
   }
+  // Gerar convite (#667, ADR 0018 e PR #678): `POST /professores/{id}/convites`. Professor de teste: 1 = 201 com o código sintético K7M2-9QXD; 2 = 409
+  // `limite_de_convites_abertos`; 3 = 429 com `espere_texto`; 4 = 500; 5 = 201 sem o código (resposta que se perdeu); 6 = derruba a conexão.
+  const gv = pathname.match(/^\/professores\/(\d+)\/convites$/);
+  if (gv && req.method === "POST") {
+    const prof = Number(gv[1]);
+    if (prof === 6) return req.destroy();
+    lerJson(req).then(() => {
+      if (prof === 2) return falar(409, { detail: [{ loc: ["body"], msg: "convites abertos demais", type: "limite_de_convites_abertos" }] });
+      if (prof === 3) return falar(429, { detail: "muitos convites na última hora", espere_s: 720, espere_texto: "Tente de novo em 12 minutos." });
+      if (prof === 4) return falar(500, { detail: "erro sintético" });
+      if (prof === 5) return falar(201, {});
+      falar(201, { convite_id: 900 + Math.floor(Math.random() * 90), codigo: "K7M2-9QXD", expira_em: "2099-12-01T14:20:00Z" });
+    });
+    return;
+  }
   const co = pathname.match(/^\/atletas\/(\d+)\/professores(?:\/(\d+)\/consentimento)?$/);
   if (co) {
     const atleta = Number(co[1]);
