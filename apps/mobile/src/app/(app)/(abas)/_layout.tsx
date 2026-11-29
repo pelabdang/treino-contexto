@@ -37,6 +37,7 @@ export default function Abas() {
       <Tabs.Screen name="treinos" options={{ href: papel === "atleta" ? undefined : null }} />
       <Tabs.Screen name="evolucao" options={{ href: papel === "atleta" ? undefined : null }} />
       <Tabs.Screen name="caixa-do-dia" options={{ href: papel === "professor" ? undefined : null }} />
+      <Tabs.Screen name="alunos" options={{ href: papel === "professor" ? undefined : null }} />
       <Tabs.Screen name="conta" />
     </Tabs>
   );
