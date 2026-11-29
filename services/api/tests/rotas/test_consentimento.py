@@ -7,7 +7,7 @@ from app.db.models import Assessoria, Atividade, Atleta, ConsentimentoEvento, Pr
 from app.db.session import get_session
 from app.main import criar_app
 from app.servicos import conta as svc_conta
-from app.servicos.consentimento import TERMO_TEXTO, TERMO_VIGENTE
+from app.servicos.consentimento import TERMO_ESCOPO, TERMO_TEXTO, TERMO_VIGENTE
 from app.servicos.professor import agora_utc
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -74,8 +74,8 @@ def test_o_termo_vem_marcado_como_provisorio_e_so_com_sessao(client, mundo):
     for quem in ("ana", "paulo"):
         r = client.get("/termo-de-consentimento", headers=_h(client, quem))
         assert r.status_code == 200
-        assert r.json() == {"versao": TERMO_VIGENTE, "provisorio": True, "texto": TERMO_TEXTO}
-    assert TERMO_VIGENTE == "termo@0-provisorio" and "provisório" in TERMO_TEXTO
+        assert r.json() == {"versao": TERMO_VIGENTE, "provisorio": True, "texto": TERMO_TEXTO, "escopo": TERMO_ESCOPO}
+    assert TERMO_VIGENTE == "termo@1" and "provisório" in TERMO_TEXTO
 
 
 # ---------- registrar ----------
@@ -218,6 +218,34 @@ def test_versao_antiga_do_termo_vale_como_sem_consentimento_ate_aceitar_de_novo(
     assert j["consentimento"] is False and j["termo_desatualizado"] is True
     assert _aceitar(client, mundo).status_code == 200
     assert mundo["ana"] in _alunos(client, mundo)
+
+
+def test_vinculo_aceito_na_termo_0_cai_para_termo_desatualizado_ate_o_novo_aceite(client, session, mundo):
+    """#662: o `termo@1` derruba os vinculos da `termo@0-provisorio` (aprovado pelo Theo, ADR 0018, decisao 12)."""
+    session.add(ConsentimentoEvento(atleta_id=mundo["ana"], professor_id=mundo["paulo"], acao="aceito", termo_versao="termo@0-provisorio",
+                                    ocorrida_em=AGORA - timedelta(days=9)))
+    v = session.get(VinculoProfessorAtleta, (mundo["paulo"], mundo["ana"]))
+    v.consentimento_em, v.termo_versao = AGORA - timedelta(days=9), "termo@0-provisorio"
+    session.commit()
+    assert mundo["ana"] not in _alunos(client, mundo)  # o professor nao ve ate o novo aceite
+    j = client.get(f"/atletas/{mundo['ana']}/professores", headers=_h(client, "ana")).json()["professores"][0]
+    assert (j["estado"], j["consentimento"], j["termo_desatualizado"]) == ("termo_desatualizado", False, True)
+    assert _aceitar(client, mundo, versao="termo@0-provisorio").status_code == 409  # a versao velha nao serve mais
+    assert _aceitar(client, mundo).status_code == 200
+    assert mundo["ana"] in _alunos(client, mundo)
+
+
+def test_o_termo_tem_texto_e_as_duas_listas_do_escopo_e_a_consulta_devolve_o_mesmo(client, session, mundo):
+    from app.servicos import convite as svc_convite
+
+    assert TERMO_ESCOPO["ve"] and TERMO_ESCOPO["nao_ve"] and (len(TERMO_ESCOPO["ve"]), len(TERMO_ESCOPO["nao_ve"])) == (7, 4)
+    assert TERMO_TEXTO.startswith("Termo de consentimento (provisório).")
+    codigo = svc_convite.criar(session, mundo["paulo"], None, AGORA).codigo
+    session.commit()
+    h = _h(client, "ana")
+    do_get = client.get("/termo-de-consentimento", headers=h).json()
+    da_consulta = client.post(f"/atletas/{mundo['ana']}/convites/consulta", json={"codigo": codigo}, headers=h).json()["termo"]
+    assert da_consulta == do_get and do_get["escopo"] == TERMO_ESCOPO and do_get["versao"] == "termo@1"
 
 
 def test_nada_do_texto_do_atleta_vai_ao_log(client, mundo, caplog):

@@ -21,29 +21,43 @@ from sqlalchemy.orm import Session
 from app.db.models import ConsentimentoEvento, Professor, VinculoProfessorAtleta
 from app.ingestao.garmin.unidades import para_utc
 
-TERMO_VIGENTE = "termo@0-provisorio"
+TERMO_VIGENTE = "termo@1"
 TERMO_PROVISORIO = True
-# Rascunho sintetico da ADR 0016, item 7. Nao e aconselhamento juridico e vale so para o Angelo e dados sinteticos.
+# Texto e escopo (`ve[]`, `nao_ve[]`) da nota docs/produto/termo-1-texto.md (blocos 1 a 3), copiados sem reinterpretar. Mudou uma palavra:
+# volte a nota antes; texto e listas mudam juntos e sobem a versao. Provisorio ate a consulta de LGPD. Nao e aconselhamento juridico.
 TERMO_TEXTO = (
-    "Termo de consentimento (provisório). Ao aceitar, você autoriza o professor indicado a ver, no aplicativo, os seus treinos, o seu "
-    "check-in (esforço percebido, sensação, atalhos e a observação que você escrever) e o feedback do treino, que pode citar o seu sono "
-    "e a sua variabilidade da frequência cardíaca, para acompanhar a sua preparação. O professor não vê a sua carga de treino em "
-    "números, a recuperação, o clima nem a sua semana-padrão, e não vê os dados de outros atletas; você também não vê os dos outros. "
-    "Quando o feedback automático estiver ligado, um resumo do treino (números, sensação, esforço percebido e atalhos, entre eles o de "
-    "dor, sem o seu nome e sem a observação que você escrever) é enviado a um serviço de inteligência artificial de terceiros, fora do "
-    "Brasil, para redigir o feedback; esse envio não pode ser apagado por nós. Você pode revogar quando quiser, em Consentimento: a "
-    "partir daí o professor deixa de ver os seus dados, mas o que ele já confirmou no seu treino (como o tipo) continua. Se você aceitar "
-    "de novo, ele volta a ver todo o seu histórico. Revogar não apaga os seus dados: para apagar, peça ao operador. Estes são dados "
-    "pessoais de saúde."
+    "Termo de consentimento (provisório). Este texto ainda será revisado por um advogado e vale só para o piloto, antes de qualquer aluno real.\n\n"
+    "Ao aceitar o código de convite, você liga a sua conta ao professor que aparece nesta tela. Aceitar é o seu consentimento. Estes são dados pessoais de saúde.\n\n"
+    "O que o professor vê. Ele vê os seus treinos (lista, detalhes, séries de cada treino, esforços e clima), o seu check-in com a observação que você escrever, o feedback de cada treino, a sua carga de treino em números, a forma do dia, a sua linha de base (o seu normal), a sua recuperação (sono, variabilidade da frequência cardíaca e frequência cardíaca de repouso) e a sua semana-padrão. Ele pode confirmar ou corrigir o tipo de um treino. Ele vê o seu histórico todo, desde o começo.\n\n"
+    "O que o professor não vê. Ele não vê a tela de Evolução nem as séries ao longo do tempo. Ele não vê as suas conversas com o chat. Ele não vê os dados de outros atletas, e você também não vê os dos outros. Ele não muda os seus check-ins nem envia treinos no seu nome.\n\n"
+    "O que vai a um serviço de inteligência artificial. Alguns recursos usam um serviço de IA de terceiros, fora do Brasil (hoje, o Groq). O que já foi enviado a ele não podemos apagar de lá. O aplicativo não envia o seu nome, o seu e-mail, a sua posição nem o arquivo do treino. O que você escrever (a pergunta, a observação do check-in) vai como você escreveu, e o chat também envia as datas dos seus treinos.\n"
+    "- Chat do atleta: quando você pergunta, a sua pergunta e os dados dos seus treinos que o chat consulta para responder (números, datas, clima, check-in) vão ao serviço. Isso inclui a observação do check-in, se a pergunta precisar dela. Não escreva nomes nem lugares na pergunta nem na observação.\n"
+    "- Feedback da IA: hoje ele é gerado sozinho depois que você registra o check-in. Quando o professor puder escrever o feedback, o da IA só será gerado quando você tocar em \"Gerar feedback da IA\" e virá marcado como \"da IA\". Nos dois casos vai ao serviço um resumo do treino, sem a observação que você escreveu: números do treino, comparação com o seu normal, clima, carga, sensação, esforço percebido, os atalhos que você marcou (entre eles dor) e, quando existem, o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso da noite anterior. O resumo não leva datas.\n"
+    "- Feedback do professor como exemplo: o professor conectado pode escrever o feedback dos treinos. Esse texto é enviado ao serviço de IA, como exemplo, para a IA preparar rascunhos e feedbacks no estilo dele. Ele vai como o professor escreveu, sem filtro de nomes; por isso o professor é avisado na tela para não escrever nomes. Os exemplos vêm dos feedbacks que ele escreveu para todos os alunos dele, e o feedback que ele escrever para você pode servir de exemplo para os outros.\n"
+    "- Resumos de vários treinos (semanal e quinzenal) seguem a mesma regra do feedback por treino.\n"
+    "- Chat do professor: o professor pode perguntar a um chat sobre você. A pergunta dele e os seus dados que o chat consulta vão ao serviço. Esse chat não vê a Evolução nem as suas conversas com o chat.\n\n"
+    "Nada sai no nome do professor sem ele revisar e enviar. O rascunho da IA é só um ponto de partida.\n\n"
+    "Desconectar. Você ou o professor podem desfazer a conexão quando quiserem. O acesso do professor acaba na hora. Desconectar não apaga os seus dados. O que o professor já confirmou (como o tipo do treino) e o que já foi enviado ao serviço de IA continuam. As conversas do chat do professor sobre você são apagadas, e o feedback que ele escreveu para você deixa de servir de exemplo para os outros alunos (o que já foi enviado ao serviço de IA não volta). Para conectar de novo é preciso um código novo, e o professor volta a ver todo o seu histórico.\n\n"
+    "Este termo é provisório. Antes de qualquer aluno real ele será revisado e substituído por um texto definitivo, e você terá de aceitar de novo."
 )
 
-
-# Escopo em listas de textos prontos (ADR 0018, item 9, A): o app mostra e nao decide permissao. Sintetico, do texto acima; o `termo@1` (#662) troca.
+# O app mostra as listas e nao decide permissao (ADR 0018, item 9, A).
 TERMO_ESCOPO = {
-    "ve": ["Seus treinos", "O seu check-in: esforço percebido, sensação, atalhos e a observação que você escrever",
-           "O feedback do treino, que pode citar o seu sono e a sua variabilidade da frequência cardíaca"],
-    "nao_ve": ["A sua carga de treino em números", "A sua recuperação", "O clima dos treinos", "A sua semana-padrão",
-               "Os dados de outros atletas"],
+    "ve": [
+        "Seus treinos: lista, detalhes, séries de cada treino, esforços e clima",
+        "Seu check-in, com a observação que você escrever",
+        "O feedback de cada treino",
+        "Sua carga de treino em números e a forma do dia",
+        "Sua linha de base (o seu normal) e a sua recuperação: sono, variabilidade da frequência cardíaca e frequência cardíaca de repouso",
+        "Sua semana-padrão",
+        "Seu histórico todo, desde o começo",
+    ],
+    "nao_ve": [
+        "A tela de Evolução e as séries ao longo do tempo",
+        "As suas conversas com o chat",
+        "Os dados de outros atletas",
+        "Mudar os seus check-ins ou enviar treinos no seu nome (ele só confirma ou corrige o tipo do treino)",
+    ],
 }
 
 
