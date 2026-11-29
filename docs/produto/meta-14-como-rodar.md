@@ -2,7 +2,7 @@
 tipo: guia
 status: em-uso
 dono: nina
-atualizado: 2026-11-28
+atualizado: 2026-11-29
 links: [[produto/meta-12-como-rodar]], [[produto/meta-9-como-rodar]], [[produto/roadmap]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0016-login-e-deploy-do-piloto]], [[metricas/checagens-chat]], [[metricas/ferramentas-chat]], [[metricas/chat-oraculo]], [[design/telas/chat]], [[modulos/chat]], [[modulos/api]], [[modulos/mobile]], [[modulos/camada-llm]], [[glossario]]
 ---
 # Meta 14: como rodar o chat do atleta
@@ -13,12 +13,14 @@ não rodou**. Decisão: [[decisoes/0017-chat-do-atleta]]. Mapa do módulo: [[mod
 **Repositório público:** só valores inventados aqui (`@exemplo.com`, `Atleta Fixture ...`). **Nunca** ponha treino, pergunta ou resposta do dado real num
 arquivo do repositório, numa issue, num PR ou numa captura.
 
+**Reverificação (#650, Nina, 29/11):** os passos 3 (atalho `worker.carregar_chat`), 4, 5 e 6 foram refeitos numa worktree da branch da #648 (`9e00cb3`), com Postgres
+próprio (`treino-nina650`, porta 5482, API na 8092), **sem rede e sem chave**. Saiu como descrito abaixo, com os valores do atalho (atletas `Chat A` e `Chat B`, ids 9 e 10).
+
 **Situação da verificação (#602, Nina, 28/11):** os passos 1 a 8 foram rodados de verdade numa worktree limpa do `main` (`34069df`), com o banco
 `treino-meta14` (Postgres na 5481, API na 8091). Os números abaixo são os que saíram. Banco e API foram derrubados no fim; **nada usou a rede**.
 **Não rodado nesta revisão:**
 - **o Groq** (passo 9): só com o "sim" do Angelo na hora. Está descrito, não executado;
-- **o passo 5 depois da #648** (provedor falso respondendo pelo `.env` e `worker.carregar_chat`): escrito pela Duda e coberto por testes (`test_demo_chat.py`, `test_chat_provedor_falso.py`,
-  `test_carregar_chat.py`); **não foi refeito contra o Postgres deste guia**, a Nina confere na QA (#603). Os valores do passo 5 acima, de antes, eram do `erro`;
+- **o passo 5 com o `.env`**: o provedor falso foi ligado por `LLM_PROVIDER=falso` no ambiente do comando, não por um `.env` (numa worktree não existe);
 - **a tela contra a API de verdade**: o passo 8 usa a API falsa do app. O Expo web contra o banco deste guia fica para a QA ([[produto/roadmap]], #603);
 - **celular de verdade e leitor de tela**: fora desta revisão.
 
@@ -89,7 +91,8 @@ with SessionLocal() as s:
      Rode `uv run python - < /caminho/saida/carregar_chat.py`. Esperado: `5 treinos sinteticos gravados` (4 da Ana, 1 do Bruno).
    - **Atalho, o carregador das fixtures do chat (#648):** em vez do script acima, `(cd services/api && uv run python -m worker.carregar_chat)` grava no banco local os atletas `Atleta Fixture Chat A`
      (corredora, 11 treinos em 11 semanas, com check-ins) e `Atleta Fixture Chat B` (natação e ciclismo, 5 treinos), lidos de `services/api/tests/fixtures/chat/atletas.json`, e calcula a carga.
-     Esperado: `atletas=2 treinos=16` e a linha `atleta_a=<id>  atleta_b=<id>` (use esses ids nos comandos abaixo no lugar de 1 e 4, e na criação das contas). Idempotente: rodar de novo só
+     Esperado: `atletas=2 treinos=16` e a linha `atleta_a=<id>  atleta_b=<id>` (**use os ids que o comando imprime**: eles mudam conforme o banco, por exemplo `9` e `10` depois da carga do professor; ponha-os nos comandos abaixo no lugar de 1 e 4 e na criação das contas, `--atleta <id impresso>`).
+     O comando roda de `services/api` (o `carregar_professor` acima roda na raiz). Idempotente: rodar de novo só
      leva as datas para hoje (os treinos são relativos a hoje). Recusa um atleta de mesmo nome que não veio da carga. Os valores não reproduzem os 33 casos de `perguntas.json`.
    - As contas (senha sintética, só para esta máquina):
      ```
@@ -108,16 +111,17 @@ with SessionLocal() as s:
    Esperado: `papel` `atleta`, `atleta_id` 1 e `troca_de_senha_obrigatoria` `false`. Nos comandos abaixo, `H1` é `Authorization: Bearer <token do atleta 1>` e `H4` o do atleta 4.
 5. **As rotas do chat com o provedor falso.** Contrato: adendos 16, 17 e 19 da [[decisoes/0004-contrato-tela-evolucao]].
    - **Sem sessão:** `curl -s -o /dev/null -w '%{http_code}\n' localhost:8091/atletas/1/chat/perguntas-prontas` dá `401`.
-   - **Perguntas prontas:** `curl -s -H "$H1" localhost:8091/atletas/1/chat/perguntas-prontas`. Esperado: `perguntas_prontas@2` com 4 perguntas, em ordem estável
+   - **Perguntas prontas:** `curl -s -H "$H1" localhost:8091/atletas/1/chat/perguntas-prontas`. Esperado com os treinos do script (Ana): `perguntas_prontas@2` com 4 perguntas, em ordem estável
      ("Como foi o meu último treino?", "Como foram os meus últimos 7 dias comparados com os 7 anteriores?", "Como foi o meu último treino de ciclismo?" e
-     "Qual foi o meu treino de corrida mais longo este ano?"; a de ciclismo só aparece porque o atleta tem ciclismo).
+     "Qual foi o meu treino de corrida mais longo este ano?"; a de ciclismo só aparece porque o atleta tem ciclismo). Com o atalho do #648, o `Chat A` (9, só corrida) recebe 3 (sem a de ciclismo) e o `Chat B` (10) recebe 4:
+     "Como foi o meu último treino?", "Como foi o check-in de ontem?", "Como está o meu ritmo na natação?" e "Como foi o meu último treino de ciclismo?".
    - **Primeira pergunta** (a conversa nasce com ela; o corpo é só `pergunta`, até 1000 caracteres):
      ```
      curl -s -X POST -H "$H1" localhost:8091/atletas/1/conversas -H 'content-type: application/json' -d '{"pergunta":"Como foi meu último treino?"}' -w ' [%{http_code}]\n'
      ```
      Esperado: `201`, `titulo` igual à pergunta e uma mensagem com `estado` **`respondida`**, `provedor` e `modelo` `falso`, e `texto` de duas linhas feitas só do texto pronto da
      ferramenta `listar_atividades` (28 dias, 3 treinos): `Seu treino mais recente foi em <dd/mm>: corrida, <distância> em <duração>, pace de <pace>.` e `No período, <n> treinos.`
-     (com os treinos do passo 3, a Ana tem 4 em 28 dias). O provedor falso do `.env` **não lê a pergunta**: a resposta é a mesma para qualquer texto; serve para ver o fluxo
+     (com os treinos do script, a Ana tem 4 em 28 dias; com o atalho, o `Chat A` deu `27/11: corrida, 8,20 km em 46 min, pace de 5:37/km` e `No período, 7 treinos.`, com um link `Abrir treino`; as datas andam com o dia em que se roda). O provedor falso do `.env` **não lê a pergunta**: a resposta é a mesma para qualquer texto; serve para ver o fluxo
      do app e da API (ferramenta, checagens, link para o treino) sem rede e sem chave.
    - **Segunda pergunta:** `POST .../atletas/1/conversas/1/mensagens` com `{"pergunta":"E o anterior?"}` dá `200` e a mesma resposta, com `ordem` 2.
    - **Pergunta vazia** (`"   "`): `422` "a pergunta não pode ser vazia". O corpo do erro nunca repete o que foi enviado.
@@ -185,4 +189,5 @@ with SessionLocal() as s:
 ## Achados do guia
 - ~~**O provedor falso do `.env` não faz o chat responder**~~ e ~~**sem carregador das fixtures do chat**~~: resolvidos na #648 (passos 3 e 5).
 - **`criarConversa` leva a primeira pergunta** (não há "conversa vazia"); a `POST` sem `pergunta` dá `422`.
+- **Verificado em 29/11 (atalho):** `201` na primeira pergunta, `200` na segunda, `422` na vazia, avaliação `200`, `404` cruzado entre as contas, `204` ao apagar e `0 | 0` no banco.
 - **A avaliação usa o campo `valor`** (`1`, `-1` ou `null`), não `avaliacao` (esse é o nome do campo na leitura).
