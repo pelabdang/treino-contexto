@@ -2,8 +2,8 @@
 tipo: modulo
 status: em-uso
 dono: theo
-atualizado: 2026-11-28
-links: [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]]
+atualizado: 2026-11-29
+links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]]
 ---
 # Módulo: api
 
@@ -327,6 +327,14 @@ Corpo: lista de `{atividade_id, tipo_treino}` (1 a 200; `tipo_treino` é um dos 
 - **Confirmar** (mesmo tipo): só `tipo_confirmado`, `_por` e `_em`; origem, versão e divergência ficam. Repetir não renova `_em`.
 - A reimportação do FIT, a reaplicação da semana-padrão e a regra nova não mexem no tipo corrigido; a irmã do mesmo dia não ganha o item do dia. `ORIGENS_PROTEGIDAS` é uma só (`metricas/tipo_treino.py`).
 - **Feedback:** `motivos_desatualizado` ganhou o motivo `tipo` (`tipo_hoje` = `tipo_atual(atividade)`; `tipo_visto` nulo não compara); a geração grava `tipo_visto`; o cartão diz "O tipo do treino mudou depois deste feedback. O feedback será refeito.".
+
+## Professor: convites em `/professores/{professor_id}/convites` (#659, [[decisoes/0018-conexoes-professor-atleta-por-convite]] itens 1, 5 e 8)
+Código em `app/rotas/convites.py` e `app/servicos/convite.py`; testes em `tests/rotas/test_convites_professor.py`. Entra por `professor_da_rota` (404 uniforme); conta de atleta recebe o 404 de sempre.
+- `POST` (corpo opcional `{etiqueta}`, até 40 caracteres): `201 {convite_id, codigo, expira_em}`. O `codigo` (`XXXX-XXXX`, 8 caracteres de `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, de `secrets.choice`) **só vem nesta resposta**; o banco guarda o SHA-256 do código normalizado (sem hífen e espaço, maiúsculas), sem pepper. Vale 48 h e uso único. Nunca vai a log, caminho nem query string (teste confere).
+- Limites: 20 convites **abertos** (`409 limite_de_convites_abertos`) e 10 **criados na última hora** (`429` com `espere_s`, `espere_texto` e `Retry-After`; cancelar não zera a contagem da hora). Os dois são por professor.
+- `GET`: lista com `convite_id`, `estado` (`aberto`, `usado`, `cancelado`, `vencido`, derivado das colunas), `criado_em`, `expira_em` e `etiqueta` (só nos abertos). Nunca traz o código. `?estado=aberto` filtra.
+- `DELETE /{convite_id}`: cancela convite aberto (`204`, grava `cancelado_em` e apaga a etiqueta). Convite de outro professor ou inexistente: o mesmo `404 convite_inexistente`; convite que não está aberto: `409 convite_nao_aberto`.
+- `hash_do_codigo` e `normalizar` (em `servicos/convite.py`) são a função única para o aceite do atleta. A limpeza da etiqueta de convite vencido fica para o comando de limpeza (a lista já a omite).
 
 ## Contrato da tela de evolução (Meta 2)
 O contrato que o app consome está em [[decisoes/0004-contrato-tela-evolucao]], com a lista "antes e depois".
