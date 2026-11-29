@@ -2,8 +2,8 @@
 tipo: design
 status: proposto
 dono: lia
-atualizado: 2026-11-28
-links: [[design/identidade-visual-v3]], [[design/telas/inicio-v4]], [[design/telas/inicio-atleta-v3]], [[design/telas/checkin]], [[design/telas/semana-padrao]], [[design/tokens]], [[modulos/mobile]]
+atualizado: 2026-11-29
+links: [[design/identidade-visual-v3]], [[design/telas/inicio-v4]], [[design/telas/inicio-atleta-v3]], [[design/telas/checkin]], [[design/telas/semana-padrao]], [[design/telas/professor-e-conexoes]], [[design/tokens]], [[modulos/mobile]]
 ---
 # Início v5: spec final (mistura) e direções descartadas
 
@@ -34,14 +34,38 @@ O Angelo escolheu uma **mistura das três** com o **chat em tamanho médio**. Mo
 | 4 | Pergunte ao seu treino | sempre (depende do chat da Meta 14) | título com "Conversas ›" (lista de conversas); caixa "Ex.: como foi minha semana?"; perguntas prontas **fixas no app** (as 3 primeiras da lista de spec do chat (PR #621)); botão "Enviar pergunta". Toque numa pergunta pronta abre o chat e envia; toque na caixa abre o chat com o teclado |
 | 5 | hoje e último treino (par) | só **sem pendência** (com pendência o último treino já está no cartão de check-in); "Hoje" só com semana-padrão | "Corrida leve · da sua rotina"; "0:45:12 · Natação · qui 20/03" |
 | 6 | check-ins em dia | só sem pendência e com ao menos 1 check-in | "✓ Check-ins em dia" e "Ver feedback ›" |
-| 7 | seu professor | sempre | conectado: "Carlos vê seus treinos e check-ins" (toque abre a conexão); sem conexão: "Tem um código do seu professor?" e "Digitar ›" |
+| 7 | seu professor | sempre | **uma linha só**, qualquer que seja o número de professores (texto e regras em "Seu professor" abaixo); sem conexão: "Tem um código do seu professor?" e "Digitar ›" |
 | 8 | abaixo da dobra | como na [[design/telas/inicio-v4]] | quinzena, "Seus números" e treinos recentes |
 
 - **Dia da semana:** ✓ com a cor da modalidade (ter corrida, qua ciclismo, qui natação); hoje tem anel; dia sem treino fica cinza. O ✓ e o anel dizem o estado sem a cor.
 - **Perguntas prontas:** alvo de 44 de altura; o texto é fixo no app (sem rota; ver spec do chat (PR #621)); a fileira tem rolagem horizontal e cada botão é focável.
 - **Estados do chat:** carregando = esqueleto da fileira; erro = a fileira some e a caixa fica ("Não deu para carregar as perguntas prontas. Você ainda pode escrever.").
-- **O convite do professor** e a linha do professor dividem o mesmo lugar; um atleta nunca vê os dois.
+- **O convite do professor** e a linha do professor dividem o mesmo lugar; um atleta nunca vê os dois na mesma tela. Quem já tem professor adiciona outro em Conta → Conexões → "Tenho um código".
 - O app não calcula nada: "3 treinos", "2 h 37 min" e as frases vêm prontas.
+
+### Seu professor: uma linha, um ou vários (decisão 6 do Angelo, 29/11)
+Com vários professores (atleta de multisporte), o Início **não cresce**: continua **uma linha** de altura única, no mesmo lugar. Tocar nela abre **Conta → Conexões** (`/conexoes`), onde há um cartão por professor ([[design/telas/professor-e-conexoes]]). O toque é o mesmo para 1, 2 ou 3 ou mais: a linha inteira é um alvo (altura mínima 56) e termina em `›`.
+
+| conexões | texto da linha | rótulo para leitor de tela (completo) |
+|---|---|---|
+| 0 | "Tem um código do seu professor?" e "Digitar ›" (leva a `/conexoes/codigo`) | o mesmo texto; botão "Digitar o código" |
+| 1 | "Carlos vê seus treinos e check-ins" | "Carlos Exemplo vê seus treinos e check-ins. Abre suas conexões." |
+| 2 | "Carlos e mais 1 veem seus treinos e check-ins" | "Carlos Exemplo e Marina Teste veem seus treinos e check-ins. Abre suas conexões." |
+| 3 ou mais | "Carlos e mais 2 veem seus treinos e check-ins" (o número é a contagem menos 1) | "Carlos Exemplo, Marina Teste e Davi Fictício veem seus treinos e check-ins. Abre suas conexões." (lista **todos** os nomes) |
+
+- **Quem aparece primeiro:** o primeiro por **ordem alfabética do nome**, a mesma da lista de Conexões, para a linha e a lista não se contradizerem. Só o **primeiro nome** de cada pessoa na linha visível ("Carlos", não "Carlos Exemplo"); o nome inteiro só no rótulo falado.
+- **Uma linha, sem quebrar:** fonte.corpo 14 a 16, `numberOfLines = 1` com reticências no fim. Com fonte aumentada (2x) ou nome longo, o **"e mais N"** é o que não pode cortar: se faltar espaço, o app encurta o **nome** com reticências ("Carlos Henr… e mais 2") e mantém o "e mais N". Em 360 de largura cabe "Carlos e mais 2 veem seus treinos e check-ins" a 14; se não couber, corta-se "e check-ins" antes do nome.
+- **Singular e plural:** "vê" com 1; "veem" com 2 ou mais.
+- **Ícone:** `people-outline` com 2 ou mais, `person-outline` com 1 (o número já está no texto; o ícone não é a única pista).
+- **Não é aqui que desfaz nem escolhe:** a linha só informa e leva à lista. Sem botões dentro da linha.
+- **De onde vêm os dados:** a API manda a lista de professores conectados, **já em ordem alfabética**, com nome. O app só **monta a frase** (nomes e contagem); não calcula permissão nem estado. Se a API mandar o texto pronto, usa-se o texto.
+
+| estado | o que aparece |
+|---|---|
+| carregando | esqueleto de uma linha (sem texto) |
+| erro ao carregar a lista | a linha some e o resto do Início segue; a conta continua acessível por Conta → Conexões |
+| conexão desfeita (por qualquer lado) | na próxima leitura a linha muda para o texto de 1, 2 ou do convite, sem aviso |
+| sem internet | mantém o último texto lido, sem selo |
 
 ## Direções descartadas (28/11)
 As três direções abaixo **foram descartadas** em favor da mistura acima. Ficam como registro.

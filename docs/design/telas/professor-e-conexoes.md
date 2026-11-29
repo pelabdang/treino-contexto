@@ -3,7 +3,7 @@ tipo: design
 status: rascunho
 dono: lia
 atualizado: 2026-11-29
-links: [[design/identidade-visual-v3]], [[design/guia-visual]], [[design/tokens]], [[design/telas/consentimento]], [[design/telas/entrar]], [[design/telas/caixa-do-dia]], [[design/telas/chat]], [[design/telas/semana-padrao]], [[design/telas/treino]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0016-login-e-deploy-do-piloto]], [[decisoes/0017-chat-do-atleta]], [[produto/roadmap]], [[modulos/mobile]]
+links: [[design/telas/inicio-v5-direcoes]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/identidade-visual-v3]], [[design/guia-visual]], [[design/tokens]], [[design/telas/consentimento]], [[design/telas/entrar]], [[design/telas/caixa-do-dia]], [[design/telas/chat]], [[design/telas/semana-padrao]], [[design/telas/treino]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0016-login-e-deploy-do-piloto]], [[decisoes/0017-chat-do-atleta]], [[produto/roadmap]], [[modulos/mobile]]
 ---
 # Telas: conexões por código de convite e área do professor
 
@@ -71,6 +71,11 @@ sistema), e o professor manda pelo canal que já usa.
 │ Gere um código e mande para o    │  fonte.corpo, texto-2
 │ aluno. Quando ele digitar e      │
 │ aceitar, vocês ficam conectados. │
+│ Nome do aluno (opcional)         │  fonte.rotulo, visível
+│ ┌──────────────────────────────┐ │  campo 48, até 40 caracteres
+│ │ Ex.: Ana                     │ │
+│ └──────────────────────────────┘ │
+│ Só você vê este nome.            │  fonte.rotulo, texto-2
 │ [  Gerar código  ]               │  primário, 48 (antes de gerar)
 │                                  │
 │ ┌──────────────────────────────┐ │  cartão, depois de gerar
@@ -84,12 +89,19 @@ sistema), e o professor manda pelo canal que já usa.
 │ acesso antes de aceitar.         │
 └──────────────────────────────────┘
 ```
+- **Nome do aluno (opcional):** a etiqueta da ADR 0018 (item 6). Serve para o professor achar o convite na lista de abertos quando
+  tem vários. Até 40 caracteres, teclado de texto, sem autocorreção. Vazio é válido (o botão "Gerar código" nunca fica desligado por
+  causa dele). **Só o professor vê:** não vai ao aluno, nem à consulta, nem ao texto de compartilhar. A API **apaga** a etiqueta quando
+  o convite é usado, cancelado ou vence; depois de usado, a lista mostra o nome real do aluno conectado. Dica do campo: "Ex.: Ana"
+  (dica, não valor). Depois de gerar, o campo e o botão somem e o cartão do código ocupa o lugar; "Gerar outro código" volta ao
+  formulário vazio.
 - **Alfabeto do código:** 8 caracteres, letras maiúsculas e números **sem** `0 O 1 I L` (confusão ao ditar ou ler no sol). Mostrado
   em dois grupos de 4 com hífen; o campo do atleta aceita com ou sem hífen, maiúscula ou minúscula.
 - **Leitor de tela** lê o código **caractere a caractere** ("K, 7, M, 2, ...") com `accessibilityLabel` próprio, não a palavra.
-- **Copiar** → anúncio e faixa curta "Código copiado." (3 s, visível e anunciada). **Compartilhar** manda a frase pronta (vem do app, sem
-  dado de saúde): "Seu código para conectar ao meu acompanhamento no Pulso: K7M2-9QXD. Vale até 30/11, 14:20." (o Angelo decidiu usar o nome Pulso: pergunta 8).
-- Validade e uso único **vêm da API** (`expira_em`); o app só formata a data. Validade de 48 h e uso único: **decidido** (pergunta 3).
+- **Copiar** → anúncio e faixa curta "Código copiado." (3 s, visível e anunciada). **Compartilhar** abre a folha do sistema com a frase pronta (vem do app, sem
+  dado de saúde, **sem a etiqueta e sem o nome do aluno**): "Seu código para conectar ao meu acompanhamento no Pulso: K7M2-9QXD. Vale até 30/11, 14:20." O Angelo decidiu usar o nome Pulso (29/11), contra a recomendação da Lia; o nome vem de **uma constante do app**, para trocar num lugar só se a marca mudar. Se o aluno ainda não tem o Pulso, a frase sozinha não diz onde achar: o professor acrescenta o que quiser antes de enviar (a folha permite editar). Cancelar a folha não é erro (sem faixa).
+- **O código aparece uma vez** (ADR 0018, item 1): só no cartão logo após gerar. Se o professor sair da tela, ele **não** volta a ver o código; cancela o convite e gera outro. A tela avisa embaixo do cartão: "Anote ou envie agora. O código não aparece de novo."
+- Validade e uso único **vêm da API** (`expira_em`); o app só formata a data. Validade de 48 h e uso único: **decidido** (pergunta 3). Ao gerar, o convite entra em "Convites abertos" da lista de alunos.
 - Um professor pode ter **vários convites abertos** (um por aluno novo); cada "Gerar código" cria outro.
 
 ### Estados: gerar
@@ -98,8 +110,12 @@ sistema), e o professor manda pelo canal que já usa.
 | inicial | botão "Gerar código" | |
 | gerando | botão desligado | "Gerando..." |
 | pronto | o cartão do código | |
-| erro de rede | faixa de erro acima do botão | "Não foi possível gerar o código. Tente de novo." |
-| limite de convites abertos (`429` ou `409`) | faixa neutra | "Você já tem muitos convites abertos. Cancele um que não vai usar." |
+| erro de rede | faixa de erro acima do botão; **o nome digitado fica** | "Não foi possível gerar o código. Tente de novo." |
+| gerou mas a resposta se perdeu | o app não tem o código (a API só o mostra uma vez); o convite sem código aparece em "Convites abertos" | "Não deu para mostrar o código. Cancele o convite em Alunos e gere outro." (raro; evita código duplicado) |
+| limite de **20 convites abertos** (`409` `limite_de_convites_abertos`) | faixa neutra (`info-outline`) acima do botão, com o botão "Ver convites abertos" que leva a `/alunos` | "Você já tem 20 convites abertos. Cancele um que não vai usar e tente de novo." Não há tempo a esperar |
+| limite de **10 criados por hora** (`429` com `espere_texto`) | faixa neutra, botão desligado | "Você criou muitos convites nesta hora. Tente de novo em {espere_texto}." (o texto vem pronto da API; o app não calcula) |
+| campo com mais de 40 caracteres | o campo corta em 40 e mostra o contador "40/40" (texto, não só cor) | |
+| sem conexão com a internet | faixa de erro, botão continua ativo | "Sem conexão com a internet. Confira o sinal e tente de novo." (vale também para erro de rede) |
 | sem acesso (`401`) | `/entrar` | "Seu acesso expirou. Entre de novo." |
 | conta não é de professor (`404`, uniforme da ADR 0018) | volta ao início da conta | (sem texto) |
 
@@ -120,10 +136,12 @@ sistema), e o professor manda pelo canal que já usa.
 ```
 - "Continuar" **consulta** o código (não conecta ainda) e abre `/conexoes/aceitar` com o nome de quem convidou.
 - Colar funciona; espaços e hífens são ignorados. Teclado de texto, não numérico.
-- **Uma mensagem para todo erro de código** (não existe, expirou, já usado, cancelado), para não ensinar a adivinhar:
+- **Uma mensagem para todo erro de código**: não existe, **venceu**, **já foi usado** ou **foi cancelado** voltam o mesmo `404`
+  `convite_invalido` (ADR 0018, item 2), para não ensinar a adivinhar. O app **não consegue** distinguir os quatro casos e **não tenta**:
   "Código não encontrado ou não vale mais. Peça um novo ao seu professor."
-- **Tentativas:** depois de poucas erradas seguidas a API devolve `429` com o tempo pronto (como no chat, `espere_texto`):
-  "Muitas tentativas. Tente de novo em alguns minutos." O app não calcula o tempo.
+- **Tentativas:** **5 falhas em 15 minutos** (por conta) fazem a API devolver `429` com `espere_s` e `espere_texto` prontos (como no
+  chat). Enquanto durar, **até o código certo** é recusado; por isso o app mostra o tempo e **desliga "Continuar"** (não deixa insistir).
+  O campo e o que foi digitado ficam. O app não calcula o tempo.
 
 ### Estados: digitar
 | estado | texto |
@@ -131,10 +149,12 @@ sistema), e o professor manda pelo canal que já usa.
 | vazio | campo com dica "Ex.: K7M2-9QXD" (dica, não valor) |
 | consultando | botão "Verificando..." desligado |
 | código inválido | "Código não encontrado ou não vale mais. Peça um novo ao seu professor." (`error-outline`, junto do campo) |
-| muitas tentativas | "Muitas tentativas. Tente de novo em alguns minutos." |
+| código vencido, usado ou cancelado | o **mesmo** texto de "código inválido", sem dizer qual dos três (decisão da ADR 0018) |
+| muitas tentativas (`429`, 5 falhas em 15 min) | faixa neutra (`info-outline`) acima do botão, botão desligado: "Muitas tentativas. Tente de novo em {espere_texto}." Ex.: "em 12 minutos". Sem `espere_texto`, cai em "em alguns minutos" |
+| sem conexão com a internet | "Sem conexão com a internet. Confira o sinal e tente de novo." (o campo mantém o código) |
 | erro de rede | "Não foi possível falar com o servidor. Tente de novo." |
 | **conta é de professor** | tela inteira no lugar do campo: `info-outline` e "Esta conta é de professor. Para conectar como atleta, entre com outra conta." |
-| **já conectado a este professor** | "Você já está conectado a Carlos Exemplo." com "Ver conexões" |
+| **já conectado a este professor** (`409` `ja_conectado`, **sem gastar o código**) | "Você já está conectado a Carlos Exemplo." com "Ver conexões" |
 
 ## Atleta: quem convidou, termo e aceite (`/conexoes/aceitar`)
 Evolui a tela do termo de [[design/telas/consentimento]]: **o termo é o mesmo mecanismo** (texto e versão vêm da API, faixa de
@@ -179,7 +199,10 @@ provisório, caixa "Li e concordo" desmarcada) e agora **o botão conecta**.
 | pronto | a tela acima |
 | conectando | botão "Conectando..." desligado |
 | **conectado** | volta a `/conexoes` com o cartão novo e a faixa visível "Você está conectado a Carlos Exemplo." (fica até sair da tela; anunciada) |
-| código venceu entre a consulta e o aceite | volta ao campo: "Este código não vale mais. Peça um novo ao seu professor." |
+| código venceu, foi usado ou cancelado entre a consulta e o aceite (`404` `convite_invalido`) | volta ao campo, com o aviso: "Este código não vale mais. Peça um novo ao seu professor." |
+| muitas tentativas (`429`) no aceite | faixa acima do botão, caixa continua marcada: "Muitas tentativas. Tente de novo em {espere_texto}." |
+| já conectado (`409` `ja_conectado`) | "Você já está conectado a Carlos Exemplo." com "Ver conexões" |
+| sem conexão com a internet | faixa acima do botão, caixa continua marcada: "Sem conexão com a internet. Confira o sinal e tente de novo." |
 | termo mudou (`409`) | termo recarregado, caixa desmarcada: "O texto do termo mudou. Leia de novo antes de aceitar." |
 | erro de rede | faixa acima do botão, caixa continua marcada: "Não foi possível conectar. Tente de novo." |
 
@@ -198,8 +221,10 @@ provisório, caixa "Li e concordo" desmarcada) e agora **o botão conecta**.
 │ [  Tenho um código  ]            │  primário, 48
 └──────────────────────────────────┘
 ```
-- **Vários professores são possíveis** (atleta de multisporte pode ter um para corrida e outro para natação): uma linha por professor,
-  ordem por nome (pergunta 4).
+- **Vários professores são possíveis** (atleta de multisporte pode ter um para corrida e outro para natação): **aqui**, em
+  Conta → Conexões, há **um cartão por professor**, em ordem por nome (pergunta 4). **No Início** o atleta vê uma **linha resumida**
+  (decisão 6 do Angelo, 29/11), que **abre esta lista**: ver [[design/telas/inicio-v5-direcoes]], bloco "Seu professor".
+- O botão "Tenho um código" **continua** com conexões existentes: é assim que o atleta adiciona o segundo professor.
 - "O que ele vê" abre um diálogo com as mesmas duas listas (vê / não vê) e o texto do termo que ele aceitou, com a versão.
 - **Desfazer** abre diálogo:
 ```
@@ -219,7 +244,7 @@ provisório, caixa "Li e concordo" desmarcada) e agora **o botão conecta**.
 | estado | texto |
 |---|---|
 | carregando | "Carregando..." (esqueleto de 1 cartão) |
-| **vazio** | linha de pulso, "Você ainda não está conectado a nenhum professor." e, abaixo, "Seu professor gera um código no app. Quando tiver, toque em Tenho um código." com o botão |
+| **vazio** (sem conexão) | linha de pulso, "Você ainda não está conectado a nenhum professor." e, abaixo, "Seu professor gera um código no app. Quando tiver, toque em Tenho um código." com o botão |
 | com cartões | acima |
 | erro de rede | `wifi-off`, "Não foi possível falar com o servidor", "Tentar de novo" |
 | desfazendo | botão "Desfazendo..." |
@@ -232,8 +257,8 @@ dia; aqui é **ordem alfabética**, para achar rápido.
 ┌──────────────────────────────────┐
 │ Alunos                  [+ Convidar]│  título; botão alvo 48
 │ ┌ CONVITES ABERTOS ────────────┐ │  só se houver
-│ │ K7M2-9QXD · vale até 30/11   │ │  fonte.rotulo
-│ │ [ Copiar ] [ Cancelar ]      │ │
+│ │ Ana · vale até 30/11, 14:20  │ │  fonte.rotulo; etiqueta, ou "Sem nome"
+│ │ [ Cancelar convite ]         │ │  secundário, 48
 │ └──────────────────────────────┘ │
 │ ALUNOS · 2                       │  fonte.sobretitulo
 │ ┌──────────────────────────────┐ │
@@ -246,7 +271,11 @@ dia; aqui é **ordem alfabética**, para achar rápido.
 └──────────────────────────────────┘
 ```
 - Cada linha é um alvo único (≥ 56 de altura), leva à ficha. "Último treino" vem pronto da API (texto); sem treino, a frase acima.
-- **Cancelar convite** pede confirmação curta ("Cancelar este convite? O código deixa de valer.") e some da lista.
+- **Convites abertos não têm "Copiar":** a API **não guarda o código em claro** (só o hash, ADR 0018, item 1) e o mostra uma vez, ao
+  gerar. A linha mostra a **etiqueta** (ou "Sem nome"), a validade e **Cancelar convite**. Esta nota dizia o contrário antes da ADR;
+  vale a ADR. Convite **vencido** sai da lista de abertos; **usado** vira aluno na lista abaixo (a etiqueta é apagada).
+- **Cancelar convite** pede confirmação curta ("Cancelar este convite? O código deixa de valer.") e some da lista. Depois de cancelar,
+  quem tentar o código recebe o mesmo "Código não encontrado ou não vale mais.".
 - Computador: lista à esquerda (360) e ficha à direita (mestre e detalhe); no celular, telas empilhadas.
 
 ### Estados: alunos
@@ -417,9 +446,10 @@ As 8 perguntas foram respondidas no PR #645. Todas ficaram como a Lia recomendou
 3. **Validade do código:** 48 h, uso único.
 4. **Mais de um professor por atleta:** permitido.
 5. **Conversas do chat do professor:** apagadas quando a conexão acaba.
-6. **Etiqueta no convite:** o professor pode dar um nome ao convite (opcional), visível só para ele. *A tela de gerar ainda não tem o campo; entra na implementação da Meta 15 como "Nome do aluno (opcional)".*
+6. **Etiqueta no convite:** o professor pode dar um nome ao convite (opcional), visível só para ele. Agora desenhado em "Professor: gerar o código" (campo "Nome do aluno (opcional)", até 40 caracteres, apagado pela API ao usar, cancelar ou vencer).
 7. **Aluno some da lista do professor** quando a conexão acaba.
 8. **Evolução para o professor é só a tela e as séries ao longo do tempo** (Angelo, 29/11). Carga, linha de base, recuperação e a **observação livre do check-in** aparecem ao professor. A observação continua só dentro do treino aberto, nunca na lista. (Na ADR 0018 esta é a decisão 8.)
 9. **Texto de compartilhar USA o nome Pulso** (diferente da recomendação). Se a marca mudar, o texto muda junto.
+10. **Vários professores no Início** (Angelo, 29/11, pergunta 6): uma **linha resumida** ("Carlos e mais 1…"); tocar abre Conta → Conexões. Desenhado em [[design/telas/inicio-v5-direcoes]].
 
 O contrato (A a H) fica com a Duda na ADR 0018 (#607).
