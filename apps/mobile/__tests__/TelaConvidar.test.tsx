@@ -184,6 +184,8 @@ describe("Convidar: erros", () => {
     await gerar();
     expect(await screen.findByText("Você criou muitos convites nesta hora. Tente de novo em 12 minutos.")).toBeTruthy();
     expect(screen.getByTestId("gerar").props.accessibilityState.disabled).toBe(true);
+    expect(typeof screen.getByTestId("gerar").props.style).not.toBe("function"); // desligado: sem anel de foco
+    expect(screen.getByTestId("faixa-hora").props.accessibilityRole).toBeUndefined(); // faixa neutra
     await gerar();
     expect(f).toHaveBeenCalledTimes(1);
   });

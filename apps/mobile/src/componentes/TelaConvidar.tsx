@@ -141,7 +141,7 @@ export function TelaConvidar({ apiUrl, professorId, fetchFn, aoVoltar, aoVerConv
               accessibilityState={{ disabled: gerando || esperando, busy: gerando }}
               disabled={gerando || esperando}
               onPress={gerar}
-              style={comFoco([styles.botao, gerando || esperando ? styles.desligado : styles.primario], styles.foco)}
+              style={gerando || esperando ? [styles.botao, styles.desligado] : comFoco([styles.botao, styles.primario], styles.foco)}
             >
               <Text style={gerando || esperando ? styles.desligadoTexto : styles.primarioTexto}>{gerando ? "Gerando..." : "Gerar código"}</Text>
             </Pressable>
