@@ -18,7 +18,7 @@ export function BlocoSemana({ cartao, heroi, aoAbrir }: Props) {
   const styles = useMemo(() => criarEstilos(tema), [tema]);
   const dias = cartao.dias ?? [];
   const apoioHeroi = [cartao.apoio_curto, cartao.comparacao_texto].filter(Boolean).join(" · ") || cartao.apoio;
-  const linha = [cartao.valor, cartao.apoio_curto ?? cartao.apoio].filter(Boolean).join(" · ");
+  const apoioLinha = cartao.apoio_curto ?? cartao.apoio;
   return (
     <View testID="cartao-semana" style={styles.cartao}>
       <Pressable testID="bloco-semana" accessibilityRole="button" accessibilityLabel={cartao.rotulo_acessivel} onPress={() => aoAbrir(cartao.destino)} style={comFoco(styles.topoToque, styles.foco)}>
@@ -32,7 +32,10 @@ export function BlocoSemana({ cartao, heroi, aoAbrir }: Props) {
             {apoioHeroi ? <Text style={styles.apoio}>{apoioHeroi}</Text> : null}
           </>
         ) : (
-          <Text testID="semana-linha" style={styles.linha}>{linha}</Text>
+          <Text testID="semana-linha" style={styles.linha}>
+            {cartao.valor}
+            {apoioLinha ? <Text style={styles.linhaApoio}>{` · ${apoioLinha}`}</Text> : null}
+          </Text>
         )}
       </Pressable>
       {dias.length > 0 && (
@@ -77,7 +80,8 @@ function criarEstilos({ cor }: Tema) {
     sobretitulo: { ...fonte.sobretitulo, color: cor["texto-2"] },
     heroi: { ...fonte["numero-heroi"], color: cor.texto },
     apoio: { ...fonte.corpo, color: cor.texto },
-    linha: { ...fonte["corpo-forte"], color: cor.texto },
+    linha: { ...fonte["corpo-forte"], color: cor.texto }, // "3 treinos" em destaque; o apoio logo abaixo mais leve
+    linhaApoio: { ...fonte.corpo, color: cor["texto-2"] },
     dias: { flexDirection: "row", justifyContent: "space-between" },
     dia: { alignItems: "center", gap: espaco[1], minWidth: 36 },
     diaRotulo: { ...fonte.legenda, color: cor["texto-2"] }, // todos iguais em texto-2 (contraste 4,5:1), inclusive os futuros
