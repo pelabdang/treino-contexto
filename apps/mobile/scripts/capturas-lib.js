@@ -38,10 +38,11 @@ const ACESSOS = {
   atleta37: "token-sintetico-atleta-37",
   // Início v5: o atleta 7 não tem check-in pendente (check-ins em dia).
   atleta7: "token-sintetico-atleta-7",
-  // Alunos do professor (#666): 2 sem nada, 3 só convites abertos, 4 derruba a conexão, 6 responde 500.
+  // Convidar aluno (#667): 2 limite de 20 abertos, 3 limite por hora, 4 responde 500, 5 resposta sem o código, 6 derruba a conexão.
   professor2: "token-sintetico-professor-2",
   professor3: "token-sintetico-professor-3",
   professor4: "token-sintetico-professor-4",
+  professor5: "token-sintetico-professor-5",
   professor6: "token-sintetico-professor-6",
   // Perguntas prontas da API (#629): 38 a rota dá 500 (plano B), 39 demora 6 s (esqueletos), 40 a avaliação dá 500.
   atleta38: "token-sintetico-atleta-38",
@@ -162,6 +163,16 @@ const ROTAS = [
   { nome: "aba-conta-sem-pedido", caminho: "/conta", acesso: "atleta2" },
   { nome: "aba-conta-professor", caminho: "/conta", acesso: "professor" },
   { nome: "aba-caixa-do-dia", caminho: "/caixa-do-dia" },
+  // Convidar aluno (#667, spec docs/design/telas/professor-e-conexoes.md). Professores de teste do cabeçalho de api-falsa.mjs (o código gerado é sintético).
+  { nome: "convidar", caminho: "/alunos/convidar", acesso: "professor" },
+  { nome: "convidar-nome", caminho: "/alunos/convidar", acesso: "professor", preencher: [["campo-nome", "Ana"]] },
+  { nome: "convidar-codigo", caminho: "/alunos/convidar", acesso: "professor", preencher: [["campo-nome", "Ana"]], clicar: ["gerar"] },
+  { nome: "convidar-codigo-copiado", caminho: "/alunos/convidar", acesso: "professor", clicar: ["gerar", "copiar"] },
+  { nome: "convidar-limite-abertos", caminho: "/alunos/convidar", acesso: "professor2", clicar: ["gerar"] },
+  { nome: "convidar-limite-por-hora", caminho: "/alunos/convidar", acesso: "professor3", clicar: ["gerar"] },
+  { nome: "convidar-erro", caminho: "/alunos/convidar", acesso: "professor4", clicar: ["gerar"] },
+  { nome: "convidar-resposta-perdida", caminho: "/alunos/convidar", acesso: "professor5", clicar: ["gerar"] },
+  { nome: "convidar-sem-rede", caminho: "/alunos/convidar", acesso: "professor6", clicar: ["gerar"] },
   // Alunos do professor (#666, spec docs/design/telas/professor-e-conexoes.md). Professores de teste do cabeçalho de api-falsa.mjs.
   { nome: "alunos", caminho: "/alunos", acesso: "professor" },
   { nome: "alunos-cancelar-convite", caminho: "/alunos", acesso: "professor", clicar: ["cancelar-convite-901"] },
