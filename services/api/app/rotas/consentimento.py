@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
@@ -18,6 +19,7 @@ from app.autenticacao import MSG_401, ContaAtual, conta_liberada
 from app.db.session import get_session
 from app.rotas.checkin import RotaCheckin as _RotaSemEco
 from app.rotas.evolucao import Erro
+from app.servicos import conexoes_vivas as vivas
 from app.servicos import consentimento as svc
 from app.servicos.professor import agora_utc
 
@@ -47,12 +49,23 @@ class VinculoOut(BaseModel):
     consentimento_em: datetime | None
     consentimento_revogado_em: datetime | None
     termo_desatualizado: bool  # aceitou uma versao antiga: o professor nao ve ate aceitar de novo
+    estado: Literal["ativo", "aguardando", "termo_desatualizado", "revogado"]  # `revogado` so em linha legada; desfazer agora apaga a linha
+
+
+class SeuProfessorOut(BaseModel):
+    """A linha "Seu professor" do Inicio, pronta (spec do Inicio v5): o app so mostra, nao monta frase."""
+
+    texto: str  # "Carlos vê seus treinos e check-ins", "Carlos e mais 1 veem ...", ou "Tem um código do seu professor?"
+    rotulo_falado: str  # completo, com todos os nomes, para leitor de tela
+    quantidade: int  # conexoes ativas (quem de fato ve os dados)
+    acao: str | None  # "Digitar" sem conexao ativa; nulo nas outras (o app desenha o ›)
 
 
 class ProfessoresOut(BaseModel):
     atleta_id: int
     termo_vigente: str
-    professores: list[VinculoOut]
+    professores: list[VinculoOut]  # so as conexoes vivas, em ordem de nome
+    seu_professor: SeuProfessorOut
 
 
 class AceiteIn(BaseModel):
@@ -65,7 +78,9 @@ _404 = {"model": Erro, "description": "Sem acesso ou sem vínculo com esse profe
 @router.get("", response_model=ProfessoresOut, operation_id="professoresDoAtleta", responses={404: _404, 401: {"model": Erro, "description": MSG_401}})
 def professores_do_atleta(atleta_id: int, session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> ProfessoresOut:
     vs = svc.vinculos_do_atleta(session, atleta_id, agora)
-    return ProfessoresOut(atleta_id=atleta_id, termo_vigente=svc.TERMO_VIGENTE, professores=[VinculoOut(**v.__dict__) for v in vs])
+    linha = vivas.linha_seu_professor([v.nome for v in vs if v.estado == "ativo"])
+    return ProfessoresOut(atleta_id=atleta_id, termo_vigente=svc.TERMO_VIGENTE, professores=[VinculoOut(**v.__dict__) for v in vs],
+                          seu_professor=SeuProfessorOut(**linha.__dict__))
 
 
 @router.put(
@@ -87,15 +102,21 @@ def aceitar(atleta_id: int, professor_id: int, corpo: AceiteIn, session: Session
     return VinculoOut(**v.__dict__)
 
 
-@router.delete("/{professor_id}/consentimento", status_code=204, operation_id="retirarConsentimento", responses={404: _404})
-def retirar(atleta_id: int, professor_id: int, session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> Response:
+def desfazer_como_atleta(atleta_id: int, professor_id: int, session: Session, agora: datetime) -> Response:
+    """Desconecta (ADR 0018, item 3): apaga o vinculo e acrescenta o evento `revogado`; sem aviso ao professor. Repetir da 404."""
     try:
-        svc.revogar(session, atleta_id, professor_id, agora)
-    except svc.VinculoNaoEncontrado:
+        vivas.desfazer(session, atleta_id, professor_id, "atleta", agora)
+    except vivas.ConexaoInexistente:
         raise HTTPException(status_code=404, detail="vínculo não encontrado") from None
     session.commit()
-    log.info("consentimento retirado: atleta=%s professor=%s", atleta_id, professor_id)
+    log.info("conexao desfeita pelo atleta: atleta=%s professor=%s", atleta_id, professor_id)
     return Response(status_code=204)
+
+
+@router.delete("/{professor_id}/consentimento", status_code=204, operation_id="retirarConsentimento", responses={404: _404})
+def retirar(atleta_id: int, professor_id: int, session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> Response:
+    """Apelido antigo do desfazer (`DELETE /atletas/{id}/conexoes/{professor_id}`), para o app antigo nao quebrar. Mesmo efeito."""
+    return desfazer_como_atleta(atleta_id, professor_id, session, agora)
 
 
 @router_termo.get("/termo-de-consentimento", response_model=TermoOut, operation_id="termoDeConsentimento",

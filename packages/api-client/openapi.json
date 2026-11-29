@@ -57,49 +57,6 @@
         "title": "AcessoOut",
         "type": "object"
       },
-      "AlunoOut": {
-        "properties": {
-          "atleta_id": {
-            "title": "Atleta Id",
-            "type": "integer"
-          },
-          "nome": {
-            "title": "Nome",
-            "type": "string"
-          },
-          "sem_motivo": {
-            "title": "Sem Motivo",
-            "type": "boolean"
-          },
-          "texto_sem_motivo": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Texto Sem Motivo"
-          },
-          "treinos": {
-            "items": {
-              "$ref": "#/components/schemas/TreinoComMotivoOut"
-            },
-            "title": "Treinos",
-            "type": "array"
-          }
-        },
-        "required": [
-          "atleta_id",
-          "nome",
-          "sem_motivo",
-          "texto_sem_motivo",
-          "treinos"
-        ],
-        "title": "AlunoOut",
-        "type": "object"
-      },
       "AtalhoOut": {
         "properties": {
           "chave": {
@@ -623,7 +580,7 @@
         "properties": {
           "alunos": {
             "items": {
-              "$ref": "#/components/schemas/AlunoOut"
+              "$ref": "#/components/schemas/app__rotas__caixa_do_dia__AlunoOut"
             },
             "title": "Alunos",
             "type": "array"
@@ -4076,6 +4033,9 @@
             "title": "Professores",
             "type": "array"
           },
+          "seu_professor": {
+            "$ref": "#/components/schemas/SeuProfessorOut"
+          },
           "termo_vigente": {
             "title": "Termo Vigente",
             "type": "string"
@@ -4084,7 +4044,8 @@
         "required": [
           "atleta_id",
           "termo_vigente",
-          "professores"
+          "professores",
+          "seu_professor"
         ],
         "title": "ProfessoresOut",
         "type": "object"
@@ -4589,6 +4550,42 @@
           "tiros"
         ],
         "title": "SessaoOut",
+        "type": "object"
+      },
+      "SeuProfessorOut": {
+        "description": "A linha \"Seu professor\" do Inicio, pronta (spec do Inicio v5): o app so mostra, nao monta frase.",
+        "properties": {
+          "acao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acao"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          },
+          "rotulo_falado": {
+            "title": "Rotulo Falado",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "rotulo_falado",
+          "quantidade",
+          "acao"
+        ],
+        "title": "SeuProfessorOut",
         "type": "object"
       },
       "TermoComEscopo": {
@@ -5134,6 +5131,16 @@
             ],
             "title": "Consentimento Revogado Em"
           },
+          "estado": {
+            "enum": [
+              "ativo",
+              "aguardando",
+              "termo_desatualizado",
+              "revogado"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
           "nome": {
             "title": "Nome",
             "type": "string"
@@ -5165,9 +5172,82 @@
           "termo_versao",
           "consentimento_em",
           "consentimento_revogado_em",
-          "termo_desatualizado"
+          "termo_desatualizado",
+          "estado"
         ],
         "title": "VinculoOut",
+        "type": "object"
+      },
+      "app__rotas__alunos__AlunoOut": {
+        "properties": {
+          "atleta_id": {
+            "title": "Atleta Id",
+            "type": "integer"
+          },
+          "conectado_desde": {
+            "format": "date-time",
+            "title": "Conectado Desde",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "ultimo_treino_texto": {
+            "title": "Ultimo Treino Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "atleta_id",
+          "nome",
+          "conectado_desde",
+          "ultimo_treino_texto"
+        ],
+        "title": "AlunoOut",
+        "type": "object"
+      },
+      "app__rotas__caixa_do_dia__AlunoOut": {
+        "properties": {
+          "atleta_id": {
+            "title": "Atleta Id",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "sem_motivo": {
+            "title": "Sem Motivo",
+            "type": "boolean"
+          },
+          "texto_sem_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto Sem Motivo"
+          },
+          "treinos": {
+            "items": {
+              "$ref": "#/components/schemas/TreinoComMotivoOut"
+            },
+            "title": "Treinos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "atleta_id",
+          "nome",
+          "sem_motivo",
+          "texto_sem_motivo",
+          "treinos"
+        ],
+        "title": "AlunoOut",
         "type": "object"
       },
       "app__rotas__chat__Muitas": {
@@ -6200,6 +6280,66 @@
         ]
       }
     },
+    "/atletas/{atleta_id}/conexoes/{professor_id}": {
+      "delete": {
+        "description": "Desconecta (ADR 0018, item 3): apaga a conexão, sem aviso ao professor. Efeito imediato; para voltar, código novo.",
+        "operationId": "desfazerConexao",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Sem conexão com esse professor, ou o 404 de sempre (atleta de outro, conta de professor)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Desfazer",
+        "tags": [
+          "conexoes"
+        ]
+      }
+    },
     "/atletas/{atleta_id}/conversas": {
       "get": {
         "description": "As conversas do atleta, da mais recente para a mais antiga (so as dele).",
@@ -7157,6 +7297,7 @@
     },
     "/atletas/{atleta_id}/professores/{professor_id}/consentimento": {
       "delete": {
+        "description": "Apelido antigo do desfazer (`DELETE /atletas/{id}/conexoes/{professor_id}`), para o app antigo nao quebrar. Mesmo efeito.",
         "operationId": "retirarConsentimento",
         "parameters": [
           {
@@ -7679,6 +7820,118 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/professores/{professor_id}/alunos": {
+      "get": {
+        "description": "Lista direta (sem envelope) das conexões vivas, em ordem de nome.",
+        "operationId": "alunosDoProfessor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__rotas__alunos__AlunoOut"
+                  },
+                  "title": "Response Alunosdoprofessor",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Alunos",
+        "tags": [
+          "professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}": {
+      "delete": {
+        "description": "Desfaz a conexão (ADR 0018, item 3): apaga o vínculo, acrescenta `desfeito_pelo_professor` e apaga as conversas do chat do professor sobre o aluno.",
+        "operationId": "desfazerAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente ou fora do vínculo e consentimento (`atleta_nao_encontrado`, uniforme)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Desfazer",
+        "tags": [
+          "professor"
+        ]
       }
     },
     "/professores/{professor_id}/caixa-do-dia": {
