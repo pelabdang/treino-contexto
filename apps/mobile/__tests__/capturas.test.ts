@@ -113,18 +113,17 @@ describe("rotas de entrar, sair e trocar a senha (#502)", () => {
   });
 });
 
-describe("rotas do consentimento (#503)", () => {
-  const cons = ROTAS.filter((r: any) => r.nome.startsWith("consentimento"));
-  it("cobre lista, estados de erro, retirar, termo e o aviso da evolução", () => {
-    const nomes = cons.map((r: any) => r.nome);
-    for (const n of ["consentimento", "consentimento-vazio", "consentimento-retirar", "consentimento-termo", "consentimento-termo-marcado", "consentimento-termo-mudou"]) expect(nomes).toContain(n);
+describe("rotas das conexões (#664)", () => {
+  const con = ROTAS.filter((r: any) => r.nome.startsWith("conexoes"));
+  it("cobre digitar, os erros do código, o aceite e os avisos", () => {
+    const nomes = con.map((r: any) => r.nome);
+    for (const n of ["conexoes", "conexoes-codigo", "conexoes-codigo-invalido", "conexoes-codigo-muitas-tentativas", "conexoes-aceitar", "conexoes-aceitar-marcado", "conexoes-aceitar-mudou", "conexoes-conectado"]) expect(nomes).toContain(n);
   });
   it("todo acesso e toda simulação pedidos existem", () => {
-    for (const r of cons) {
+    for (const r of con) {
       expect(acessoDaRota(r)).toMatch(/^token-sintetico-/);
       if (r.simular) expect(SIMULACOES[r.simular]).toBeDefined();
     }
-    expect(SIMULACOES["termo-definitivo"].termo.alterar({ provisorio: true, texto: "x" })).toEqual({ provisorio: false, texto: "x" });
   });
 });
 

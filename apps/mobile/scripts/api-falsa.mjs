@@ -603,6 +603,43 @@ const TERMO = {
   texto:
     "Termo de consentimento (provisório). Ao aceitar, você autoriza o professor indicado a ver, no aplicativo, os seus treinos, o seu check-in (esforço percebido, sensação, atalhos e a observação que você escrever) e o feedback do treino.\nO professor não vê a sua carga de treino em números, a recuperação, o clima nem a sua semana-padrão, e não vê os dados de outros atletas. Você pode revogar quando quiser: a partir daí o professor deixa de ver os seus dados, mas o que ele já confirmou no seu treino (como o tipo) continua.\nEstes são dados pessoais de saúde. Texto sintético de exemplo.",
 };
+// Conexões por código de convite (#664, ADR 0018, itens 2 e 8), contrato da ADR: `POST /atletas/{id}/convites/consulta` e `POST /atletas/{id}/conexoes`.
+// Códigos sintéticos (maiúsculas e dígitos, sem hífen): K7M29QXD vale (professor "Carlos Exemplo", termo@1); MUCHAS22 responde 429 com espere_texto;
+// JACONEC2 consulta bem e o aceite dá 409 ja_conectado; VENCEU22 consulta bem e o aceite dá 404 (venceu no meio); MUDA2222 consulta bem e o primeiro
+// aceite dá 409 termo_desatualizado (o seguinte passa); FALHA222 responde 500 na consulta; QUEDA222 derruba a conexão na consulta. Qualquer outro: 404 uniforme.
+const TERMO_CONEXAO = {
+  versao: "termo@1",
+  provisorio: true,
+  texto:
+    "Termo de consentimento (provisório). Ao aceitar, você conecta a sua conta ao professor indicado e autoriza que ele veja os seus dados de treino no aplicativo.\nO professor não vê a sua Evolução nem as suas conversas com o chat. Um resumo do treino pode ser enviado a um serviço de inteligência artificial de fora do Brasil.\nVocê pode desfazer a conexão quando quiser, e o professor deixa de ver os seus dados na hora. Texto sintético de exemplo.",
+  escopo: {
+    ve: ["Treinos, check-ins e feedback", "Carga e recuperação", "Clima e semana-padrão"],
+    nao_ve: ["A sua Evolução", "Suas conversas com o chat"],
+  },
+};
+const CODIGOS_CONEXAO = new Set(["K7M29QXD", "JACONEC2", "VENCEU22", "MUDA2222"]);
+const mudouJa = new Set();
+const conviteInvalido = { detail: "convite_invalido" };
+function conexoesDoConvite(req, pathname, falar, lerJson) {
+  const atleta = Number(pathname.split("/")[2]);
+  const consulta = pathname.endsWith("/convites/consulta");
+  lerJson(req).then((c) => {
+    const codigo = String(c?.codigo ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    if (codigo === "MUCHAS22") return falar(429, { detail: "muitas tentativas", espere_s: 600, espere_texto: "Tente de novo em 10 minutos." });
+    if (consulta && codigo === "FALHA222") return falar(500, { detail: "erro sintético" });
+    if (consulta && codigo === "QUEDA222") return req.destroy();
+    if (!CODIGOS_CONEXAO.has(codigo)) return falar(404, conviteInvalido);
+    if (consulta) return falar(200, { professor: { nome: "Carlos Exemplo" }, termo: TERMO_CONEXAO });
+    if (codigo === "JACONEC2") return falar(409, { detail: "ja_conectado" });
+    if (codigo === "VENCEU22") return falar(404, conviteInvalido);
+    if (codigo === "MUDA2222" && !mudouJa.has(atleta)) {
+      mudouJa.add(atleta);
+      return falar(409, { detail: "termo_desatualizado" });
+    }
+    if (c?.termo_versao !== TERMO_CONEXAO.versao) return falar(409, { detail: "termo_desatualizado" });
+    falar(201, { professor_id: 11, nome: "Carlos Exemplo", consentimento_em: new Date().toISOString() });
+  });
+}
 const vinculosPorAtleta = new Map();
 const vinculosDe = (atleta) => {
   if (!vinculosPorAtleta.has(atleta)) {
@@ -783,6 +820,7 @@ createServer((req, res) => {
       return;
     }
   }
+  if (req.method === "POST" && /^\/atletas\/\d+\/(convites\/consulta|conexoes)$/.test(pathname)) return conexoesDoConvite(req, pathname, falar, lerJson);
   const co = pathname.match(/^\/atletas\/(\d+)\/professores(?:\/(\d+)\/consentimento)?$/);
   if (co) {
     const atleta = Number(co[1]);

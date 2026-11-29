@@ -69,7 +69,7 @@ describe("aba Conta", () => {
       papel="atleta"
       nome="Atleta Fixture 1"
       aoAbrirSemanaPadrao={jest.fn()}
-      aoAbrirConsentimento={jest.fn()}
+      aoAbrirConexoes={jest.fn()}
       aoTrocarSenha={jest.fn()}
       aoSair={jest.fn()}
       envio={{ apiUrl: "http://api.teste", atletaId: 1 }}
@@ -77,38 +77,38 @@ describe("aba Conta", () => {
     />
   );
 
-  it("o atleta junta semana-padrão, consentimento, enviar FIT, trocar senha e sair", async () => {
+  it("o atleta junta semana-padrão, conexões, enviar FIT, trocar senha e sair", async () => {
     await render(conta());
     expect(screen.getByText("Atleta Fixture 1")).toBeTruthy();
-    for (const t of ["Semana-padrão", "Consentimento", "Trocar senha", "Sair", "Enviar arquivo FIT"]) expect(screen.getByText(t)).toBeTruthy();
+    for (const t of ["Semana-padrão", "Conexões", "Trocar senha", "Sair", "Enviar arquivo FIT"]) expect(screen.getByText(t)).toBeTruthy();
   });
 
   it("o professor só tem Trocar senha e Sair", async () => {
     await render(conta({ papel: "professor", envio: undefined }));
     expect(screen.getByText("Trocar senha")).toBeTruthy();
     expect(screen.queryByText("Semana-padrão")).toBeNull();
-    expect(screen.queryByText("Consentimento")).toBeNull();
+    expect(screen.queryByText("Conexões")).toBeNull();
     expect(screen.queryByText("Enviar arquivo FIT")).toBeNull();
   });
 
-  it("selo no Consentimento quando há pedido, com texto", async () => {
+  it("selo em Conexões quando há pedido, com texto", async () => {
     await render(conta({ pedidos: 1 }));
     expect(screen.getByText("1 pedido")).toBeTruthy();
-    expect(screen.getByTestId("conta-consentimento").props.accessibilityLabel).toBe("Consentimento, 1 pedido");
+    expect(screen.getByTestId("conta-conexoes").props.accessibilityLabel).toBe("Conexões, 1 pedido");
     await render(conta({ pedidos: 0 }));
-    expect(screen.queryByTestId("conta-selo-consentimento")).toBeNull();
+    expect(screen.queryByTestId("conta-selo-conexoes")).toBeNull();
   });
 
   it("os itens chamam as ações e Sair pergunta antes", async () => {
     const aoAbrirSemanaPadrao = jest.fn();
-    const aoAbrirConsentimento = jest.fn();
+    const aoAbrirConexoes = jest.fn();
     const aoTrocarSenha = jest.fn();
     const aoSair = jest.fn();
-    await render(conta({ aoAbrirSemanaPadrao, aoAbrirConsentimento, aoTrocarSenha, aoSair }));
+    await render(conta({ aoAbrirSemanaPadrao, aoAbrirConexoes, aoTrocarSenha, aoSair }));
     await fireEvent.press(screen.getByTestId("conta-semana-padrao"));
-    await fireEvent.press(screen.getByTestId("conta-consentimento"));
+    await fireEvent.press(screen.getByTestId("conta-conexoes"));
     await fireEvent.press(screen.getByTestId("conta-trocar-senha"));
-    expect([aoAbrirSemanaPadrao, aoAbrirConsentimento, aoTrocarSenha].every((f) => f.mock.calls.length === 1)).toBe(true);
+    expect([aoAbrirSemanaPadrao, aoAbrirConexoes, aoTrocarSenha].every((f) => f.mock.calls.length === 1)).toBe(true);
     await fireEvent.press(screen.getByTestId("conta-sair"));
     expect(screen.getByText("Sair do app?")).toBeTruthy();
     expect(aoSair).not.toHaveBeenCalled();
