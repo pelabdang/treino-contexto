@@ -51,14 +51,14 @@ Com vários professores (atleta de multisporte), o Início **não cresce**: cont
 | 0 | "Tem um código do seu professor?" e "Digitar ›" (leva a `/conexoes/codigo`) | o mesmo texto; botão "Digitar o código" |
 | 1 | "Carlos vê seus treinos e check-ins" | "Carlos Exemplo vê seus treinos e check-ins. Abre suas conexões." |
 | 2 | "Carlos e mais 1 veem seus treinos e check-ins" | "Carlos Exemplo e Marina Teste veem seus treinos e check-ins. Abre suas conexões." |
-| 3 ou mais | "Carlos e mais 2 veem seus treinos e check-ins" (o número é a contagem menos 1) | "Carlos Exemplo, Marina Teste e Davi Fictício veem seus treinos e check-ins. Abre suas conexões." (lista **todos** os nomes) |
+| 3 ou mais | "Carlos e mais 2 veem seus treinos e check-ins" (o número é a contagem menos 1, calculado pela API) | "Carlos Exemplo, Marina Teste e Davi Fictício veem seus treinos e check-ins. Abre suas conexões." (lista **todos** os nomes) |
 
-- **Quem aparece primeiro:** o primeiro por **ordem alfabética do nome**, a mesma da lista de Conexões, para a linha e a lista não se contradizerem. Só o **primeiro nome** de cada pessoa na linha visível ("Carlos", não "Carlos Exemplo"); o nome inteiro só no rótulo falado.
-- **Uma linha, sem quebrar:** fonte.corpo 14 a 16, `numberOfLines = 1` com reticências no fim. Com fonte aumentada (2x) ou nome longo, o **"e mais N"** é o que não pode cortar: se faltar espaço, o app encurta o **nome** com reticências ("Carlos Henr… e mais 2") e mantém o "e mais N". Em 360 de largura cabe "Carlos e mais 2 veem seus treinos e check-ins" a 14; se não couber, corta-se "e check-ins" antes do nome.
-- **Singular e plural:** "vê" com 1; "veem" com 2 ou mais.
-- **Ícone:** `people-outline` com 2 ou mais, `person-outline` com 1 (o número já está no texto; o ícone não é a única pista).
+- **Quem aparece primeiro:** o primeiro por **ordem alfabética do nome**, a mesma da lista de Conexões (a API ordena as duas), para a linha e a lista não se contradizerem. Só o **primeiro nome** na linha visível ("Carlos"); o nome inteiro só no rótulo falado.
+- **Uma linha, sem quebrar:** fonte.corpo 14 a 16, `numberOfLines = 1` com reticências no fim. É **só corte de tela**: o app não encurta nome nem remonta a frase por regra. O **rótulo falado** é sempre o completo, vindo da API.
+- **Singular e plural, nomes e contagem:** quem decide é a API (decisão do Theo, 29/11, regra do app que não calcula).
+- **Ícone:** `people-outline` com 2 ou mais, `person-outline` com 1 (o número já está no texto; o ícone não é a única pista). O app escolhe pelo tamanho da lista de conexões.
 - **Não é aqui que desfaz nem escolhe:** a linha só informa e leva à lista. Sem botões dentro da linha.
-- **De onde vêm os dados:** a API manda a lista de professores conectados, **já em ordem alfabética**, com nome. O app só **monta a frase** (nomes e contagem); não calcula permissão nem estado. Se a API mandar o texto pronto, usa-se o texto.
+- **De onde vêm os dados:** a API manda a linha **pronta** (texto visível e rótulo falado) e a lista de conexões **já ordenada por nome**. O app só mostra. Os textos da tabela acima são os que a API deve devolver.
 
 | estado | o que aparece |
 |---|---|
