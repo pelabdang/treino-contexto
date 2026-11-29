@@ -34,7 +34,7 @@ O Angelo escolheu uma **mistura das três** com o **chat em tamanho médio**. Mo
 | 4 | Pergunte ao seu treino | sempre (depende do chat da Meta 14) | título com "Conversas ›" (lista de conversas); caixa "Ex.: como foi minha semana?"; perguntas prontas **fixas no app** (as 3 primeiras da lista de spec do chat (PR #621)); botão "Enviar pergunta". Toque numa pergunta pronta abre o chat e envia; toque na caixa abre o chat com o teclado |
 | 5 | hoje e último treino (par) | só **sem pendência** (com pendência o último treino já está no cartão de check-in); "Hoje" só com semana-padrão | "Corrida leve · da sua rotina"; "0:45:12 · Natação · qui 20/03" |
 | 6 | check-ins em dia | só sem pendência e com ao menos 1 check-in | "✓ Check-ins em dia" e "Ver feedback ›" |
-| 7 | seu professor | sempre | **uma linha só**, qualquer que seja o número de professores (texto e regras em "Seu professor" abaixo); sem conexão: "Tem um código do seu professor?" e "Digitar ›" |
+| 7 | seu professor | sempre | **uma linha só**, qualquer que seja o número de professores (texto e regras em "Seu professor" abaixo); sem conexão: "Tem um código do professor?" e "Digitar ›" |
 | 8 | abaixo da dobra | como na [[design/telas/inicio-v4]] | quinzena, "Seus números" e treinos recentes |
 
 - **Dia da semana:** ✓ com a cor da modalidade (ter corrida, qua ciclismo, qui natação); hoje tem anel; dia sem treino fica cinza. O ✓ e o anel dizem o estado sem a cor.
@@ -48,12 +48,13 @@ Com vários professores (atleta de multisporte), o Início **não cresce**: cont
 
 | conexões | texto da linha | rótulo para leitor de tela (completo) |
 |---|---|---|
-| 0 | "Tem um código do seu professor?" e "Digitar ›" (leva a `/conexoes/codigo`) | o mesmo texto; botão "Digitar o código" |
-| 1 | "Carlos vê seus treinos e check-ins" | "Carlos Exemplo vê seus treinos e check-ins. Abre suas conexões." |
-| 2 | "Carlos e mais 1 veem seus treinos e check-ins" | "Carlos Exemplo e Marina Teste veem seus treinos e check-ins. Abre suas conexões." |
-| 3 ou mais | "Carlos e mais 2 veem seus treinos e check-ins" (o número é a contagem menos 1, calculado pela API) | "Carlos Exemplo, Marina Teste e Davi Fictício veem seus treinos e check-ins. Abre suas conexões." (lista **todos** os nomes) |
+| 0 | "Tem um código do professor?" e "Digitar ›" (leva a `/conexoes/codigo`) | o mesmo texto; botão "Digitar o código" |
+| 1 | "Carlos vê seus treinos" | "Carlos Exemplo vê seus treinos e check-ins. Abre suas conexões." |
+| 2 | "Carlos e mais 1 veem seus treinos" | "Carlos Exemplo e Marina Teste veem seus treinos e check-ins. Abre suas conexões." |
+| 3 ou mais | "Carlos e mais 2 veem seus treinos" (o número é a contagem menos 1, calculado pela API) | "Carlos Exemplo, Marina Teste e Davi Fictício veem seus treinos e check-ins. Abre suas conexões." (lista **todos** os nomes) |
 
 - **Quem aparece primeiro:** o primeiro por **ordem alfabética do nome**, a mesma da lista de Conexões (a API ordena as duas), para a linha e a lista não se contradizerem. Só o **primeiro nome** na linha visível ("Carlos"); o nome inteiro só no rótulo falado.
+- **Texto visível curto, rótulo falado completo** (decisão do Theo, #691): o visível não cita "check-ins", para caber em uma linha a 390; o rótulo falado mantém "seus treinos e check-ins".
 - **Uma linha, sem quebrar:** fonte.corpo 14 a 16, `numberOfLines = 1` com reticências no fim. É **só corte de tela**: o app não encurta nome nem remonta a frase por regra. O **rótulo falado** é sempre o completo, vindo da API.
 - **Singular e plural, nomes e contagem:** quem decide é a API (decisão do Theo, 29/11, regra do app que não calcula).
 - **Ícone:** `people-outline` com 2 ou mais, `person-outline` com 1 (o número já está no texto; o ícone não é a única pista). O app escolhe pelo tamanho da lista de conexões.
@@ -73,7 +74,7 @@ As três direções abaixo **foram descartadas** em favor da mistura acima. Fica
 ## O que entrava em qualquer direção
 - **Chat "Pergunte ao seu treino":** caixa aberta e botões com perguntas prontas. O chat responde qualquer pergunta sobre os treinos.
 - **Check-in:** é o produto. O professor passa o treino em outra plataforma; aqui o atleta só faz o check-in ([[design/telas/checkin]]).
-- **Seu professor:** com conexão, uma linha com o nome; sem conexão, o convite "Tem um código do seu professor?" (código de convite, Meta 15).
+- **Seu professor:** com conexão, uma linha com o nome; sem conexão, o convite "Tem um código do professor?" (código de convite, Meta 15).
 - **Regra do app:** ele não calcula. Os textos das perguntas prontas, "3 treinos", "2 h 37 min" e "Em movimento" vêm prontos da API.
 - Os esboços mostram a **primeira tela** (390 por 844), sem rolar. O que não cabe fica abaixo, na ordem da v4 ([[design/telas/inicio-atleta-v3]]).
 
