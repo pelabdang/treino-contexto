@@ -226,7 +226,7 @@ export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderC
             <MaterialIcons name={seuProfessor.quantidade === 0 ? "vpn-key" : seuProfessor.quantidade === 1 ? "person-outline" : "group"} size={tamanho.iconeGrande} color={tema.cor["texto-2"]} accessible={false} />
             <View style={{ flex: 1 }}>
               <Text style={styles.sobretitulo}>SEU PROFESSOR</Text>
-              <Text style={styles.emDiaTexto}>{seuProfessor.texto}</Text>
+              <Text numberOfLines={1} style={styles.emDiaTexto}>{seuProfessor.texto}</Text>
             </View>
             {seuProfessor.acao ? <Text style={styles.linkTexto}>{`${seuProfessor.acao} ›`}</Text> : <MaterialIcons name="chevron-right" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />}
           </Pressable>

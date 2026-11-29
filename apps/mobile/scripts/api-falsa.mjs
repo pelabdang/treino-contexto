@@ -507,7 +507,7 @@ const caixaDe = (id) => {
 //   tela (ver os comentários acima: atleta 7, 8, 9... e professor 2, 3...) continuam valendo, agora pela conta e não por variável de ambiente.
 //   primeiro-acesso@exemplo.com = atleta 1 com a senha provisória (a troca é obrigatória)
 //   muitas@exemplo.com = sempre 429 com espere_s 300      servidor@exemplo.com = sempre 500       desativada@exemplo.com = 401 (o mesmo)
-// O acesso é "token-sintetico-<papel>-<N>" (qualquer N de 1 a 40 vale, sem relógio): "token-sintetico-expirado" dá sempre 401 e
+// O acesso é "token-sintetico-<papel>-<N>" (qualquer N de 1 a 50 vale, sem relógio): "token-sintetico-expirado" dá sempre 401 e
 // "token-sintetico-trocar" é o atleta 1 com a troca obrigatória. As capturas (scripts/capturas.mjs) usam esses acessos sem passar pela tela.
 // Sair revoga o acesso; trocar a senha revoga e devolve outro. Todas as rotas de dado pedem o Bearer (401) e o id do caminho tem de ser o da conta (404).
 const SENHA_SINTETICA = "senha-sintetica-123";
@@ -521,7 +521,7 @@ const contaDoToken = (t) => {
   if (t === "token-sintetico-trocar") return { papel: "atleta", id: 1 };
   const m = t.match(RE_TOKEN);
   const id = m ? Number(m[2]) : 0;
-  return m && id >= 1 && id <= 40 ? { papel: m[1], id } : null;
+  return m && id >= 1 && id <= 50 ? { papel: m[1], id } : null;
 };
 const quemSou = (conta, token) => ({
   papel: conta.papel,
@@ -634,14 +634,14 @@ function conexoesDoConvite(req, pathname, falar, lerJson) {
 // Lista de conexões do atleta e "Seu professor" (#665, ADR 0018, itens 3 e 8; PR #684): `GET /atletas/{id}/professores` com `estado` e `seu_professor` (a
 // linha do Início, pronta), e `DELETE /atletas/{id}/conexoes/{professor_id}` (204; apaga a conexão). Professores fictícios "Exemplo". Atleta de teste
 // (entre com atleta<id>@exemplo.com): 1 = Carlos ativo e Paulo aguardando (vínculo antigo do operador); 2 = nenhum; 41 = dois ativos; 42 = três ativos;
-// 43 = o GET dá 500; 44 = o GET derruba a conexão; 45 = o DELETE derruba a conexão; 46 = o DELETE dá 500; os demais = só Carlos ativo.
+// 43 = o GET dá 500; 44 = o GET derruba a conexão; 45 = o DELETE derruba a conexão; 46 = o DELETE dá 500; 47 = Carlos ativo e Renata com o termo desatualizado; os demais = só Carlos ativo.
 const NOMES_FALSOS = { 11: "Carlos Exemplo", 12: "Marina Exemplo", 13: "Paulo Exemplo", 14: "Renata Modelo" };
 const vinculo = (id, estado) => ({ professor_id: id, nome: NOMES_FALSOS[id], estado, termo_versao: estado === "ativo" ? "termo@1" : null, consentimento_em: estado === "ativo" ? "2026-11-10T12:00:00Z" : null });
 const conexoesPorAtleta = new Map();
 const conexoesDe = (atleta) => {
   if (!conexoesPorAtleta.has(atleta)) {
     const lista =
-      atleta === 2 ? [] : atleta === 1 ? [vinculo(11, "ativo"), vinculo(13, "aguardando")] : atleta === 41 ? [vinculo(11, "ativo"), vinculo(12, "ativo")] : atleta === 42 ? [vinculo(11, "ativo"), vinculo(12, "ativo"), vinculo(14, "ativo")] : [vinculo(11, "ativo")];
+      atleta === 2 ? [] : atleta === 1 ? [vinculo(11, "ativo"), vinculo(13, "aguardando")] : atleta === 41 ? [vinculo(11, "ativo"), vinculo(12, "ativo")] : atleta === 42 ? [vinculo(11, "ativo"), vinculo(12, "ativo"), vinculo(14, "ativo")] : atleta === 47 ? [vinculo(11, "ativo"), vinculo(14, "termo_desatualizado")] : [vinculo(11, "ativo")];
     conexoesPorAtleta.set(atleta, lista);
   }
   return conexoesPorAtleta.get(atleta);

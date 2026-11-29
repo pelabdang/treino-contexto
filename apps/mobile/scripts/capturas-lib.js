@@ -45,6 +45,7 @@ const ACESSOS = {
   atleta44: "token-sintetico-atleta-44",
   atleta45: "token-sintetico-atleta-45",
   atleta46: "token-sintetico-atleta-46",
+  atleta47: "token-sintetico-atleta-47", // Carlos ativo e Renata com o termo desatualizado
   // Perguntas prontas da API (#629): 38 a rota dá 500 (plano B), 39 demora 6 s (esqueletos), 40 a avaliação dá 500.
   atleta38: "token-sintetico-atleta-38",
   atleta39: "token-sintetico-atleta-39",
@@ -168,6 +169,7 @@ const ROTAS = [
   // Conexões por código (#664, spec docs/design/telas/professor-e-conexoes.md). Códigos sintéticos do cabeçalho de api-falsa.mjs.
   { nome: "conexoes", caminho: "/conexoes" }, // atleta 1: Carlos conectado e Paulo "Aguardando você"
   { nome: "conexoes-vazio", caminho: "/conexoes", acesso: "atleta2" },
+  { nome: "conexoes-termo-mudou", caminho: "/conexoes", acesso: "atleta47" },
   { nome: "conexoes-dois", caminho: "/conexoes", acesso: "atleta41" },
   { nome: "conexoes-erro-rede", caminho: "/conexoes", acesso: "atleta44" },
   { nome: "conexoes-erro", caminho: "/conexoes", acesso: "atleta43" },

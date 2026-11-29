@@ -298,7 +298,7 @@ describe("início v5: seu professor (#665, Meta 15)", () => {
     const l = ligacoes();
     await render(tela(comProfessor({ atleta_id: 1, termo_vigente: "termo@1", professores: [], seu_professor: seu("Carlos vê seus treinos e check-ins", 1) }), l));
     const linha = await screen.findByTestId("linha-professor");
-    expect(screen.getByText("Carlos vê seus treinos e check-ins")).toBeTruthy();
+    expect(screen.getByText("Carlos vê seus treinos e check-ins").props.numberOfLines).toBe(1); // uma linha só, como a spec manda
     expect(linha.props.accessibilityLabel).toBe("Carlos vê seus treinos e check-ins. falado");
     await fireEvent.press(linha);
     expect(l.aoAbrirConexoes).toHaveBeenCalled();

@@ -117,7 +117,7 @@ describe("rotas das conexões (#664)", () => {
   const con = ROTAS.filter((r: any) => r.nome.startsWith("conexoes"));
   it("cobre digitar, os erros do código, o aceite e os avisos", () => {
     const nomes = con.map((r: any) => r.nome);
-    for (const n of ["conexoes", "conexoes-vazio", "conexoes-dois", "conexoes-o-que-ve", "conexoes-desfazer", "conexoes-desfeita", "conexoes-erro-ao-desfazer", "conexoes-codigo", "conexoes-codigo-invalido", "conexoes-codigo-muitas-tentativas", "conexoes-aceitar", "conexoes-aceitar-marcado", "conexoes-aceitar-mudou", "conexoes-conectado"]) expect(nomes).toContain(n);
+    for (const n of ["conexoes", "conexoes-vazio", "conexoes-termo-mudou", "conexoes-dois", "conexoes-o-que-ve", "conexoes-desfazer", "conexoes-desfeita", "conexoes-erro-ao-desfazer", "conexoes-codigo", "conexoes-codigo-invalido", "conexoes-codigo-muitas-tentativas", "conexoes-aceitar", "conexoes-aceitar-marcado", "conexoes-aceitar-mudou", "conexoes-conectado"]) expect(nomes).toContain(n);
   });
   it("cobre a linha 'Seu professor' do Início com um, dois, três e nenhum professor", () => {
     const nomes = ROTAS.map((r: any) => r.nome);
