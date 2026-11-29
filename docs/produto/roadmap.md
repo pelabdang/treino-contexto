@@ -1227,7 +1227,9 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
     botão aparece mesmo quando o professor já escreveu;
   - isso **acaba com o feedback automático por check-in** da ADR 0013: a Meta 16 precisa de uma **ADR nova que substitui esse item** da
     0013 (envio, quem aciona, o que vai ao provedor, checagens do rascunho, marca "da IA").
-- **Fora:** feedbacks **semanais e quinzenais** (sem decisão; tema 7 de "PRECISA DO ANGELO").
+- **Dentro também (Angelo, 29/11):** feedbacks **semanal e quinzenal**, um resumo de vários treinos, com a **mesma regra** do feedback por
+  treino: o professor escreve, a IA aprende com ele, o professor pode usar o rascunho da IA e o aluno vê o da IA só ao tocar no botão.
+  O mensal continua fora.
 
 ### Candidatas sem número
 - **Tela dos esforços e dos treinos de transição no app** (rafa-app, com a Lia): na Meta 12 (#467). A Meta 5 entregou só a API. A tela de
@@ -1492,7 +1494,7 @@ Pendentes com o Angelo (o time segue em volta delas):
 5. **Feedback dos treinos reais com a `linha_base@3`:** refazer localmente quando você quiser (nada no repositório).
 6. **Antes do primeiro aluno real:** termo de consentimento (o do app fica provisório e marcado até lá), contrato com a assessoria,
    consulta de LGPD e CNPJ (decisões 3, 4 e 7 da Meta 11; decisão 5 da Meta 13); login e deploy na Meta 13.
-7. **Devolutivas e o papel do professor: feedback por treino decidido em 29/11; semanal e quinzenal sem decisão.** Nasceu da frase "o professor é quem vai gerar o
+7. **Devolutivas e o papel do professor: decidido em 29/11 (por treino, semanal e quinzenal, todos na Meta 16).** Nasceu da frase "o professor é quem vai gerar o
    feedback". O Angelo respondeu em 28/11:
    - **sempre existe a devolutiva automática** de cada treino com check-in (o feedback de hoje, Meta 9, ADR 0013);
    - ele quer também **devolutivas semanais e quinzenais**;
@@ -1512,7 +1514,7 @@ Pendentes com o Angelo (o time segue em volta delas):
    feedbacks dele como exemplos no pedido, sem treinar modelo; o rascunho da IA só sai revisado e enviado pelo professor, no nome dele; o
    aluno vê o do professor em cima e o da IA só ao tocar "Gerar feedback da IA", marcado "da IA". Isso responde ao ponto da linha 137:
    nada sai em nome do professor sem o toque dele. **Acaba o feedback automático por check-in** da ADR 0013 (ADR nova na Meta 16). Até a
-   Meta 16, o feedback automático segue como está. **Segue sem decisão:** os feedbacks semanais e quinzenais.
+   Meta 16, o feedback automático segue como está. **Semanal e quinzenal (29/11):** mesma regra do feedback por treino, também na Meta 16.
 8. ~~Pergunta aberta (Meta 14): a observação livre do check-in no chat.~~ **Respondida em 28/11** (ADR 0017, item 6): ela **pode** ir ao
    Groq no chat; no feedback automático continua fora. O `termo@1` (Meta 15) precisa dizer isso.
 9. **Reconferência no Groq com o `prompt_chat@3`** (Meta 14): rodada de 29/11 com 4 de 5; falta **só a L01**, depois da correção da
