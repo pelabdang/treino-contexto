@@ -119,10 +119,13 @@ class ProvedorFalso:
         "Voce deveria treinar mais.\nO professor aprovou.\nLinha extra.\n"
     )
 
-    def __init__(self, texto: str | None = None, modo: str = "bom", roteiro: list[Any] | None = None) -> None:
+    def __init__(self, texto: str | None = None, modo: str = "bom", roteiro: list[Any] | None = None, demo_chat: bool = False) -> None:
         if modo not in ("bom", "ruim", "vazio", "erro", "tempo", "limite"):
             raise ValueError("modo invalido")
         self.texto, self.modo = texto, modo
+        # `demo_chat` (issue #648): sem roteiro, o chat responde sozinho, de forma deterministica (ver `_conversar_demo`). So o `.env`
+        # (`LLM_PROVIDER=falso`) liga isto, em `criar_redator`; nos testes o padrao segue sendo "sem roteiro = erro".
+        self.demo_chat = demo_chat
         self.chamadas = 0
         # `conversar`: lista de respostas na ordem das chamadas. Cada item e um `RespostaConversa`, um `str` (texto final) ou uma
         # excecao do provedor (`ErroProvedor`, `TempoLimite`, `LimiteDoProvedor`), que e levantada. Roteiro esgotado = erro.
@@ -134,6 +137,8 @@ class ProvedorFalso:
         self.chamadas += 1
         self.recebidas.append(json.loads(json.dumps(mensagens)))
         self.ferramentas_recebidas.append(ferramentas)
+        if self.roteiro is None and self.demo_chat:
+            return _conversar_demo(mensagens)
         if not self.roteiro:
             raise ErroProvedor()
         item = self.roteiro.pop(0)
@@ -154,6 +159,30 @@ class ProvedorFalso:
         if self.texto is not None:
             return self.texto
         return self.TEXTO_RUIM if self.modo == "ruim" else self.TEXTO_BOM
+
+
+def _conversar_demo(mensagens: list[dict[str, Any]]) -> RespostaConversa:
+    """Resposta do provedor falso do `.env` ao chat (issue #648): sem rede, sem chave, a mesma saida para o mesmo banco.
+
+    Volta 1 (ainda sem resultado de ferramenta): chama `listar_atividades` (28 dias, 3 treinos). Volta 2: escreve duas linhas curtas
+    **so com o texto pronto do resultado** (data, distancia, duracao, pace e total), que e o que a `checagens_chat@1` aceita. Nao le a
+    pergunta: serve para ver o fluxo do app e da API de ponta a ponta, nao para conversar. Nada daqui vai a log.
+    """
+    resultados = [m for m in mensagens if m.get("role") == "tool"]  # o historico enviado ao provedor nao traz `tool` de perguntas antigas
+    if not resultados:
+        return RespostaConversa(chamadas=(ChamadaFerramenta("demo-1", "listar_atividades", {"periodo": "ultimos_28_dias", "limite": 3}),))
+    try:
+        r = json.loads(resultados[-1]["content"])
+    except (KeyError, TypeError, ValueError):
+        r = {}
+    atividades = r.get("atividades") if isinstance(r, dict) else None
+    if not atividades:
+        return RespostaConversa(texto="Não encontrei treinos nos últimos 28 dias.")
+    a = atividades[0]
+    linha = f"Seu treino mais recente foi em {a['data_texto']}: {a['modalidade']}, {a['distancia_texto']} em {a['duracao_texto']}"
+    linha += f", pace de {a['pace_texto']}." if a.get("pace_texto") else "."
+    total = r["total"]
+    return RespostaConversa(texto=f"{linha}\nNo período, {total} treino." if total == 1 else f"{linha}\nNo período, {total} treinos.")
 
 
 def _configurar_litellm():
@@ -352,7 +381,7 @@ def criar_redator(config: Settings | None = None, *, sem_pausa: bool = False) ->
     modelo = (c.llm_model or "").strip()
     comum = dict(timeout_s=c.llm_timeout_s, limite_chamadas=c.llm_limite_chamadas, intervalo_s=0.0 if sem_pausa else c.llm_intervalo_s)
     if provedor == PROVEDOR_FALSO:
-        return Redator(ProvedorFalso(), PROVEDOR_FALSO, modelo or PROVEDOR_FALSO, **comum)
+        return Redator(ProvedorFalso(demo_chat=True), PROVEDOR_FALSO, modelo or PROVEDOR_FALSO, **comum)
     campo = CHAVES.get(provedor)
     chave = getattr(c, campo, None) if campo else None
     chave_txt = chave.get_secret_value().strip() if chave is not None else ""
