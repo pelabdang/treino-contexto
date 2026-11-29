@@ -14,6 +14,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     JSON,
     String,
@@ -115,6 +116,39 @@ class VinculoProfessorAtleta(Base):
     # ADR 0016, item 1: a versao do termo aceita (gravada junto de `consentimento_em`) e quando o atleta retirou o consentimento.
     termo_versao: Mapped[str | None] = mapped_column(String(40))
     consentimento_revogado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # ADR 0018, item 7: de qual convite nasceu o vinculo (nulo nos criados pelo operador).
+    convite_id: Mapped[int | None] = mapped_column(ForeignKey("convite.id"))
+
+
+class Convite(Base):
+    """Codigo de convite do professor (ADR 0018, item 7): so o hash SHA-256 do codigo; o estado e derivado, nunca guardado."""
+
+    __tablename__ = "convite"
+    __table_args__ = (
+        CheckConstraint("(usado_em IS NULL) = (atleta_id IS NULL)", name="uso_e_atleta"),
+        Index("ix_convite_professor_id_criado_em", "professor_id", "criado_em"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    professor_id: Mapped[int] = mapped_column(ForeignKey("professor.id"))
+    codigo_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    etiqueta: Mapped[str | None] = mapped_column(String(40))  # so o professor ve; apagada ao usar, cancelar ou vencer
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    usado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    atleta_id: Mapped[int | None] = mapped_column(ForeignKey("atleta.id"))
+    cancelado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class TentativaConvite(Base):
+    """So as falhas de codigo (ADR 0018, item 5), por conta, para limitar forca bruta. Sem o codigo tentado."""
+
+    __tablename__ = "tentativa_convite"
+    __table_args__ = (Index("ix_tentativa_convite_conta_id_ocorrida_em", "conta_id", "ocorrida_em"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conta_id: Mapped[int] = mapped_column(ForeignKey("conta.id", ondelete="CASCADE"))
+    ocorrida_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Conta(Base):
@@ -162,14 +196,15 @@ class ConsentimentoEvento(Base):
     """Trilha so de acrescimo do consentimento (ADR 0016, item 1): o estado atual esta no vinculo."""
 
     __tablename__ = "consentimento_evento"
-    __table_args__ = (CheckConstraint("acao IN ('aceito', 'revogado')", name="acao"),)
+    __table_args__ = (CheckConstraint("acao IN ('aceito', 'revogado', 'desfeito_pelo_professor')", name="acao"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     atleta_id: Mapped[int] = mapped_column(ForeignKey("atleta.id"))
     professor_id: Mapped[int] = mapped_column(ForeignKey("professor.id"))
-    acao: Mapped[str] = mapped_column(String(10))
+    acao: Mapped[str] = mapped_column(String(30))  # 'desfeito_pelo_professor' tem 23 caracteres (ADR 0018, item 3)
     termo_versao: Mapped[str] = mapped_column(String(40))
     ocorrida_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    convite_id: Mapped[int | None] = mapped_column(ForeignKey("convite.id"))  # ADR 0018: so no aceite por convite
 
 
 class Atividade(Base):

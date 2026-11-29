@@ -125,6 +125,8 @@ def _povoar(session, atleta_id, professor_id, email):
             fixos = {"fonte_id": f"f{atleta_id}", "tipo_confirmado_por": professor_id}
         if t.name == "sessao":
             fixos = {"token_hash": f"{atleta_id:064d}"}
+        if t.name == "convite":  # `codigo_hash` e unico e `usado_em` anda junto de `atleta_id` (CHECK)
+            fixos = {"codigo_hash": f"{atleta_id:064d}", "usado_em": AGORA}
         if t.name == "tentativa_login":
             continue
         ids[t.name] = _linha(session, t, ids, **fixos)

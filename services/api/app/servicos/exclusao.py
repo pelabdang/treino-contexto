@@ -26,8 +26,8 @@ from sqlalchemy.orm import Session
 
 from app.db.models import (
     Atividade, Atleta, BlocoAtividade, CargaAtividade, CargaGarminDia, CheckinTreino, ClimaAtividade, Conta, ConsentimentoEvento,
-    Conversa, FeedbackTreino, LimiarAtleta, Mensagem, RecordePessoal, RecuperacaoDia, RotuloTransicao, Segmento, SemanaPadrao, SemanaPadraoItem, Sessao,
-    TentativaLogin, VinculoProfessorAtleta, ZonaFcAtleta,
+    Convite, Conversa, FeedbackTreino, LimiarAtleta, Mensagem, RecordePessoal, RecuperacaoDia, RotuloTransicao, Segmento, SemanaPadrao, SemanaPadraoItem, Sessao,
+    TentativaConvite, TentativaLogin, VinculoProfessorAtleta, ZonaFcAtleta,
 )
 from app.ingestao.fit_guardado import pasta_fit
 from app.servicos.conta import hash_do_email
@@ -36,7 +36,7 @@ from app.servicos.conta import hash_do_email
 TABELAS_APAGADAS = (
     "feedback_treino", "checkin_treino", "segmento", "bloco_atividade", "carga_atividade", "clima_atividade", "rotulo_transicao",
     "atividade", "carga_garmin_dia", "limiar_atleta", "recorde_pessoal", "recuperacao_dia", "zona_fc_atleta", "semana_padrao_item",
-    "semana_padrao", "mensagem", "conversa", "consentimento_evento", "vinculo_professor_atleta", "sessao", "tentativa_login", "conta", "atleta",
+    "semana_padrao", "mensagem", "conversa", "consentimento_evento", "vinculo_professor_atleta", "convite", "sessao", "tentativa_convite", "tentativa_login", "conta", "atleta",
 )
 # Tabelas que existem e NAO sao dados do atleta (nada delas e apagado aqui, de proposito).
 TABELAS_QUE_FICAM = frozenset({"professor", "assessoria"})
@@ -112,11 +112,14 @@ def excluir_atleta(session: Session, atleta_id: int, fit_dir: Path | None = None
     _apagar(session, r, SemanaPadrao, SemanaPadrao.atleta_id == atleta_id)
     _apagar(session, r, ConsentimentoEvento, ConsentimentoEvento.atleta_id == atleta_id)
     _apagar(session, r, VinculoProfessorAtleta, VinculoProfessorAtleta.atleta_id == atleta_id)
+    # convites que o atleta usou (ADR 0018, item 7; depois do vinculo e dos eventos, que apontam para eles)
+    _apagar(session, r, Convite, Convite.atleta_id == atleta_id)
     # chat (ADR 0017): mensagens pela conversa, conversas pelo atleta
     _apagar(session, r, Mensagem, Mensagem.conversa_id.in_(select(Conversa.id).where(Conversa.atleta_id == atleta_id)))
     _apagar(session, r, Conversa, Conversa.atleta_id == atleta_id)
     # conta, sessoes e as tentativas de login do e-mail (guardadas so pelo hash dele)
     _apagar(session, r, Sessao, Sessao.conta_id.in_(contas))
+    _apagar(session, r, TentativaConvite, TentativaConvite.conta_id.in_(contas))  # ADR 0018, item 5
     for e in emails:
         _apagar(session, r, TentativaLogin, TentativaLogin.email_hash == hash_do_email(e))
     _apagar(session, r, Conta, Conta.atleta_id == atleta_id)

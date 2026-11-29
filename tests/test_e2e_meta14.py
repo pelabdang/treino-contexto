@@ -212,8 +212,9 @@ def _msg(j):
 # Passos 1 a 4 do guia: banco, carga, contas, sessao
 # ---------------------------------------------------------------------------------------------------------------------------------
 
-def test_banco_na_0020_e_carga_do_chat(ctx):
-    assert _sql(ctx, "select version_num from alembic_version") == [("0020",)]
+def test_banco_na_0020_ou_depois_e_carga_do_chat(ctx):
+    (versao,), = _sql(ctx, "select version_num from alembic_version")  # migracao nova nao quebra o teste
+    assert versao >= "0020"
     assert _sql(ctx, "select count(*) from atividade") == [(16,)]
     nomes = sorted(n for (n,) in _sql(ctx, "select nome from atleta"))
     assert nomes == ["Atleta Fixture Chat A", "Atleta Fixture Chat B"]
