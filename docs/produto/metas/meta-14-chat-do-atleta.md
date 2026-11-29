@@ -7,10 +7,10 @@ links: [[produto/roadmap]], [[produto/meta-14-como-rodar]], [[decisoes/0017-chat
 ---
 # Meta 14: chat do atleta, "Pergunte ao seu treino"
 
-> **Situação: aberta até a reconferência da L01 no Groq real** (decisão 1 do Angelo, 29/11). Rodada de 29/11 (Theo, com o sim do Angelo
-> na hora; `prompt_chat@3`, `main` em `b2a4a03`, só fixtures): **F01, C04, R01 e K02 passaram; L01 falhou** com `ferramenta_erro`, por
-> limitação da **fixture**, não do modelo (o modelo buscou o último treino com `listar_atividades`, que a fixture da L01 não tinha). O Theo
-> abre uma issue para pôr `listar_atividades` na fixture e reconferir só a L01; a #604 fecha depois disso. Fora o Groq, tudo está no `main` (PRs #608 a #654, de
+> **Situação: fechada em 29/11.** A Meta 14 só fecharia depois da rodada no Groq real (decisão 1 do Angelo). Rodada de 29/11 (Theo, com o sim do
+> Angelo na hora, só fixtures): **F01, C04, R01 e K02 passaram** com o `prompt_chat@3`. A **L01** primeiro falhou porque a fixture não tinha
+> `listar_atividades`. Com a fixture corrigida, o modelo parou na lista e disse que não havia clima. Com o `prompt_chat@4` (#672, PR #674),
+> abriu o `ver_atividade` e **passou** com os números certos. Fora o Groq, tudo está no `main` (PRs #608 a #674, de
 > 28 a 29/11): a Bia conferiu o critério de pronto com `tests/test_e2e_meta14.py` (28 testes, **com login de verdade**, só dado sintético,
 > sem rede) e seguiu o [[produto/meta-14-como-rodar]] numa worktree limpa, com a **tela viva contra a API de um banco limpo** (#603, PR
 > #651). Não verificados: celular de verdade, leitor de tela real e aluno real. A Meta 15 abriu em paralelo (decisão 3; #657 a #671).
@@ -44,7 +44,7 @@ Resultado de cada item conforme a QA da Bia na #603 (PR #651), só com dado sint
 | Conversas no banco, apagadas com a conta | #597, #603 | **ok** (PR #613; a conta do outro atleta fica, sem mensagem órfã) |
 | Tela com design-ok da Lia | #599, #600 | **ok** (spec nos PRs #621 e #626; tela nos #623, #635 e #638, com os ajustes visuais #624 e #637) |
 | QA num clone limpo seguindo só o guia, com o provedor falso | #602, #603 | **ok**. Primeira QA com o provedor falso pelo `.env` e com a tela viva contra a API. Dois achados de texto no guia, corrigidos no PR #653 |
-| **Uma rodada com o Groq só com fixtures** | #603, #604 | **4 de 5, falta a L01.** Rodada de 29/11 com o `prompt_chat@3` (Theo, com o sim do Angelo na hora): F01, C04, R01 e K02 passaram; L01 deu `ferramenta_erro` porque a fixture não tinha `listar_atividades`, a ferramenta que o modelo usou para achar o último treino (limitação da fixture). Reconferir só a L01 depois de corrigir a fixture (issue do Theo). Antes do `prompt_chat@3`: 18 de 25. A QA da Bia não chamou o Groq. **A meta não fecha sem este item** (decisão 1) |
+| **Uma rodada com o Groq só com fixtures** | #603, #604 | **ok, 5 de 5.** Rodada de 29/11 (Theo, com o sim do Angelo na hora): F01, C04, R01 e K02 passaram com o `prompt_chat@3`. A L01 passou com o `prompt_chat@4` (#674), depois de a fixture ganhar `listar_atividades` e o prompt mandar abrir o `ver_atividade` antes de dizer que falta dado. Antes do `prompt_chat@3`: 18 de 25. A QA da Bia não chamou o Groq. |
 | Testes | todos | `tests/test_e2e_meta14.py`: 28 verdes. No `main` em `b2a4a03` (QA): `pytest` 3632 verdes e 2 pulados; `npm test` 51 suítes, 631 verdes |
 
 ## O que foi entregue
@@ -74,7 +74,8 @@ Resultado de cada item conforme a QA da Bia na #603 (PR #651), só com dado sint
 | #648 | Provedor falso que responde ao chat pelo `.env` e carregador das fixtures | #650 |
 | #603 | QA de ponta a ponta, `tests/test_e2e_meta14.py` | #651 |
 | #652 | Aviso de console do React na web ("does not recognize the ... prop"), achado da QA | #654 |
-| #604 | Resultado da meta e roteiro (fecha com a reconferência da L01) | #655 e o PR da reconferência |
+| #604 | Resultado da meta e roteiro | #655 |
+| #672 | Fixture da L01 e `prompt_chat@4` | #674 |
 
 **Paralelas, fora do critério:**
 | Issue | Entrega | PR |
@@ -115,8 +116,7 @@ espera curta antes de desistir; na ADR 0018 (29/11), SHA-256 simples do código,
 de 20 abertos, 10 por hora e 5 falhas em 15 minutos, e o `termo@1` derruba os vínculos na `@0`.
 
 ## O que não foi verificado
-- **Groq com o `prompt_chat@3`, L01:** falhou por falta de `listar_atividades` na fixture; falta a reconferência com a fixture corrigida.
-  O conjunto completo das 33 perguntas sintéticas não esteve na rodada de 29/11 (F01, C04, L01, R01 e K02).
+- **Groq com o `prompt_chat@4`:** só a L01 rodou com ele. As outras quatro da rodada rodaram com o `@3`. O conjunto completo das 33 perguntas sintéticas não esteve na rodada de 29/11 (F01, C04, L01, R01 e K02).
 - **Celular de verdade** (Expo Go, iOS, Android): amarrado ao ensaio (decisão 10 da Meta 11). Tela vista no navegador.
 - **Leitor de tela real:** rótulos e ordem nos testes e na revisão da Lia; não com VoiceOver ou TalkBack. A rolagem lateral das perguntas
   prontas com teclado e leitor de tela (item 6 da #631) também não foi conferida com leitor real.

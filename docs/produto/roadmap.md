@@ -26,7 +26,7 @@ Ao fechar uma meta, o Paulo registra o resultado em `docs/produto/metas/` e revi
 | 11 | Caixa do dia do professor (piloto local, sem login, atletas sintéticos) | feita (fixtures, sem rede; design-ok da Lia na tela rodando; celular, leitor de tela, login e aluno real não verificados; [[produto/metas/meta-11-caixa-do-dia]]) |
 | 12 | O treino inteiro na tela do atleta (linha de base, carga, esforços) | feita (fixtures, sem rede; tela viva contra a API e design-ok da Lia; celular, leitor de tela, login e aluno real não verificados; [[produto/metas/meta-12-treino-inteiro]]) |
 | 13 | Login e deploy do piloto | **pausada** (login, consentimento e backup local no `main`; deploy parado desde 18/11 e, por decisão do Angelo em 28/11, nada vai para servidor por enquanto; #504 a #509 abertas) |
-| 14 | Chat do atleta: perguntas sobre os próprios treinos, com ferramentas de consulta | **aberta até a reconferência da L01 no Groq** (decisão 1 do Angelo, 29/11; rodada de 29/11: F01, C04, R01 e K02 passaram, L01 falhou pela fixture); o resto feito com dado sintético, sem rede, login de verdade nos e2e e tela viva contra a API; celular, leitor de tela e aluno real não verificados; [[produto/metas/meta-14-chat-do-atleta]] |
+| 14 | Chat do atleta: perguntas sobre os próprios treinos, com ferramentas de consulta | **fechada em 29/11**, depois da rodada no Groq real de 29/11 (decisão 1 do Angelo): F01, C04, R01 e K02 passaram com o `prompt_chat@3`, a L01 com o `prompt_chat@4` (#674); o resto feito com dado sintético, sem rede, login de verdade nos e2e e tela viva contra a API; celular, leitor de tela e aluno real não verificados; [[produto/metas/meta-14-chat-do-atleta]] |
 | **15** | **Conexões professor e atleta por convite, Início v5 com "Seu professor" e `termo@1`** | **aberta em 29/11** (#657 a #671 e a #607; em paralelo ao fechamento da Meta 14) |
 | 16 | Área do professor: ficha do aluno, caixa do dia v3 e chat do professor | esboço (depois da Meta 15) |
 
@@ -1058,7 +1058,7 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
   transacional (decisão 4), portanto sem "esqueci a senha" por e-mail; link mágico e login social; API oficial da Garmin (depende do
   CNPJ); painel da coordenação; agente (Meta 14).
 
-### Meta 14: chat do atleta, perguntas sobre os próprios treinos (aberta até a reconferência da L01 no Groq)
+### Meta 14: chat do atleta, perguntas sobre os próprios treinos (fechada em 29/11)
 > **Aberta até a reconferência da L01 no Groq real** (decisão 1 do Angelo, 29/11). Resultado em [[produto/metas/meta-14-chat-do-atleta]]
 > (#604). Rodada de 29/11 (Theo, com o sim do Angelo na hora; `prompt_chat@3`, só fixtures): **F01, C04, R01 e K02 passaram; L01 falhou**
 > com `ferramenta_erro` porque a fixture não tinha `listar_atividades`, que o modelo usou para achar o último treino (limitação da
