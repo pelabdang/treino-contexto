@@ -41,7 +41,7 @@ class ListaAtividadesItemOut(BaseModel):
     distancia_m: float | None
     distancia: str | None  # "10,00 km"; natacao em metros
     destaque: str | None  # frase curta pronta: "Pace médio 5:21 /km" (corrida) ou "Velocidade média 24,5 km/h" (ciclismo)
-    checkin_estado: Literal["feito", "pendente", "vencido", "nao_se_aplica"]
+    checkin_estado: Literal["feito", "pendente", "vencido", "nao_se_aplica"]  # `vencido` nao sai mais (#727: o prazo acabou); fica no tipo por compatibilidade
     feedback_estado: Literal["pronto", "sem_checkin", "pendente", "desatualizado", "indisponivel"] | None  # null em multiesporte_pai e troca
     normal_estado: Literal["fora", "dentro", "aprendendo"] | None  # selo "normal" do treino (`normal_treino@1`, da `linha_base@3`); null sem linha de base ou sem valor
 
@@ -51,6 +51,8 @@ class ListaOut(BaseModel):
     limite: int
     itens: list[ListaAtividadesItemOut]
     proximo: str | None  # passe em `antes_de` para a proxima pagina; null = acabou
+    sem_checkin_total: int = 0  # treinos elegiveis sem check-in, de qualquer idade (#727); o mesmo em toda pagina
+    sem_checkin_texto: str | None = None  # "3 treinos sem check-in" / "1 treino sem check-in"; nulo com 0 (a linha da aba Treinos some)
 
 
 def _destaque(a: Atividade) -> str | None:
@@ -86,7 +88,7 @@ def listar_atividades(
     limite: int = Query(svc.LIMITE_PADRAO, ge=1, le=svc.LIMITE_MAX),
     antes_de: str | None = Query(None, description="cursor: o `proximo` da pagina anterior"),
     modalidade: Modalidade | None = None,
-    checkin_pendente: bool = Query(False, description="so treinos que pedem check-in, ainda sem ele e dentro do prazo"),
+    checkin_pendente: bool = Query(False, description="so treinos que pedem check-in e ainda nao tem (de qualquer idade, #727)"),
     session: Session = Depends(get_session),
 ) -> ListaOut:
     """Os treinos do atleta, do mais recente para o mais antigo, `limite` por pagina."""
@@ -97,4 +99,6 @@ def listar_atividades(
     p = svc.pagina(session, atleta_id, limite, cursor, modalidade, checkin_pendente)
     bases = linha_base_resultados(session, p.atividades)  # 1 consulta de historico por pagina (sem N+1)
     normais = {i: normal_treino(b.estado, [m.estado for m in b.metricas]) for i, b in bases.items()}
-    return ListaOut(atleta_id=atleta_id, limite=limite, itens=[_item(a, normais.get(a.id)) for a in p.atividades], proximo=None if p.proximo is None else p.proximo.texto())
+    n_sem = svc.sem_checkin(session, atleta_id)
+    return ListaOut(atleta_id=atleta_id, limite=limite, itens=[_item(a, normais.get(a.id)) for a in p.atividades], proximo=None if p.proximo is None else p.proximo.texto(),
+                    sem_checkin_total=n_sem, sem_checkin_texto=svc.sem_checkin_texto(n_sem))

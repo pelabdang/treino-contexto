@@ -6,8 +6,8 @@
 - Item enxuto: nada de clima, esforcos, carga, linha de base, texto de check-in nem texto de feedback (dado de saude fica no `GET` da atividade).
 - O estado do feedback aqui compara so o que a pagina ja tem (check-in, versao, tipo e transicao); a noite e o clima (que pedem outras consultas)
   nao entram. Pode haver "pronto" aqui e "desatualizado" no detalhe por causa da noite ou do clima.
-- `checkin_pendente`: elegivel, sem check-in e dentro do prazo (a mesma regra de `checkin_aberto`). O prazo e por data local; o SQL corta com um dia
-  de folga (as linhas dentro do prazo sao poucas) e a data local confere em Python.
+- `checkin_pendente`: elegivel e sem check-in, de qualquer idade (#727: o prazo de 7 dias acabou; a mesma regra de `checkin_aberto`).
+- `sem_checkin(session, atleta_id)`: quantos treinos elegiveis ainda nao tem check-in (a linha "N treinos sem check-in" da aba Treinos).
 """
 
 from __future__ import annotations
@@ -73,9 +73,7 @@ def pagina(session: Session, atleta_id: int, limite: int = LIMITE_PADRAO, antes_
     if antes_de is not None:
         q = q.where(or_(Atividade.inicio < antes_de.inicio, and_(Atividade.inicio == antes_de.inicio, Atividade.id < antes_de.id)))
     if checkin_pendente:
-        hoje = hoje or checkin_svc.hoje_local()
-        corte = hoje - timedelta(days=checkin_svc.PRAZO_DIAS + 1)
-        q = q.where(~Atividade.checkin.has(), Atividade.inicio >= datetime(corte.year, corte.month, corte.day, tzinfo=timezone.utc))
+        q = q.where(~Atividade.checkin.has())
         linhas = [a for a in session.scalars(q).unique() if checkin_estado(a, hoje) == "pendente"][: limite + 1]
     else:
         linhas = list(session.scalars(q.limit(limite + 1)).unique())
@@ -85,12 +83,10 @@ def pagina(session: Session, atleta_id: int, limite: int = LIMITE_PADRAO, antes_
 
 
 def checkin_estado(a: Atividade, hoje: date | None = None) -> str:
-    """`feito`; `pendente` (sem check-in e no prazo); `vencido` (sem check-in e fora do prazo); `nao_se_aplica` (multiesporte_pai e troca)."""
+    """`feito`; `pendente` (sem check-in, de qualquer idade); `nao_se_aplica` (multiesporte_pai e troca). `vencido` nao sai mais (#727)."""
     if not checkin_svc.elegivel(a):
         return "nao_se_aplica"
-    if a.checkin is not None:
-        return "feito"
-    return "pendente" if checkin_svc.no_prazo(a, hoje) else "vencido"
+    return "feito" if a.checkin is not None else "pendente"
 
 
 def feedback_estado(a: Atividade, hoje: date | None = None) -> str | None:
@@ -98,3 +94,13 @@ def feedback_estado(a: Atividade, hoje: date | None = None) -> str | None:
     aberto = checkin_svc.checkin_aberto(a, a.checkin is not None, hoje)
     f = feedback_da_atividade(a, a.checkin, aberto, tipo_hoje=tipo_atual(a), transicao_hoje=transicao_atual(a))
     return None if f is None else f.estado
+
+
+def sem_checkin(session: Session, atleta_id: int) -> int:
+    """Treinos elegiveis do atleta sem check-in, de qualquer idade (`GET .../atividades`: "N treinos sem check-in")."""
+    return len(checkin_svc.pendentes(session, atleta_id, 3650))
+
+
+def sem_checkin_texto(n: int) -> str | None:
+    """"3 treinos sem check-in" / "1 treino sem check-in"; nulo sem nenhum (a linha some)."""
+    return None if n == 0 else f"{n} {'treino' if n == 1 else 'treinos'} sem check-in"

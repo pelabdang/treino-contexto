@@ -20,7 +20,7 @@ from datetime import date
 from app.metricas.carga_pse import elegivel
 from app.metricas.linha_base import PADRAO
 
-VERSAO = "atencao@2"  # @2 (issue #454): checkin_vencendo vira uma linha por aluno e a modalidade `outra` não gera o aviso
+VERSAO = "atencao@3"  # @3 (#727): o prazo de 7 dias do check-in acabou, o texto do `checkin_vencendo` não fala mais em prazo. @2 (#454): uma linha por aluno e `outra` não gera o aviso
 
 JANELA_DIAS = 7  # treinos de hoje - 7 a hoje; o mesmo prazo do check-in (ADR 0012)
 PRAZO_CHECKIN_DIAS = 7  # `servicos.checkin.PRAZO_DIAS`
@@ -123,19 +123,18 @@ def _pede_aviso_de_checkin(t: TreinoAtencao, hoje: date) -> bool:
 
 
 def checkin_vencendo_do_atleta(treinos: Sequence[TreinoAtencao], hoje: date) -> tuple[Hashable, Motivo] | None:
-    """O motivo `checkin_vencendo` de UM aluno, numa linha só, preso ao treino mais antigo sem check-in (o de prazo mais curto).
+    """O motivo `checkin_vencendo` de UM aluno, numa linha só, preso ao treino mais antigo sem check-in (o que está há mais tempo).
 
-    Um treino: "Treino de sexta sem check-in; o prazo termina em 2 dias." Vários: "3 treinos sem check-in; o prazo do mais antigo
-    termina hoje." Empate de dia: o menor `id`. Sem treino a avisar: `None`."""
+    Um treino: "Treino de sexta sem check-in há 5 dias." Vários: "3 treinos sem check-in; o mais antigo tem 7 dias." (@3; antes "o prazo termina em 2 dias"
+    e "o prazo do mais antigo termina hoje"). Empate de dia: o menor `id`. Sem treino a avisar: `None`."""
     pend = sorted((t for t in treinos if _pede_aviso_de_checkin(t, hoje)), key=lambda t: (t.dia, t.id))
     if not pend:
         return None
     antigo = pend[0]
-    resta = PRAZO_CHECKIN_DIAS - _dias_desde(antigo, hoje)
-    quando = "hoje" if resta == 0 else f"em {resta} dia{'s' if resta > 1 else ''}"
+    dias = _dias_desde(antigo, hoje)  # de 5 a 7: o gatilho nao muda, so o texto (sem "prazo")
     if len(pend) == 1:
-        return antigo.id, Motivo(CHECKIN_VENCENDO, f"Treino de {DIAS_SEMANA[antigo.dia.weekday()]} sem check-in; o prazo termina {quando}.")
-    return antigo.id, Motivo(CHECKIN_VENCENDO, f"{len(pend)} treinos sem check-in; o prazo do mais antigo termina {quando}.")
+        return antigo.id, Motivo(CHECKIN_VENCENDO, f"Treino de {DIAS_SEMANA[antigo.dia.weekday()]} sem check-in há {dias} dias.")
+    return antigo.id, Motivo(CHECKIN_VENCENDO, f"{len(pend)} treinos sem check-in; o mais antigo tem {dias} dias.")
 
 
 def atencao(treinos_por_atleta: Mapping[Hashable, Sequence[TreinoAtencao]], hoje: date) -> Atencao:

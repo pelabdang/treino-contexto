@@ -19,7 +19,7 @@ from app.db.models import CHECKIN_ATALHOS, CHECKIN_VERSAO, Atividade, CheckinTre
 from app.servicos.fuso import FUSO_PADRAO, data_local, inicio_local
 
 # --- Parametros de produto, faceis de mudar (ADR 0012, "A confirmar" 1 e 2) -------------------------------------------
-PRAZO_DIAS = 7  # criar o check-in ate 7 dias depois do dia do treino; editar e apagar nao tem prazo
+PRAZO_DIAS = 7  # a janela RECENTE (#727): o Inicio pergunta so dos ultimos 7 dias e o check-in fora dela e `tardio`. Criar o check-in NAO tem mais prazo
 SUBTIPOS_SEM_CHECKIN = frozenset({"multiesporte_pai", "troca"})  # o pai repete as partes e a troca nao e treino
 # -----------------------------------------------------------------------------------------------------------------------
 
@@ -57,8 +57,24 @@ def elegivel(a: Atividade) -> bool:
     return a.subtipo not in SUBTIPOS_SEM_CHECKIN
 
 
-def no_prazo(a: Atividade, hoje: date | None = None) -> bool:
+def recente(a: Atividade, hoje: date | None = None) -> bool:
+    """O treino esta na janela recente (`PRAZO_DIAS`, por data local)? Nao decide mais se da para fazer o check-in (#727): so o que o Inicio pergunta."""
     return dias_ate_hoje(data_local(a.inicio, a.fuso_min), hoje or hoje_local(), PRAZO_DIAS)
+
+
+def checkin_tardio(a: Atividade, tem_checkin: bool, hoje: date | None = None) -> bool:
+    """Sem check-in e fora da janela recente: o app mostra a linha de apoio "Este treino foi em 12/10. Responda pelo que voce lembra."."""
+    return elegivel(a) and not tem_checkin and not recente(a, hoje)
+
+
+def checkin_tardio_texto(a: Atividade) -> str:
+    return f"Este treino foi em {data_local(a.inicio, a.fuso_min):%d/%m}. Responda pelo que você lembra."
+
+
+def registrado_tardio(a: Atividade, registrado_em: datetime) -> bool:
+    """O check-in foi registrado mais de `PRAZO_DIAS` depois do dia do treino (data local de Sao Paulo): a marca "Registrado depois"."""
+    quando = _utc(registrado_em).astimezone(FUSO_PADRAO).date()
+    return (quando - data_local(a.inicio, a.fuso_min)).days > PRAZO_DIAS
 
 
 def _buscar(session: Session, atividade_id: int) -> CheckinTreino | None:
@@ -146,11 +162,9 @@ def duracao_hms(duracao_s: float) -> str:
 
 
 def checkin_aberto(a: Atividade, tem_checkin: bool, hoje: date | None = None) -> bool:
-    """O app deve oferecer o check-in? Falso em `multiesporte_pai`/`troca` e quando o prazo de criacao passou sem check-in;
-    verdadeiro se ja existe (editar nao tem prazo). Decide a tela (#299); a API continua recusando o que nao vale."""
-    if not elegivel(a):
-        return False
-    return tem_checkin or no_prazo(a, hoje)
+    """O app deve oferecer o check-in? Falso so em `multiesporte_pai`/`troca`; verdadeiro em todo treino elegivel, de qualquer idade
+    (#727: o prazo de 7 dias acabou; `hoje` fica na assinatura por compatibilidade). A API aceita o mesmo."""
+    return elegivel(a)
 
 
 def _utc(dt: datetime) -> datetime:

@@ -87,7 +87,8 @@ def test_o_atleta_le_segunda_pessoa_e_o_professor_le_o_texto_neutro_com_os_mesmo
         do_atleta = atleta.get(f"/atletas/{atleta_id}/atividades/{i}").json()
         do_professor = prof.get(f"/professores/{prof_id}/alunos/{atleta_id}/treinos/{i}").json()
         achou_segunda_pessoa += sum(1 for c, t in _textos(do_atleta) if SEGUNDA_PESSOA.search(t) and not _do_aluno(c))
-        assert do_professor == neutralizar(do_atleta), i  # so os textos mudam; numeros, campos e ids iguais
+        sem_acao = {**do_atleta, "checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None}  # o professor nao responde check-in (#727)
+        assert do_professor == neutralizar(sem_acao), i  # so os textos mudam; numeros, campos e ids iguais
         assert not [t for c, t in _textos(do_professor) if SEGUNDA_PESSOA.search(t) and not _do_aluno(c)], i
     assert achou_segunda_pessoa >= 3  # o oraculo traz textos em segunda pessoa; sem eles o teste nao provaria nada
 
