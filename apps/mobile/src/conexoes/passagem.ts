@@ -2,7 +2,7 @@
 // (nem na barra do navegador, nem no histórico), então fica só em memória, aqui, e morre ao recarregar a página ou ao sair do fluxo.
 import type { ConsultaConvite } from "./api";
 
-export type Aviso = { tipo: "conectado"; nome: string } | { tipo: "ja_conectado"; nome: string } | { tipo: "venceu" };
+export type Aviso = { tipo: "conectado"; nome: string } | { tipo: "ja_conectado"; nome: string } | { tipo: "venceu" } | { tipo: "desfeita"; nome: string };
 
 type Estado = { codigo: string; consulta: ConsultaConvite | null; aviso: Aviso | null };
 let estado: Estado = { codigo: "", consulta: null, aviso: null };

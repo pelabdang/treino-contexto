@@ -183,6 +183,17 @@ const ROTAS = [
   { nome: "convidar-sem-rede", caminho: "/alunos/convidar", acesso: "professor6", clicar: ["gerar"] },
   // Alunos do professor (#666, spec docs/design/telas/professor-e-conexoes.md). Professores de teste do cabeçalho de api-falsa.mjs.
   { nome: "alunos", caminho: "/alunos", acesso: "professor" },
+  // Ficha do aluno (#708, spec docs/design/telas/professor-e-conexoes.md): professor 1, alunos 101 (tudo), 102 (sem treinos), 103 (conexão desfeita), 104 (erro).
+  { nome: "ficha", caminho: "/alunos/101", acesso: "professor" },
+  { nome: "ficha-treinos", caminho: "/alunos/101", acesso: "professor", clicar: ["secao-treinos"] },
+  { nome: "ficha-semana", caminho: "/alunos/101", acesso: "professor", clicar: ["secao-semana"] },
+  { nome: "ficha-menu", caminho: "/alunos/101", acesso: "professor", clicar: ["mais"] },
+  { nome: "ficha-desfazer", caminho: "/alunos/101", acesso: "professor", clicar: ["mais", "desfazer-conexao"] },
+  { nome: "ficha-sem-treinos", caminho: "/alunos/102", acesso: "professor" },
+  { nome: "ficha-conexao-desfeita", caminho: "/alunos/103", acesso: "professor" },
+  { nome: "ficha-erro", caminho: "/alunos/104", acesso: "professor" },
+  { nome: "treino-do-aluno", caminho: "/alunos/101/treino/107", acesso: "professor" },
+  { nome: "caixa-v3-sem-alunos", caminho: "/caixa-do-dia", acesso: "professor2" },
   { nome: "alunos-cancelar-convite", caminho: "/alunos", acesso: "professor", clicar: ["cancelar-convite-901"] },
   { nome: "alunos-desfazer", caminho: "/alunos", acesso: "professor", clicar: ["desfazer-101"] },
   { nome: "alunos-vazio", caminho: "/alunos", acesso: "professor2" },

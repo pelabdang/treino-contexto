@@ -1,0 +1,30 @@
+import { router, useLocalSearchParams } from "expo-router";
+
+import { TelaFicha } from "../../../../componentes/TelaFicha";
+import { deixarAviso } from "../../../../conexoes/passagem";
+import { useContadorDeFoco } from "../../../../navegacao/useContadorDeFoco";
+import { useProfessor } from "../../../../sessao/SessaoProvider";
+
+// Ficha do aluno (#708): só o professor (a guarda manda o atleta ao início dele). O id do aluno vai no endereço; o nome, nunca.
+export default function Ficha() {
+  const { atletaId } = useLocalSearchParams<{ atletaId: string }>();
+  const id = Number(Array.isArray(atletaId) ? atletaId[0] : atletaId);
+  const atualizar = useContadorDeFoco();
+  const { apiUrl, professorId, fetchFn } = useProfessor();
+  const voltar = () => (router.canGoBack() ? router.back() : router.replace("/alunos"));
+  return (
+    <TelaFicha
+      apiUrl={apiUrl}
+      professorId={professorId}
+      atletaId={id}
+      fetchFn={fetchFn}
+      atualizar={atualizar}
+      aoVoltar={voltar}
+      aoAbrirTreino={(atividadeId) => router.push(`/alunos/${id}/treino/${atividadeId}`)}
+      aoDesfeita={(nome) => {
+        deixarAviso({ tipo: "desfeita", nome });
+        router.replace("/alunos");
+      }}
+    />
+  );
+}

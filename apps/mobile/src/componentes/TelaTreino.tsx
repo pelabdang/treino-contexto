@@ -1,11 +1,13 @@
 import { MaterialIcons } from "@expo/vector-icons";
-import { buscarAtividade, type Atividade, type ClimaAtividade, type ErroApi, type FeedbackTreino } from "@treino/api-client";
+import { buscarAtividade, type Atividade, type ClimaAtividade, type ErroApi, type FeedbackTreino, type OpcoesCliente, type Resultado } from "@treino/api-client";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { borda, espaco, fonte, larguraConteudoMax, raio, tamanho, useMargemTela, useTema, type Tema } from "../tema";
 import { CartaoComoFoi, FaixaCheckin } from "./CartaoComoFoi";
 import { CartaoCargaForma } from "./CartaoCargaForma";
+import { conexaoDesfeitaNoTreino } from "../ficha/api";
+import { CartaoCheckinLeitura } from "./CartaoCheckinLeitura";
 import { CartaoEsforcos } from "./CartaoEsforcos";
 import { CartaoFeedback } from "./CartaoFeedback";
 import { CartaoNormal } from "./CartaoNormal";
@@ -28,13 +30,16 @@ type Props = {
   atualizar?: number;
   /** Troque nos testes. Padrão: o fetch global. */
   fetchFn?: typeof fetch;
+  /** Treino do ALUNO, visto pelo professor (ficha, #708): busca por esta função (rota do professor), só leitura (sem editar check-in nem corrigir transição) e `404` é "Esta conexão foi desfeita.". */
+  leitura?: (opcoes: OpcoesCliente) => Promise<Resultado<Atividade>>;
 };
 
 type Estado = { tipo: "carregando" } | { tipo: "ok"; dados: Atividade } | { tipo: "erro"; erro: ErroApi };
 
-function mensagemErro(erro: ErroApi): string {
+function mensagemErro(erro: ErroApi, leitura = false): string {
   switch (erro.tipo) {
     case "nao_encontrado":
+      if (leitura) return conexaoDesfeitaNoTreino(erro) ? "Esta conexão foi desfeita." : "Treino não encontrado";
       return erro.detalhe.detail === "atleta não encontrado" ? "Atleta não encontrado" : "Treino não encontrado";
     case "rede":
       return "Não foi possível falar com o servidor";
@@ -43,23 +48,25 @@ function mensagemErro(erro: ErroApi): string {
   }
 }
 
-export function TelaTreino({ apiUrl, atletaId, atividadeId, aoVoltar, aoFazerCheckin, aoEditarCheckin, atualizar = 0, fetchFn }: Props) {
+export function TelaTreino({ apiUrl, atletaId, atividadeId, aoVoltar, aoFazerCheckin, aoEditarCheckin, atualizar = 0, fetchFn, leitura }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
   const [estado, setEstado] = useState<Estado>({ tipo: "carregando" });
   const [tentativa, setTentativa] = useState(0);
 
+  const buscar = useCallback((opcoes: OpcoesCliente) => (leitura ? leitura(opcoes) : buscarAtividade(atletaId, atividadeId, opcoes)), [leitura, atletaId, atividadeId]);
+
   useEffect(() => {
     let ativo = true;
-    buscarAtividade(atletaId, atividadeId, { baseUrl: apiUrl, fetch: fetchFn }).then((r) => {
+    buscar({ baseUrl: apiUrl, fetch: fetchFn }).then((r) => {
       // Um erro numa atualização em segundo plano não apaga o treino que já está na tela.
       if (ativo) setEstado((atual) => (r.ok ? { tipo: "ok", dados: r.dados } : atual.tipo === "ok" ? atual : { tipo: "erro", erro: r.erro }));
     });
     return () => {
       ativo = false;
     };
-  }, [apiUrl, atletaId, atividadeId, fetchFn, tentativa, atualizar]);
+  }, [apiUrl, buscar, fetchFn, tentativa, atualizar]);
 
   const tentarDeNovo = useCallback(() => {
     setEstado({ tipo: "carregando" });
@@ -69,11 +76,11 @@ export function TelaTreino({ apiUrl, atletaId, atividadeId, aoVoltar, aoFazerChe
   // "Atualizar" do cartão Feedback: busca a atividade de novo sem apagar o que está na tela e devolve o feedback novo
   // (`undefined` se a busca falhar). Nada do texto é guardado fora do estado da tela.
   const recarregar = useCallback(async (): Promise<FeedbackTreino | null | undefined> => {
-    const r = await buscarAtividade(atletaId, atividadeId, { baseUrl: apiUrl, fetch: fetchFn });
+    const r = await buscar({ baseUrl: apiUrl, fetch: fetchFn });
     if (!r.ok) return undefined;
     setEstado({ tipo: "ok", dados: r.dados });
     return r.dados.feedback ?? null;
-  }, [apiUrl, atletaId, atividadeId, fetchFn]);
+  }, [apiUrl, buscar, fetchFn]);
 
   return (
     <ScrollView testID="rolagem-tela" contentContainerStyle={styles.container}>
@@ -100,11 +107,16 @@ export function TelaTreino({ apiUrl, atletaId, atividadeId, aoVoltar, aoFazerChe
             accessible={false}
           />
           <Text accessibilityRole="alert" style={styles.erro}>
-            {mensagemErro(estado.erro)}
+            {mensagemErro(estado.erro, !!leitura)}
           </Text>
           {estado.erro.tipo === "rede" && (
             <Pressable accessibilityRole="button" onPress={tentarDeNovo} style={styles.botao}>
               <Text style={styles.botaoTexto}>Tentar de novo</Text>
+            </Pressable>
+          )}
+          {!!leitura && conexaoDesfeitaNoTreino(estado.erro) && aoVoltar && (
+            <Pressable testID="voltar-para-alunos" accessibilityRole="button" onPress={aoVoltar} style={styles.botao}>
+              <Text style={styles.botaoTexto}>Voltar para Alunos</Text>
             </Pressable>
           )}
         </View>
@@ -116,6 +128,7 @@ export function TelaTreino({ apiUrl, atletaId, atividadeId, aoVoltar, aoFazerChe
           tema={tema}
           aoAtualizarFeedback={recarregar}
           conexao={{ apiUrl, atletaId, atividadeId, fetchFn }}
+          leitura={!!leitura}
           checkin={
             aoFazerCheckin && aoEditarCheckin
               ? {
@@ -150,9 +163,11 @@ type PropsTreino = {
   checkin?: PropsCheckin;
   aoAtualizarFeedback: () => Promise<FeedbackTreino | null | undefined>;
   conexao: { apiUrl: string; atletaId: number; atividadeId: number; fetchFn?: typeof fetch };
+  /** Visto pelo professor: sem editar check-in nem corrigir transição. */
+  leitura?: boolean;
 };
 
-function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao }: PropsTreino) {
+function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao, leitura = false }: PropsTreino) {
   // Ordem do treino v3 (spec inicio-atleta-v3, seção 2): 1 Como foi, 2 Comparado ao seu normal, 3 O que você respondeu, 4 Os tiros,
   // 5 Contexto. Cada bloco é um título para navegar por títulos.
   const fb = atividade.feedback ?? null;
@@ -185,14 +200,21 @@ function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao
         <CartaoFeedback feedback={atividade.feedback} aoFazerCheckin={checkin?.aoFazerCheckin} aoAtualizar={aoAtualizarFeedback} />
       )}
 
-      <Bloco styles={styles} n={2} titulo="Comparado ao seu normal" />
+      <Bloco styles={styles} n={2} titulo={leitura ? "Comparado ao normal do aluno" : "Comparado ao seu normal"} />
       <CartaoNormal linhaBase={atividade.linha_base} />
 
-      {checkin && (
+      {leitura ? (
         <>
-          <Bloco styles={styles} n={3} titulo="O que você respondeu" />
-          <CartoesCheckin atividade={atividade} {...checkin} />
+          <Bloco styles={styles} n={3} titulo="O que o aluno respondeu" />
+          <CartaoCheckinLeitura atividade={atividade} />
         </>
+      ) : (
+        checkin && (
+          <>
+            <Bloco styles={styles} n={3} titulo="O que você respondeu" />
+            <CartoesCheckin atividade={atividade} {...checkin} />
+          </>
+        )
       )}
 
       {(atividade.esforcos?.blocos?.length ?? 0) > 0 && (
@@ -217,6 +239,7 @@ function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao
 
       <CartaoCargaForma carga={atividade.carga} forma={atividade.forma_do_dia} />
 
+      {!leitura && (
       <CartaoTransicao
         transicao={atividade.transicao}
         apiUrl={conexao.apiUrl}
@@ -225,6 +248,7 @@ function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao
         fetchFn={conexao.fetchFn}
         aoCorrigido={aoAtualizarFeedback}
       />
+      )}
 
       {atividade.clima && <CartaoClima clima={atividade.clima} styles={styles} tema={tema} />}
     </View>

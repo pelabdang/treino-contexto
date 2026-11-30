@@ -34,6 +34,10 @@ type Props = {
   /** Professor do piloto (configuração). `null`: a tela mostra "não encontrada" sem chamar a API. */
   professorId: number | null;
   fetchFn?: typeof fetch;
+  /** Toque no nome do aluno: abre a ficha (#708, caixa do dia v3). Sem ele, o nome fica como texto. */
+  aoAbrirAluno?: (atletaId: number) => void;
+  /** Vazio (sem alunos conectados): "Convidar aluno". Sem ele, o botão não aparece. */
+  aoConvidar?: () => void;
 };
 
 type Falha = "rede" | "nao_encontrada" | "outro";
@@ -79,7 +83,7 @@ const TEXTO_ERRO_LOTE = {
 };
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
-export function TelaCaixaDoDia({ apiUrl, professorId, fetchFn }: Props) {
+export function TelaCaixaDoDia({ apiUrl, professorId, fetchFn, aoAbrirAluno, aoConvidar }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -319,9 +323,16 @@ export function TelaCaixaDoDia({ apiUrl, professorId, fetchFn }: Props) {
         <View testID="estado-sem-alunos" style={styles.estado}>
           <MaterialIcons name="group" size={tamanho.iconeEstado} color={tema.cor["texto-2"]} accessible={false} />
           <Text accessibilityRole="header" style={styles.estadoTitulo}>
-            Nenhum aluno na caixa do dia
+            Você ainda não tem alunos conectados.
           </Text>
-          <Text style={styles.textoCentro}>Aparecem aqui os alunos com vínculo e consentimento registrados.</Text>
+          {aoConvidar && (
+            <>
+              <Text style={styles.textoCentro}>Gere um código e mande para o primeiro aluno.</Text>
+              <Pressable testID="convidar-aluno" accessibilityRole="button" onPress={aoConvidar} style={comFoco(styles.botao, styles.foco)}>
+                <Text style={styles.botaoTexto}>Convidar aluno</Text>
+              </Pressable>
+            </>
+          )}
         </View>
       )}
 
@@ -346,13 +357,11 @@ export function TelaCaixaDoDia({ apiUrl, professorId, fetchFn }: Props) {
             {dados.alunos.map((aluno) =>
               aluno.sem_motivo ? (
                 <View key={aluno.atleta_id} testID={`aluno-${aluno.atleta_id}`} style={styles.semMotivo}>
-                  <Text accessibilityRole="header" aria-level={3} style={styles.corpoForte}>
-                    {aluno.nome}
-                  </Text>
+                  <NomeDoAluno aluno={aluno} aoAbrir={aoAbrirAluno} estilo={styles.corpoForte} styles={styles} tema={tema} />
                   <Text style={styles.texto}>{aluno.texto_sem_motivo ?? `Nada a destacar nos últimos ${dados.janela_atencao_dias} dias.`}</Text>
                 </View>
               ) : (
-                <CartaoAluno key={aluno.atleta_id} aluno={aluno} abertos={abertos} alternar={alternar} novosIds={idsNovos} irParaNovo={irParaNovo} styles={styles} tema={tema} />
+                <CartaoAluno key={aluno.atleta_id} aoAbrirAluno={aoAbrirAluno} aluno={aluno} abertos={abertos} alternar={alternar} novosIds={idsNovos} irParaNovo={irParaNovo} styles={styles} tema={tema} />
               ),
             )}
           </View>
@@ -451,12 +460,35 @@ function EstadoDeErro({ falha, styles, tema, aoTentar }: { falha: Falha; styles:
   );
 }
 
-function CartaoAluno({ aluno, abertos, alternar, novosIds, irParaNovo, styles, tema }: { aluno: AlunoCaixa; abertos: ReadonlySet<string>; alternar: (c: string) => void; novosIds: ReadonlySet<number>; irParaNovo: (id: number) => void; styles: Estilos; tema: Tema }) {
-  return (
-    <View testID={`aluno-${aluno.atleta_id}`} style={styles.cartao}>
-      <Text accessibilityRole="header" aria-level={3} style={styles.secaoTitulo}>
+/** Nome do aluno como título; com `aoAbrir`, é um alvo só (linha inteira) com "›" que abre a ficha. O nome nunca vai ao endereço (só o id). */
+function NomeDoAluno({ aluno, aoAbrir, estilo, styles, tema }: { aluno: AlunoCaixa; aoAbrir?: (atletaId: number) => void; estilo: object; styles: Estilos; tema: Tema }) {
+  if (!aoAbrir) {
+    return (
+      <Text accessibilityRole="header" aria-level={3} style={estilo}>
         {aluno.nome}
       </Text>
+    );
+  }
+  return (
+    <Pressable
+      testID={`ficha-${aluno.atleta_id}`}
+      accessibilityRole="link"
+      accessibilityLabel={`${aluno.nome}. Abre a ficha.`}
+      onPress={() => aoAbrir(aluno.atleta_id)}
+      style={comFoco(styles.nomeLinha, styles.foco)}
+    >
+      <Text accessibilityRole="header" aria-level={3} style={[estilo, { flex: 1 }]}>
+        {aluno.nome}
+      </Text>
+      <MaterialIcons name="chevron-right" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />
+    </Pressable>
+  );
+}
+
+function CartaoAluno({ aoAbrirAluno, aluno, abertos, alternar, novosIds, irParaNovo, styles, tema }: { aoAbrirAluno?: (atletaId: number) => void; aluno: AlunoCaixa; abertos: ReadonlySet<string>; alternar: (c: string) => void; novosIds: ReadonlySet<number>; irParaNovo: (id: number) => void; styles: Estilos; tema: Tema }) {
+  return (
+    <View testID={`aluno-${aluno.atleta_id}`} style={styles.cartao}>
+      <NomeDoAluno aluno={aluno} aoAbrir={aoAbrirAluno} estilo={styles.secaoTitulo} styles={styles} tema={tema} />
       {aluno.treinos.map((t, i) => {
         const chave = `a-${t.atividade_id}`;
         const aberto = abertos.has(chave);
@@ -694,6 +726,7 @@ function criarEstilos({ cor }: Tema, margem: number = espaco[4]) {
     linhaModalidade: { flexDirection: "row", alignItems: "center", gap: espaco[2] },
     motivo: { flexDirection: "row", alignItems: "flex-start", gap: espaco[2] },
     motivoTexto: { ...fonte.corpo, color: cor.texto, flex: 1 },
+    nomeLinha: { minHeight: tamanho.botaoAltura, flexDirection: "row", alignItems: "center", gap: espaco[2] },
     semMotivo: { paddingVertical: espaco[3], borderBottomWidth: borda.fina, borderBottomColor: cor.borda },
     semNovos: { flexDirection: "row", alignItems: "center", gap: espaco[2], marginTop: espaco[3] },
     tipoLinha: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: espaco[2] },
