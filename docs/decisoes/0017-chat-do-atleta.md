@@ -2,7 +2,7 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-11-29
+atualizado: 2026-11-30
 links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0016-login-e-deploy-do-piloto]], [[metricas/checagens-feedback]], [[metricas/evolucao-series]], [[metricas/linha-base]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
 ---
 # ADR: 0017 Chat do atleta com ferramentas de consulta
@@ -260,7 +260,7 @@ que cada ruim reprova exatamente pelos motivos esperados; outro confere que os n
 
 
 ## Adendo 1 (2026-11-29): chat do professor sobre cada aluno (Meta 16, #701)
-> **Proposto pela Duda, com revisão do Caio e aceite do Theo pendentes** (a Meta 16 só abre a migração `0022` e as rotas depois do aceite). Fecha o "só desenho" do item 2: o chat do professor usa as **mesmas ferramentas e a mesma camada** da Meta 14, em outro papel. Nada muda para o atleta. **Nenhuma linha de código nem migração neste PR.** Tudo sintético; pergunta, resultado e resposta continuam dado de saúde (nada em log, nada em captura).
+> **Proposto pela Duda; revisão do Caio feita e aceite do Theo em 30/11/2026** (a Meta 16 abre a migração `0022` e as rotas a partir deste aceite). Fecha o "só desenho" do item 2: o chat do professor usa as **mesmas ferramentas e a mesma camada** da Meta 14, em outro papel. Nada muda para o atleta. **Nenhuma linha de código nem migração neste PR.** Tudo sintético; pergunta, resultado e resposta continuam dado de saúde (nada em log, nada em captura).
 > **Decisões do Angelo (29/11) que esta seção respeita:** o professor vê tudo do aluno **menos a Evolução** (a tela e as séries ao longo do tempo) **e as conversas do atleta com o chat**; o chat do professor usa as ferramentas da Meta 14 **sem `ler_serie` nem `comparar_periodos`**; a `conversa` do professor guarda o `atleta_id` e é **apagada quando a conexão acaba**; uma rodada no Groq no fim, só com fixtures, com o sim do Angelo na hora.
 
 ### A1. Escopo: sessão e vínculo ativo, a cada pergunta
@@ -310,4 +310,4 @@ Texto versionado no código, **sem dado do aluno**, só o "hoje" local do aluno,
 - **Custo:** `prompt_chat_professor@1`, três frases fixas novas por papel (dor, `fora_do_tema` e `pedido_de_mudanca` do professor) mais a de Evolução, o motivo `evolucao_do_aluno`, `checagens_chat@2`, a migração `0022` (só índice), o ajuste do limite do atleta para `dono_papel = 'atleta'`, e testes de escopo no papel `professor`. **Cotas:** as 20 perguntas por hora por conta do professor e os 10 rascunhos por hora da ADR 0019 são contadores separados que gastam o mesmo plano gratuito; a P13 mede os dois juntos.
 - **Risco aceito:** o dado do aluno vai ao Groq no chat do professor, sob o consentimento do `termo@1` (provisório até a consulta de LGPD) e sem aluno real; o modelo pode chamar `recusar` sem precisar ou não chamá-la (as fixtures do Caio, P8, e a rodada real, P13, medem).
 - **Depois deste aceite:** P6 (migração `0022`), P7 (rotas e laço no papel `professor`, com o adendo seguinte da ADR 0004), P8 (fixtures e oráculo, Caio) e P10 (tela "Sobre <aluno>").
-- **Revisão do Caio: feita em 30/11, aprovada com 4 mudanças, todas aplicadas acima** (frase de dor por papel; `evolucao_do_aluno` como motivo próprio e estreito, só no papel professor; `checagens_chat@2`; nenhuma ferramenta devolve texto de feedback), mais o log só com `conta_id` e as frases fixas que ele sugeriu. **Aceite do Theo:** _pendente_ (registrar aqui a data e o que mudou).
+- **Revisão do Caio: feita em 30/11, aprovada com 4 mudanças, todas aplicadas acima** (frase de dor por papel; `evolucao_do_aluno` como motivo próprio e estreito, só no papel professor; `checagens_chat@2`; nenhuma ferramenta devolve texto de feedback), mais o log só com `conta_id` e as frases fixas que ele sugeriu. **Aceite: Theo, 30/11/2026**, com as mudanças do Caio (revisão **feita**, acima). Com o aceite abrem a migração `0022` (P6), as rotas e o laço no papel `professor` (P7), as fixtures e o oráculo do Caio (P8) e a tela "Sobre <aluno>" (P10).
