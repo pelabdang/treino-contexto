@@ -272,7 +272,8 @@ que cada ruim reprova exatamente pelos motivos esperados; outro confere que os n
 ### A2. Ferramentas do papel `professor`
 | Ferramenta | Professor | Observação |
 |---|---|---|
-| `listar_atividades`, `ver_atividade`, `listar_checkins`, `ler_carga_forma`, `ler_linha_base`, `ler_recuperacao`, `recusar` | **sim** | já declaram `("atleta", "professor")` no registro; mesmos resultados e mesmos textos de dado (`*_texto`), então as `checagens_chat@1` valem sem mudança |
+| `listar_atividades`, `ver_atividade`, `listar_checkins`, `ler_carga_forma`, `ler_linha_base`, `recusar` | **sim** | já declaram `("atleta", "professor")` no registro; mesmos resultados e mesmos textos de dado (`*_texto`), então as `checagens_chat@1` valem sem mudança |
+| `ler_recuperacao` | **sim, a abrir** | hoje o registro a declara **só `("atleta",)`** (e a descrição diz "Só do atleta"), mas a decisão 7 do Angelo e o `termo@1` dão a recuperação ao professor (item 6 da ADR 0018). A P7 passa o papel a `("atleta", "professor")`, tira o "Só do atleta" da descrição e acrescenta o caso ao teste de escopo |
 | `ler_serie`, `comparar_periodos` | **não** | já são só do atleta; o esquema enviado ao provedor **não** os inclui e o executor responde `ferramenta_nao_permitida` se o modelo os citar |
 
 - A `observacao_texto` do check-in **aparece** para o professor (decisão do Angelo: ele vê a observação livre; o `termo@1` diz). Ela vai ao provedor no chat do professor sob a mesma aceitação de risco do item 6 e do termo.
