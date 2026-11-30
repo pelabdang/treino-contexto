@@ -1,7 +1,7 @@
 """Perguntas prontas escolhidas pela API e 👍/👎 na resposta (adendo 17 da ADR 0004). Sessao de verdade, tudo sintetico."""
 
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 import pytest
 from app.chat import perguntas_prontas as pp
@@ -17,8 +17,11 @@ AGORA = datetime.now(timezone.utc)
 
 
 def _ativ(session, atleta_id, dias, modalidade="corrida", tipo="leve", n=[0]):
+    """Treino `dias` antes de HOJE, as 12h de Sao Paulo (15h UTC). HOJE e o `hoje_local()` do app (data de Sao Paulo), nao a data UTC: entre 21h e
+    24h de Sao Paulo a data UTC ja e a do dia seguinte e "ontem" virava "hoje" (#715)."""
     n[0] += 1
-    a = Atividade(atleta_id=atleta_id, fonte="t", fonte_id=f"x{n[0]}", modalidade=modalidade, inicio=AGORA.replace(hour=15, minute=0, second=0, microsecond=0) - timedelta(days=dias),
+    base = datetime.combine(hoje_local(), time(15, 0), tzinfo=timezone.utc)
+    a = Atividade(atleta_id=atleta_id, fonte="t", fonte_id=f"x{n[0]}", modalidade=modalidade, inicio=base - timedelta(days=dias),
                   fuso_min=-180, duracao_s=2400.0, distancia_m=7000.0, tipo_treino=tipo)
     session.add(a)
     session.flush()
@@ -262,3 +265,19 @@ def test_avaliacao_nao_vai_ao_provedor_e_some_com_a_conversa(client, session, mu
     assert "avaliacao" not in enviado and '"-1"' not in enviado
     assert client.delete(f"/atletas/{mundo['ana']}/conversas/{cid}", headers=h).status_code == 204
     assert session.query(Mensagem).count() == 0
+
+
+def test_as_21h30_de_sao_paulo_o_check_in_de_ontem_e_o_dia_local(client, session, mundo, monkeypatch):  # noqa: F811
+    """21h30 de Sao Paulo no dia D = 00h30 UTC de D+1. O app (`hoje_local`) esta em D; o treino de ontem e o de D-1."""
+    from app.rotas import chat as rota_chat
+    from app.servicos import checkin as checkin_svc
+    d = date(2026, 11, 29)
+    for m in (checkin_svc, rota_chat):
+        monkeypatch.setattr(m, "hoje_local", lambda: d)
+    monkeypatch.setattr(__import__("sys").modules[__name__], "hoje_local", lambda: d)
+    ana = mundo["ana"]
+    ontem = _ativ(session, ana, 1)
+    assert ontem.inicio.date() == d - timedelta(days=1)
+    session.add(CheckinTreino(atividade_id=ontem.id, pse=4, sensacao=4, nada_a_relatar=True, versao="checkin@1", registrado_em=AGORA, atualizado_em=AGORA))
+    session.commit()
+    assert "Como foi o check-in de ontem?" in _textos(client, ana)

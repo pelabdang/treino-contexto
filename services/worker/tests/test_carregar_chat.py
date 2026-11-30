@@ -2,7 +2,8 @@
 
 import json
 import os
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from app.db import models  # noqa: F401
 from app.db.base import Base
 from app.db.models import Atividade, Atleta, CargaAtividade, CheckinTreino
 from app.llm.camada import criar_redator
+from app.servicos.fuso import data_local
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 
@@ -91,3 +93,22 @@ def test_o_chat_responde_com_o_provedor_falso_do_env(fabrica, engine):
     assert r.estado == "respondida", r.motivos
     assert [c["nome"] for c in r.chamadas_ferramenta] == ["listar_atividades"]
     assert r.resposta.startswith("Seu treino mais recente foi em ") and r.resposta.endswith(" treinos.") and (r.provedor, r.modelo) == ("falso", "falso")
+
+
+@pytest.mark.parametrize("agora", [
+    datetime(2030, 3, 14, 15, 0, tzinfo=timezone.utc),   # 12h de Sao Paulo
+    datetime(2030, 3, 15, 0, 30, tzinfo=timezone.utc),   # 21h30 de Sao Paulo de 14/03: a data UTC ja e 15/03
+    datetime(2030, 3, 15, 2, 59, tzinfo=timezone.utc),   # 23h59 de Sao Paulo
+    datetime(2030, 3, 15, 3, 0, tzinfo=timezone.utc),    # 00h de Sao Paulo de 15/03
+])
+def test_os_treinos_relativos_seguem_o_dia_de_sao_paulo_em_qualquer_hora(fabrica, agora):
+    """#715: `dias_atras` conta em dias do calendario local; entre 21h e 24h em Sao Paulo o UTC ja e o dia seguinte."""
+    dados = carregar_chat._ler(PASTA)
+    with fabrica() as s:
+        carregar_chat.carregar(s, dados, agora=agora)
+        s.commit()
+        hoje = agora.astimezone(ZoneInfo("America/Sao_Paulo")).date()
+        esperado = {t["fonte_id"]: hoje - timedelta(days=t["dias_atras"]) for a in dados["atletas"].values() for t in a["treinos"]}
+        achado = {a.fonte_id: data_local(a.inicio, a.fuso_min) for a in s.scalars(select(Atividade))}
+        assert achado == esperado
+        assert all(a.inicio.replace(tzinfo=timezone.utc) < agora for a in s.scalars(select(Atividade)))  # nenhum treino no futuro
