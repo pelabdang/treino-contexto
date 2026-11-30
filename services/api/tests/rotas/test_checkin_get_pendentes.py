@@ -108,7 +108,7 @@ def test_pendentes_padrao_e_7_dias(client, banco):
 def test_pendentes_traz_so_campos_prontos_e_nenhum_do_checkin(client, banco):
     j, _ = _pendentes(client, banco)
     p = j["pendentes"][0]
-    assert set(p) == {"atividade_id", "modalidade", "data_local", "hora_local", "duracao", "titulo", "pergunta_texto"}
+    assert set(p) == {"atividade_id", "modalidade", "data_local", "hora_local", "duracao", "titulo", "pergunta_texto", "checkin_tardio", "checkin_tardio_texto"}
     assert (p["modalidade"], p["data_local"], p["hora_local"], p["duracao"], p["titulo"]) == (
         "corrida", "2026-11-05", "07:00", "0:45:00", "Corrida, 45 min")
     texto = json.dumps(j)
@@ -124,7 +124,7 @@ def test_pendentes_nao_traz_pai_nem_troca_mas_traz_subtipo_nulo(client, banco):
 def test_pendentes_so_do_atleta(client, banco):
     _, outro, _ = banco
     r = client.get(f"/atletas/{outro}/checkins/pendentes")
-    assert r.status_code == 200 and r.json() == {"dias": 7, "total": 0, "pendentes": []}
+    assert r.status_code == 200 and r.json() == {"dias": 7, "total": 0, "pendentes": [], "proximo": None}
 
 
 def test_pendentes_cai_quando_o_checkin_e_feito(client, banco):
@@ -136,8 +136,8 @@ def test_pendentes_cai_quando_o_checkin_e_feito(client, banco):
     assert "2026-11-05/cor1" not in pend
 
 
-@pytest.mark.parametrize("dias", [0, 8, -1, "x"])
-def test_pendentes_422_para_dias_fora_de_1_a_7_sem_eco(client, banco, dias):
+@pytest.mark.parametrize("dias", [0, 3651, -1, "x"])
+def test_pendentes_422_para_dias_fora_de_1_a_3650_sem_eco(client, banco, dias):
     atleta, _, _ = banco
     r = client.get(f"/atletas/{atleta}/checkins/pendentes", params={"dias": dias})
     assert r.status_code == 422
@@ -162,8 +162,12 @@ def test_get_da_atividade_sem_checkin_vem_null(client, banco):
 
 
 @pytest.mark.parametrize("chave", sorted(k for k, v in O.PRAZO_CRIAR.items() if v is not None))
-def test_checkin_aberto_segue_o_prazo_do_oraculo(client, banco, chave):
-    assert _get(client, banco, chave)["checkin_aberto"] is O.PRAZO_CRIAR[chave]
+def test_checkin_aberto_em_todo_treino_elegivel_e_tardio_fora_da_janela_recente(client, banco, chave):
+    """#727: o oraculo da Meta 8 marca `False` fora dos 7 dias; o prazo acabou, entao o check-in fica aberto e o treino sai como `tardio`."""
+    j = _get(client, banco, chave)
+    assert j["checkin_aberto"] is True
+    assert j["checkin_tardio"] is (O.PRAZO_CRIAR[chave] is False)
+    assert (j["checkin_tardio_texto"] is not None) is j["checkin_tardio"]
 
 
 @pytest.mark.parametrize("chave", sorted(O.NAO_ELEGIVEIS))
@@ -258,18 +262,18 @@ def test_carga_pse_acompanha_o_checkin(client, banco):
 
 
 @pytest.mark.parametrize("chave", sorted(O.PRAZO_CRIAR))
-def test_prazo_de_criar_pelo_put_igual_ao_oraculo(client, banco, session, chave):
+def test_criar_pelo_put_sem_prazo_so_recusa_o_que_nao_pede_checkin(client, banco, session, chave):
     atleta, _, ids = banco
     r = client.put(f"/atletas/{atleta}/atividades/{ids[chave]}/checkin", json={"pse": 5, "sensacao": 3, "nada_a_relatar": True})
-    esperado = O.PRAZO_CRIAR[chave]
-    if esperado is True:
+    esperado = O.PRAZO_CRIAR[chave] is not None  # o oraculo `False` (fora do prazo) vale `True` desde a #727
+    if esperado:
         assert r.status_code == 200, r.text
         assert _get(client, banco, chave)["checkin"]["pse"] == 5
     else:
         assert r.status_code == 422
-        assert r.json()["detail"][0]["type"] == ("fora_do_prazo" if esperado is False else "atividade_sem_checkin")
+        assert r.json()["detail"][0]["type"] == "atividade_sem_checkin"
         assert _get(client, banco, chave)["checkin"] is None
-    assert session.query(CheckinTreino).count() == len(CHECKINS) + (1 if esperado is True else 0)
+    assert session.query(CheckinTreino).count() == len(CHECKINS) + (1 if esperado else 0)
 
 
 # --- os 21 corpos de validacao do oraculo (ADR 0012, itens 1, 2 e 7) ----------------------------------------------------------
@@ -329,3 +333,39 @@ def test_get_da_atividade_e_pendentes_nao_levam_o_checkin_ao_log(client, banco, 
     r = client.get(f"/atletas/{atleta}/checkins/pendentes", params={"dias": MARCADOR})
     assert r.status_code == 422 and MARCADOR not in r.text and "input" not in r.text and "ctx" not in r.text
     assert MARCADOR not in caplog.text
+
+
+# --- sem prazo (#727): a lista "Sem check-in" olha o historico todo, em paginas ------------------------------------------------
+
+
+def test_pendentes_com_dias_grande_traz_os_antigos_e_marca_o_tardio(client, banco, monkeypatch):
+    j7, ids7 = _pendentes(client, banco, 7, O.PARAMETROS["AGORA"], monkeypatch)
+    jt, idst = _pendentes(client, banco, 3650, O.PARAMETROS["AGORA"], monkeypatch)
+    assert set(ids7) < set(idst) and jt["total"] == len(idst) and jt["dias"] == 3650
+    antigos = [p for p in jt["pendentes"] if p["checkin_tardio"]]
+    assert antigos and all(p["checkin_tardio_texto"].startswith("Este treino foi em ") for p in antigos)
+    assert [p["atividade_id"] for p in jt["pendentes"] if not p["checkin_tardio"]] == [p["atividade_id"] for p in j7["pendentes"]]
+    assert all(p["checkin_tardio_texto"] is None for p in j7["pendentes"]) and j7["total"] == len(ids7)  # o Inicio nao muda
+
+
+def test_pendentes_pagina_por_cursor_sem_repetir_nem_pular(client, banco, monkeypatch):
+    atleta, _, ids = banco
+    monkeypatch.setattr(svc, "hoje_local", lambda: _hoje(O.PARAMETROS["AGORA"]))
+    todos, antes = [], None
+    for _ in range(20):
+        params = {"dias": 3650, "limite": 2, **({"antes_de": antes} if antes else {})}
+        r = client.get(f"/atletas/{atleta}/checkins/pendentes", params=params).json()
+        assert len(r["pendentes"]) <= 2 and r["total"] == len(client.get(f"/atletas/{atleta}/checkins/pendentes", params={"dias": 3650}).json()["pendentes"])
+        todos += [p["atividade_id"] for p in r["pendentes"]]
+        antes = r["proximo"]
+        if antes is None:
+            break
+    inteira = [p["atividade_id"] for p in client.get(f"/atletas/{atleta}/checkins/pendentes", params={"dias": 3650}).json()["pendentes"]]
+    assert todos == inteira and len(set(todos)) == len(todos)
+
+
+def test_pendentes_cursor_invalido_e_limite_fora_de_1_a_100_dao_422_sem_eco(client, banco):
+    atleta, _, _ = banco
+    for params in ({"antes_de": "lixo"}, {"limite": 0}, {"limite": 101}):
+        r = client.get(f"/atletas/{atleta}/checkins/pendentes", params=params)
+        assert r.status_code == 422 and "lixo" not in r.text

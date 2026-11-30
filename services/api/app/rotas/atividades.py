@@ -196,7 +196,7 @@ class FeedbackOut(BaseModel):
     texto: str | None = None  # so em `pronto` (3 a 5 linhas)
     origem: Literal["automatico", "teste"] | None = None  # so em `pronto`; `teste` = provedor falso, nunca texto de verdade
     mensagem: str | None = None  # frase pronta em portugues, em todos os estados menos `pronto`
-    checkin_aberto: bool | None = None  # so em `sem_checkin`; falso = prazo vencido (sem botao)
+    checkin_aberto: bool | None = None  # so em `sem_checkin`; sempre verdadeiro desde o fim do prazo (#727)
     motivo: Literal["texto_reprovado", "provedor_erro", "provedor_tempo_limite", "provedor_nao_configurado",
                     "limite_de_chamadas"] | None = None  # so em `indisponivel`; codigo para quem cuida do app, o app nao o mostra
 
@@ -223,7 +223,9 @@ class AtividadeOut(BaseModel):
     linha_base: LinhaBaseOut | None = None
     # Check-in pos-treino (ADR 0012, #298): dado de saude, so do proprio atleta; nunca nas listas.
     checkin: CheckinOut | None = None  # null: sem check-in ou atividade que nao pede (multiesporte_pai e troca)
-    checkin_aberto: bool = False  # false em pai/troca e quando o prazo de criacao passou sem check-in; true se ja existe (editar nao tem prazo)
+    checkin_aberto: bool = False  # false so em pai/troca; true em todo treino elegivel, de qualquer idade (#727: o prazo de 7 dias acabou)
+    checkin_tardio: bool = False  # sem check-in e fora da janela recente (7 dias): o app mostra a linha de apoio abaixo
+    checkin_tardio_texto: str | None = None  # "Este treino foi em 12/10. Responda pelo que você lembra." (so com `checkin_tardio`)
     pse_sugerida: int | None = None  # numa parte de multiesporte: a PSE do check-in da parte anterior, se houver
     carga_pse: CargaPseOut | None = None  # null so em multiesporte_pai e troca; sem check-in vem `sem_checkin`
     feedback: FeedbackOut | None = None  # ADR 0013, #328; null em multiesporte_pai e troca (o cartao nao aparece)
@@ -452,8 +454,10 @@ def buscar_atividade(
         tipo_confirmado=bool(a.tipo_confirmado),
         tipo_divergencia=None if div is None else DivergenciaOut(motivo=div[0], texto=div[1]),
         linha_base=LinhaBaseOut.model_validate(asdict(linha_base_da_atividade(session, a))),
-        checkin=None if a.checkin is None else checkin_out(a.checkin),
+        checkin=None if a.checkin is None else checkin_out(a.checkin, a),
         checkin_aberto=checkin_svc.checkin_aberto(a, a.checkin is not None),
+        checkin_tardio=checkin_svc.checkin_tardio(a, a.checkin is not None),
+        checkin_tardio_texto=checkin_svc.checkin_tardio_texto(a) if checkin_svc.checkin_tardio(a, a.checkin is not None) else None,
         feedback=_feedback_out(_feedback(session, a)),
         pse_sugerida=checkin_svc.pse_sugerida(session, a),
         carga_pse=_carga_pse_out(carga_pse_da_atividade(a, a.checkin)),

@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: theo
-atualizado: 2026-11-29
+atualizado: 2026-11-30
 links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]]
 ---
 # Módulo: api
@@ -357,6 +357,9 @@ Código em `app/servicos/conexoes_vivas.py`, `app/rotas/alunos.py`, `app/rotas/c
 
 ## Ficha do aluno: rotas de leitura do professor (#704, [[decisoes/0018-conexoes-professor-atleta-por-convite]] item 6)
 Código em `app/rotas/ficha.py`; testes em `tests/rotas/test_ficha_professor.py`. Todas `GET`, sob `/professores/{professor_id}/alunos/{atleta_id}/...`: `resumo`, `treinos`, `treinos/{atividade_id}` e `semana-padrao`. O professor vale pela sessão e o aluno pelo filtro único (`atleta_visivel`): aluno inexistente, de outro professor, sem consentimento, na `termo@0` ou desfeito dá o mesmo `404` `atleta_nao_encontrado`. Reusam os serviços e os corpos do atleta (mesmos textos de dado). **Sem** Evolução e **sem** conversas do atleta: não há rota para elas. Os textos prontos saem em forma **neutra** para o professor (`servicos/texto_professor.py`, #723: "o normal do aluno", "O aluno registrou dor neste treino."), sem mudar os do atleta nem os números. Contrato completo no adendo 21 da ADR 0004; textos novos com tamanho máximo conferido em teste. Corrigir o tipo segue em `PUT .../tipos-de-treino`.
+
+## Check-in sem prazo (#727, [[decisoes/0012-check-in-pos-treino]] adendo 1)
+O prazo de 7 dias para criar o check-in acabou (decisão do Angelo, 30/11): `PUT .../checkin` aceita treino de qualquer idade (sem `fora_do_prazo`), `checkin_aberto` é `true` em todo treino elegível e `PRAZO_DIAS` virou a janela **recente** do Início (`recente`, `checkin_tardio`, `registrado_tardio` em `servicos/checkin.py`). `GET .../checkins/pendentes` tem `dias` até 3650, `limite` e `antes_de`; `GET .../atividades` traz `sem_checkin_total` e `sem_checkin_texto`; o treino e a pendente trazem `checkin_tardio` e `checkin_tardio_texto`; o `CheckinOut` traz `tardio`. A carga pela PSE é calculada na leitura e não entra na série CTL/ATL; o feedback do check-in tardio é gerado como o dos outros e nada já gerado é refeito. A caixa do professor passa a `atencao@3` (texto do `checkin_vencendo` sem "prazo"). Contrato no adendo 22 da ADR 0004; testes em `test_checkin.py`, `test_checkin_get_pendentes.py`, `test_lista_atividades.py` e `test_atividade_feedback.py`.
 
 ## Contrato da tela de evolução (Meta 2)
 O contrato que o app consome está em [[decisoes/0004-contrato-tela-evolucao]], com a lista "antes e depois".

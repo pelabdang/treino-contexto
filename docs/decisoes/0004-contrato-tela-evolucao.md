@@ -2,7 +2,7 @@
 tipo: decisao
 status: em-uso
 dono: theo
-atualizado: 2026-11-29
+atualizado: 2026-11-30
 links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[produto/termo-1-texto]], [[decisoes/0013-feedback-automatico]], [[modulos/api]], [[modulos/grafico-tiros]], [[modulos/mobile]], [[modulos/worker]], [[metricas/tiros-1km]], [[decisoes/0002-segmento-intensidade-e-versao]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0005-serie-de-tiros-o-que-entra]], [[decisoes/0006-upload-de-fit]], [[decisoes/0007-clima-da-atividade]], [[produto/roadmap]], [[design/telas/treino]], [[decisoes/0009-treino-de-transicao]], [[metricas/evolucao-series]]
 ---
 # ADR: 0004 Contrato da tela de evolução dos tiros (Meta 2)
@@ -355,3 +355,14 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 - **Tamanho máximo das frases novas** (teste): `periodo_texto` até 24 caracteres, `sem_treinos_texto` até 80, `conectado_texto` até 32, `atualizada_texto` até 32.
 - Fora desta rodada: uma rota própria de carga ou de linha de base (a carga vem no resumo; a linha de base vem no corpo de cada treino).
 - **Textos neutros na ficha (#723):** nas rotas do professor (`resumo`, `treinos`, `treinos/{id}`, `semana-padrao`) os textos prontos que o serviço escreve para o atleta vêm em forma **neutra**: `Você` vira "O aluno" ("O aluno registrou dor neste treino.") e `seu/sua/seus/suas X` vira "X do aluno" ("dentro do normal do aluno", "Ainda aprendendo a forma do aluno", "O condicionamento do aluno está em 40"; só o primeiro possessivo da frase leva "do aluno"). Números, campos e ids são os mesmos; **o que alguém escreveu** (`observacao_texto`, o `texto` do check-in e o `texto` do feedback, da IA ou do professor) **não** é reescrito (decisão do Theo: uma reescrita automática poderia mudar o sentido); os textos do atleta não mudam. `ultimo_treino_texto` sem treino passa a **"Sem treino em 14 dias"** (21 caracteres; limite 28 da tabela da Lia).
+
+## Adendo 22 (2026-11-30): check-in sem prazo (#727, [[decisoes/0012-check-in-pos-treino]] adendo 1)
+**Status: proposto (Duda); decisão do Angelo: "sem limite".** O check-in de qualquer treino elegível, de qualquer idade. Só campos e parâmetros novos; sai o `422 fora_do_prazo` e o estado `vencido`.
+- **`PUT /atletas/{id}/atividades/{id}/checkin`:** sem prazo. `422 atividade_sem_checkin` só em `multiesporte_pai` e `troca`.
+- **`CheckinOut.tardio`** (bool): registrado mais de 7 dias depois do dia local do treino ("Registrado depois"). Não muda carga nem feedback.
+- **`GET /atletas/{id}/atividades/{id}`:** `checkin_aberto` é `true` em todo treino elegível; novos `checkin_tardio` (sem check-in e fora da janela recente de 7 dias) e `checkin_tardio_texto` ("Este treino foi em 12/10. Responda pelo que você lembra.", só com `checkin_tardio`).
+  `feedback.checkin_aberto` fica sempre `true` em `sem_checkin`.
+- **`GET /atletas/{id}/checkins/pendentes`:** `dias` de 1 a 3650 (padrão 7: o Início não muda), `limite` (1 a 100, padrão 50) e `antes_de` (cursor, o `proximo` da página anterior; `422 cursor_invalido`). A resposta ganha `proximo`; `total` é o da janela inteira, não o da página. Cada item ganha `checkin_tardio` e `checkin_tardio_texto`.
+- **`GET /atletas/{id}/atividades`:** `sem_checkin_total` (treinos elegíveis sem check-in, de qualquer idade; o mesmo em toda página) e `sem_checkin_texto` ("3 treinos sem check-in", "1 treino sem check-in"; `null` com 0). O filtro `checkin_pendente` deixa de ter janela e o `checkin_estado` `vencido` não sai mais (fica no tipo por compatibilidade).
+- **Ficha do aluno (adendo 21):** o treino do professor vem com `checkin_aberto`, `checkin_tardio` e `checkin_tardio_texto` zerados: o professor não responde check-in.
+- **`GET /professores/{id}/caixa-do-dia`:** `versao` passa a `atencao@3`; o texto do motivo `checkin_vencendo` fica "Treino de sexta sem check-in há 5 dias." e "3 treinos sem check-in; o mais antigo tem 7 dias." (ADR 0015, adendo 2).

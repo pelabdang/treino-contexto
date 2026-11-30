@@ -2,7 +2,7 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-11-10
+atualizado: 2026-11-30
 links: [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0009-treino-de-transicao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/carga-treino]], [[modulos/banco]], [[modulos/api]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
 ---
 # ADR: 0012 Check-in pós-treino (PSE, sensação, observação) e `carga_pse@1`
@@ -320,3 +320,17 @@ O Angelo aceitou os cinco padrões abaixo em 10/11 ("ok para as cinco"). Eles va
 ## Data e quem decidiu
 2026-11-09. Proposta do Caio (ciência), com revisão da Duda (modelo de dados e API) pedida no PR. Decisões do Angelo de 09/11 ("ok para as
 cinco") no Contexto. Issue #293. Modelo de dados aprovado pelo Theo no PR #305. Aceita em 2026-11-10, com os cinco itens de "A confirmar" respondidos pelo Angelo.
+
+## Adendo 1 (30/11): o prazo de 7 dias para criar o check-in acabou (#727)
+**Decisão do Angelo (30/11):** "sem limite". O check-in de treino antigo não pode sumir; ele próprio queria fazer o de alguns treinos de semanas atrás. O motivo do prazo (item 3: "o esforço
+lembrado semanas depois deixa de ser PSE do treino") **continua verdadeiro como aviso**, não como proibição. Muda:
+- **Criar sem prazo.** O `PUT` do check-in deixa de dar `422 fora_do_prazo`; o código sai do contrato. `checkin_aberto` fica `true` em todo treino elegível (continua `false` em `multiesporte_pai` e `troca`).
+  A mensagem de feedback "O prazo do check-in deste treino acabou" não é mais usada.
+- **A janela de 7 dias fica só para o Início:** `PRAZO_DIAS` agora é a janela **recente**. `GET .../checkins/pendentes` continua com padrão 7 (a pergunta do dia) e aceita `dias` até 3650,
+  `limite` (padrão 50, máximo 100) e `antes_de` (cursor) para a lista "Sem check-in". `GET .../atividades` ganha `sem_checkin_total` e `sem_checkin_texto` ("3 treinos sem check-in") e o
+  `checkin_estado` `vencido` deixa de sair.
+- **Marcas de honestidade, sem esconder nada:** `checkin_tardio` e `checkin_tardio_texto` ("Este treino foi em 12/10. Responda pelo que você lembra.") no treino e na lista de pendentes
+  (sem check-in e fora da janela recente), e `CheckinOut.tardio` (registrado mais de 7 dias depois do dia local do treino; "Registrado depois"). Sem coluna nova: sai de `registrado_em`.
+- **Efeito na carga e no feedback:** a carga pela PSE é calculada na leitura (PSE x minutos) e **não entra** na série CTL/ATL/TSB; o check-in tardio a mostra na hora e nada é recalculado.
+  O feedback automático é gerado para todo check-in sem feedback, sem janela de data: o tardio gera um novo e **nenhum feedback já gerado é refeito sem pedido**.
+- **Caixa do professor:** o aviso `checkin_vencendo` mantém o gatilho (5 a 7 dias) e o texto deixa de falar em prazo (`atencao@3`, ADR 0015, adendo 2).

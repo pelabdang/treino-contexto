@@ -196,23 +196,47 @@ def test_cada_parte_do_multiesporte_e_forca_tem_o_seu(client, ids, session):
     assert session.scalar(select(func.count()).select_from(CheckinTreino)) == 4
 
 
-@pytest.mark.parametrize("dia,hora,fuso,esperado", [
-    (date(2026, 11, 2), 12, -180, 200),  # 7 dias antes: ainda vale
-    (date(2026, 11, 1), 12, -180, 422),  # 8 dias antes
-    (date(2026, 11, 2), 2, -180, 422),   # 02:00 UTC = 23:00 de 01/11 local: 8 dias
-    (date(2026, 11, 2), 3, -180, 200),   # 03:00 UTC = 00:00 de 02/11 local: a borda
-    (date(2026, 11, 2), 2, None, 422),   # sem fuso: America/Sao_Paulo (UTC-3), mesmo resultado
-    (date(2026, 11, 2), 3, None, 200),
-    (date(2026, 11, 9), 12, -180, 200),  # hoje
+@pytest.mark.parametrize("dia,hora,fuso", [
+    (date(2026, 11, 2), 12, -180),  # 7 dias antes
+    (date(2026, 11, 1), 12, -180),  # 8 dias antes: antes dava 422 `fora_do_prazo`; o prazo acabou (#727)
+    (date(2026, 11, 2), 2, -180),   # 02:00 UTC = 23:00 de 01/11 local
+    (date(2026, 11, 2), 2, None),   # sem fuso: America/Sao_Paulo
+    (date(2026, 11, 9), 12, -180),  # hoje
+    (date(2026, 8, 1), 12, -180),   # tres meses antes
+    (date(2025, 8, 1), 12, -180),   # mais de um ano antes
 ])
-def test_prazo_de_7_dias_pela_data_local(client, ids, session, dia, hora, fuso, esperado):
+def test_sem_prazo_treino_de_qualquer_idade_aceita_o_checkin(client, ids, session, dia, hora, fuso):
     ana, _, _ = ids
     a = _ativ(session, ana, "p", dia=dia, hora=hora, fuso_min=fuso)
     r = client.put(url(ana, a), json=corpo())
-    assert r.status_code == esperado
-    if esperado == 422:
-        assert r.json()["detail"][0]["type"] == "fora_do_prazo"
-        assert session.scalar(select(func.count()).select_from(CheckinTreino)) == 0
+    assert r.status_code == 200 and "fora_do_prazo" not in r.text
+    assert session.scalar(select(func.count()).select_from(CheckinTreino)) == 1
+
+
+@pytest.mark.parametrize("registrado,esperado", [
+    (datetime(2026, 11, 9, 15, 0, tzinfo=timezone.utc), False),   # no dia
+    (datetime(2026, 11, 16, 14, 0, tzinfo=timezone.utc), False),  # 7 dias depois (11h locais)
+    (datetime(2026, 11, 16, 15, 0, tzinfo=timezone.utc), False),
+    (datetime(2026, 11, 17, 2, 59, tzinfo=timezone.utc), False),  # 23h59 locais de 16/11: ainda o 7o dia
+    (datetime(2026, 11, 17, 3, 0, tzinfo=timezone.utc), True),    # 00h locais de 17/11: 8 dias depois
+    (datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc), True),
+])
+def test_marca_de_registrado_depois_segue_a_data_local(ids, session, registrado, esperado):
+    """`CheckinOut.tardio`: o check-in foi registrado mais de 7 dias depois do dia local do treino (#727)."""
+    ana, _, _ = ids
+    a = session.get(Atividade, _ativ(session, ana, "t", dia=date(2026, 11, 9), hora=15, fuso_min=-180))
+    assert svc.registrado_tardio(a, registrado) is esperado
+    assert svc.registrado_tardio(a, registrado.replace(tzinfo=None)) is esperado  # o SQLite devolve sem fuso (UTC)
+
+
+def test_o_check_in_gravado_agora_de_um_treino_antigo_sai_tardio_e_o_de_hoje_nao(client, ids, session):
+    ana, _, _ = ids
+    velho = _ativ(session, ana, "velho", dia=date(2026, 1, 5), hora=12, fuso_min=-180)
+    assert client.put(url(ana, velho), json=corpo()).json()["tardio"] is True
+    assert client.get(url(ana, velho)).json()["tardio"] is True
+    hoje = datetime.now(timezone.utc)
+    novo = _ativ(session, ana, "novo", dia=hoje.date(), hora=12, fuso_min=0)
+    assert client.put(url(ana, novo), json=corpo()).json()["tardio"] is False
 
 
 def test_editar_nao_tem_prazo(client, ids, session, monkeypatch):
@@ -222,14 +246,6 @@ def test_editar_nao_tem_prazo(client, ids, session, monkeypatch):
     assert client.put(url(ana, a), json=corpo(pse=7)).status_code == 200
     assert client.get(url(ana, a)).json()["pse"] == 7
     assert client.delete(url(ana, a)).status_code == 204
-
-
-def test_prazo_e_parametro_facil_de_mudar(client, ids, session, monkeypatch):
-    ana, _, _ = ids
-    a = _ativ(session, ana, "velha", dia=date(2026, 10, 20))
-    assert client.put(url(ana, a), json=corpo()).status_code == 422
-    monkeypatch.setattr(svc, "PRAZO_DIAS", 30)
-    assert client.put(url(ana, a), json=corpo()).status_code == 200
 
 
 def test_quais_treinos_pedem_checkin_e_parametro(client, ids, session, monkeypatch):

@@ -277,20 +277,20 @@ def test_03_os_oito_put_do_passo_5_dao_200_nas_atividades_do_guia(ctx):
     assert _n_checkins(ctx) == 9
 
 
-def test_04_422_de_prazo_e_de_multiesporte_com_a_data_local(ctx):
+def test_04_sem_prazo_treino_antigo_aceita_o_checkin_e_multiesporte_da_422(ctx):
     corpo = {"pse": 5, "sensacao": 3, "nada_a_relatar": True, "atalhos": []}
-    for f in ("2026-11-01/cor1", "2026-11-01/cor2"):  # a cor2 as 23:30 local: ja e 02/11 em UTC, vale a data local
-        d = _put(ctx, f, corpo, 422).json()["detail"]
-        assert d == [{"loc": ["path", "atividade_id"], "msg": "o check-in só pode ser criado até 7 dias depois do treino",
-                      "type": "fora_do_prazo"}]
+    for f in ("2026-11-01/cor1", "2026-11-01/cor2"):  # 8+ dias antes: antes dava 422 `fora_do_prazo`; o prazo acabou (#727)
+        r = _put(ctx, f, corpo, 200)
+        assert r.json()["tardio"] is True  # registrado hoje, mais de 7 dias depois do treino: "Registrado depois"
+        assert ctx["client"].delete(f"/atletas/1/atividades/{_ids(ctx)[f]}/checkin").status_code == 204  # volta ao estado do guia
     for f in ("2026-11-03/out1", "2026-11-03/out2", "2026-11-03/out3"):
         d = _put(ctx, f, corpo, 422).json()["detail"]
         assert d == [{"loc": ["path", "atividade_id"], "msg": "esta parte do treino multiesporte não pede check-in",
                       "type": "atividade_sem_checkin"}]
     for f in ("2026-11-02/cor1", "2026-11-03/cor1", "2026-11-04/cic1"):  # dentro do prazo, ate o limite (02/11, fuso nulo)
         assert O.PRAZO_CRIAR[f] is True
-    assert O.PRAZO_CRIAR["2026-11-01/cor1"] is False and O.PRAZO_CRIAR["2026-11-01/cor2"] is False
-    assert _n_checkins(ctx) == 9  # nenhum 422 gravou nada
+    assert O.PRAZO_CRIAR["2026-11-01/cor1"] is False and O.PRAZO_CRIAR["2026-11-01/cor2"] is False  # o oraculo da Meta 8 e do prazo antigo
+    assert _n_checkins(ctx) == 9  # nenhum 422 gravou nada e os dois antigos foram apagados
 
 
 def test_05_422_do_corpo_nunca_repete_a_entrada(ctx, caplog):
@@ -333,7 +333,7 @@ def test_07_outro_atleta_e_atleta_inexistente_dao_404(ctx):
     assert c.get("/atletas/2/atividades/12/checkin").status_code == 404
     _put(ctx, "2026-11-05/cor1", CHECKINS["2026-11-09/cor1"], 404, atleta=2)
     assert _n_checkins(ctx) == 9
-    _get(ctx, "/atletas/1/checkins/pendentes?dias=8", 422)
+    _get(ctx, "/atletas/1/checkins/pendentes?dias=3651", 422)
     _get(ctx, "/atletas/1/checkins/pendentes?dias=0", 422)
 
 
@@ -363,7 +363,8 @@ def test_09_carga_pse_e_campos_da_atividade_batem_com_o_oraculo(ctx):
         assert c["valor"] == (pytest.approx(valor) if valor is not None else None), f
         assert (d["checkin"] is not None) == (estado in ("calculada", "sem_duracao")), f
         assert d["pse_sugerida"] == SUGESTAO.get(f), f
-        assert d["checkin_aberto"] is (f not in ("2026-11-01/cor1", "2026-11-01/cor2")), f  # as de 01/11 ja passaram do prazo
+        assert d["checkin_aberto"] is True, f  # sem prazo (#727): as de 01/11 tambem
+        assert d["checkin_tardio"] is (f in ("2026-11-01/cor1", "2026-11-01/cor2")), f  # so as de 01/11 passaram da janela recente de 7 dias
 
 
 def test_10_textos_da_carga_pse_e_da_natacao(ctx):
@@ -391,7 +392,7 @@ def test_11_pendentes_batem_com_o_oraculo_e_nao_trazem_o_checkin(ctx):
     assert (p["dias"], p["total"]) == (7, 4)
     assert [x["atividade_id"] for x in p["pendentes"]] == [12, 11, 10, 4]
     # o conjunto de campos continua fechado: so o que ja e da atividade (e a pergunta pronta, que nao tem dado do check-in); nada do check-in
-    assert set(p["pendentes"][0]) == {"atividade_id", "modalidade", "data_local", "hora_local", "duracao", "titulo", "pergunta_texto"}
+    assert set(p["pendentes"][0]) == {"atividade_id", "modalidade", "data_local", "hora_local", "duracao", "titulo", "pergunta_texto", "checkin_tardio", "checkin_tardio_texto"}
     assert p["pendentes"][0]["titulo"] == "Corrida, 45 min"
     for x in p["pendentes"]:
         assert x["pergunta_texto"].startswith("Como foi ") and x["pergunta_texto"].endswith("?") and len(x["pergunta_texto"]) < 50, x["pergunta_texto"]

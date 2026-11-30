@@ -2,7 +2,7 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-11-16
+atualizado: 2026-11-30
 links: [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/linha-base]], [[modulos/banco]], [[modulos/api]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
 ---
 # ADR: 0015 Caixa do dia do professor no piloto local (identidade, vínculo, `atencao@1` e correção do tipo)
@@ -260,3 +260,9 @@ Desde 17/11 o "fora do normal" vem da `linha_base@3` (piso de dispersão por mé
 
 ## Adendo 3 (2026-11-17): com o login, a identidade do professor vem da sessão ([[decisoes/0016-login-e-deploy-do-piloto]])
 O item 2 (`PROFESSOR_ID` no ambiente) vale **só até a #500**. Com o login, o professor é o da **sessão**, a variável some, a rota continua `/professores/{professor_id}/...` e qualquer id diferente do da sessão devolve a mesma `professor_inexistente`. O filtro do item 3 ganha `consentimento_revogado_em IS NULL` e `termo_versao` igual à versão vigente do termo, na mesma função `atletas_do_professor`, a única que decide quem o professor vê.
+
+## Adendo 2 (30/11): `atencao@3`, o aviso de check-in sem a palavra "prazo" (#727)
+O Angelo pediu que o check-in de treino antigo não suma depois de 7 dias (ADR 0012, adendo 1): o prazo de criação acabou. A regra do `checkin_vencendo` **não muda**
+(treinos sem check-in de 5 a 7 dias, uma linha por aluno, no mais antigo, sem `outra`); muda **só o texto**, para não dizer o que deixou de ser verdade. Um treino:
+"Treino de sexta sem check-in há 5 dias." Dois ou mais: "3 treinos sem check-in; o mais antigo tem 7 dias." O treino sai do aviso no oitavo dia, mas o atleta ainda pode fazer o
+check-in. A versão sobe para `atencao@3` (gravada na resposta da caixa), sem job e sem migração. Aceito pelo Caio (revisão da proposta da #727).
