@@ -347,7 +347,7 @@ export function TelaCaixaDoDia({ apiUrl, professorId, fetchFn, aoAbrirAluno, aoC
               Para olhar hoje
             </Text>
             <Text style={styles.legenda}>
-              {`Últimos ${dados.janela_atencao_dias} dias. Primeiro quem tem dor marcada, depois fora do normal, diferença da semana-padrão e check-in perto do prazo.`}
+              {`Últimos ${dados.janela_atencao_dias} dias. Primeiro quem tem dor marcada, depois fora do normal, diferença da semana-padrão e treino sem check-in.`}
             </Text>
             {dados.alunos.length > 0 && dados.alunos.every((a) => a.sem_motivo) && (
               <Text testID="nenhum-com-motivo" style={[styles.texto, { marginTop: espaco[3] }]}>

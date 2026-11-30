@@ -41,6 +41,8 @@ describe("caixa do dia: lista de atenção", () => {
     expect(screen.getByText("Para olhar hoje")).toBeTruthy();
     expect(screen.getByText("Treinos novos")).toBeTruthy();
     expect(screen.getByText(/^Últimos 7 dias\. Primeiro quem tem dor marcada/)).toBeTruthy();
+    // sem prazo (#727): o último gatilho é "treino sem check-in",
+    expect(screen.getByText(/diferença da semana-padrão e treino sem check-in\.$/)).toBeTruthy();
     expect(screen.getByText("Últimos 14 dias, com tipo sugerido. Confirme como está ou mude o tipo.")).toBeTruthy();
   });
 

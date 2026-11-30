@@ -239,7 +239,7 @@ function SecaoResumo({ dados, aoAbrirTreino, styles, tema }: { dados: ResumoAlun
   const rec = dados.recuperacao;
   return (
     <View style={{ gap: espaco[3] }}>
-      <CartaoQuinzena serie={dados.carga} titulo={dados.periodo_texto ?? "Últimos 14 dias"} />
+      <CartaoQuinzena serie={dados.carga} titulo={dados.periodo_texto ?? "Últimos 14 dias"} paraProfessor />
 
       <Text accessibilityRole="header" style={styles.sobretitulo}>
         Recuperação

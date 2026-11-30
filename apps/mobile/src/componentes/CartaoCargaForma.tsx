@@ -19,10 +19,11 @@ const LINHAS = [
   },
 ] as const;
 
-type Props = { carga?: CargaAtividade | null; forma?: FormaDoDia | null };
+/** `paraProfessor`: a nota fixa do rodapé sem segunda pessoa. */
+type Props = { carga?: CargaAtividade | null; forma?: FormaDoDia | null; paraProfessor?: boolean };
 
 /** Cartão "Carga e forma do dia" (#466, spec #463): só números e textos da API, como estimativa, sem gráfico. */
-export function CartaoCargaForma({ carga, forma }: Props) {
+export function CartaoCargaForma({ carga, forma, paraProfessor = false }: Props) {
   const tema = useTema();
   const styles = useMemo(() => criarEstilos(tema), [tema]);
   const [aberta, setAberta] = useState<string | null>(null);
@@ -93,7 +94,7 @@ export function CartaoCargaForma({ carga, forma }: Props) {
         <View style={styles.bloco}>{nota("hourglass-empty", forma.texto_aprendendo, "aviso-aprendendo")}</View>
       )}
 
-      <Text style={styles.legenda}>Estimativas a partir dos seus treinos. Não são medidas e não são diagnóstico.</Text>
+      <Text style={styles.legenda}>{paraProfessor ? "Estimativas a partir dos treinos do aluno. Não são medidas e não são diagnóstico." : "Estimativas a partir dos seus treinos. Não são medidas e não são diagnóstico."}</Text>
     </View>
   );
 }

@@ -19,7 +19,16 @@ const ESTADOS: Record<EstadoMetricaLinhaBase, { icone: Icone; palavra: string }>
 
 export const NOTA_NORMAL = "Compara com o seu histórico no mesmo tipo de treino. Não diz se o treino foi bom ou ruim.";
 
-export function CartaoNormal({ linhaBase }: { linhaBase: Atividade["linha_base"] }) {
+// Visto pelo professor (ficha do aluno): os mesmos textos fixos, sem segunda pessoa.
+const PALAVRAS_PROFESSOR: Partial<Record<EstadoMetricaLinhaBase, string>> = {
+  dentro: "Dentro do normal do aluno",
+  fora: "Fora do normal do aluno",
+  aprendendo: "Aprendendo o normal do aluno",
+};
+export const NOTA_NORMAL_PROFESSOR = "Compara com o histórico do aluno no mesmo tipo de treino. Não diz se o treino foi bom ou ruim.";
+
+/** `paraProfessor`: texto neutro ("do aluno") no lugar de "o seu". Os textos que vêm da API não mudam aqui. */
+export function CartaoNormal({ linhaBase, paraProfessor = false }: { linhaBase: Atividade["linha_base"]; paraProfessor?: boolean }) {
   const tema = useTema();
   const styles = useMemo(() => criarEstilos(tema), [tema]);
   if (!linhaBase) return null;
@@ -29,12 +38,12 @@ export function CartaoNormal({ linhaBase }: { linhaBase: Atividade["linha_base"]
   return (
     <View testID="cartao-normal" style={styles.cartao}>
       <Text accessibilityRole="header" style={styles.titulo}>
-        Comparado com o seu normal
+        {paraProfessor ? "Comparado com o normal do aluno" : "Comparado com o seu normal"}
       </Text>
       {linhaBase.estado === "ok" ? (
         <>
           {linhaBase.metricas.map((m, i) => {
-            const e = ESTADOS[m.estado];
+            const e = { ...ESTADOS[m.estado], palavra: (paraProfessor && PALAVRAS_PROFESSOR[m.estado]) || ESTADOS[m.estado].palavra };
             const fora = m.estado === "fora";
             const suave = m.estado !== "fora";
             return (
@@ -57,7 +66,7 @@ export function CartaoNormal({ linhaBase }: { linhaBase: Atividade["linha_base"]
               </View>
             );
           })}
-          <Text style={styles.legenda}>{NOTA_NORMAL}</Text>
+          <Text style={styles.legenda}>{paraProfessor ? NOTA_NORMAL_PROFESSOR : NOTA_NORMAL}</Text>
         </>
       ) : linhaBase.texto ? (
         <View testID="aviso-normal" style={styles.aviso}>
