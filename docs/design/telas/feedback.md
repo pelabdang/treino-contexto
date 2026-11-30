@@ -55,7 +55,7 @@ Do `GET /atletas/{id}/atividades/{id}`, pelo cliente gerado, campo `feedback` (a
 | `feedback.texto` | texto de 3 a 5 linhas, só em `pronto` | corpo do cartão, **como veio** |
 | `feedback.origem` | só em `pronto`: `automatico` ou `teste` (provedor falso) | linha de origem; `teste` ganha o selo "Texto de teste" |
 | `feedback.mensagem` | frase pronta, escrita pela API, em `sem_checkin`, `pendente`, `desatualizado` e `indisponivel` | miolo dos estados sem texto, **como veio** |
-| `feedback.checkin_aberto` | só em `sem_checkin`; falso = prazo vencido | com botão ou sem botão |
+| `feedback.checkin_aberto` | só em `sem_checkin`; **desde 30/11 (#727) é sempre `true`** em treino elegível (não há mais prazo) | com botão |
 | `feedback.motivo` | só em `indisponivel`; código fechado | **o app não mostra** nem usa para escolher o desenho |
 
 O app **não** gera, não corta, não reformata e não confere o texto: as checagens (número no pacote, linguagem proibida)
@@ -143,7 +143,7 @@ já está na tela não some quando "Atualizar" busca de novo.
 | **pronto** (`pronto`, `origem = automatico`) | o texto e a linha de origem | texto da API (3 a 5 linhas) e "Gerado automaticamente a partir dos dados deste treino e do seu check-in." |
 | **pronto de teste** (`pronto`, `origem = teste`) | o mesmo, mais o selo de texto "Texto de teste" ao lado do título e a origem trocada | selo "Texto de teste" e "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade." |
 | **sem check-in** (`sem_checkin`, `checkin_aberto` verdadeiro) | ícone `assignment`, a `mensagem` e o botão secundário "Fazer check-in" (abre `/checkin/<id>`) | "Faça o check-in para ver o feedback." |
-| **sem check-in, prazo vencido** (`sem_checkin`, `checkin_aberto` falso) | ícone `info-outline` e a `mensagem`, **sem botão** | "O prazo do check-in deste treino acabou, então ele fica sem feedback." (reserva; a ADR 0013 só fixa a frase do caso com prazo aberto) |
+| ~~sem check-in, prazo vencido~~ | **deixou de existir em 30/11 (#727):** não há prazo de check-in; todo `sem_checkin` oferece o botão | |
 | **pendente** (`pendente`) | ícone `info-outline`, a `mensagem` e o botão de texto "Atualizar" (`refresh`) | "O feedback deste treino ainda não foi gerado. Toque em Atualizar para ver se já está pronto." |
 | **desatualizado** (`desatualizado`) | ícone `info-outline` e a `mensagem`; a API **não devolve** o texto antigo; botão de texto "Atualizar" | "Você editou o check-in. O feedback será refeito." (check-in editado, sozinho ou junto com outro motivo), "O feedback será refeito." (só a versão do pacote mudou; ninguém editou nada, #402) ou, só quando a noite do treino chegou ou mudou, "Os dados da noite anterior foram atualizados. O feedback será refeito." (#396, frase da Lia; cobre a noite nova e a corrigida pelo Garmin) |
 | **indisponível** (`indisponivel`, para texto reprovado, provedor fora ou limite de chamadas) | ícone `info-outline` e a `mensagem`; **nunca** o texto reprovado nem o `motivo` | "Ainda não foi possível gerar o feedback deste treino. Uma nova tentativa será feita mais tarde." |
@@ -239,9 +239,7 @@ nos casos da tabela de estados (um por atividade, incluindo `origem = teste` e `
 As dúvidas 1 a 6 da primeira versão foram **respondidas pela ADR 0013** (modelo aprovado pelo Theo em 10/11): forma do campo
 `feedback`, frase pronta na API, geração só pelo worker, texto antigo não devolvido, `indisponivel` único, sem estado
 "sem feedback possível". O que continua em aberto, para o Theo:
-1. **Frase do prazo vencido.** A ADR 0013 fixa a `mensagem` de `sem_checkin` só com prazo aberto. A API manda uma frase própria
-   quando `checkin_aberto` é falso? Se não, vale a de reserva desta nota ("O prazo do check-in deste treino acabou, então ele
-   fica sem feedback.").
+1. ~~Frase do prazo vencido~~ **Encerrada (30/11, #727):** o prazo de check-in acabou; não há frase de prazo.
 2. **Frase do `pendente`.** A ADR não fixa a frase. Proponho "O feedback deste treino ainda não foi gerado. Toque em Atualizar
    para ver se já está pronto." Se o `pendente` longo incomodar o Angelo no piloto local (ADR, item 9), a alternativa é o
    gatilho de fundo, não texto.
