@@ -7,7 +7,8 @@ os textos do atleta nao mudam e nenhum calculo muda.
 
 Regras (so palavras, sem tocar em numero): `Você` vira `O aluno`; `seu/sua/seus/suas X` vira `o/a/os/as X do aluno`, com a preposicao
 quando ha (`do seu normal` vira `do normal do aluno`, `no seu perfil` vira `no perfil do aluno`). Nao mexe no que o aluno ESCREVEU
-(`observacao_texto` e o `texto` do check-in): isso e dele, como foi digitado.
+(`observacao_texto` e o `texto` do check-in) nem o texto do feedback (da IA ou escrito pelo professor): sao textos escritos por alguem e
+uma reescrita automatica poderia mudar o sentido; saem como foram escritos. Decisao do Theo, #724.
 """
 
 from __future__ import annotations
@@ -15,9 +16,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
-# O que o aluno escreveu nao se reescreve.
+# O que alguem escreveu nao se reescreve.
 CAMPOS_DO_ALUNO = frozenset({"observacao_texto"})
-_CHECKIN_TEXTO = ("checkin", "texto")
+_TEXTOS_ESCRITOS = (("checkin", "texto"), ("feedback", "texto"))  # o texto do check-in e o do feedback: de quem os escreveu
 
 _GENERO = {"seu": ("o",), "sua": ("a",), "seus": ("os",), "suas": ("as",)}
 
@@ -37,7 +38,8 @@ def _inicio_de_frase(texto: str, pos: int) -> bool:
 def _neutro_da_frase(frase: str) -> str:
     """O primeiro possessivo da frase vira "do aluno"; os seguintes so perdem o possessivo (o sujeito ja esta dito e a frase nao incha):
     "Sua fadiga (4) esta acima do seu condicionamento (3)" -> "A fadiga do aluno (4) esta acima do condicionamento (3)"."""
-    n = 0
+    # A frase da forma ("Sua fadiga (4) esta acima do seu condicionamento (3): ...") ja diz de quem fala (e o 140 do Resumo e curto): sem "do aluno".
+    n = 1 if frase.startswith("Sua fadiga (") else 0
 
     def troca(m: re.Match[str]) -> str:
         nonlocal n
@@ -52,7 +54,10 @@ def _neutro_da_frase(frase: str) -> str:
                 saida = saida[0].upper() + saida[1:]
             return saida
         # a partir do segundo: sem possessivo ("do seu normal" -> "do normal"; "seus ultimos dias" -> "os ultimos dias")
-        return f"{prep} {palavra}" if prep else f"{artigo} {palavra}"
+        saida = f"{prep} {palavra}" if prep else f"{artigo} {palavra}"
+        if _inicio_de_frase(frase, m.start()) or (prep is None and m.group(2)[0].isupper()) or (prep and prep[0].isupper()):
+            saida = saida[0].upper() + saida[1:]
+        return saida
 
     return _POSSESSIVO.sub(troca, frase)
 
@@ -67,7 +72,7 @@ def neutro(texto: str) -> str:
 def neutralizar(valor: Any, caminho: tuple[str, ...] = ()) -> Any:
     """Aplica `neutro` a todo texto de um corpo JSON (dict, lista, str), menos o que o aluno escreveu."""
     if isinstance(valor, str):
-        return valor if caminho[-1:] and caminho[-1] in CAMPOS_DO_ALUNO or caminho[-2:] == _CHECKIN_TEXTO else neutro(valor)
+        return valor if caminho[-1:] and caminho[-1] in CAMPOS_DO_ALUNO or caminho[-2:] in _TEXTOS_ESCRITOS else neutro(valor)
     if isinstance(valor, list):
         return [neutralizar(v, caminho) for v in valor]
     if isinstance(valor, dict):

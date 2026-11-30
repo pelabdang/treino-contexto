@@ -75,7 +75,7 @@ def _textos(corpo, caminho=()):
 
 
 def _do_aluno(caminho):
-    return caminho[-1:] == ("observacao_texto",) or caminho[-2:] == ("checkin", "texto")
+    return caminho[-1:] == ("observacao_texto",) or caminho[-2:] in (("checkin", "texto"), ("feedback", "texto"))  # escrito por alguem
 
 
 def test_o_atleta_le_segunda_pessoa_e_o_professor_le_o_texto_neutro_com_os_mesmos_numeros(session, mundo, clientes):

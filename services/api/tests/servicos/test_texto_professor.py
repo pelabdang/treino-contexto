@@ -25,11 +25,18 @@ SEM_DADO_SECAO_MAX = 70
     ("Pace dentro do seu normal para treino leve: 5:30. Isto compara com o seu histórico; não diz se o treino foi bom ou ruim.",
      "Pace dentro do normal do aluno para treino leve: 5:30. Isto compara com o histórico do aluno; não diz se o treino foi bom ou ruim."),
     ("Sua fadiga (4) está acima do seu condicionamento (3): seus últimos dias tiveram mais carga do que o seu ritmo das últimas semanas.",
-     "A fadiga do aluno (4) está acima do condicionamento (3): os últimos dias tiveram mais carga do que o ritmo das últimas semanas."),
+     "A fadiga (4) está acima do condicionamento (3): os últimos dias tiveram mais carga do que o ritmo das últimas semanas."),
     ("Sem possessivo nem segunda pessoa.", "Sem possessivo nem segunda pessoa."),
 ])
 def test_forma_neutra_de_cada_frase(atleta, professor):
     assert neutro(atleta) == professor
+
+
+def test_o_texto_do_feedback_sai_como_foi_escrito():
+    """Decisao do Theo (#724): feedback da IA ou do professor nao passa pela neutralizacao; a mensagem pronta do sistema passa."""
+    corpo = {"feedback": {"estado": "pronto", "texto": "Você correu bem; seu pace ficou no seu normal.", "mensagem": "Você editou o check-in."}}
+    assert neutralizar(corpo) == {"feedback": {"estado": "pronto", "texto": "Você correu bem; seu pace ficou no seu normal.",
+                                               "mensagem": "O aluno editou o check-in."}}
 
 
 def test_o_que_o_aluno_escreveu_nao_e_reescrito():
@@ -45,7 +52,7 @@ def test_toda_frase_da_forma_vira_neutra_e_cabe_na_frase_de_analise():
     for t in modelos:
         n = neutro(t)
         assert not SEGUNDA_PESSOA.search(n), n
-        preenchida = n.replace("{F}", "99").replace("{C}", "99").replace("{C14}", "99")
+        preenchida = n.replace("{F}", "999").replace("{C}", "999").replace("{C14}", "999")  # o pior caso: CTL e ATL de 3 digitos
         assert len(preenchida) <= FICHA_FRASE_ANALISE_MAX, (len(preenchida), n)
 
 
