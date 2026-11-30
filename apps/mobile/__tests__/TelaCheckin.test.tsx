@@ -58,6 +58,39 @@ async function abrir(f: typeof fetch, extra: Record<string, unknown> = {}) {
 
 const pergunta1 = () => screen.findByText("Qual foi o esforço do treino?");
 
+describe("tela de check-in: treino antigo (#727)", () => {
+  const antigo = { ...atividadesCheckin.semCheckin, data_local: "2025-01-02", checkin_aberto: true, checkin_tardio: true, checkin_tardio_texto: "Este treino foi em 02/01. Responda pelo que você lembra." } as unknown as Atividade;
+
+  it("pergunta 1 ganha a linha de apoio pronta da API, com info-outline; some nas perguntas seguintes", async () => {
+    await abrir(servidor({ atividade: antigo }));
+    await pergunta1();
+    const apoio = screen.getByTestId("apoio-tardio");
+    expect(within(apoio).getByText("Este treino foi em 02/01. Responda pelo que você lembra.")).toBeTruthy();
+    expect(within(apoio).getByText("info-outline:20")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("pse-5"));
+    await screen.findByText("Pergunta 2 de 3");
+    expect(screen.queryByTestId("apoio-tardio")).toBeNull();
+  });
+
+  it("treino recente (sem checkin_tardio): sem a linha, o fluxo é o de sempre", async () => {
+    await abrir(servidor({}));
+    await pergunta1();
+    expect(screen.queryByTestId("apoio-tardio")).toBeNull();
+  });
+
+  it("treino antigo aceita o check-in: o PUT sai e a tela salva", async () => {
+    const f = servidor({ atividade: antigo });
+    await abrir(f);
+    await pergunta1();
+    expect(metodos(f, "PUT")).toHaveLength(0);
+    await fireEvent.press(screen.getByTestId("pse-7"));
+    await fireEvent.press(await screen.findByTestId("sensacao-4"));
+    await fireEvent.press(await screen.findByTestId("nada-a-relatar")); // "Nada a relatar" salva na hora
+    await screen.findByText("Check-in salvo");
+    expect(metodos(f, "PUT")).toHaveLength(1);
+  });
+});
+
 describe("tela de check-in: criar", () => {
   it("mostra carregando com esqueleto e depois a pergunta 1", async () => {
     const f = jest.fn(() => new Promise<Response>(() => {})) as unknown as typeof fetch;

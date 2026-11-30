@@ -98,10 +98,17 @@ def test_sem_checkin_com_prazo_aberto(session, client, atleta):
                              "checkin_aberto": True, "motivo": None}
 
 
-def test_sem_checkin_com_prazo_vencido_tem_frase_propria_e_sem_botao(session, client, atleta):
+def test_sem_checkin_de_30_dias_atras_continua_aberto_e_traz_a_linha_de_apoio(session, client, atleta):
+    """#727: o prazo de 7 dias acabou; o treino antigo aceita o check-in e a API manda a linha de apoio pronta."""
     j = _get(client, atleta, _atividade(session, atleta, dias_atras=30))
-    assert j["feedback"]["estado"] == "sem_checkin" and j["feedback"]["checkin_aberto"] is False
-    assert j["feedback"]["mensagem"] == FRASES["prazo"] and j["checkin_aberto"] is False
+    assert j["feedback"]["estado"] == "sem_checkin" and j["feedback"]["checkin_aberto"] is True
+    assert j["feedback"]["mensagem"] == FRASES["sem_checkin"] and j["checkin_aberto"] is True
+    assert j["checkin_tardio"] is True and j["checkin_tardio_texto"].startswith("Este treino foi em ") and j["checkin_tardio_texto"].endswith("Responda pelo que você lembra.")
+
+
+def test_sem_checkin_recente_nao_e_tardio(session, client, atleta):
+    j = _get(client, atleta, _atividade(session, atleta, dias_atras=2))
+    assert j["checkin_aberto"] is True and j["checkin_tardio"] is False and j["checkin_tardio_texto"] is None
 
 
 def test_pendente_com_checkin_e_sem_linha(session, client, atleta):

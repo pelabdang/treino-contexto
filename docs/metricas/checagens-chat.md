@@ -2,7 +2,7 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-11-28
+atualizado: 2026-11-30
 links: [[decisoes/0017-chat-do-atleta]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/chat-oraculo]], [[produto/meta-14-como-rodar]], [[produto/roadmap]], [[glossario]]
 ---
 # Checagens do texto do chat (`checagens_chat@1`)
@@ -42,3 +42,7 @@ O oráculo é [[metricas/chat-oraculo]]: as 24 respostas boas de treino passam e
 ## Limitações e quando não usar
 É lista de palavras: não entende o sentido (uma causa dita sem palavra da lista passa). A rodada real com o Groq (#603) é que mede isso; o passo está descrito, sem ter sido rodado, em [[produto/meta-14-como-rodar]] (passo 9). A observação do atleta
 citada entre aspas vale como fala dele para `forma` e `linguagem_quem_fala`, mas diagnóstico, causa e prescrição dentro dela ainda reprovam (ADR 0017, item 6).
+
+## `checagens_chat@2` (Meta 16, #706)
+Muda só o que depende do papel: `checar_texto(ferramentas, texto, papel="atleta")` e `texto_da_recusa(motivo, papel)`. A frase de dor é por papel (atleta: "Você registrou dor neste treino."; professor: "O aluno registrou dor neste treino."), e a do outro papel reprova com `dor_regra`. Os textos fixos do professor (`fora_do_tema`, `pedido_de_mudanca`, `evolucao_do_aluno`) ficam em `TEXTOS_FIXOS_POR_PAPEL`. Para o atleta nada muda (teste de regressão). Ver [[decisoes/0017-chat-do-atleta]], adendo 1.
+

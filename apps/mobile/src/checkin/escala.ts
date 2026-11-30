@@ -112,5 +112,4 @@ export function observacaoDoCheckin(c: { nada_a_relatar: boolean; atalhos: { tex
 
 export const textoForaDoPrazo = () =>
   `O prazo para fazer o check-in deste treino acabou (${PRAZO_DIAS} dias depois do treino). Check-ins que já existem ainda podem ser editados.`;
-export const avisoPrazoNoCartao = () => `O prazo para fazer o check-in deste treino acabou (${PRAZO_DIAS} dias depois do treino).`;
 export const TEXTO_SEM_CHECKIN_ELEGIVEL = "Este treino não pede check-in.";

@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: nina
-atualizado: 2026-11-28
+atualizado: 2026-11-30
 links: [[decisoes/0017-chat-do-atleta]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0016-login-e-deploy-do-piloto]], [[modulos/api]], [[modulos/banco]], [[modulos/camada-llm]], [[modulos/mobile]], [[metricas/checagens-chat]], [[metricas/ferramentas-chat]], [[metricas/chat-oraculo]], [[produto/meta-14-como-rodar]], [[design/telas/chat]], [[produto/roadmap]], [[glossario]]
 ---
 # Módulo: chat do atleta
@@ -34,3 +34,7 @@ O provedor de LLM pela camada trocável (Groq por padrão; nada de pergunta, res
 - QA (#603) e resultado da meta ([[produto/roadmap]]). Guia pronto: [[produto/meta-14-como-rodar]] (passo do Groq descrito, não rodado). Sugestão: um modo do provedor falso que responda ao chat sem roteiro de teste.
 - Termo de consentimento novo, com o aviso fixo "A sua pergunta vai a um serviço de IA." e o texto livre do check-in.
 - Chat do professor (Meta 16): as ferramentas já recebem "quem pergunta"; o professor não vê a Evolução nem as conversas do atleta.
+
+## Chat do professor (Meta 16, #706)
+O professor pergunta sobre **um aluno por conversa**, no mesmo laço e com as mesmas ferramentas do atleta, no papel `professor` (adendo 1 da [[decisoes/0017-chat-do-atleta]]). Rotas em `/professores/{id}/alunos/{atleta_id}/conversas` e `.../chat/perguntas-prontas` ([[modulos/api]]). `prompt_chat_professor@1` fala do "aluno" sem nome; `checagens_chat@2` traz a frase de dor por papel ("O aluno registrou dor neste treino.") e os textos fixos do professor, com o motivo `evolucao_do_aluno` (a tela de Evolução não é do professor) só nesse papel. Sem `ler_serie` e `comparar_periodos`; `ler_recuperacao` aberta. O aluno vem sempre do filtro `atleta_visivel`, nunca do modelo. A conversa é do professor (`dono_papel = 'professor'`, índice da migração 0022, [[modulos/banco]]) e some ao desfazer a conexão. O dado vai ao provedor sob o `termo@1`; o log leva só o `conta_id`.
+

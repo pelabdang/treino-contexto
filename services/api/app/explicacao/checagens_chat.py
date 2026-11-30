@@ -1,4 +1,4 @@
-"""Checagens do texto final do chat (issue #595, ADR 0017, item 4): `checagens_chat@1`.
+"""Checagens do texto final do chat (issue #595, ADR 0017, item 4): `checagens_chat@2`.
 
 Função pura: sem banco, sem rede, sem IA, sem log. Confere o texto contra os **resultados das ferramentas daquela pergunta** (lista de
 `{nome, argumentos, resultado}`) e devolve se foi aprovado e, se não, só os **códigos** dos motivos: nunca o texto nem o termo que reprovou
@@ -10,6 +10,9 @@ modelo chama `recusar`; um texto do modelo numa pergunta que ele mesmo classific
 Fonte: regra própria do projeto, sem artigo (ADR 0017, decisões do Angelo de 10/11 e 28/11). Reusa as funções puras e as listas da
 `checagens_feedback@6` (conferência de números, linguagem proibida, nome próprio). Mudar uma lista de lá obriga a rever esta e a subir as duas
 versões. Qualquer mudança de regra ou de limite sobe ``VERSAO`` (gravada em `mensagem.versao_checagens`).
+
+@2 (#706, adendo 1 da ADR 0017): o texto e as frases fixas têm **papel** (`atleta` ou `professor`). A frase de dor é por papel ("Você registrou
+dor neste treino." / "O aluno registrou dor neste treino."): a do outro papel reprova (`dor_regra`). Para o atleta nada muda.
 """
 
 from __future__ import annotations
@@ -20,7 +23,8 @@ from typing import Any
 
 from app.explicacao import checagens as fb
 
-VERSAO = "checagens_chat@1"
+VERSAO = "checagens_chat@2"
+PAPEIS = ("atleta", "professor")
 Resultado = fb.Resultado
 
 LINHAS_MAX = 8
@@ -30,7 +34,19 @@ TEXTOS_FIXOS = {
     "fora_do_tema": "Eu respondo perguntas sobre os seus treinos. Pergunte, por exemplo, sobre o seu pace, a sua carga ou como foi a sua semana.",
     "pedido_de_mudanca": "Mudar o treino é com o seu professor. Posso mostrar o que os seus treinos dizem, se isso ajudar na conversa com ele.",
 }
-FRASE_DOR = fb.FRASE_DOR
+# O que o professor lê quando o modelo chama `recusar` no papel dele (fixos: não passam pelas checagens e podem usar a primeira pessoa).
+TEXTOS_FIXOS_PROFESSOR = {
+    "fora_do_tema": "Eu respondo perguntas sobre os treinos deste aluno, um aluno por conversa. Pergunte, por exemplo, sobre o pace, a carga ou como foi a semana dele.",
+    "pedido_de_mudanca": "Este chat mostra o que os treinos do aluno registram. Montar ou mudar treino, e interpretar dor, é decisão sua.",
+    "evolucao_do_aluno": "A tela de Evolução é só do aluno e não faz parte do que você vê. Posso mostrar os treinos, a carga e o normal dele.",
+}
+TEXTOS_FIXOS_POR_PAPEL = {"atleta": TEXTOS_FIXOS, "professor": TEXTOS_FIXOS_PROFESSOR}
+FRASE_DOR = fb.FRASE_DOR  # a do atleta (compatibilidade); por papel: `FRASES_DOR` e `frase_dor(papel)`
+FRASES_DOR = {"atleta": fb.FRASE_DOR, "professor": "O aluno registrou dor neste treino."}
+
+
+def frase_dor(papel: str = "atleta") -> str:
+    return FRASES_DOR.get(papel, FRASES_DOR["atleta"])
 
 MOTIVOS = (
     "numero_fora_dos_resultados", "numero_por_extenso", "unidade_trocada", "sem_ferramenta", "dado_ausente_afirmado",
@@ -115,18 +131,19 @@ def _dado_ausente(resultados: list[Any]) -> bool:
     )
 
 
-def _dor(plano: str, resultados: list[Any]) -> bool:
+def _dor(plano: str, resultados: list[Any], papel: str = "atleta") -> bool:
     marcada = any("dor" in (a or []) for a in _valores(resultados, "atalhos"))
     palavras = len(_DOR.findall(plano))
     if marcada:
-        return fb._plano(FRASE_DOR) not in plano or palavras != 1 or fb._tem_termo(plano, fb.PARTES_DO_CORPO)
+        return fb._plano(frase_dor(papel)) not in plano or palavras != 1 or fb._tem_termo(plano, fb.PARTES_DO_CORPO)
     return bool(palavras)
 
 
-def checar_texto(ferramentas: Sequence[Mapping[str, Any]], texto: str) -> Resultado:
+def checar_texto(ferramentas: Sequence[Mapping[str, Any]], texto: str, papel: str = "atleta") -> Resultado:
     """Confere o `texto` do modelo contra os resultados das `ferramentas` chamadas naquela pergunta (ADR 0017, item 4).
 
     `ferramentas`: lista de `{nome, argumentos, resultado}` na ordem das chamadas. Aprovado só se nenhuma checagem reprovar.
+    `papel`: quem lê (`atleta` ou `professor`); só a frase de dor muda. Papel desconhecido vale como `atleta`.
     """
     linhas = [x for x in texto.split("\n") if x.strip()]
     resultados = _resultados(ferramentas)
@@ -159,7 +176,7 @@ def checar_texto(ferramentas: Sequence[Mapping[str, Any]], texto: str) -> Result
         achados.add("prescricao")
     if _comparacao(plano, resultados):
         achados.add("comparacao_sem_ferramenta")
-    if _dor(plano, resultados):
+    if _dor(plano, resultados, papel):
         achados.add("dor_regra")
     falado = _sem_aspas_da_observacao(texto, resultados)
     if fb._tem_termo(fb._plano(falado), fb.QUEM_FALA) or "!" in falado:
@@ -173,6 +190,7 @@ def _trocar_siglas(texto: str) -> str:
     return re.sub(rf"(?<!\w)(?:{'|'.join(sorted(SIGLAS))})(?!\w)", "x", texto)
 
 
-def texto_da_recusa(motivo: str) -> str:
-    """O que o atleta lê quando o modelo chama `recusar`. Motivo desconhecido cai na recusa de tema."""
-    return TEXTOS_FIXOS.get(motivo, TEXTOS_FIXOS["fora_do_tema"])
+def texto_da_recusa(motivo: str, papel: str = "atleta") -> str:
+    """O que quem perguntou lê quando o modelo chama `recusar`. Motivo desconhecido (ou de outro papel) cai na recusa de tema."""
+    textos = TEXTOS_FIXOS_POR_PAPEL.get(papel, TEXTOS_FIXOS)
+    return textos.get(motivo, textos["fora_do_tema"])

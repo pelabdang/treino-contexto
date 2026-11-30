@@ -2,7 +2,7 @@
 tipo: guia
 status: em-uso
 dono: nina
-atualizado: 2026-11-16
+atualizado: 2026-11-30
 links: [[produto/meta-7-como-rodar]], [[produto/meta-6-como-rodar]], [[produto/roadmap]], [[produto/metas/meta-8-check-in]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0003-fuso-da-atividade]], [[metricas/carga-pse]], [[metricas/carga-pse-oraculo]], [[design/telas/checkin]], [[modulos/banco]], [[modulos/api]], [[modulos/api-client]], [[modulos/mobile]], [[modulos/worker]], [[diario/2026-11-09]]
 ---
 # Meta 8: como rodar o check-in pós-treino e a carga pela PSE
@@ -31,7 +31,7 @@ A Bia segue o guia como revisão independente.
   (volume `treino-meta8_pgdata`). Não use as portas 5433, 8000 e 8081 (banco e servidores de uso diário).
 - Escolha **portas livres** (`docker ps` e `lsof -iTCP:<porta> -sTCP:LISTEN`). Abaixo: 5455 (Postgres), 8055 (API), 8056 (API falsa) e 8083 (app web).
 - Uma pasta de trabalho fora do git, para o `porta.yml` e os scripts (abaixo, `/caminho/saida`).
-- **O relógio importa.** O prazo do check-in (7 dias) e a lista de pendentes usam o "hoje" real (`America/Sao_Paulo`). As fixtures foram escritas para
+- **O relógio importa.** A janela recente do check-in (7 dias; o check-in em si não tem mais prazo desde a #727) e a lista de pendentes usam o "hoje" real (`America/Sao_Paulo`). As fixtures foram escritas para
   **hoje = 09/11/2026**. O `carregar.py` do passo 3 desloca todas as datas pelo mesmo número de dias quando você roda em outro dia
   (imprime `deslocamento N dias`); os números e a ordem dos pendentes ficam iguais, só as **datas na tela** mudam (abaixo, as de 09/11). Rodado em 09/11, deslocamento 0.
   Rode tudo no mesmo dia: passar da meia-noite (Brasília) tira um dia da janela.
@@ -58,7 +58,7 @@ A Bia segue o guia como revisão independente.
    Esperado: uma linha `Running upgrade` por migração, até o head atual (na Meta 8 eram 12 linhas e `0012`; hoje há mais). A `0012` cria `checkin_treino` ([[modulos/banco]]).
 3. **Carregar as 18 atividades sintéticas** de `tests/fixtures/meta8/atividades.json` (15/10 a 09/11/2026: corrida, natação, ciclismo, `outra`, um
    multiesporte com pai e duas trocas, um treino de 0 s). Este trecho grava as atividades e **um** check-in: o de 15/10, que está
-   **fora do prazo de criação**, então a API o recusaria (passo 6); os outros oito entram pela API no passo 4. Salve como `/caminho/saida/carregar.py`
+   **de mais de 7 dias** (a fixture de treino antigo; desde a #727 a API também o aceitaria, mas aqui ele já nasce no banco); os outros oito entram pela API no passo 4. Salve como `/caminho/saida/carregar.py`
    (o bloco abaixo está sem recuo no começo; copie como está):
 ```python
 import json
@@ -74,7 +74,7 @@ dados = json.loads((pasta / "atividades.json").read_text(encoding="utf-8"))
 checkins = json.loads((pasta / "checkins.json").read_text(encoding="utf-8"))
 
 # As fixtures foram escritas para "hoje = 09/11/2026". Em outro dia, desloca todas as datas
-# pelo mesmo número de dias, para o prazo e os pendentes continuarem iguais ao oráculo.
+# pelo mesmo número de dias, para a janela recente e os pendentes continuarem iguais ao oráculo.
 desloc = (hoje_local() - date(2026, 11, 9)).days
 agora = datetime.now(UTC)
 FORA_DO_PRAZO = "2026-10-15/cor1"
@@ -104,9 +104,9 @@ with SessionLocal() as s:
 
    | id | fixture | o que é |
    |---|---|---|
-   | 1 | 2026-10-15/cor1 | corrida de 45 min, tem check-in (fora do prazo) |
-   | 2, 3 | 2026-11-01/cor1 e cor2 | corridas de 01/11 (a 3 às 23:30 local, já 02/11 em UTC), fora do prazo |
-   | 4 | 2026-11-02/cor1 | corrida de 02/11, `fuso_min` nulo, no limite do prazo |
+   | 1 | 2026-10-15/cor1 | corrida de 45 min, tem check-in (antigo, mais de 7 dias) |
+   | 2, 3 | 2026-11-01/cor1 e cor2 | corridas de 01/11 (a 3 às 23:30 local, já 02/11 em UTC), antigas (8 dias): sem check-in, fora da janela recente, `checkin_tardio` |
+   | 4 | 2026-11-02/cor1 | corrida de 02/11, `fuso_min` nulo, no limite da janela recente (7 dias) |
    | 5 | 2026-11-03/out1 | `multiesporte_pai` |
    | 6, 8, 10 | 2026-11-03/nat1, cic1, cor1 | as três partes do multiesporte (natação, ciclismo, corrida) |
    | 7, 9 | 2026-11-03/out2 e out3 | `troca` |
@@ -144,7 +144,7 @@ with SessionLocal() as s:
 
 for fonte_id, corpo in checkins.items():
     if fonte_id == "2026-10-15/cor1":
-        continue  # já está no banco: fora do prazo de criação
+        continue  # já está no banco
     req = urllib.request.Request(
         f"{API}/atletas/{ATLETA}/atividades/{ids[fonte_id]}/checkin",
         data=json.dumps(corpo).encode(), method="PUT", headers={"content-type": "application/json"})
@@ -164,12 +164,12 @@ for fonte_id, corpo in checkins.items():
    curl -s -w ' [%{http_code}]\n' -X PUT -H "$H" localhost:8055/atletas/1/atividades/12/checkin -d '{"pse":11,"sensacao":3,"nada_a_relatar":true,"atalhos":[],"texto":"MARCADOR-SINTETICO-123"}'
    curl -s -w ' [%{http_code}]\n' -X PUT -H "$H" localhost:8055/atletas/1/atividades/12/checkin -d '{"pse":5,"sensacao":3,"nada_a_relatar":true,"atalhos":["dor"]}'
    ```
-   Esperado, nesta ordem (todos `422`):
-   - atividade 2 (fora do prazo): `{"detail":[{"loc":["path","atividade_id"],"msg":"o check-in só pode ser criado até 7 dias depois do treino","type":"fora_do_prazo"}]}`;
+   Esperado, nesta ordem (o primeiro é `200`; os outros quatro são `422`):
+   - atividade 2 (01/11, 8 dias atrás): **`200`**, sem prazo desde a #727 (a API não devolve mais `fora_do_prazo`), com `tardio` `true` ("Registrado depois"). **Desfaça** para manter o oráculo: `curl -s -o /dev/null -w '%{http_code}\n' -X DELETE localhost:8055/atletas/1/atividades/2/checkin` dá `204`;
    - atividade 5 (`multiesporte_pai`): mesmo formato, `msg` "esta parte do treino multiesporte não pede check-in" e `type` `atividade_sem_checkin`;
    - PSE 11: `loc` `["body","pse"]`, `type` `less_than_equal`. **Sem o campo `input`** e **sem o texto marcador** (o `422` do check-in nunca repete a entrada, porque é dado de saúde);
    - "nada a relatar" com atalho: `loc` `["body"]`, `type` `value_error`, `msg` fixa "Value error, nada a relatar não combina com atalho nem texto".
-   O `PUT` da atividade 1 (15/10), que já tem check-in, **seria aceito** (editar não tem prazo); a 3 (01/11 às 23:30 local) também dá `fora_do_prazo`: vale a data local, não a UTC.
+   O `PUT` da atividade 1 (15/10), que já tem check-in, também é aceito (editar não tem prazo). A 3 (01/11 às 23:30 local) também dá `200` com `tardio` `true`; vale a data local, não a UTC (desfaça com o `DELETE`).
 7. **`GET`, edição, `DELETE` e os `404`** (use a atividade 12, sem check-in):
    ```
    U=localhost:8055/atletas/1/atividades/12/checkin
@@ -188,7 +188,7 @@ for fonte_id, corpo in checkins.items():
       `registrado_em` igual ao da criação e `atualizado_em` depois;
    4. `204`; 5. `204` de novo (idempotente); 6. `404` "sem check-in";
    7. `{"detail":"atleta não encontrado"} [404]` (atleta 2 não existe; atividade de outro atleta também dá `404`, inclusive no `DELETE`).
-   `GET /atletas/1/checkins/pendentes?dias=8` dá `422` (`dias` vai de 1 a 7). Ao fim, a atividade 12 volta a ficar sem check-in.
+   `GET /atletas/1/checkins/pendentes?dias=8` dá `200` com `dias` 8, `total` 6 e as atividades **12, 11, 10, 4, 3 e 2** (as duas antigas trazem `checkin_tardio` `true` e `checkin_tardio_texto`; `proximo` é `null`); `dias=0` e `dias=3651` dão `422` (`dias` vai de 1 a 3650). Ao fim, a atividade 12 volta a ficar sem check-in.
 8. **A carga pela PSE e o `GET` da atividade** ([[metricas/carga-pse]]; `carga_pse@1` = PSE x minutos, em UA, calculada na leitura e **não** somada à `carga@2`, que tem outra escala).
    Para ver as oito de uma vez, salve `/caminho/saida/ver.py`:
 ```python
@@ -234,7 +234,7 @@ print(p["dias"], p["total"], [x["atividade_id"] for x in p["pendentes"]])
    Como ler: **270** (corrida 18, 6 x 45), **160** (natação 15, 4 x 40: a `carga@2` da natação é `sem_carga`, a PSE dá carga), **350** (ciclismo virtual 16, 7 x 50),
    **272,5** (14, 2725 s; o `valor` é 272,5 sem arredondar, e o `texto` mostra a duração em minutos e segundos, "45 min 25 s", para a conta à mão fechar), **0 UA** (13, PSE 0 vale), `sem_checkin`
    (12), `sem_duracao` (17, com check-in e duração 0). Pai (5) e troca (7) têm `carga_pse` e `checkin` nulos e `checkin_aberto` `false`.
-   Nas atividades 2 e 3 (fora do prazo, sem check-in), `checkin_aberto` é `false`. **`pse_sugerida`:** a parte 8 (ciclismo) sugere 5, a PSE da natação (id 6); a parte 10 (corrida) sugere 6, a do ciclismo (id 8); a primeira parte (6) não tem sugestão.
+   Nas atividades 2 e 3 (antigas, sem check-in), `checkin_aberto` é `true` (sem prazo, #727) e `checkin_tardio` é `true`, com `checkin_tardio_texto` ("Este treino foi em 01/11. Responda pelo que você lembra."). **`pse_sugerida`:** a parte 8 (ciclismo) sugere 5, a PSE da natação (id 6); a parte 10 (corrida) sugere 6, a do ciclismo (id 8); a primeira parte (6) não tem sugestão.
    É só um valor inicial: nada é copiado entre partes.
 9. **Lista de pendentes** (última linha do passo 8; ou `curl -s localhost:8055/atletas/1/checkins/pendentes`). Esperado: `dias` 7, `total` 4, atividades **12, 11, 10 e 4**
    (05/11, 04/11, 03/11 às 09:20 e 02/11), as mais recentes primeiro. Cada item traz `atividade_id`, `modalidade`, `data_local`, `hora_local`, `duracao` e `titulo` ("Corrida, 45 min"),
@@ -308,13 +308,13 @@ print(p["dias"], p["total"], [x["atividade_id"] for x in p["pendentes"]])
 - **Porta ocupada:** troque a porta no override (e na `DATABASE_URL`), na API ou no `--port` do app. Se trocar a do app, ajuste o `CORS_ORIGENS`. Lembre: 5433, 8000 e 8081 são do uso diário.
 - **O app abre, mas não carrega (erro de rede):** a origem do app não está no `CORS_ORIGENS` da API, ou o `EXPO_PUBLIC_API_URL` não aponta para ela. Reinicie o `expo start` ao mudar uma variável `EXPO_PUBLIC_*`.
 - **Os pendentes ou o prazo não batem com o oráculo:** o dia mudou desde o passo 3 (o relógio é o real). Derrube o banco e comece de novo no mesmo dia, ou rode o `carregar.py` de novo num banco limpo.
-- **Atividade de ontem aparece `fora_do_prazo`:** a janela é a data local de `America/Sao_Paulo` de hoje menos 7 dias, não a hora UTC.
+- **Uma atividade aparece `checkin_tardio` ou fora dos pendentes padrão:** a janela recente é a data local de `America/Sao_Paulo` de hoje menos 7 dias, não a hora UTC. O check-in dela continua aberto.
 - **Tudo cai no banco errado:** faltou o `-p treino-meta8` ou o `export DATABASE_URL` neste terminal.
 - **`uv` avisa que `VIRTUAL_ENV` não bate com o ambiente do projeto:** é só aviso; rode `unset VIRTUAL_ENV`.
 - **`PUT` devolve `422` sem dizer o que enviei:** é de propósito. O check-in é dado de saúde; veja `loc` e `type`.
 
 ## Fora ou depois (pendências conhecidas)
-- **ADR 0012 aceita em 10/11** (PR #305): o prazo de 7 dias, os três campos obrigatórios e o nome "Carga pela PSE" valem como decisão; nada mudou no guia.
+- **ADR 0012 aceita em 10/11** (PR #305): os três campos obrigatórios e o nome "Carga pela PSE" valem como decisão. **Em 30/11 o prazo de 7 dias para criar acabou** (#727, adendo 1 da ADR 0012); os passos 6, 8 e 9 e a lista de problemas foram atualizados. As telas do app e a API falsa (passo 10: `108`, `fora_do_prazo`) ainda mostram o aviso de prazo até a tela acompanhar a API.
 - **App em celular (#301):** não verificado; o Angelo ainda vai abrir a tela no celular dele (proposta: junto da QA da Meta 9). Aqui só a web.
 - **Sem série diária da carga pela PSE, sem comparação com a `carga@2`** (fora da meta).
 - **Estados de erro da tela** (API falsa) sem captura de tela e sem conferência visual neste guia.

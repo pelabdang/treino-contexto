@@ -1,10 +1,11 @@
-// Lista de treinos sem check-in (#299, spec docs/design/telas/checkin.md). Só o treino aparece: nada do check-in.
+// Lista "Sem check-in" (#299 e #727, spec docs/design/telas/checkin.md): todos os treinos sem check-in, do mais recente ao mais antigo, paginados pela API
+// ("Mostrar mais"). Só o treino aparece: nada do check-in. O app não calcula janela nem prazo.
 import { MaterialIcons } from "@expo/vector-icons";
-import type { CheckinsPendentes, ErroApi } from "@treino/api-client";
+import type { ErroApi } from "@treino/api-client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { buscarCheckinsPendentes } from "../checkin/api";
+import { buscarSemCheckin, type PendentesPagina, type PendenteSemPrazo } from "../checkin/api";
 import { borda, espaco, fonte, larguraConteudoMax, raio, tamanho, useMargemTela, useTema, type Tema } from "../tema";
 import { EsqueletoPendentes } from "./Esqueleto";
 import { dataCurta } from "./dataCurta";
@@ -21,7 +22,8 @@ type Props = {
   fetchFn?: typeof fetch;
 };
 
-type Estado = { tipo: "carregando" } | { tipo: "ok"; dados: CheckinsPendentes } | { tipo: "erro"; erro: ErroApi };
+type Estado = { tipo: "carregando" } | { tipo: "ok"; itens: PendenteSemPrazo[]; total: number; proximo: string | null } | { tipo: "erro"; erro: ErroApi };
+const PAGINA = 50;
 
 export function TelaCheckinsPendentes({ apiUrl, atletaId, aoAbrirCheckin, aoVoltar, atualizar = 0, fetchFn }: Props) {
   const tema = useTema();
@@ -29,18 +31,30 @@ export function TelaCheckinsPendentes({ apiUrl, atletaId, aoAbrirCheckin, aoVolt
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
   const [estado, setEstado] = useState<Estado>({ tipo: "carregando" });
   const [tentativa, setTentativa] = useState(0);
+  const [maisOcupado, setMaisOcupado] = useState(false);
+  const [maisErro, setMaisErro] = useState(false);
 
   useEffect(() => {
     let ativo = true;
-    buscarCheckinsPendentes(atletaId, undefined, { baseUrl: apiUrl, fetch: fetchFn }).then((r) => {
+    buscarSemCheckin(atletaId, { limite: PAGINA }, { baseUrl: apiUrl, fetch: fetchFn }).then((r) => {
       if (!ativo) return;
       // Um erro numa atualização em segundo plano não apaga a lista que já está na tela.
-      setEstado((atual) => (r.ok ? { tipo: "ok", dados: r.dados } : atual.tipo === "ok" ? atual : { tipo: "erro", erro: r.erro }));
+      setEstado((atual) => (r.ok ? daPagina(r.dados) : atual.tipo === "ok" ? atual : { tipo: "erro", erro: r.erro }));
     });
     return () => {
       ativo = false;
     };
   }, [apiUrl, atletaId, fetchFn, tentativa, atualizar]);
+
+  const mostrarMais = useCallback(async () => {
+    if (estado.tipo !== "ok" || !estado.proximo || maisOcupado) return;
+    setMaisOcupado(true);
+    setMaisErro(false);
+    const r = await buscarSemCheckin(atletaId, { limite: PAGINA, antesDe: estado.proximo }, { baseUrl: apiUrl, fetch: fetchFn });
+    setMaisOcupado(false);
+    if (!r.ok) return setMaisErro(true);
+    setEstado((atual) => (atual.tipo === "ok" ? { tipo: "ok", itens: [...atual.itens, ...r.dados.pendentes], total: r.dados.total, proximo: r.dados.proximo ?? null } : atual));
+  }, [estado, maisOcupado, atletaId, apiUrl, fetchFn]);
 
   const tentarDeNovo = useCallback(() => {
     setEstado({ tipo: "carregando" });
@@ -56,8 +70,9 @@ export function TelaCheckinsPendentes({ apiUrl, atletaId, aoAbrirCheckin, aoVolt
         </Pressable>
       )}
       <Text accessibilityRole="header" style={styles.titulo}>
-        Check-ins pendentes
+        Sem check-in
       </Text>
+      <Text style={styles.texto}>Treinos que ainda não têm check-in</Text>
 
       {estado.tipo === "carregando" && (
         <View>
@@ -89,21 +104,20 @@ export function TelaCheckinsPendentes({ apiUrl, atletaId, aoAbrirCheckin, aoVolt
         </View>
       )}
 
-      {estado.tipo === "ok" && estado.dados.pendentes.length === 0 && (
+      {estado.tipo === "ok" && estado.itens.length === 0 && (
         <View testID="estado-vazio" style={styles.estado}>
           <MaterialIcons name="check-circle-outline" size={tamanho.iconeEstado} color={tema.cor["texto-2"]} accessible={false} />
           <Text accessibilityRole="header" style={styles.estadoTitulo}>
-            Nenhum check-in pendente
+            Nenhum treino sem check-in
           </Text>
-          <Text style={styles.textoCentro}>Você fez o check-in de todos os treinos dos últimos {estado.dados.dias} dias.</Text>
+          <Text style={styles.textoCentro}>Você fez o check-in de todos os seus treinos.</Text>
         </View>
       )}
 
-      {estado.tipo === "ok" && estado.dados.pendentes.length > 0 && (
+      {estado.tipo === "ok" && estado.itens.length > 0 && (
         <View>
-          <Text style={[styles.texto, { marginTop: espaco[2] }]}>Treinos dos últimos {estado.dados.dias} dias sem check-in</Text>
           <View testID="lista-pendentes" style={styles.cartao}>
-            {estado.dados.pendentes.map((p, i) => {
+            {estado.itens.map((p, i) => {
               const mod = MODALIDADES[p.modalidade];
               const quando = `${dataCurta(p.data_local)} às ${p.hora_local}`;
               return (
@@ -125,14 +139,26 @@ export function TelaCheckinsPendentes({ apiUrl, atletaId, aoAbrirCheckin, aoVolt
               );
             })}
           </View>
+          {maisErro && (
+            <Text accessibilityRole="alert" testID="mais-erro" style={styles.erro}>
+              Não foi possível carregar mais. Tente de novo.
+            </Text>
+          )}
+          {estado.proximo && (
+            <Pressable testID="mostrar-mais" accessibilityRole="button" onPress={mostrarMais} style={styles.botao}>
+              <Text style={styles.botaoTexto}>{maisOcupado ? "Carregando..." : "Mostrar mais"}</Text>
+            </Pressable>
+          )}
           <Text testID="total-pendentes" style={styles.legenda}>
-            {estado.dados.total === 1 ? "1 treino sem check-in" : `${estado.dados.total} treinos sem check-in`}
+            {estado.total === 1 ? "1 treino sem check-in" : `${estado.total} treinos sem check-in`}
           </Text>
         </View>
       )}
     </ScrollView>
   );
 }
+
+const daPagina = (d: PendentesPagina): Estado => ({ tipo: "ok", itens: d.pendentes, total: d.total, proximo: d.proximo ?? null });
 
 function criarEstilos({ cor }: Tema, margem: number = espaco[4]) {
   return StyleSheet.create({

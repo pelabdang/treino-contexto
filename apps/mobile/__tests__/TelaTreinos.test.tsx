@@ -229,3 +229,31 @@ describe("aba Treinos: selo do normal (#553)", () => {
     expect(screen.getAllByTestId(/^selo-/)).toHaveLength(4);
   });
 });
+
+describe("aba Treinos: linha 'N treinos sem check-in' (#727)", () => {
+  const comTexto = (texto: string | null, total = 3) => ({ ...lista([item(1)]), sem_checkin_total: total, sem_checkin_texto: texto });
+
+  it("com treinos sem check-in, a linha mostra o texto pronto da API e abre a lista 'Sem check-in'", async () => {
+    const aoAbrirSemCheckin = jest.fn();
+    await render(tela(servidor(() => resposta(200, comTexto("3 treinos sem check-in"))), { aoAbrirSemCheckin }));
+    const linha = await screen.findByTestId("linha-sem-checkin");
+    expect(within(linha).getByText("3 treinos sem check-in")).toBeTruthy();
+    expect(linha.props.accessibilityLabel).toBe("3 treinos sem check-in. Abre a lista.");
+    await fireEvent.press(linha);
+    expect(aoAbrirSemCheckin).toHaveBeenCalled();
+  });
+
+  it("um treino: o texto singular vem da API; com zero (texto nulo) a linha não aparece", async () => {
+    await render(tela(servidor(() => resposta(200, comTexto("1 treino sem check-in", 1))), { aoAbrirSemCheckin: jest.fn() }));
+    expect(await screen.findByText("1 treino sem check-in")).toBeTruthy();
+    await render(tela(servidor(() => resposta(200, comTexto(null, 0))), { aoAbrirSemCheckin: jest.fn() }));
+    await screen.findByTestId("treino-1");
+    expect(screen.queryByTestId("linha-sem-checkin")).toBeNull();
+  });
+
+  it("sem a ligação da rota, a linha não aparece", async () => {
+    await render(tela(servidor(() => resposta(200, comTexto("3 treinos sem check-in")))));
+    await screen.findByTestId("treino-1");
+    expect(screen.queryByTestId("linha-sem-checkin")).toBeNull();
+  });
+});

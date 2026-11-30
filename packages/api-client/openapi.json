@@ -201,6 +201,22 @@
             "title": "Checkin Aberto",
             "type": "boolean"
           },
+          "checkin_tardio": {
+            "default": false,
+            "title": "Checkin Tardio",
+            "type": "boolean"
+          },
+          "checkin_tardio_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkin Tardio Texto"
+          },
           "clima": {
             "anyOf": [
               {
@@ -1267,6 +1283,11 @@
           "sensacao_texto": {
             "title": "Sensacao Texto",
             "type": "string"
+          },
+          "tardio": {
+            "default": false,
+            "title": "Tardio",
+            "type": "boolean"
           },
           "texto": {
             "anyOf": [
@@ -3356,6 +3377,22 @@
               }
             ],
             "title": "Proximo"
+          },
+          "sem_checkin_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sem Checkin Texto"
+          },
+          "sem_checkin_total": {
+            "default": 0,
+            "title": "Sem Checkin Total",
+            "type": "integer"
           }
         },
         "required": [
@@ -4000,6 +4037,21 @@
             "title": "Atividade Id",
             "type": "integer"
           },
+          "checkin_tardio": {
+            "title": "Checkin Tardio",
+            "type": "boolean"
+          },
+          "checkin_tardio_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkin Tardio Texto"
+          },
           "data_local": {
             "title": "Data Local",
             "type": "string"
@@ -4032,7 +4084,9 @@
           "hora_local",
           "duracao",
           "titulo",
-          "pergunta_texto"
+          "pergunta_texto",
+          "checkin_tardio",
+          "checkin_tardio_texto"
         ],
         "title": "PendenteOut",
         "type": "object"
@@ -4049,6 +4103,17 @@
             },
             "title": "Pendentes",
             "type": "array"
+          },
+          "proximo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proximo"
           },
           "total": {
             "title": "Total",
@@ -5675,13 +5740,13 @@
             }
           },
           {
-            "description": "so treinos que pedem check-in, ainda sem ele e dentro do prazo",
+            "description": "so treinos que pedem check-in e ainda nao tem (de qualquer idade, #727)",
             "in": "query",
             "name": "checkin_pendente",
             "required": false,
             "schema": {
               "default": false,
-              "description": "so treinos que pedem check-in, ainda sem ele e dentro do prazo",
+              "description": "so treinos que pedem check-in e ainda nao tem (de qualquer idade, #727)",
               "title": "Checkin Pendente",
               "type": "boolean"
             }
@@ -5992,7 +6057,7 @@
             "description": "Atleta, atividade ou (no GET) check-in não encontrados (atividade de outro atleta também)"
           },
           "422": {
-            "description": "Entrada inválida, atividade que não pede check-in ou fora do prazo. Nunca repete o que foi enviado: só `loc`, `msg` e `type`"
+            "description": "Entrada inválida, atividade que não pede check-in (o prazo de 7 dias acabou, #727). Nunca repete o que foi enviado: só `loc`, `msg` e `type`"
           }
         },
         "security": [
@@ -6006,7 +6071,7 @@
         ]
       },
       "put": {
-        "description": "Cria ou substitui o check-in da atividade (um por atividade; `200` nos dois casos). O `PUT` substitui tudo: atalho que não\nvier fica desligado. Criar vale até `PRAZO_DIAS` (7) depois do treino; editar não tem prazo.",
+        "description": "Cria ou substitui o check-in da atividade (um por atividade; `200` nos dois casos). O `PUT` substitui tudo: atalho que não\nvier fica desligado. Sem prazo (#727): treino de qualquer idade aceita o check-in; o de mais de 7 dias sai com `tardio`.",
         "operationId": "registrarCheckin",
         "parameters": [
           {
@@ -6060,7 +6125,7 @@
             "description": "Atleta, atividade ou (no GET) check-in não encontrados (atividade de outro atleta também)"
           },
           "422": {
-            "description": "Entrada inválida, atividade que não pede check-in ou fora do prazo. Nunca repete o que foi enviado: só `loc`, `msg` e `type`"
+            "description": "Entrada inválida, atividade que não pede check-in (o prazo de 7 dias acabou, #727). Nunca repete o que foi enviado: só `loc`, `msg` e `type`"
           }
         },
         "security": [
@@ -6408,7 +6473,7 @@
     },
     "/atletas/{atleta_id}/checkins/pendentes": {
       "get": {
-        "description": "Treinos do atleta sem check-in com data local em `[hoje - dias, hoje]` (hoje em America/Sao_Paulo), mais recentes primeiro.\nToda modalidade, menos `multiesporte_pai` e `troca`. Sem nenhum campo do check-in.",
+        "description": "Treinos do atleta sem check-in com data local em `[hoje - dias, hoje]` (hoje em America/Sao_Paulo), mais recentes primeiro,\npaginados por cursor. Toda modalidade, menos `multiesporte_pai` e `troca`. Sem nenhum campo do check-in.",
         "operationId": "listarCheckinsPendentes",
         "parameters": [
           {
@@ -6421,17 +6486,47 @@
             }
           },
           {
-            "description": "Janela em dias, de 1 ao prazo de criação (7)",
+            "description": "Janela em dias. Padrao 7 (o Inicio, so os recentes); a lista \"Sem check-in\" pede ate 3650 (#727)",
             "in": "query",
             "name": "dias",
             "required": false,
             "schema": {
               "default": 7,
-              "description": "Janela em dias, de 1 ao prazo de criação (7)",
-              "maximum": 7,
+              "description": "Janela em dias. Padrao 7 (o Inicio, so os recentes); a lista \"Sem check-in\" pede ate 3650 (#727)",
+              "maximum": 3650,
               "minimum": 1,
               "title": "Dias",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "cursor: o `proximo` da pagina anterior",
+            "in": "query",
+            "name": "antes_de",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "cursor: o `proximo` da pagina anterior",
+              "title": "Antes De"
             }
           }
         ],
@@ -6457,7 +6552,7 @@
             "description": "Atleta não encontrado"
           },
           "422": {
-            "description": "Entrada inválida, atividade que não pede check-in ou fora do prazo. Nunca repete o que foi enviado: só `loc`, `msg` e `type`"
+            "description": "Entrada inválida, atividade que não pede check-in (o prazo de 7 dias acabou, #727). Nunca repete o que foi enviado: só `loc`, `msg` e `type`"
           }
         },
         "security": [
@@ -8210,6 +8305,461 @@
         "summary": "Desfazer",
         "tags": [
           "professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/chat/perguntas-prontas": {
+      "get": {
+        "description": "De 3 a 6 perguntas prontas, neutras (\"do aluno\"), escolhidas pelo que o aluno visivel tem. Textos fixos; sem dado, as de apoio.",
+        "operationId": "listarPerguntasProntasDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerguntasProntasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente, de outro professor, sem consentimento ou desfeito, ou conversa que nao e dele (`atleta_nao_encontrado`, o mesmo corpo para todos)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Perguntas Prontas",
+        "tags": [
+          "chat do professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/conversas": {
+      "get": {
+        "description": "As conversas do professor sobre este aluno, da mais recente para a mais antiga (so as dele; nunca as do atleta).",
+        "operationId": "listarConversasDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaConversasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente, de outro professor, sem consentimento ou desfeito, ou conversa que nao e dele (`atleta_nao_encontrado`, o mesmo corpo para todos)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar Conversas",
+        "tags": [
+          "chat do professor"
+        ]
+      },
+      "post": {
+        "description": "Abre uma conversa sobre o aluno com a primeira pergunta e a responde (sincrono). O titulo e a pergunta cortada, sem passar pelo provedor.",
+        "operationId": "criarConversaDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente, de outro professor, sem consentimento ou desfeito, ou conversa que nao e dele (`atleta_nao_encontrado`, o mesmo corpo para todos)"
+          },
+          "422": {
+            "description": "Pergunta vazia ou grande demais. Nunca repete o que foi enviado: so `loc`, `msg` e `type`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__rotas__chat__Muitas"
+                }
+              }
+            },
+            "description": "20 perguntas por hora por conta do professor; `espere_texto` (frase pronta), `espere_s` e `Retry-After` em segundos"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Criar Conversa",
+        "tags": [
+          "chat do professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/conversas/{conversa_id}": {
+      "delete": {
+        "description": "Apaga a conversa e as mensagens dela (a pedido do professor).",
+        "operationId": "apagarConversaDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "conversa_id",
+            "required": true,
+            "schema": {
+              "title": "Conversa Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente, de outro professor, sem consentimento ou desfeito, ou conversa que nao e dele (`atleta_nao_encontrado`, o mesmo corpo para todos)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apagar Conversa",
+        "tags": [
+          "chat do professor"
+        ]
+      },
+      "get": {
+        "operationId": "buscarConversaDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "conversa_id",
+            "required": true,
+            "schema": {
+              "title": "Conversa Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente, de outro professor, sem consentimento ou desfeito, ou conversa que nao e dele (`atleta_nao_encontrado`, o mesmo corpo para todos)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Buscar Conversa",
+        "tags": [
+          "chat do professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/conversas/{conversa_id}/mensagens": {
+      "post": {
+        "description": "Continua a conversa sobre o aluno: a pergunta e a resposta de uma vez (sincrono).",
+        "operationId": "enviarMensagemDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "conversa_id",
+            "required": true,
+            "schema": {
+              "title": "Conversa Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensagemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente, de outro professor, sem consentimento ou desfeito, ou conversa que nao e dele (`atleta_nao_encontrado`, o mesmo corpo para todos)"
+          },
+          "422": {
+            "description": "Pergunta vazia ou grande demais. Nunca repete o que foi enviado: so `loc`, `msg` e `type`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__rotas__chat__Muitas"
+                }
+              }
+            },
+            "description": "20 perguntas por hora por conta do professor; `espere_texto` (frase pronta), `espere_s` e `Retry-After` em segundos"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Enviar Mensagem",
+        "tags": [
+          "chat do professor"
         ]
       }
     },

@@ -128,18 +128,19 @@ def test_filtro_de_modalidade(client, session, atleta):
     assert client.get(f"/atletas/{atleta.id}/atividades", params={"modalidade": "voo"}).status_code == 422
 
 
-def test_checkin_pendente_so_elegivel_sem_checkin_e_no_prazo(client, session, atleta):
+def test_checkin_pendente_so_elegivel_sem_checkin_de_qualquer_idade(client, session, atleta):
     pendente = _ativ(session, atleta, 1, 1)
     feito = _ativ(session, atleta, 2, 1, horas=3)
     _checkin(session, feito)
-    _ativ(session, atleta, 3, 40)  # fora do prazo (vencido)
+    antigo = _ativ(session, atleta, 3, 40)  # 40 dias atras: o prazo acabou (#727), continua pendente
     _ativ(session, atleta, 4, 1, horas=5, subtipo="multiesporte_pai")  # nao pede check-in
     _ativ(session, atleta, 5, 1, horas=6, subtipo="troca")
     session.commit()
     j = _lista(client, atleta, checkin_pendente="true")
-    assert [i["atividade_id"] for i in j["itens"]] == [pendente.id] and j["itens"][0]["checkin_estado"] == "pendente"
+    assert [i["atividade_id"] for i in j["itens"]] == [pendente.id, antigo.id] and {i["checkin_estado"] for i in j["itens"]} == {"pendente"}
+    assert j["sem_checkin_total"] == 2 and j["sem_checkin_texto"] == "2 treinos sem check-in"
     todos = {i["atividade_id"]: i["checkin_estado"] for i in _lista(client, atleta)["itens"]}
-    assert sorted(todos.values()) == ["feito", "nao_se_aplica", "nao_se_aplica", "pendente", "vencido"]
+    assert sorted(todos.values()) == ["feito", "nao_se_aplica", "nao_se_aplica", "pendente", "pendente"]  # `vencido` nao sai mais
 
 
 def test_checkin_pendente_tambem_pagina(client, session, atleta):
@@ -241,7 +242,7 @@ def test_exemplo_sintetico_da_resposta(client, session, atleta, capsys):
     _ativ(session, atleta, 2, 3, "ciclismo", dur=5400, dist=42000)
     session.commit()
     j = _lista(client, atleta, limite=2)
-    assert set(j) == {"atleta_id", "limite", "itens", "proximo"} and len(j["itens"]) == 2
+    assert set(j) == {"atleta_id", "limite", "itens", "proximo", "sem_checkin_total", "sem_checkin_texto"} and len(j["itens"]) == 2
 
 
 # ---------- selo "normal" (#551, normal_treino@1) ----------
@@ -283,3 +284,17 @@ def test_normal_estado_sem_n_mais_1(client, session, engine):
         return len(c)
 
     assert consultas("Atleta G", 30) - consultas("Atleta P", 3) <= 1
+
+
+def test_sem_checkin_texto_no_singular_no_plural_e_sumindo(client, session, atleta):
+    assert _lista(client, atleta)["sem_checkin_texto"] is None and _lista(client, atleta)["sem_checkin_total"] == 0
+    a = _ativ(session, atleta, 1, 90)  # 90 dias atras
+    session.commit()
+    j = _lista(client, atleta)
+    assert (j["sem_checkin_total"], j["sem_checkin_texto"]) == (1, "1 treino sem check-in")
+    _ativ(session, atleta, 2, 1, horas=3)
+    _ativ(session, atleta, 3, 1, horas=5, subtipo="troca")  # nao pede check-in: nao conta
+    session.commit()
+    assert _lista(client, atleta)["sem_checkin_texto"] == "2 treinos sem check-in"
+    _checkin(session, a)
+    assert _lista(client, atleta, limite=1)["sem_checkin_texto"] == "1 treino sem check-in"  # o mesmo em toda pagina

@@ -63,7 +63,7 @@ def mundo(session):
     # Bruno: divergencia da semana-padrao (ha 3 dias), nao confirmada (tambem aparece em "novos")
     _ativ(session, 20, 2, 3, tipo="longo", origem="semana_padrao", confirmado=False, divergencia="tem_tiros")
     _checkin(session, 20)
-    # Carla: sem check-in ha 5 dias (prazo termina em 2 dias); sem tipo
+    # Carla: sem check-in ha 5 dias (5 dias: o aviso vale de 5 a 7); sem tipo
     _ativ(session, 30, 3, 5, tipo=None, origem=None, confirmado=False)
     # Davi: nada a destacar (treino de 10 dias, fora da janela da atencao; com tipo sugerido: so em "novos")
     _ativ(session, 40, 4, 10, tipo="moderado", origem="sugestao", confirmado=False)
@@ -93,13 +93,13 @@ def _caixa(client):
 
 def test_forma_da_resposta_e_ordem_dos_alunos(client):
     j = _caixa(client)
-    assert (j["versao"], j["hoje"], j["janela_atencao_dias"], j["janela_novos_dias"]) == ("atencao@2", "2026-11-18", 7, 14)
+    assert (j["versao"], j["hoje"], j["janela_atencao_dias"], j["janela_novos_dias"]) == ("atencao@3", "2026-11-18", 7, 14)
     assert [a["nome"] for a in j["alunos"]] == ["Ana Teste", "Bruno Teste", "Carla Teste", "Davi Teste"]  # dor, divergencia, checkin; depois sem motivo
     ana, bruno, carla, davi = j["alunos"]
     assert [m["codigo"] for m in ana["treinos"][0]["motivos"]] == ["dor"]
     assert ana["treinos"][0]["motivos"][0]["texto"] == "Treino de segunda com dor marcada no check-in."
     assert bruno["treinos"][0]["motivos"][0]["codigo"] == "divergencia"
-    assert carla["treinos"][0]["motivos"] == [{"codigo": "checkin_vencendo", "texto": "Treino de sexta sem check-in; o prazo termina em 2 dias."}]
+    assert carla["treinos"][0]["motivos"] == [{"codigo": "checkin_vencendo", "texto": "Treino de sexta sem check-in há 5 dias."}]
     assert (davi["sem_motivo"], davi["texto_sem_motivo"], davi["treinos"]) == (True, "Nada a destacar nos últimos 7 dias.", [])
     assert not ana["sem_motivo"] and ana["texto_sem_motivo"] is None
     t = ana["treinos"][0]
