@@ -266,3 +266,4 @@ O Angelo pediu que o check-in de treino antigo não suma depois de 7 dias (ADR 0
 (treinos sem check-in de 5 a 7 dias, uma linha por aluno, no mais antigo, sem `outra`); muda **só o texto**, para não dizer o que deixou de ser verdade. Um treino:
 "Treino de sexta sem check-in há 5 dias." Dois ou mais: "3 treinos sem check-in; o mais antigo tem 7 dias." O treino sai do aviso no oitavo dia, mas o atleta ainda pode fazer o
 check-in. A versão sobe para `atencao@3` (gravada na resposta da caixa), sem job e sem migração. Aceito pelo Caio (revisão da proposta da #727).
+Aceito pelo Theo em 30/11.

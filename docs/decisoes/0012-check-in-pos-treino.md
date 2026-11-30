@@ -334,3 +334,4 @@ lembrado semanas depois deixa de ser PSE do treino") **continua verdadeiro como 
 - **Efeito na carga e no feedback:** a carga pela PSE é calculada na leitura (PSE x minutos) e **não entra** na série CTL/ATL/TSB; o check-in tardio a mostra na hora e nada é recalculado.
   O feedback automático é gerado para todo check-in sem feedback, sem janela de data: o tardio gera um novo e **nenhum feedback já gerado é refeito sem pedido**.
 - **Caixa do professor:** o aviso `checkin_vencendo` mantém o gatilho (5 a 7 dias) e o texto deixa de falar em prazo (`atencao@3`, ADR 0015, adendo 2).
+Aceito pelo Theo em 30/11.
