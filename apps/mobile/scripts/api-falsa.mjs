@@ -741,7 +741,8 @@ createServer((req, res) => {
     "access-control-allow-methods": "*",
   };
   if (req.method === "OPTIONS") return res.writeHead(204, cabecalhos).end();
-  const { pathname, searchParams } = new URL(req.url, "http://x");
+  let { pathname } = new URL(req.url, "http://x");
+  const { searchParams } = new URL(req.url, "http://x");
   const acesso = (req.headers.authorization ?? "").replace(/^Bearer /, "");
   const falar = (status, obj) => res.writeHead(status, cabecalhos).end(obj === undefined ? undefined : JSON.stringify(obj));
   if (pathname === "/sessao" && req.method === "POST") {
@@ -791,6 +792,61 @@ createServer((req, res) => {
   const dono = pathname.match(/^\/(atletas|professores)\/(\d+)(?:\/|$)/);
   if (dono && ((dono[1] === "atletas") !== (sessaoDe.papel === "atleta") || Number(dono[2]) !== sessaoDe.id)) {
     return falar(404, dono[1] === "professores" ? professorInexistente : { detail: "não encontrado" });
+  }
+  // Ficha do aluno, leitura do professor (#708, ADR 0018 item 6; contrato assumido até a #704): `/professores/{id}/alunos/{atleta_id}/resumo`, `/treinos`,
+  // `/treinos/{id}` e `/semana-padrao`, com os MESMOS corpos do atleta (treinos, treino e semana são reaproveitados). Alunos do professor 1: 101 Ana (tudo),
+  // 102 Bruno (sem treinos e sem semana), 103 (a conexão foi desfeita: 404 em tudo), 104 (resumo dá 500). Qualquer aluno fora da lista dá o 404 uniforme.
+  const fi = pathname.match(/^\/professores\/(\d+)\/alunos\/(\d+)\/(resumo|treinos|semana-padrao)(?:\/(\d+))?$/);
+  if (fi && req.method === "GET") {
+    const prof = Number(fi[1]);
+    const aluno = Number(fi[2]);
+    const meu = alunosDe(prof).find((a) => a.atleta_id === aluno);
+    if (!meu || aluno === 103) return falar(404, { detail: [{ loc: [], msg: "aluno não encontrado", type: "atleta_nao_encontrado" }] });
+    if (fi[3] === "resumo") {
+      if (aluno === 104) return falar(500, { detail: "erro sintético" });
+      if (aluno === 102) {
+        return falar(200, { atleta_id: aluno, nome: meu.nome, conectado_texto: meu.conectado_texto, periodo_texto: "Últimos 14 dias", sem_treinos: true, sem_treinos_texto: "Ainda não há treinos. Quando o primeiro for sincronizado, ele aparece aqui.", ultimo_treino_texto: "Sem treino nos últimos 14 dias", carga: { atleta_id: aluno, aviso: null, dias: [], frase_forma: null, periodo: null, totais: {}, versao: "serie_carga@2", versao_carga: "carga@2" }, recuperacao: { versao: "recuperacao_resumo@1", estado: "sem_dados", motivo_texto: "Sem sono, VFC nem FC de repouso importados nesse período.", noites: [] }, checkins_recentes: [] });
+      }
+      const dias = Array.from({ length: 14 }, (_, i) => {
+        const ctl = 40 + i * 0.6;
+        const atl = 50 + (i % 5) * 2;
+        return { data: `2025-03-${String(7 + i).padStart(2, "0")}`, ctl, atl, tsb: ctl - atl, carga: 0, atividades: 0, calculadas: 0, sem_carga: 0, aprendendo: false, ctl_texto: ctl.toFixed(0), atl_texto: atl.toFixed(0) };
+      });
+      return falar(200, {
+        atleta_id: aluno,
+        nome: meu.nome,
+        conectado_texto: meu.conectado_texto,
+        periodo_texto: "Últimos 14 dias",
+        sem_treinos: false,
+        sem_treinos_texto: null,
+        ultimo_treino_texto: "Último treino: ter, 18/03",
+        carga: { atleta_id: aluno, aviso: null, dias, frase_forma: { tipo: "acima", tendencia: "subiu", texto: "A fadiga está acima do condicionamento. É um retrato do que foi treinado, não uma recomendação.", versao: "frase_forma@1" }, periodo: { inicio: "2025-03-07", fim: "2025-03-20" }, totais: {}, versao: "serie_carga@2", versao_carga: "carga@2" },
+        recuperacao: {
+          versao: "recuperacao_resumo@1",
+          estado: "ok",
+          motivo_texto: null,
+          noites: [
+            { data_texto: "qui, 20/03", medidas: [
+              { chave: "sono", rotulo: "Sono", estado: "dentro", valor_texto: "7 h 10 min", normal_texto: "Normal: 6 h 50 min a 7 h 40 min", diferenca_texto: null, texto: "Sono 7 h 10 min" },
+              { chave: "fc_repouso", rotulo: "FC de repouso", estado: "dentro", valor_texto: "52 bpm", normal_texto: "Normal: 50 a 55 bpm", diferenca_texto: null, texto: "FC de repouso 52 bpm" },
+              { chave: "vfc", rotulo: "VFC", estado: "fora", valor_texto: "48 ms", normal_texto: "Normal: 55 a 70 ms", diferenca_texto: "7 ms abaixo do normal", texto: "VFC 48 ms" },
+            ] },
+            { data_texto: "qua, 19/03", medidas: [{ chave: "sono", rotulo: "Sono", estado: "dentro", valor_texto: "6 h 55 min", normal_texto: "Normal: 6 h 50 min a 7 h 40 min", diferenca_texto: null, texto: "Sono 6 h 55 min" }] },
+          ],
+        },
+        checkins_recentes: [
+          { atividade_id: 107, data_texto: "ter, 18/03", modalidade: "corrida", pse_texto: "PSE 6", sensacao_texto: "Bem", atalhos: [{ chave: "dor", texto: "Dor" }, { chave: "cansaco", texto: "Cansaço" }], observacao_texto: "Texto de exemplo escrito à mão." },
+          { atividade_id: 109, data_texto: "seg, 17/03", modalidade: "natacao", pse_texto: "PSE 4", sensacao_texto: "Muito bem", atalhos: [], observacao_texto: null },
+        ],
+      });
+    }
+    if (fi[3] === "semana-padrao") {
+      const corpoSemana = semanaPadrao(1, searchParams.get("em"));
+      return falar(200, { ...corpoSemana, atleta_id: aluno, vigente: aluno === 102 ? null : corpoSemana.vigente, atualizada_texto: aluno === 102 ? null : "Atualizada em 02/03/26" });
+    }
+    // treinos e um treino: reaproveita as rotas do atleta 1 (corpo igual)
+    pathname = fi[4] ? `/atletas/1/atividades/${fi[4]}` : "/atletas/1/atividades";
+    if (aluno === 102 && !fi[4]) return falar(200, { atleta_id: aluno, limite: 10, itens: [], proximo: null });
   }
   if (pathname === "/termo-de-consentimento" && req.method === "GET") return falar(200, TERMO_CONEXAO);
   const prontas = pathname.match(/^\/atletas\/(\d+)\/chat\/perguntas-prontas$/);

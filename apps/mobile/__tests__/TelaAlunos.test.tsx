@@ -24,7 +24,7 @@ const GET_ALUNOS = "GET /professores/1/alunos";
 const GET_CONVITES = "GET /professores/1/convites?estado=aberto";
 const cheio = (extra: Record<string, Rota> = {}) => servidor({ [GET_ALUNOS]: () => resposta(200, ALUNOS), [GET_CONVITES]: () => resposta(200, CONVITES), ...extra });
 
-const tela = (f: typeof fetch, extra = {}) => <TelaAlunos apiUrl="http://api.teste" professorId={1} fetchFn={f} {...extra} />;
+const tela = (f: typeof fetch, extra = {}) => <TelaAlunos apiUrl="http://api.teste" professorId={1} fetchFn={f} aoAbrirAluno={jest.fn()} {...extra} />;
 
 describe("Alunos: lista", () => {
   it("convites abertos (etiqueta ou 'Sem nome', validade, Cancelar) e alunos em ordem alfabética, sem 'Copiar' e sem ficha", async () => {
@@ -42,8 +42,9 @@ describe("Alunos: lista", () => {
     expect(screen.getByText("Último treino: ter, 25/11")).toBeTruthy();
     expect(screen.getAllByText("Conectado desde 05/11/26")).toHaveLength(2); // texto pronto da API, sem o app formatar a data
     expect(screen.getByText("Sem treino nos últimos 14 dias")).toBeTruthy();
-    // a linha do aluno não é um link para a ficha (Meta 16): o único botão dela é "Desfazer"
-    expect(within(screen.getByTestId("aluno-101")).getAllByRole("button")).toHaveLength(1);
+    // a linha do aluno é um alvo só, que abre a ficha; o "Desfazer conexão" mora na ficha
+    expect(screen.getByTestId("aluno-101").props.accessibilityRole).toBe("button");
+    expect(screen.queryByTestId("desfazer-101")).toBeNull();
   });
 
   it("carregando mostra a frase da spec", async () => {
@@ -161,51 +162,22 @@ describe("Alunos: cancelar convite", () => {
   });
 });
 
-describe("Alunos: desfazer conexão", () => {
-  it("o diálogo diz o que muda, com o nome; 'Desfazer conexão' apaga e o aluno some da lista", async () => {
-    const f = cheio({ "DELETE /professores/1/alunos/101": () => resposta(204) });
-    await render(tela(f));
-    await fireEvent.press(await screen.findByTestId("desfazer-101"));
-    expect(screen.getByText("Você deixa de ver os treinos de Ana Modelo. Para voltar a ver, a pessoa precisa aceitar um código novo.")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("manter"));
-    expect(f.mock.calls.some((c) => c[1]?.method === "DELETE")).toBe(false);
-    await fireEvent.press(screen.getByTestId("desfazer-101"));
-    await fireEvent.press(screen.getByTestId("confirmar"));
-    await waitFor(() => expect(screen.queryByTestId("aluno-101")).toBeNull());
-    expect(screen.getByText("Conexão com Ana Modelo desfeita.")).toBeTruthy();
-    expect(screen.getByText("Alunos · 1")).toBeTruthy();
+describe("Alunos: abrir a ficha", () => {
+  it("tocar na linha do aluno abre a ficha com o id", async () => {
+    const aoAbrirAluno = jest.fn();
+    await render(tela(cheio(), { aoAbrirAluno }));
+    await fireEvent.press(await screen.findByTestId("aluno-101"));
+    expect(aoAbrirAluno).toHaveBeenCalledWith(101);
   });
 
-  it("o botão tem rótulo com o nome para o leitor de tela", async () => {
+  it("a linha tem rótulo falado com o nome, o último treino e 'Abre a ficha.'", async () => {
     await render(tela(cheio()));
-    const botao = await screen.findByTestId("desfazer-101");
-    expect(botao.props.accessibilityLabel).toBe("Desfazer conexão com Ana Modelo");
-    const estilo = StyleSheet.flatten(typeof botao.props.style === "function" ? botao.props.style({}) : botao.props.style);
-    expect(estilo.minHeight).toBeGreaterThanOrEqual(44); // alvo de toque mínimo
-    expect(estilo.borderWidth).toBeGreaterThan(0); // botão visível, não link solto
+    expect((await screen.findByTestId("aluno-101")).props.accessibilityLabel).toBe("Ana Modelo. Último treino: ter, 25/11. Abre a ficha.");
   });
 
-  it("404 (já não existia): avisa e busca de novo; sem alunos, cai no vazio", async () => {
-    let n = 0;
-    const f = servidor({
-      [GET_ALUNOS]: () => resposta(200, ++n === 1 ? [ALUNOS[1]] : []),
-      [GET_CONVITES]: () => resposta(200, []),
-      "DELETE /professores/1/alunos/101": () => resposta(404, { detail: "não encontrado" }),
-    });
-    await render(tela(f));
-    await fireEvent.press(await screen.findByTestId("desfazer-101"));
-    await fireEvent.press(screen.getByTestId("confirmar"));
-    expect(await screen.findByText("Esta conexão já não existia. A lista foi atualizada.")).toBeTruthy();
-    expect(await screen.findByTestId("estado-vazio")).toBeTruthy();
-  });
-
-  it("erro ao desfazer: faixa de erro e o aluno continua", async () => {
-    const f = cheio({ "DELETE /professores/1/alunos/101": () => resposta(500, {}) });
-    await render(tela(f));
-    await fireEvent.press(await screen.findByTestId("desfazer-101"));
-    await fireEvent.press(screen.getByTestId("confirmar"));
-    expect(await screen.findByText("Algo deu errado do nosso lado. Tente de novo mais tarde.")).toBeTruthy();
-    expect(screen.getByTestId("aluno-101")).toBeTruthy();
+  it("aviso vindo da ficha ('Conexão com Ana desfeita.') aparece como faixa", async () => {
+    await render(tela(cheio(), { aviso: "Conexão com Ana Modelo desfeita." }));
+    expect(await screen.findByText("Conexão com Ana Modelo desfeita.")).toBeTruthy();
   });
 });
 
