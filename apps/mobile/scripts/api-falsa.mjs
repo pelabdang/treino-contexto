@@ -250,7 +250,7 @@ const gravarSemana = (id, corpo) => {
 };
 
 // Check-in pós-treino sintético (#299, ADR 0012): PUT/GET/DELETE em memória, por atleta, e a lista de pendentes. Nenhum dado real.
-// Atividades: 101 corrida e 106 natação sem check-in (prazo aberto); 107 corrida com check-in; 108 corrida com o prazo vencido;
+// Atividades: 101 corrida e 106 natação sem check-in; 107 corrida com check-in; 108 corrida antiga sem check-in (`checkin_tardio`, #727);
 // 109 parte de multiesporte com `pse_sugerida` 5; 110 treino inteiro de multiesporte (não pede check-in). Outros ids: corrida sem check-in.
 // Atleta de teste para forçar estados do check-in (entre com atleta<id>@exemplo.com); os demais usam os dados acima:
 //   7 = sem pendentes (lista vazia)          8 = GET dos pendentes derruba a conexão   9 = GET da atividade derruba a conexão
@@ -298,7 +298,7 @@ const feedbackDe = (id, temCheckin, aberto) => {
   if (!temCheckin) {
     return {
       estado: "sem_checkin",
-      mensagem: aberto ? "Faça o check-in para ver o feedback." : "O prazo do check-in deste treino acabou, então ele fica sem feedback.",
+      mensagem: "Faça o check-in para ver o feedback.", // sem prazo (#727): a API só manda esta frase
       checkin_aberto: aberto,
     };
   }
@@ -449,7 +449,7 @@ const detalheSemCheckin = {
   tipo_texto: null,
   tipo_origem_texto: null,
   checkin: null,
-  feedback: { estado: "sem_checkin", mensagem: "O prazo do check-in deste treino acabou, então ele fica sem feedback.", checkin_aberto: false },
+  feedback: { estado: "sem_checkin", mensagem: "Faça o check-in para ver o feedback.", checkin_aberto: true },
 };
 const caixaComConteudo = {
   versao: "atencao@2",
@@ -480,7 +480,7 @@ const caixaComConteudo = {
       atleta_id: 3, nome: "Atleta Fixture Carla", sem_motivo: false, texto_sem_motivo: null,
       treinos: [{
         atividade_id: 503, modalidade: "ciclismo", data_local: "2025-11-08", hora_local: "08:00", duracao_texto: "1 h 10",
-        motivos: [{ codigo: "checkin_vencendo", texto: "Treino de sábado sem check-in; o prazo termina em 2 dias." }],
+        motivos: [{ codigo: "checkin_vencendo", texto: "Treino de sábado sem check-in há 5 dias." }],
         detalhe: detalheSemCheckin,
       }],
     },
