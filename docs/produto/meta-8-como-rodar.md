@@ -260,7 +260,7 @@ print(p["dias"], p["total"], [x["atividade_id"] for x in p["pendentes"]])
       Salve: "Check-in salvo", "Observação: Calor" e o botão "Voltar ao treino" (na criação pelos pendentes o botão é "Voltar aos pendentes"). (Editar não tem prazo.)
     - **Apagar** (volte a `/treino/12`, "Apagar check-in"): diálogo "Apagar este check-in?" ("Isso não pode ser desfeito."); toque "Apagar". Esperado: "Check-in apagado.", "Você ainda não fez o check-in deste treino.",
       "Sem check-in: a carga pela PSE precisa da PSE do treino." e o botão "Fazer check-in". A atividade 12 volta aos pendentes.
-    - **Outros cartões:** `/treino/2` (fora do prazo): "Você ainda não fez o check-in deste treino." e "O prazo para fazer o check-in deste treino acabou (7 dias depois do treino).", sem botão.
+    - **Outros cartões:** `/treino/2` (antigo, sem check-in): "Você ainda não fez o check-in deste treino." e o botão "Fazer check-in", **sem aviso de prazo** (#727); ao abrir, a pergunta 1 traz a linha "Este treino foi em <data>. Responda pelo que você lembra." quando a API marca `checkin_tardio`.
       `/treino/5` (pai): **sem cartão de check-in**. `/treino/17` (duração 0, com check-in): "Treino sem duração registrada: sem carga pela PSE.".
       `/checkin/10` (corrida do multiesporte): "Na parte anterior você marcou 6." e o botão "Usar 6".
     **Achado de uso:** o texto "Check-in apagado." só aparece quando se apaga pelo cartão; apagando pela tela de edição o treino volta com o cartão "sem check-in" (já descrito em [[modulos/mobile]]).
@@ -270,14 +270,14 @@ print(p["dias"], p["total"], [x["atividade_id"] for x in p["pendentes"]])
     CI=1 EXPO_PUBLIC_API_URL=http://localhost:8056 EXPO_PUBLIC_ATLETA_ID=7 npx expo start --web --port 8083
     ```
     O `EXPO_PUBLIC_ATLETA_ID` escolhe o estado (reinicie o `expo start` a cada troca; os ids 2 a 6 são da semana-padrão): `7` pendentes vazio ("Nenhum check-in pendente"); `8` pendentes sem rede; `9` `GET` da atividade sem rede;
-    `10` `PUT` com `422` genérico; `11` `PUT` com `422` `fora_do_prazo`; `12` `PUT` com `422` `atividade_sem_checkin`; `13` `PUT` sem rede; `14` `PUT` com `404`; `15` `DELETE` sem rede;
-    `16` `PUT` demora 4 s ("Salvando..."); `17` pendentes com `500`; `18` `GET` da atividade demora 6 s (carregando). Atividades da API falsa: `101` e `106` sem check-in, `107` com check-in, `108` com o prazo vencido,
+    `10` `PUT` com `422` genérico; `11` `PUT` com `422` `fora_do_prazo` (código antigo: a API real não o manda mais desde a #727; a API falsa o mantém para testar a rede de segurança do app); `12` `PUT` com `422` `atividade_sem_checkin`; `13` `PUT` sem rede; `14` `PUT` com `404`; `15` `DELETE` sem rede;
+    `16` `PUT` demora 4 s ("Salvando..."); `17` pendentes com `500`; `18` `GET` da atividade demora 6 s (carregando). Atividades da API falsa: `101` e `106` sem check-in, `107` com check-in, `108` antigo sem check-in (`checkin_tardio`; os ids 400 a 460 são mais 61 antigos só na lista "Sem check-in"),
     `109` parte de multiesporte com sugestão 5, `110` treino inteiro de multiesporte.
     **Onde abrir cada estado** (a Bia os abriu na tela e todos mostram o texto certo):
     - `7`, `8` e `17`: `/checkins-pendentes` (7: "Nenhum check-in pendente"; 8: erro de rede; 17: "Não foi possível carregar os pendentes...").
     - `9` e `18`: `/treino/101` (9: erro ao carregar; 18: "Carregando o treino..." por 6 s).
     - `10`, `11`, `12`, `13`, `14` e `16`: `/checkin/101`; toque **5**, **Normal** e **Nada a relatar** e o `PUT` sai com o estado do atleta (16: "Salvando..." por 4 s;
-      11: o aviso de prazo; 12: "Este treino não pede check-in."; 10: "Algum dado do check-in não foi aceito..."; 14: "Treino não encontrado.").
+      11: o aviso do `422` `fora_do_prazo` (rede de segurança); 12: "Este treino não pede check-in."; 10: "Algum dado do check-in não foi aceito..."; 14: "Treino não encontrado.").
     - `15` (`DELETE` sem rede): a API falsa só tem check-in pronto para o atleta 1 (atividade 107). No atleta 15, **crie** o check-in em `/checkin/101` (o `PUT` funciona) e depois, em `/treino/101`, toque
       "Apagar check-in" e confirme: aparece "Não foi possível apagar. Tente de novo.".
     - **Estado 17 na evolução** (`/`): a linha "Check-ins pendentes" aparece **sem número e sem erro**; o erro só aparece em `/checkins-pendentes` (é de propósito).
@@ -314,7 +314,7 @@ print(p["dias"], p["total"], [x["atividade_id"] for x in p["pendentes"]])
 - **`PUT` devolve `422` sem dizer o que enviei:** é de propósito. O check-in é dado de saúde; veja `loc` e `type`.
 
 ## Fora ou depois (pendências conhecidas)
-- **ADR 0012 aceita em 10/11** (PR #305): os três campos obrigatórios e o nome "Carga pela PSE" valem como decisão. **Em 30/11 o prazo de 7 dias para criar acabou** (#727, adendo 1 da ADR 0012); os passos 6, 8 e 9 e a lista de problemas foram atualizados. As telas do app e a API falsa (passo 10: `108`, `fora_do_prazo`) ainda mostram o aviso de prazo até a tela acompanhar a API.
+- **ADR 0012 aceita em 10/11** (PR #305): os três campos obrigatórios e o nome "Carga pela PSE" valem como decisão. **Em 30/11 o prazo de 7 dias para criar acabou** (#727, adendo 1 da ADR 0012); os passos 6, 8 e 9 e a lista de problemas foram atualizados. As telas do app acompanharam a API no #734: o aviso de prazo saiu do cartão e entraram a linha "Registrado depois", a lista "Sem check-in" e o texto de treino antigo. Na API falsa, só o estado `11` ainda devolve o `422` `fora_do_prazo`, de propósito (rede de segurança); o `feedback` do `108` na API falsa ainda traz a frase antiga do prazo (resíduo só da API falsa).
 - **App em celular (#301):** não verificado; o Angelo ainda vai abrir a tela no celular dele (proposta: junto da QA da Meta 9). Aqui só a web.
 - **Sem série diária da carga pela PSE, sem comparação com a `carga@2`** (fora da meta).
 - **Estados de erro da tela** (API falsa) sem captura de tela e sem conferência visual neste guia.

@@ -118,8 +118,8 @@ A Bia também rodou o provedor de verdade em 11/11, só com fixtures sintéticas
     estados pendente e desatualizado o botão "Atualizar" busca a atividade de novo ([[design/telas/feedback]], [[modulos/mobile]]).
 11. **Estados forçados com a API falsa** (não rodado nesta verificação). `node scripts/api-falsa.mjs 8056` em `apps/mobile` e o
     app com `EXPO_PUBLIC_API_URL=http://localhost:8056 EXPO_PUBLIC_ATLETA_ID=1`. Atividades: `107` pronto, `111` pronto de teste,
-    `112` pendente, `113` desatualizado, `114` indisponível, `115` indisponível sem provedor, `101` e `106` sem check-in no
-    prazo, `108` prazo vencido, `110` sem cartão ([[modulos/mobile]]).
+    `112` pendente, `113` desatualizado, `114` indisponível, `115` indisponível sem provedor, `101` e `106` sem check-in
+    recente, `108` antigo sem check-in (`checkin_tardio`, sem prazo desde a #727), `110` sem cartão ([[modulos/mobile]]).
 12. **`worker.apagar_checkin`** (LGPD; [[modulos/worker]]):
     ```
     uv run python -m worker.apagar_checkin --atleta "Atleta Fictício"
