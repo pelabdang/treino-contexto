@@ -5,7 +5,7 @@
 - Reusam os servicos e os corpos do atleta (mesmos textos de dado: o app nao recalcula). Nenhuma rota `/atletas/{id}/...` aceita o professor.
 - SEM a Evolucao (a tela e as series ao longo do tempo) e SEM as conversas do atleta com o chat: nao ha rota para elas aqui.
 - So le. Corrigir o tipo continua no `PUT /professores/{id}/tipos-de-treino`; check-in, upload e semana-padrao gravam so pelo atleta.
-- Nada de nome, treino ou texto do aluno em log: so ids.
+- Nada de nome, treino ou texto do aluno em log; so o `conta_id` (nunca professor e aluno juntos: diria quem consultou quem).
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.autenticacao import ContaAtual, conta_liberada
 from app.db.models import Atividade, CheckinTreino, VinculoProfessorAtleta
 from app.db.session import get_session
 from app.explicacao import ferramentas_chat as fc
@@ -104,7 +105,7 @@ def _visivel(session: Session, professor_id: int, atleta_id: int, agora: datetim
 
 @router.get("/resumo", response_model=ResumoOut, operation_id="resumoDoAluno", responses={404: _404})
 def resumo(atleta_id: int, professor_id: int = Depends(professor_da_rota), session: Session = Depends(get_session),
-           agora: datetime = Depends(agora_utc)) -> ResumoOut:
+           agora: datetime = Depends(agora_utc), conta: ContaAtual = Depends(conta_liberada)) -> ResumoOut:
     """O resumo dos ultimos 14 dias: carga e forma, recuperacao e check-ins, com os textos de dado do atleta."""
     atleta = _visivel(session, professor_id, atleta_id, agora)
     vinculo = session.get(VinculoProfessorAtleta, (professor_id, atleta_id))
@@ -127,7 +128,7 @@ def resumo(atleta_id: int, professor_id: int = Depends(professor_da_rota), sessi
             pse_texto=checkin_svc.PSE_ANCORA.get(ch.pse, str(ch.pse)), sensacao_texto=checkin_svc.SENSACAO_TEXTO[ch.sensacao],
             atalhos=[AtalhoOut(chave=k, texto=checkin_svc.ATALHO_TEXTO[k]) for k in checkin_svc.ATALHO_TEXTO if getattr(ch, k)],
             observacao_texto=ch.texto or None))
-    log.info("ficha: resumo professor=%s atleta=%s", professor_id, atleta_id)
+    log.info("ficha: resumo conta=%s", conta.conta_id)  # so a conta: professor e aluno juntos diriam quem consultou quem
     return ResumoOut(
         atleta_id=atleta_id, nome=atleta.nome, conectado_texto=cons.conectado_texto(vinculo.consentimento_em), periodo_texto=PERIODO_TEXTO,
         sem_treinos=not tem_treino, sem_treinos_texto=None if tem_treino else SEM_TREINOS_TEXTO,

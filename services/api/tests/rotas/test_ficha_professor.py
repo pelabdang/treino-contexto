@@ -230,8 +230,14 @@ def test_frases_prontas_novas_cabem_no_tamanho_maximo(client, session, com_ana):
 
 
 def test_nada_do_aluno_vai_ao_log(client, session, com_ana, caplog):
+    from sqlalchemy import select
+    from app.db.models import Conta
+    conta_do_paulo = session.scalars(select(Conta).where(Conta.professor_id == PAULO)).one().id
     caplog.set_level("DEBUG")
     h = _h(client, "paulo")
     client.get(_url(ANA, "resumo"), headers=h)
     client.get(_url(ANA, "treinos"), headers=h)
     assert "Ana Modelo" not in caplog.text and "Perna pesada" not in caplog.text
+    # nem o id do aluno nem o par professor/aluno (diria quem consultou quem): so a conta
+    assert "atleta=" not in caplog.text and "professor=" not in caplog.text and f"alunos/{ANA}" not in caplog.text
+    assert [r.getMessage() for r in caplog.records if r.name == "app.rotas.ficha"] == [f"ficha: resumo conta={conta_do_paulo}"]
