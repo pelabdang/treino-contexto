@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from app.db.session import get_session
 from app.rotas.evolucao import Erro, _atleta_ou_404
 from app.servicos import inicio_cartoes as ic
+from app.servicos.professor import agora_utc
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -57,10 +58,10 @@ class CartoesOut(BaseModel):
 
 
 @router.get("/cartoes", response_model=CartoesOut, operation_id="cartoesDoInicio", responses={404: {"model": Erro, "description": "Atleta não encontrado"}})
-def cartoes_do_inicio(atleta_id: int, session: Session = Depends(get_session)) -> CartoesOut:
+def cartoes_do_inicio(atleta_id: int, session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> CartoesOut:
     """Os cartões "Seus números" (#575): Esta semana, Hoje na sua semana, Volume das 4 semanas, Em movimento e Melhor marca. Sem dado, o cartão não vem."""
     _atleta_ou_404(session, atleta_id)
-    r = ic.cartoes(session, atleta_id)
+    r = ic.cartoes(session, atleta_id, agora)
     return CartoesOut(
         atleta_id=atleta_id, data=r.hoje,
         cartoes=[CartaoOut(id=c.id, formato=c.formato, rotulo=c.rotulo, valor=c.valor, apoio=c.apoio, texto=c.texto,
