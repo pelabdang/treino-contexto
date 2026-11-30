@@ -348,8 +348,8 @@ def test_05_estados_do_get_antes_do_worker(ctx):
     f12 = _fb(ctx, "2026-11-05/cor1")
     assert (f12["estado"], f12["checkin_aberto"], f12["mensagem"]) == ("sem_checkin", True, "Faça o check-in para ver o feedback.")
     f2 = _fb(ctx, "2026-11-01/cor1")
-    assert (f2["estado"], f2["checkin_aberto"]) == ("sem_checkin", False)
-    assert f2["mensagem"] == "O prazo do check-in deste treino acabou, então ele fica sem feedback."
+    assert (f2["estado"], f2["checkin_aberto"]) == ("sem_checkin", True)  # sem prazo (#727): o treino de 01/11 aceita o check-in
+    assert f2["mensagem"] == "Faça o check-in para ver o feedback."
     assert _fb(ctx, "2026-11-03/out1") is None  # multiesporte_pai: sem cartão
     assert _fb(ctx, "2026-11-03/out2") is None  # troca
 

@@ -1,6 +1,6 @@
 {
  "hoje": "2026-11-18",
- "versao": "atencao@2",
+ "versao": "atencao@3",
  "lista": [
   {
    "atleta": "Atleta Fixture Ana",
@@ -70,7 +70,7 @@
      "motivos": [
       {
        "codigo": "checkin_vencendo",
-       "texto": "2 treinos sem check-in; o prazo do mais antigo termina hoje."
+       "texto": "2 treinos sem check-in; o mais antigo tem 7 dias."
       }
      ]
     }

@@ -144,7 +144,9 @@
     "metricas": []
   },
   "checkin": null,
-  "checkin_aberto": false,
+  "checkin_aberto": true,
+  "checkin_tardio": true,
+  "checkin_tardio_texto": "Este treino foi em 07/05. Responda pelo que você lembra.",
   "pse_sugerida": null,
   "carga_pse": {
     "versao": "carga_pse@1",
@@ -159,8 +161,8 @@
     "estado": "sem_checkin",
     "texto": null,
     "origem": null,
-    "mensagem": "O prazo do check-in deste treino acabou, então ele fica sem feedback.",
-    "checkin_aberto": false,
+    "mensagem": "Faça o check-in para ver o feedback.",
+    "checkin_aberto": true,
     "motivo": null
   },
   "data_local": "2025-05-07",

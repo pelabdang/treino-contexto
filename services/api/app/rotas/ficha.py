@@ -166,7 +166,9 @@ def treino(atleta_id: int, atividade_id: int, professor_id: int = Depends(profes
            agora: datetime = Depends(agora_utc)) -> r_atividades.AtividadeOut:
     """Um treino do aluno: o mesmo corpo de `GET /atletas/{id}/atividades/{id}` (clima, esforcos, carga, check-in, feedback, linha de base)."""
     _visivel(session, professor_id, atleta_id, agora)
-    return _neutro(r_atividades.buscar_atividade(atleta_id=atleta_id, atividade_id=atividade_id, session=session))
+    # O professor nao responde check-in: os campos de acao do atleta (e a linha de apoio "Responda pelo que voce lembra") nao se aplicam (#727).
+    t = r_atividades.buscar_atividade(atleta_id=atleta_id, atividade_id=atividade_id, session=session)
+    return _neutro(t.model_copy(update={"checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None}))
 
 
 @router.get("/semana-padrao", response_model=SemanaPadraoFichaOut, operation_id="semanaPadraoDoAluno", responses={404: _404})

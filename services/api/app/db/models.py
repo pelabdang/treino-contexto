@@ -709,7 +709,10 @@ class Conversa(Base):
     """
 
     __tablename__ = "conversa"
-    __table_args__ = (CheckConstraint(_in("dono_papel", CHAT_DONOS), name="dono_papel"),)
+    __table_args__ = (
+        CheckConstraint(_in("dono_papel", CHAT_DONOS), name="dono_papel"),
+        Index("ix_conversa_dono_conta_id_atleta_id", "dono_conta_id", "atleta_id"),  # lista do professor por aluno (0022)
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     atleta_id: Mapped[int] = mapped_column(ForeignKey("atleta.id", ondelete="CASCADE"), index=True)
