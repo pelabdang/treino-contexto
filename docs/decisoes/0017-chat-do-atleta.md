@@ -2,8 +2,8 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-11-28
-links: [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0016-login-e-deploy-do-piloto]], [[metricas/checagens-feedback]], [[metricas/evolucao-series]], [[metricas/linha-base]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
+atualizado: 2026-11-29
+links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0016-login-e-deploy-do-piloto]], [[metricas/checagens-feedback]], [[metricas/evolucao-series]], [[metricas/linha-base]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
 ---
 # ADR: 0017 Chat do atleta com ferramentas de consulta
 
@@ -257,3 +257,53 @@ que cada ruim reprova exatamente pelos motivos esperados; outro confere que os n
 - **Risco aceito:** o dado do Angelo vai ao Groq (decisão 2); o modelo pode chamar `recusar` sem precisar ou deixar de chamar (as fixtures medem, a
   rodada real confirma); o atleta pode digitar dado pessoal na pergunta; texto reprovado após duas tentativas vira uma frase fixa de erro, e isso
   pode frustrar quem pergunta com frequência.
+
+
+## Adendo 1 (2026-11-29): chat do professor sobre cada aluno (Meta 16, #701)
+> **Proposto pela Duda, com revisão do Caio e aceite do Theo pendentes** (a Meta 16 só abre a migração `0022` e as rotas depois do aceite). Fecha o "só desenho" do item 2: o chat do professor usa as **mesmas ferramentas e a mesma camada** da Meta 14, em outro papel. Nada muda para o atleta. **Nenhuma linha de código nem migração neste PR.** Tudo sintético; pergunta, resultado e resposta continuam dado de saúde (nada em log, nada em captura).
+> **Decisões do Angelo (29/11) que esta seção respeita:** o professor vê tudo do aluno **menos a Evolução** (a tela e as séries ao longo do tempo) **e as conversas do atleta com o chat**; o chat do professor usa as ferramentas da Meta 14 **sem `ler_serie` nem `comparar_periodos`**; a `conversa` do professor guarda o `atleta_id` e é **apagada quando a conexão acaba**; uma rodada no Groq no fim, só com fixtures, com o sim do Angelo na hora.
+
+### A1. Escopo: sessão e vínculo ativo, a cada pergunta
+- **Rotas** (espelho das do adendo 16 da ADR 0004, a documentar no adendo seguinte desta meta, P7): `/professores/{professor_id}/alunos/{atleta_id}/conversas` (`POST` cria e responde a primeira pergunta, `GET` lista), `.../conversas/{conversa_id}` (`GET`, `DELETE`) e `.../conversas/{conversa_id}/mensagens` (`POST`). Entram por `professor_da_rota` (o `professor_id` é o **da sessão**, nunca o do caminho nem o do modelo, ADR 0016, item 5).
+- **O aluno vem do caminho, mas só vale se estiver no filtro único:** a rota chama `atleta_visivel(session, professor_id, atleta_id, agora)` (vínculo, consentimento até `agora`, não retirado, versão vigente do termo; ADR 0015, item 3). Aluno inexistente, de outro professor, sem consentimento, desfeito ou na `termo@0`: o **mesmo `404`** `atleta_nao_encontrado`, byte a byte, inclusive para quem estava dentro da tela "Sobre <aluno>".
+- **A conferência é feita a cada pergunta**, não só ao abrir a conversa: o filtro roda antes de montar a `Consulta` e **de novo antes de gravar** a mensagem. Se a conexão acabou no meio de uma pergunta (a rota é síncrona e o laço pode levar até 45 s), a resposta é **descartada**, nada é gravado e a rota devolve o `404`. Conversa de outro professor, de outro aluno ou inexistente: o mesmo `404`.
+- **`Consulta`:** `Consulta(Quem("professor", conta_id_da_sessao), atleta_id_do_aluno_visivel, hoje_local_do_aluno)`. O `atleta_id` **continua sem aparecer nos argumentos** das ferramentas (o esquema segue com `additionalProperties: false`): o professor pergunta sobre **um aluno por conversa**, e pedir dado de **outro** aluno (id de atividade de outro, `atleta_id` extra) não devolve nada (`nao_encontrada` e `argumento_invalido`, como no item 2). Pergunta que compara alunos ou pede "quem está pior" é recusada como `fora_do_tema` (um aluno por vez; o professor compara na caixa do dia).
+
+### A2. Ferramentas do papel `professor`
+| Ferramenta | Professor | Observação |
+|---|---|---|
+| `listar_atividades`, `ver_atividade`, `listar_checkins`, `ler_carga_forma`, `ler_linha_base`, `ler_recuperacao`, `recusar` | **sim** | já declaram `("atleta", "professor")` no registro; mesmos resultados e mesmos textos de dado (`*_texto`), então as `checagens_chat@1` valem sem mudança |
+| `ler_serie`, `comparar_periodos` | **não** | já são só do atleta; o esquema enviado ao provedor **não** os inclui e o executor responde `ferramenta_nao_permitida` se o modelo os citar |
+
+- A `observacao_texto` do check-in **aparece** para o professor (decisão do Angelo: ele vê a observação livre; o `termo@1` diz). Ela vai ao provedor no chat do professor sob a mesma aceitação de risco do item 6 e do termo.
+- **Nenhuma ferramenta lê `conversa` nem `mensagem`.** O chat do professor nunca enxerga as conversas do atleta, e o do atleta nunca enxerga as do professor. Um teste percorre o registro e falha se uma ferramenta tocar essas tabelas.
+- **Teste de cobertura (acrescenta ao #593):** para cada ferramenta do papel `professor`, dois alunos do mesmo professor (A e B); a conversa do A pedindo o id do B, com e sem `atleta_id` no argumento, não devolve nada do B; o teste de registro falha para ferramenta nova sem o caso do professor.
+
+### A3. Modelo de dados (migração `0022`, só depois do aceite)
+A `conversa` do atleta já traz tudo que o chat do professor precisa (`atleta_id`, `dono_papel IN ('atleta','professor')`, `dono_conta_id`, `ON DELETE CASCADE` nos dois). A `0022` é **aditiva e mínima**:
+- índice `ix_conversa_dono_conta_id_atleta_id` em `conversa (dono_conta_id, atleta_id)`, para a lista do professor por aluno;
+- **sem coluna nova**: no chat do professor, `dono_papel = 'professor'`, `dono_conta_id` = a conta do professor da sessão e `atleta_id` = o **aluno**. `mensagem` não muda; `versao_prompt` passa a poder ser `prompt_chat_professor@1`.
+- **Quem lê o quê (obrigatório no código):** a lista e o `GET` do **atleta** filtram `dono_papel = 'atleta'` (já fazem); as do **professor** filtram `dono_papel = 'professor' AND dono_conta_id = sessão AND atleta_id = aluno`. O **limite de 20 por hora** do atleta hoje conta as mensagens da última hora por `atleta_id`; ele **passa a contar só `dono_papel = 'atleta'`**, senão perguntas do professor sobre o aluno gastariam a cota do aluno (teste dos dois lados). O professor tem limite **próprio de 20 por hora por conta** (`dono_conta_id`), com o mesmo `429` (`espere_s`, `espere_texto`).
+- **Apagada ao desconectar:** o desfazer pelos dois lados já apaga, **na mesma transação**, as `conversa` e `mensagem` com `dono_papel = 'professor'`, `atleta_id` do aluno e `dono_conta_id` das contas daquele professor (`servicos/conexoes_vivas.py`, #684; teste lá). Reconectar não as traz de volta.
+- **Apagada com a conta:** a exclusão do atleta apaga as conversas do professor sobre ele (já apaga toda `conversa` com o `atleta_id`); a conta do professor apaga as dele pelo `CASCADE` de `dono_conta_id`. O teste de exclusão que percorre as tabelas com `atleta_id` segue valendo.
+- **Termo desatualizado ou consentimento retirado sem desfazer:** o vínculo ainda existe, então a conversa **fica guardada**, mas as rotas dão `404` (o aluno não está no filtro) e nada é lido; ao aceitar de novo o professor volta a vê-la. É a mesma regra da caixa do dia.
+
+### A4. `prompt_chat_professor@1`
+Texto versionado no código, **sem dado do aluno**, só o "hoje" local do aluno, como o `prompt_chat@4`. Diferenças em relação ao do atleta:
+- fala **com o professor sobre "o aluno"** (sem nome: o nome do aluno **nunca** entra no prompt nem nos resultados das ferramentas); as demais regras (números só das ferramentas, datas como vieram, `*_texto` copiado, sem diagnóstico, culpa, causa, elogio, promessa, comparação sem `direcao`, carga e forma só com as siglas, resposta curta, sem Markdown) **são as mesmas**, vindas das mesmas listas das `checagens_chat@1`;
+- **não prescreve**: pedido de mudar, montar ou prescrever treino, ou de interpretar dor, vai para `recusar` (`pedido_de_mudanca`/`fora_do_tema`). O **texto fixo da recusa muda de destinatário**: o do atleta manda "Mudar o treino é com o seu professor."; o do professor diz que este chat só mostra os dados do aluno e que a decisão é dele (a frase final é do Caio, na revisão, em `checagens_chat.TEXTOS_FIXOS`; o modelo nunca a escreve);
+- a **frase fixa de dor** (item 4 e o prompt do atleta) ganha a versão para o professor (terceira pessoa, mesma regra: só se há `dor` nos `atalhos`, uma vez, igual), também do Caio;
+- a lista de recusas inclui **Evolução**: pergunta sobre a evolução ou a tendência de longo prazo do aluno é recusada com texto fixo ("A evolução do aluno é vista só por ele, no app dele.") em vez de o modelo tentar responder com a lista de treinos;
+- `versao_checagens` segue `checagens_chat@1`; um teste confere que a reprovação e a regeneração (item 4) valem igual no papel `professor`.
+
+### A5. O que vai ao provedor (e o que nunca)
+**Vai:** a pergunta como o professor digitou, as últimas 6 trocas **aprovadas daquela conversa** (só daquele aluno), o "hoje" do aluno, os esquemas das ferramentas do papel e os **resultados das ferramentas** (números e rótulos em texto, datas locais, modalidade, tipo, clima, check-in com PSE, sensação, atalhos e a observação livre, o que o `termo@1` descreve para o chat do professor).
+**Nunca vai:** nome ou e-mail do aluno ou do professor, ids (`atleta_id`, `conta_id`, `professor_id`), posição, coordenadas, trajeto e FIT, conversas do atleta com o chat, o feedback de **outro** aluno e qualquer texto livre de outra tabela. **Pergunta livre é do professor:** se ele digitar um nome, ele segue porque ele escreveu; a tela "Sobre <aluno>" diz, sob o campo, que a pergunta vai a um serviço de IA (texto da Lia).
+**Log:** como no item 5: nada de pergunta, resposta, argumento, resultado nem mensagem de exceção; só tipo da exceção, motivo em código, nome da ferramenta, duração, e os ids `professor_id` e `atleta_id` (ids, não dado). Um teste com marcas sintéticas e provedor falso que falha confere a saída capturada, **no papel professor**. A configuração do LiteLLM da camada (sem log de conteúdo, sem callbacks, `redact_messages_in_exceptions`) vale igual.
+
+### A6. Consequências e o que depende deste aceite
+- **Bom:** o professor ganha o chat sem ferramenta nova nem camada nova; o escopo continua não dependendo de o modelo se comportar (o aluno vem do código, do filtro único, a cada pergunta); desconectar apaga tudo na mesma transação.
+- **Custo:** `prompt_chat_professor@1`, duas frases fixas novas e a recusa de Evolução (Caio), a migração `0022` (só índice), o ajuste do limite do atleta para `dono_papel = 'atleta'`, e testes de escopo no papel `professor`.
+- **Risco aceito:** o dado do aluno vai ao Groq no chat do professor, sob o consentimento do `termo@1` (provisório até a consulta de LGPD) e sem aluno real; o modelo pode chamar `recusar` sem precisar ou não chamá-la (as fixtures do Caio, P8, e a rodada real, P13, medem).
+- **Depois deste aceite:** P6 (migração `0022`), P7 (rotas e laço no papel `professor`, com o adendo seguinte da ADR 0004), P8 (fixtures e oráculo, Caio) e P10 (tela "Sobre <aluno>").
+- **Aceite do Theo:** _pendente_ (registrar aqui a data e o que mudou). **Revisão do Caio:** _pendente_ (as duas frases fixas, a recusa de Evolução e o `prompt_chat_professor@1`).
