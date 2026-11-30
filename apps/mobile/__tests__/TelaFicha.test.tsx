@@ -75,7 +75,8 @@ describe("ficha: resumo", () => {
   it("o título do cartão e a frase de análise vêm da API; recuperação por noite, com normal e diferença prontos", async () => {
     await render(tela(completo()));
     await screen.findByText("Ana Modelo");
-    expect(screen.getByText("Últimos 14 dias")).toBeTruthy();
+    expect(screen.getAllByText("Últimos 14 dias")).toHaveLength(1); // um título só, neutro, sem duplicar com rótulo de seção
+    expect(screen.queryByText("Seus últimos 14 dias")).toBeNull(); // quem lê é o professor, sobre o aluno
     expect(screen.getByText("Frase da quinzena.")).toBeTruthy();
     expect(screen.getByText("ter, 25/11")).toBeTruthy();
     expect(screen.getByText("7 h 10 min")).toBeTruthy();

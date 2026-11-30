@@ -233,10 +233,7 @@ function SecaoResumo({ dados, aoAbrirTreino, styles, tema }: { dados: ResumoAlun
   const rec = dados.recuperacao;
   return (
     <View style={{ gap: espaco[3] }}>
-      <Text accessibilityRole="header" style={styles.sobretitulo}>
-        {dados.periodo_texto ?? ""}
-      </Text>
-      <CartaoQuinzena serie={dados.carga} />
+      <CartaoQuinzena serie={dados.carga} titulo={dados.periodo_texto ?? "Últimos 14 dias"} />
 
       <Text accessibilityRole="header" style={styles.sobretitulo}>
         Recuperação
