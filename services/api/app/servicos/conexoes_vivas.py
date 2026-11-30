@@ -111,12 +111,12 @@ def linha_seu_professor(nomes_ativos: list[str]) -> LinhaSeuProfessor:
     """A linha pronta. `nomes_ativos`: so quem de fato ve os dados do atleta, ja em ordem de nome. O app nao monta frase."""
     n = len(nomes_ativos)
     if n == 0:
-        t = "Tem um código do seu professor?"
-        return LinhaSeuProfessor(t, f"{t} Digitar o código.", 0, "Digitar")
+        # texto curto (cabe em 390 pt, #691); o rotulo falado segue com a frase completa
+        return LinhaSeuProfessor("Tem um código do professor?", "Tem um código do seu professor? Digitar o código.", 0, "Digitar")
     partes = nomes_ativos[0].split()
     primeiro = partes[0] if partes else nomes_ativos[0]
     if n == 1:
-        return LinhaSeuProfessor(f"{primeiro} vê seus treinos e check-ins",
+        return LinhaSeuProfessor(f"{primeiro} vê seus treinos",
                                  f"{nomes_ativos[0]} vê seus treinos e check-ins. Abre suas conexões.", 1, None)
     return LinhaSeuProfessor(f"{primeiro} e mais {n - 1} veem seus treinos",
                              f"{_lista_falada(nomes_ativos)} veem seus treinos e check-ins. Abre suas conexões.", n, None)
