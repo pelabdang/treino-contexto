@@ -276,14 +276,14 @@ const checkinOut = (atividadeId, e) => ({
   versao: "checkin@1",
   registrado_em: "2025-03-18T12:00:00Z",
   atualizado_em: "2025-03-18T12:00:00Z",
+  tardio: atividadeId === 108 || atividadeId >= 400, // registrado mais de 7 dias depois do treino: "Registrado depois"
 });
 const iniciarCheckins = () => {
   checkins.set(chaveCheckin(1, 107), checkinOut(107, { pse: 5, sensacao: 4, nada_a_relatar: false, atalhos: ["cansaco", "trabalho_estresse"], texto: "Texto sintético de exemplo." }));
   for (const id of [111, 112, 113, 114, 115]) checkins.set(chaveCheckin(1, id), checkinOut(id, { pse: 5, sensacao: 4, nada_a_relatar: true, atalhos: [], texto: null }));
 };
 // Feedback sintético (#330, ADR 0013): um id por estado, sempre com texto marcador. 107 pronto (automático), 111 pronto de teste,
-// 112 pendente, 113 desatualizado, 114 indisponível, 115 indisponível sem provedor; 101 e 106 sem check-in (prazo aberto), 108 sem check-in
-// com o prazo vencido; 110 não elegível (`feedback: null`). Os demais ids com check-in (só o PUT cria) ficam `pendente`.
+// 112 pendente, 113 desatualizado, 114 indisponível, 115 indisponível sem provedor; 101 e 106 sem check-in, 108 sem check-in e antigo (`checkin_tardio`); 110 não elegível (`feedback: null`). Os demais ids com check-in (só o PUT cria) ficam `pendente`.
 const TEXTO_FEEDBACK = "Texto de exemplo do feedback.\nSegunda linha do texto de exemplo.\nTerceira linha do texto de exemplo.";
 const FEEDBACK_POR_ID = {
   107: { estado: "pronto", texto: TEXTO_FEEDBACK, origem: "automatico" },
@@ -305,7 +305,11 @@ const feedbackDe = (id, temCheckin, aberto) => {
   return FEEDBACK_POR_ID[id] ?? FEEDBACK_POR_ID[112];
 };
 const naoPedeCheckin = (id) => id === 110;
-const prazoVencido = (id) => id === 108;
+// Sem prazo (#727, API do PR #730): todo treino elegível sem check-in aceita o check-in. "Tardio" = fora da janela recente (7 dias): o treino 108 e os 61 antigos
+// (ids 400 a 460, só na lista "Sem check-in", paginada de 50 em 50). O check-in registrado depois do prazo sai com `tardio: true`.
+const antigos = Array.from({ length: 61 }, (_, i) => 400 + i);
+const ehTardio = (id) => id === 108 || id >= 400;
+const textoTardio = (data) => `Este treino foi em ${data.slice(8, 10)}/${data.slice(5, 7)}. Responda pelo que você lembra.`;
 const pendentesBase = [101, 106, 109];
 const infoTreino = (id) => {
   const a = id === 106 ? natacao(id) : corrida(id);
@@ -392,8 +396,10 @@ const comCheckin = (a, atleta) => {
     ...(id === 110 ? { subtipo: "multiesporte_pai" } : {}),
     checkin: e,
     carga_pse,
-    checkin_aberto: e ? true : !naoPedeCheckin(id) && !prazoVencido(id),
-    feedback: feedbackDe(id, !!e, !naoPedeCheckin(id) && !prazoVencido(id)),
+    checkin_aberto: e ? true : !naoPedeCheckin(id),
+    checkin_tardio: !e && !naoPedeCheckin(id) && ehTardio(id),
+    checkin_tardio_texto: !e && !naoPedeCheckin(id) && ehTardio(id) ? textoTardio(a.data_local) : null,
+    feedback: feedbackDe(id, !!e, !naoPedeCheckin(id)),
     pse_sugerida: id === 109 && !e ? 5 : null,
     ...cargaForma(a),
     linha_base: linhaBaseDe(id),
@@ -401,15 +407,17 @@ const comCheckin = (a, atleta) => {
     transicao: transicaoDe(atleta, id),
   };
 };
-const pendentesDe = (atleta) => {
-  // O 7 está em dia; o 2 não tem treino nenhum, logo não tem pendência.
-  const ids = atleta === 7 || atleta === 2 ? [] : pendentesBase.filter((id) => !checkins.has(chaveCheckin(atleta, id)));
+const pendentesDe = (atleta, dias = 7, limite = 50, antesDe = null) => {
+  // O 7 está em dia; o 2 não tem treino nenhum, logo não tem pendência. Com `dias` grande entram os antigos (a lista "Sem check-in").
+  const todos = atleta === 7 || atleta === 2 ? [] : [...pendentesBase, ...(dias > 7 ? [108, ...antigos] : [])].filter((id) => !checkins.has(chaveCheckin(atleta, id)));
+  const inicio = antesDe ? Number(antesDe) || 0 : 0;
+  const ids = todos.slice(inicio, inicio + limite);
   const lista = ids.map((id) => {
     const t = infoTreino(id);
     const nome = { corrida: "Corrida", ciclismo: "Ciclismo", natacao: "Natação" }[t.modalidade];
-    return { atividade_id: id, modalidade: t.modalidade, data_local: t.data_local, hora_local: t.hora_local, duracao: t.duracao, titulo: `${nome}, ${Math.round(t.duracao_s / 60)} min`, pergunta_texto: `Como foi ${t.modalidade === "natacao" ? "a natação" : t.modalidade === "ciclismo" ? "o ciclismo" : "a corrida"} de ${t.data_local === "2025-03-20" ? "ontem" : "terça"}?` };
+    return { atividade_id: id, modalidade: t.modalidade, data_local: t.data_local, hora_local: t.hora_local, duracao: t.duracao, titulo: `${nome}, ${Math.round(t.duracao_s / 60)} min`, pergunta_texto: `Como foi ${t.modalidade === "natacao" ? "a natação" : t.modalidade === "ciclismo" ? "o ciclismo" : "a corrida"} de ${t.data_local === "2025-03-20" ? "ontem" : "terça"}?`, checkin_tardio: ehTardio(id), checkin_tardio_texto: ehTardio(id) ? textoTardio(t.data_local) : null };
   });
-  return { dias: 7, total: lista.length, pendentes: lista };
+  return { dias, total: todos.length, pendentes: lista, proximo: inicio + limite < todos.length ? String(inicio + limite) : null };
 };
 const validarCheckin = (c) =>
   Number.isInteger(c?.pse) && c.pse >= 0 && c.pse <= 10 && Number.isInteger(c?.sensacao) && c.sensacao >= 1 && c.sensacao <= 5 &&
@@ -702,7 +710,7 @@ const treinosSinteticos = Array.from({ length: 47 }, (_, i) => {
   const minutos = 35 + ((i * 7) % 50);
   const metros = modalidade === "natacao" ? 1200 + (i % 4) * 300 : 6000 + (i % 7) * 1500;
   const nao = i % 11 === 10;
-  const checkin = nao ? "nao_se_aplica" : i < 3 ? "pendente" : i === 3 ? "vencido" : "feito";
+  const checkin = nao ? "nao_se_aplica" : i <= 3 ? "pendente" : "feito";
   const feedback = nao ? null : checkin === "feito" ? (i === 5 ? "desatualizado" : "pronto") : "sem_checkin";
   return {
     atividade_id: 300 + i,
@@ -730,7 +738,8 @@ const listaTreinos = (atleta, q) => {
   const limite = Math.min(Number(q.get("limite") ?? 20) || 20, 100);
   const inicio = Number(q.get("antes_de") ?? 0) || 0;
   const pagina = itens.slice(inicio, inicio + limite);
-  return { atleta_id: atleta, limite, itens: pagina, proximo: inicio + limite < itens.length ? String(inicio + limite) : null };
+  const semCheckin = pendentesDe(atleta, 3650, 1).total;
+  return { atleta_id: atleta, limite, itens: pagina, proximo: inicio + limite < itens.length ? String(inicio + limite) : null, sem_checkin_total: semCheckin, sem_checkin_texto: semCheckin === 0 ? null : semCheckin === 1 ? "1 treino sem check-in" : `${semCheckin} treinos sem check-in` };
 };
 
 createServer((req, res) => {
@@ -1076,7 +1085,7 @@ createServer((req, res) => {
       req.on("end", () => {
         const responder = () => {
           if (atleta === 14) return res.writeHead(404, cabecalhos).end(JSON.stringify({ detail: "atividade não encontrada" }));
-          if (atleta === 11 || prazoVencido(id) && !checkins.has(chave)) return res.writeHead(422, cabecalhos).end(JSON.stringify(erro422("fora_do_prazo")));
+          if (atleta === 11) return res.writeHead(422, cabecalhos).end(JSON.stringify(erro422("fora_do_prazo")));
           if (atleta === 12 || naoPedeCheckin(id)) return res.writeHead(422, cabecalhos).end(JSON.stringify(erro422("atividade_sem_checkin")));
           let corpoEnviado;
           try {
@@ -1102,7 +1111,7 @@ createServer((req, res) => {
     const atleta = Number(pe[1]);
     if (atleta === 8) return req.destroy();
     if (atleta === 17) return res.writeHead(500, cabecalhos).end(JSON.stringify({ detail: "erro sintético" }));
-    return res.writeHead(200, cabecalhos).end(JSON.stringify(pendentesDe(atleta)));
+    return res.writeHead(200, cabecalhos).end(JSON.stringify(pendentesDe(atleta, Number(searchParams.get("dias") ?? 7) || 7, Number(searchParams.get("limite") ?? 50) || 50, searchParams.get("antes_de"))));
   }
   // Quinzena sintética do início v3: `GET /atletas/{id}/carga?ultimos=14` (serie_carga@2 e frase_forma@1). Atleta 21: aprendendo; 22: erro 500.
   const cg = pathname.match(/^\/atletas\/(\d+)\/carga$/);

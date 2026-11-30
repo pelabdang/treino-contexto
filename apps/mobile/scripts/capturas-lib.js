@@ -129,6 +129,13 @@ const ROTAS = [
   { nome: "inicio-v3-vazio", caminho: "/", acesso: "atleta2" },
   { nome: "aba-treinos", caminho: "/treinos" },
   { nome: "aba-treinos-modalidade", caminho: "/treinos", clicar: ["chip-natacao"] },
+  // Check-in de treino antigo, sem prazo (#727, desenho no docs/design/telas/checkin.md): linha na aba Treinos, lista "Sem check-in" paginada e treino antigo.
+  { nome: "sem-prazo-aba-treinos", caminho: "/treinos" },
+  { nome: "sem-prazo-lista", caminho: "/checkins-pendentes" },
+  { nome: "sem-prazo-lista-mais", caminho: "/checkins-pendentes", clicar: ["mostrar-mais"] },
+  { nome: "sem-prazo-lista-vazia", caminho: "/checkins-pendentes", acesso: "atleta7" },
+  { nome: "sem-prazo-treino-antigo", caminho: "/treino/108" },
+  { nome: "sem-prazo-pergunta1", caminho: "/checkin/108" },
   { nome: "aba-treinos-sem-checkin", caminho: "/treinos?filtro=sem-checkin" },
   { nome: "aba-treinos-fim", caminho: "/treinos", clicar: ["chip-sem-checkin"] }, // 3 pendentes: lista curta, com "Esses são todos os seus treinos."
   { nome: "aba-treinos-vazio", caminho: "/treinos", acesso: "atleta2" },

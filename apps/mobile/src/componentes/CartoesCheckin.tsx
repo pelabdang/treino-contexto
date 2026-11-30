@@ -6,7 +6,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { apagarCheckin } from "../checkin/api";
-import { avisoPrazoNoCartao, observacaoDoCheckin, pseDoCheckin } from "../checkin/escala";
+import { observacaoDoCheckin, pseDoCheckin, TEXTO_SEM_CHECKIN_ELEGIVEL } from "../checkin/escala";
+import { registradoDepois } from "../checkin/tardio";
 import { borda, espaco, fonte, raio, tamanho, useTema, type Tema } from "../tema";
 import { Dialogo } from "./CheckinOpcoes";
 
@@ -65,6 +66,12 @@ export function CartoesCheckin({ atividade, apiUrl, atletaId, aoFazerCheckin, ao
             <Linha styles={styles} rotulo="Sensação" valor={checkin.sensacao_texto} />
             <Linha styles={styles} rotulo="Observação" valor={obs.linha} />
             {obs.texto ? <Text style={styles.corpo}>{obs.texto}</Text> : null}
+            {registradoDepois(checkin) && (
+              <View testID="registrado-depois" style={styles.nota}>
+                <MaterialIcons name="schedule" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />
+                <Text style={styles.secundario}>Registrado depois</Text>
+              </View>
+            )}
             {erro && (
               <Text accessibilityRole="alert" style={styles.erro}>
                 {erro}
@@ -109,9 +116,9 @@ export function CartoesCheckin({ atividade, apiUrl, atletaId, aoFazerCheckin, ao
                 <Text style={styles.botaoPrimarioTexto}>Fazer check-in</Text>
               </Pressable>
             ) : (
-              <View testID="aviso-prazo" style={styles.nota}>
+              <View testID="aviso-sem-checkin" style={styles.nota}>
                 <MaterialIcons name="info-outline" size={tamanho.iconeMedio} color={tema.cor.texto} accessible={false} />
-                <Text style={styles.notaTexto}>{avisoPrazoNoCartao()}</Text>
+                <Text style={styles.notaTexto}>{TEXTO_SEM_CHECKIN_ELEGIVEL}</Text>
               </View>
             )}
           </>

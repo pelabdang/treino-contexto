@@ -76,7 +76,20 @@ export function apagarCheckin(atletaId: number, atividadeId: number, opcoes: Opc
   return chamar<null>(rotaCheckin(atletaId, atividadeId), { method: "DELETE", headers: { Accept: "application/json" } }, opcoes, true);
 }
 
-/** `GET /atletas/{id}/checkins/pendentes[?dias=]`: só o treino (nada do check-in). */
+// API sem prazo (#727, PR #730), tipos do cliente gerado: `checkin_tardio` e `checkin_tardio_texto` por treino, `proximo` e `total` na página.
+export type PendenteSemPrazo = CheckinsPendentes["pendentes"][number];
+export type PendentesPagina = CheckinsPendentes;
+export const DIAS_SEM_CHECKIN = 3650;
+
+/** `GET /atletas/{id}/checkins/pendentes` da lista "Sem check-in": todo o histórico (`dias=3650`), do mais recente ao mais antigo, paginado por cursor (`antes_de` = o `proximo` anterior). */
+export function buscarSemCheckin(atletaId: number, pagina: { antesDe?: string | null; limite?: number } = {}, opcoes: OpcoesCliente = {}): Promise<Resultado<PendentesPagina>> {
+  const q = new URLSearchParams({ dias: String(DIAS_SEM_CHECKIN) });
+  if (pagina.limite) q.set("limite", String(pagina.limite));
+  if (pagina.antesDe) q.set("antes_de", pagina.antesDe);
+  return chamar<PendentesPagina>(`/atletas/${encodeURIComponent(String(atletaId))}/checkins/pendentes?${q.toString()}`, { headers: { Accept: "application/json" } }, opcoes);
+}
+
+/** `GET /atletas/{id}/checkins/pendentes[?dias=]`: só o treino (nada do check-in). Padrão 7 dias: é o que o Início usa (só os recentes). */
 export function buscarCheckinsPendentes(
   atletaId: number,
   dias?: number,

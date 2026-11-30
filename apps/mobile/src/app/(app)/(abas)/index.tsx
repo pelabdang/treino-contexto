@@ -20,7 +20,7 @@ export default function Inicio() {
       aoAbrirTreino={(id) => router.push(`/treino/${id}`)}
       aoResponderCheckin={(id) => router.push(`/checkin/${id}`)}
       aoVerTodos={() => router.navigate("/treinos")}
-      aoVerPendentes={() => router.navigate("/treinos?filtro=sem-checkin")}
+      aoVerPendentes={() => router.push("/checkins-pendentes")}
       aoAbrirChat={ENTRADA_CHAT_NO_INICIO ? () => router.push({ pathname: "/chat", params: { foco: "1" } }) : undefined}
       aoPerguntar={(i) => router.push({ pathname: "/chat", params: { pronta: String(i) } })}
       aoAbrirConversas={() => router.push("/chat/conversas")}
