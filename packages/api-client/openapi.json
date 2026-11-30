@@ -1300,6 +1300,58 @@
         "title": "CheckinOut",
         "type": "object"
       },
+      "CheckinResumoOut": {
+        "properties": {
+          "atalhos": {
+            "items": {
+              "$ref": "#/components/schemas/AtalhoOut"
+            },
+            "title": "Atalhos",
+            "type": "array"
+          },
+          "atividade_id": {
+            "title": "Atividade Id",
+            "type": "integer"
+          },
+          "data_texto": {
+            "title": "Data Texto",
+            "type": "string"
+          },
+          "modalidade": {
+            "title": "Modalidade",
+            "type": "string"
+          },
+          "observacao_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observacao Texto"
+          },
+          "pse_texto": {
+            "title": "Pse Texto",
+            "type": "string"
+          },
+          "sensacao_texto": {
+            "title": "Sensacao Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "atividade_id",
+          "data_texto",
+          "modalidade",
+          "pse_texto",
+          "sensacao_texto",
+          "atalhos"
+        ],
+        "title": "CheckinResumoOut",
+        "type": "object"
+      },
       "ClimaOut": {
         "description": "Clima da atividade (ADR 0007, item 5). Os quatro valores so existem em `ok`; nos outros estados nem aparecem.",
         "properties": {
@@ -3664,6 +3716,88 @@
         "title": "MuitosPorHora",
         "type": "object"
       },
+      "NoiteMedidaOut": {
+        "properties": {
+          "chave": {
+            "title": "Chave",
+            "type": "string"
+          },
+          "diferenca_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diferenca Texto"
+          },
+          "estado": {
+            "title": "Estado",
+            "type": "string"
+          },
+          "normal_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Texto"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "valor_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Texto"
+          }
+        },
+        "required": [
+          "chave",
+          "rotulo",
+          "estado",
+          "texto"
+        ],
+        "title": "NoiteMedidaOut",
+        "type": "object"
+      },
+      "NoiteOut": {
+        "properties": {
+          "data_texto": {
+            "title": "Data Texto",
+            "type": "string"
+          },
+          "medidas": {
+            "items": {
+              "$ref": "#/components/schemas/NoiteMedidaOut"
+            },
+            "title": "Medidas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data_texto",
+          "medidas"
+        ],
+        "title": "NoiteOut",
+        "type": "object"
+      },
       "NovoOut": {
         "properties": {
           "atividade_id": {
@@ -4202,6 +4336,43 @@
         "title": "QuemSouOut",
         "type": "object"
       },
+      "RecuperacaoResumoOut": {
+        "properties": {
+          "estado": {
+            "title": "Estado",
+            "type": "string"
+          },
+          "motivo_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Texto"
+          },
+          "noites": {
+            "items": {
+              "$ref": "#/components/schemas/NoiteOut"
+            },
+            "title": "Noites",
+            "type": "array"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versao",
+          "estado",
+          "noites"
+        ],
+        "title": "RecuperacaoResumoOut",
+        "type": "object"
+      },
       "ReferenciaOut": {
         "properties": {
           "maximo": {
@@ -4233,6 +4404,120 @@
           "texto"
         ],
         "title": "ReferenciaOut",
+        "type": "object"
+      },
+      "ResumoOut": {
+        "properties": {
+          "atleta_id": {
+            "title": "Atleta Id",
+            "type": "integer"
+          },
+          "carga": {
+            "$ref": "#/components/schemas/CargaSerieOut"
+          },
+          "checkins_recentes": {
+            "items": {
+              "$ref": "#/components/schemas/CheckinResumoOut"
+            },
+            "title": "Checkins Recentes",
+            "type": "array"
+          },
+          "conectado_texto": {
+            "title": "Conectado Texto",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "periodo_texto": {
+            "title": "Periodo Texto",
+            "type": "string"
+          },
+          "recuperacao": {
+            "$ref": "#/components/schemas/RecuperacaoResumoOut"
+          },
+          "sem_treinos": {
+            "title": "Sem Treinos",
+            "type": "boolean"
+          },
+          "sem_treinos_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sem Treinos Texto"
+          },
+          "ultimo_treino_texto": {
+            "title": "Ultimo Treino Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "atleta_id",
+          "nome",
+          "conectado_texto",
+          "periodo_texto",
+          "sem_treinos",
+          "ultimo_treino_texto",
+          "carga",
+          "recuperacao",
+          "checkins_recentes"
+        ],
+        "title": "ResumoOut",
+        "type": "object"
+      },
+      "SemanaPadraoFichaOut": {
+        "properties": {
+          "atleta_id": {
+            "title": "Atleta Id",
+            "type": "integer"
+          },
+          "atualizada_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atualizada Texto"
+          },
+          "em": {
+            "format": "date",
+            "title": "Em",
+            "type": "string"
+          },
+          "vigencias": {
+            "items": {
+              "$ref": "#/components/schemas/VigenciaOut"
+            },
+            "title": "Vigencias",
+            "type": "array"
+          },
+          "vigente": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VigenteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "atleta_id",
+          "em",
+          "vigente",
+          "vigencias"
+        ],
+        "title": "SemanaPadraoFichaOut",
         "type": "object"
       },
       "SemanaPadraoGravadaOut": {
@@ -7925,6 +8210,352 @@
         "summary": "Desfazer",
         "tags": [
           "professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/resumo": {
+      "get": {
+        "description": "O resumo dos ultimos 14 dias: carga e forma, recuperacao e check-ins, com os textos de dado do atleta.",
+        "operationId": "resumoDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente, de outro professor, sem consentimento ou desfeito (`atleta_nao_encontrado`, uniforme)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resumo",
+        "tags": [
+          "ficha do aluno"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/semana-padrao": {
+      "get": {
+        "description": "A semana-padrao do aluno (so leitura; quem grava e o atleta), com o texto pronto \"Atualizada em 10/11/26\".",
+        "operationId": "semanaPadraoDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "em",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Em"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemanaPadraoFichaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente, de outro professor, sem consentimento ou desfeito (`atleta_nao_encontrado`, uniforme)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Semana Padrao",
+        "tags": [
+          "ficha do aluno"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/treinos": {
+      "get": {
+        "description": "Os treinos do aluno, do mais recente para o mais antigo: o mesmo corpo e os mesmos filtros de `GET /atletas/{id}/atividades`.",
+        "operationId": "treinosDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "cursor: o `proximo` da pagina anterior",
+            "in": "query",
+            "name": "antes_de",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "cursor: o `proximo` da pagina anterior",
+              "title": "Antes De"
+            }
+          },
+          {
+            "in": "query",
+            "name": "modalidade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "corrida",
+                    "natacao",
+                    "ciclismo",
+                    "outra"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Modalidade"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno inexistente, de outro professor, sem consentimento ou desfeito (`atleta_nao_encontrado`, uniforme)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Treinos",
+        "tags": [
+          "ficha do aluno"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/treinos/{atividade_id}": {
+      "get": {
+        "description": "Um treino do aluno: o mesmo corpo de `GET /atletas/{id}/atividades/{id}` (clima, esforcos, carga, check-in, feedback, linha de base).",
+        "operationId": "treinoDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "atividade_id",
+            "required": true,
+            "schema": {
+              "title": "Atividade Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtividadeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno uniforme (`atleta_nao_encontrado`) ou treino que nao e dele (`atividade não encontrada`)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Treino",
+        "tags": [
+          "ficha do aluno"
         ]
       }
     },
