@@ -24,6 +24,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from app.db.models import CHECKIN_ATALHOS, MODALIDADES, TIPOS_TREINO, Assessoria, Atividade, Atleta, CheckinTreino
+from app.servicos.fuso import FUSO_PADRAO
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -84,7 +85,10 @@ def carregar(session: Session, dados: dict, agora: datetime | None = None) -> di
             raise FixtureInvalida("ja existe um atleta com o nome de um da fixture que nao veio desta carga")
         saida[chave] = atleta.id
         for t in a["treinos"]:
-            inicio = (agora - timedelta(days=t["dias_atras"])).replace(hour=12, minute=0, second=0, microsecond=0)  # 09h local (UTC-3)
+            # O dia vem do calendario LOCAL (America/Sao_Paulo), nao do UTC: entre 21h e 24h de Sao Paulo a data UTC ja e a do dia seguinte e
+            # "ontem" caia em "hoje" (#715). O treino fica as 12h UTC (09h local) desse dia.
+            dia = agora.astimezone(FUSO_PADRAO).date() - timedelta(days=t["dias_atras"])
+            inicio = datetime(dia.year, dia.month, dia.day, 12, 0, tzinfo=timezone.utc)
             ativ = session.scalars(select(Atividade).where(Atividade.atleta_id == atleta.id, Atividade.fonte == FONTE,
                                                            Atividade.fonte_id == t["fonte_id"])).first()
             if ativ is None:
