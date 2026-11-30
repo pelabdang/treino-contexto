@@ -19,6 +19,7 @@ from app.db.models import Atividade, CargaAtividade, CheckinTreino, RecuperacaoD
 from app.servicos.fuso import inicio_local
 
 VERSAO = "perguntas_prontas@2"
+VERSAO_PROFESSOR = "perguntas_prontas_professor@1"  # #706: catalogo do professor, sem `ler_serie` nem `comparar_periodos`
 MAXIMO = 6
 MINIMO_NA_LISTA = 3  # o Inicio mostra as 3 primeiras: atleta sem dado recebe a lista de apoio, nunca uma lista vazia
 JANELA_DIAS = 84  # 12 semanas: a maior janela das regras (natacao, sentir-se mal)
@@ -97,6 +98,30 @@ APOIO: tuple[Pergunta, ...] = (
     Pergunta("apoio_checkins", "Como foram os meus check-ins nas últimas semanas?", (("listar_checkins", {"periodo": "ultimas_12_semanas"}),), lambda c: True),
 )
 
+# Chat do professor (adendo 1 da ADR 0017): "do aluno", sem genero e sem nome; so ferramentas do papel `professor`. Mesmas regras de dado.
+CATALOGO_PROFESSOR: tuple[Pergunta, ...] = (
+    Pergunta("ultimo_treino", "Como foi o último treino do aluno?",
+             (("listar_atividades", {"ordem": "recentes", "limite": 1}), ("ver_atividade", {"atividade_id": 1})), lambda c: c.n() >= 1),
+    Pergunta("semana", "Como foi a semana do aluno?", (("listar_atividades", {"ordem": "recentes", "limite": 7}),), lambda c: c.n(dias=7) >= 1),
+    Pergunta("forma_hoje", "Como está a forma do aluno hoje?", (("ler_carga_forma", {}),), lambda c: c.com_carga >= 1),
+    Pergunta("checkin_ontem", "Como foi o check-in de ontem do aluno?", (("listar_checkins", {"de": "ONTEM", "ate": "ONTEM"}),),
+             lambda c: (c.hoje - timedelta(days=1)) in c.checkins),
+    Pergunta("sono", "Como foi o sono do aluno na última noite?", (("ler_recuperacao", {"periodo": "ultimos_7_dias"}),), lambda c: c.noites_recentes >= 1),
+    Pergunta("normal_leve", "Qual é o normal do aluno nos treinos leves de corrida?",
+             (("ler_linha_base", {"modalidade": "corrida", "tipo_treino": "leve"}),), lambda c: c.n("corrida", "leve", dias=84) >= 3),
+    Pergunta("ciclismo", "Como foi o último treino de ciclismo do aluno?",
+             (("listar_atividades", {"modalidade": "ciclismo", "ordem": "recentes", "limite": 1}), ("ver_atividade", {"atividade_id": 1})),
+             lambda c: c.n("ciclismo") >= 1),
+    Pergunta("treinos_mal", "Em quais treinos o aluno se sentiu mal?", (("listar_checkins", {"periodo": "ultimas_12_semanas"}),), lambda c: c.maus_checkins >= 1),
+)
+APOIO_PROFESSOR: tuple[Pergunta, ...] = (
+    Pergunta("apoio_ultimos", "Quais foram os últimos treinos do aluno?", (("listar_atividades", {"ordem": "recentes", "limite": 5}),), lambda c: True),
+    Pergunta("apoio_ultimo", "Como foi o último treino do aluno?",
+             (("listar_atividades", {"ordem": "recentes", "limite": 1}), ("ver_atividade", {"atividade_id": 1})), lambda c: True),
+    Pergunta("apoio_forma", "Como está a forma do aluno hoje?", (("ler_carga_forma", {}),), lambda c: True),
+    Pergunta("apoio_checkins", "Como foram os check-ins do aluno nas últimas semanas?", (("listar_checkins", {"periodo": "ultimas_12_semanas"}),), lambda c: True),
+)
+
 
 def _dia_utc(d: date) -> datetime:
     return datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
@@ -126,11 +151,12 @@ def contexto_do_atleta(session: Session, atleta_id: int, hoje: date) -> Contexto
     return Contexto(hoje, treinos, checkins, maus, 1 if com_carga else 0, len(noites))
 
 
-def perguntas_prontas(session: Session, atleta_id: int, hoje: date) -> list[Pergunta]:
+def perguntas_prontas(session: Session, atleta_id: int, hoje: date, papel: str = "atleta") -> list[Pergunta]:
     """De 3 a 6 perguntas, na ordem do catalogo: as que o atleta tem como responder e, se forem menos de 3, as de apoio (sem repetir frase)."""
     ctx = contexto_do_atleta(session, atleta_id, hoje)
-    escolhidas = [p for p in CATALOGO if p.vale(ctx)][:MAXIMO]
-    for p in APOIO:
+    catalogo, apoio = (CATALOGO_PROFESSOR, APOIO_PROFESSOR) if papel == "professor" else (CATALOGO, APOIO)
+    escolhidas = [p for p in catalogo if p.vale(ctx)][:MAXIMO]
+    for p in apoio:
         if len(escolhidas) >= MINIMO_NA_LISTA:
             break
         if p.texto not in {e.texto for e in escolhidas}:

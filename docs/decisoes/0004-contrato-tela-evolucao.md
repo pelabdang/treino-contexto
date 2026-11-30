@@ -2,7 +2,7 @@
 tipo: decisao
 status: em-uso
 dono: theo
-atualizado: 2026-11-29
+atualizado: 2026-11-30
 links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[produto/termo-1-texto]], [[decisoes/0013-feedback-automatico]], [[modulos/api]], [[modulos/grafico-tiros]], [[modulos/mobile]], [[modulos/worker]], [[metricas/tiros-1km]], [[decisoes/0002-segmento-intensidade-e-versao]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0005-serie-de-tiros-o-que-entra]], [[decisoes/0006-upload-de-fit]], [[decisoes/0007-clima-da-atividade]], [[produto/roadmap]], [[design/telas/treino]], [[decisoes/0009-treino-de-transicao]], [[metricas/evolucao-series]]
 ---
 # ADR: 0004 Contrato da tela de evolução dos tiros (Meta 2)
@@ -355,3 +355,12 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 - **Tamanho máximo das frases novas** (teste): `periodo_texto` até 24 caracteres, `sem_treinos_texto` até 80, `conectado_texto` até 32, `atualizada_texto` até 32.
 - Fora desta rodada: uma rota própria de carga ou de linha de base (a carga vem no resumo; a linha de base vem no corpo de cada treino).
 - **Textos neutros na ficha (#723):** nas rotas do professor (`resumo`, `treinos`, `treinos/{id}`, `semana-padrao`) os textos prontos que o serviço escreve para o atleta vêm em forma **neutra**: `Você` vira "O aluno" ("O aluno registrou dor neste treino.") e `seu/sua/seus/suas X` vira "X do aluno" ("dentro do normal do aluno", "Ainda aprendendo a forma do aluno", "O condicionamento do aluno está em 40"; só o primeiro possessivo da frase leva "do aluno"). Números, campos e ids são os mesmos; **o que alguém escreveu** (`observacao_texto`, o `texto` do check-in e o `texto` do feedback, da IA ou do professor) **não** é reescrito (decisão do Theo: uma reescrita automática poderia mudar o sentido); os textos do atleta não mudam. `ultimo_treino_texto` sem treino passa a **"Sem treino em 14 dias"** (21 caracteres; limite 28 da tabela da Lia).
+
+## Adendo 22 (2026-11-30): chat do professor sobre o aluno (#706, [[decisoes/0017-chat-do-atleta]], adendo 1)
+**Status: proposto (Duda).** Rotas novas sob `/professores/{professor_id}/alunos/{atleta_id}`; o `professor_id` vale pela **sessão** e o aluno passa pelo filtro único (`atleta_visivel`) **a cada pergunta e de novo antes de gravar**. Aluno inexistente, de outro professor, sem consentimento, na `termo@0` ou desfeito, e também conversa de outro professor, de outro aluno, do atleta ou inexistente: o **mesmo `404`** `atleta_nao_encontrado`, byte a byte. Se a conexão acabar durante a pergunta, a resposta é descartada, nada é gravado e a rota devolve esse `404`.
+- **`POST .../conversas`** (`criarConversaDoAluno`, `201`): corpo `{pergunta}` (1 a 1000 caracteres); devolve `ConversaOut` (o mesmo do atleta). **`GET .../conversas`** (`listarConversasDoAluno`): `ListaConversasOut` com só as conversas **do professor** sobre aquele aluno. **`GET`/`DELETE .../conversas/{conversa_id}`** (`buscarConversaDoAluno`, `apagarConversaDoAluno`, `204`). **`POST .../conversas/{conversa_id}/mensagens`** (`enviarMensagemDoAluno`): `MensagemOut`. Os corpos são os do atleta (adendos 16 a 19); o 👍/👎 não existe para o professor.
+- **`GET .../chat/perguntas-prontas`** (`listarPerguntasProntasDoAluno`): `{versao: "perguntas_prontas_professor@1", atleta_id, perguntas[3 a 6]}`, frases neutras ("Como foi a semana do aluno?"), escolhidas pelo dado do aluno visível, sem `ler_serie` nem `comparar_periodos`.
+- **`429`** igual ao do atleta (`detail`, `espere_texto`, `espere_s`, `Retry-After`): 20 perguntas por hora **por conta do professor**, todos os alunos somados. A cota do atleta passa a contar só `dono_papel = 'atleta'`.
+- `mensagem.versao_prompt` = `prompt_chat_professor@1`, `versao_checagens` = `checagens_chat@2` (também nas do atleta). `recusar` ganha o motivo `evolucao_do_aluno`, só no papel professor (`motivo` e texto fixo vêm no corpo como os outros).
+- Só colunas e rotas novas; nenhum campo existente muda. Cliente regerado.
+

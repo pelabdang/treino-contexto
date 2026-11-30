@@ -81,9 +81,9 @@ def ler_linha_base(session: Session, c: Consulta, a: dict[str, Any]) -> dict[str
 @registrar(
     "ler_recuperacao",
     "Lê o sono, a VFC e a FC de repouso de cada noite de um período (padrão: últimos 7 dias) contra o normal do atleta, em texto pronto: abaixo e acima são só "
-    "direção, nunca bom ou ruim. Só do atleta.",
+    "direção, nunca bom ou ruim.",
     {"periodo": _PERIODO, "de": _DE, "ate": _ATE},
-    ("atleta",),
+    ("atleta", "professor"),
 )
 def ler_recuperacao(session: Session, c: Consulta, a: dict[str, Any]) -> dict[str, Any]:
     return fc.recuperacao_noites(session, c.atleta_id, a.get("periodo"), a.get("de"), a.get("ate"), _agora(c))

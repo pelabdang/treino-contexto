@@ -43,5 +43,5 @@ def test_resultado_nunca_repete_o_texto():
 
 
 def test_versao_e_motivos_batem_com_a_adr():
-    assert ck.VERSAO == "checagens_chat@1"
+    assert ck.VERSAO == "checagens_chat@2"
     assert len(set(ck.MOTIVOS)) == len(ck.MOTIVOS)

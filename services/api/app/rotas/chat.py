@@ -161,11 +161,16 @@ def _conversa_do_atleta(session: Session, atleta_id: int, conversa_id: int) -> C
     return c
 
 
-def _espera_do_limite(session: Session, atleta_id: int, agora: datetime) -> int | None:
-    """Segundos ate liberar uma pergunta, se o atleta ja fez 20 na ultima hora; `None` se pode perguntar."""
+def _espera_do_limite(session: Session, atleta_id: int, agora: datetime, *, dono_conta_id: int | None = None) -> int | None:
+    """Segundos ate liberar uma pergunta, se ja foram 20 na ultima hora; `None` se pode perguntar.
+
+    Atleta (padrao): conta so as conversas `dono_papel = 'atleta'` do `atleta_id`, para as perguntas do professor sobre o aluno nao gastarem a cota dele
+    (adendo 1 da ADR 0017, A3). Professor (`dono_conta_id`): a cota PROPRIA da conta dele (`dono_papel = 'professor'`), somando todos os alunos."""
     desde = agora - timedelta(hours=1)
+    dono = ((Conversa.dono_papel == "professor", Conversa.dono_conta_id == dono_conta_id) if dono_conta_id is not None
+            else (Conversa.dono_papel == "atleta", Conversa.atleta_id == atleta_id))
     q = (select(Mensagem.criada_em).join(Conversa, Conversa.id == Mensagem.conversa_id)
-         .where(Conversa.atleta_id == atleta_id, Mensagem.criada_em > desde).order_by(Mensagem.criada_em.desc()).limit(PERGUNTAS_POR_HORA))
+         .where(*dono, Mensagem.criada_em > desde).order_by(Mensagem.criada_em.desc()).limit(PERGUNTAS_POR_HORA))
     horas = session.scalars(q).all()
     if len(horas) < PERGUNTAS_POR_HORA:
         return None
@@ -207,8 +212,8 @@ def espere_texto(espere_s: int) -> str:
     return f"Você pode perguntar de novo em {max(1, -(-espere_s // 60))} min."
 
 
-def _checar_limite(session: Session, atleta_id: int):
-    espera = _espera_do_limite(session, atleta_id, datetime.now(timezone.utc))
+def _checar_limite(session: Session, atleta_id: int, *, dono_conta_id: int | None = None):
+    espera = _espera_do_limite(session, atleta_id, datetime.now(timezone.utc), dono_conta_id=dono_conta_id)
     if espera is None:
         return None
     return JSONResponse(status_code=429, content={"detail": FRASE_LIMITE, "espere_texto": espere_texto(espera), "espere_s": espera}, headers={"Retry-After": str(espera)})
