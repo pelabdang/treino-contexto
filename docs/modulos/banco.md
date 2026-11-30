@@ -3,7 +3,7 @@ tipo: modulo
 status: em-uso
 dono: theo
 atualizado: 2026-11-30
-links: [[decisoes/0017-chat-do-atleta]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0002-segmento-intensidade-e-versao]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0007-clima-da-atividade]], [[decisoes/0008-deteccao-de-esforcos]], [[decisoes/0009-treino-de-transicao]], [[decisoes/0010-carga-de-treino]], [[modulos/ingestao-garmin]], [[modulos/api]], [[modulos/infra]], [[produto/meta-4-como-rodar]]
+links: [[decisoes/0017-chat-do-atleta]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0002-segmento-intensidade-e-versao]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0007-clima-da-atividade]], [[decisoes/0008-deteccao-de-esforcos]], [[decisoes/0009-treino-de-transicao]], [[decisoes/0010-carga-de-treino]], [[modulos/ingestao-garmin]], [[modulos/api]], [[modulos/infra]], [[produto/meta-4-como-rodar]], [[produto/meta-16-como-rodar]]
 ---
 # Módulo: banco
 
@@ -65,6 +65,8 @@ Motivos da escolha em [[decisoes/0001-modelo-de-dados-minimo]].
 
 ## Como testar
 Migrar até a 0005 num banco próprio, passo a passo: [[produto/meta-4-como-rodar]]. `uv run pytest -q`. Para Postgres: defina `TEST_DATABASE_URL`. Migrar: `cd services/api && uv run alembic upgrade head`.
+
+- **Conversas do professor apagadas ao desconectar (verificado, #710):** no guia [[produto/meta-16-como-rodar]] a atleta 1 tinha 20 conversas do professor (`dono_papel = 'professor'`, uma mensagem cada) e 3 dela. `DELETE /professores/{id}/alunos/{atleta_id}` levou as do professor a 0 (conversas e mensagens) e deixou as 3 da atleta. A exclusão da conta apaga as do professor pelo `dono_conta_id` (só pelos testes, não rodada no guia).
 
 ## Pendências
 - Check-in, bem-estar, métricas derivadas e linha de base entram em migrações futuras, cada uma com ADR.

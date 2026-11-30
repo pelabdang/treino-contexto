@@ -3,7 +3,7 @@ tipo: modulo
 status: em-uso
 dono: theo
 atualizado: 2026-11-30
-links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]]
+links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]], [[produto/meta-16-como-rodar]]
 ---
 # Módulo: api
 
@@ -361,6 +361,11 @@ Código em `app/rotas/ficha.py`; testes em `tests/rotas/test_ficha_professor.py`
 
 ## Check-in sem prazo (#727, [[decisoes/0012-check-in-pos-treino]] adendo 1)
 O prazo de 7 dias para criar o check-in acabou (decisão do Angelo, 30/11): `PUT .../checkin` aceita treino de qualquer idade (sem `fora_do_prazo`), `checkin_aberto` é `true` em todo treino elegível e `PRAZO_DIAS` virou a janela **recente** do Início (`recente`, `checkin_tardio`, `registrado_tardio` em `servicos/checkin.py`). `GET .../checkins/pendentes` tem `dias` até 3650, `limite` e `antes_de`; `GET .../atividades` traz `sem_checkin_total` e `sem_checkin_texto`; o treino e a pendente trazem `checkin_tardio` e `checkin_tardio_texto`; o `CheckinOut` traz `tardio`. A carga pela PSE é calculada na leitura e não entra na série CTL/ATL; o feedback do check-in tardio é gerado como o dos outros e nada já gerado é refeito. A caixa do professor passa a `atencao@3` (texto do `checkin_vencendo` sem "prazo"). Contrato no adendo 22 da ADR 0004; testes em `test_checkin.py`, `test_checkin_get_pendentes.py`, `test_lista_atividades.py` e `test_atividade_feedback.py`.
+
+## Verificação da Meta 16 (#710)
+O guia [[produto/meta-16-como-rodar]] rodou a ficha, os textos neutros, o `404` único, o chat do professor e o check-in antigo sobre um Postgres próprio e o provedor falso (30/11, `main` em `4854dfc`). Dois pontos que o guia mostrou e que ficam aqui:
+- **Logs sem par (#725):** o aceite do convite, o desfazer (pelos dois lados) e o consentimento logam só `conta=<id>` (ex.: "aluno desfeito pelo professor: conta=1"); nenhuma linha traz `professor=` e `atleta=` juntos. O log INFO não sai com o `uvicorn` padrão; o teste `tests/rotas/test_logs_sem_par.py` cobre.
+- **Dois `404` de professor:** o aluno que não é dele (inexistente, de outro, sem consentimento ou desfeito) dá `atleta_nao_encontrado`; o `professor_id` da URL diferente do da sessão dá `professor_inexistente`. A cota do chat do professor (20 por hora) é da **conta**, vale para todos os alunos dele e não gasta a do atleta.
 
 ## Contrato da tela de evolução (Meta 2)
 O contrato que o app consome está em [[decisoes/0004-contrato-tela-evolucao]], com a lista "antes e depois".

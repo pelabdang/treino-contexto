@@ -2,7 +2,7 @@
 tipo: glossario
 status: em-uso
 dono: nina
-atualizado: 2026-11-28
+atualizado: 2026-11-30
 ---
 # Glossário
 
@@ -101,3 +101,13 @@ atualizado: 2026-11-28
 - **Backup cifrado (`age`) (ADR 0016, #505)**: o `pg_dump` sai cifrado com a chave pública `age` no servidor; a privada fica com o Angelo, fora do repositório e do servidor. Retenção de 7 dias. Ver [[produto/meta-13-backup-e-restauracao]].
 - **`transicao_visto` (#510, migração `0018`)**: coluna anulável de `feedback_treino` com o que o pacote viu sobre a transição da atividade. Se hoje for diferente, o feedback fica `desatualizado` com o motivo `transicao`; `NULL` não compara. Ver [[decisoes/0013-feedback-automatico]], adendo 5.
 - **Carga do piloto (`worker.carregar_piloto`, #506)**: comando do operador que carrega a fixture sintética e cria uma conta de teste por professor e por atleta (`<papel>-<id>@piloto.exemplo.com`), com senha temporária mostrada uma vez no terminal e troca obrigatória. Nunca carrega histórico real. Ver [[modulos/worker]] e [[decisoes/0016-login-e-deploy-do-piloto]].
+- **Ficha do aluno (Meta 16, #704 e #708)**: a tela e as rotas de leitura do professor sobre um aluno conectado (`/professores/{id}/alunos/{atleta_id}/resumo`, `treinos`, `treinos/{id}` e `semana-padrao`; no app, `/alunos/<atleta_id>` com Resumo, Treinos e Semana). Mesmos serviços e mesmos números do atleta, pelo filtro `atleta_visivel`. **Sem a Evolução e sem as conversas do atleta.** Desconectar, sem consentimento ou de outro professor dá o mesmo `404`. Passo a passo: [[produto/meta-16-como-rodar]].
+- **Texto neutro (para o professor, #723)**: o texto do atleta ("no seu perfil", "Você registrou dor") escrito em terceira pessoa ("no perfil do aluno", "O aluno registrou dor"), **só nas rotas do professor** (`servicos/texto_professor.py`). Mesmo número, só mudam as palavras. O que o aluno escreveu (`observacao_texto`, o `texto` do check-in) e o feedback não são reescritos.
+- **Chat do professor (Meta 16, #706 e #709)**: o chat "Sobre <aluno>": o professor pergunta sobre **um aluno por conversa**, com as ferramentas do atleta menos `ler_serie` e `comparar_periodos`, no papel `professor` (`prompt_chat_professor@1`). A conversa é do professor (`dono_papel = 'professor'`) e é apagada quando a conexão acaba ([[modulos/chat]]).
+- **`evolucao_do_aluno` (motivo de recusa)**: o motivo de `recusar` que só existe no papel `professor`: o pedido da tela, do gráfico ou das séries da Evolução do aluno. O texto fixo diz que a Evolução é só do aluno e oferece os treinos, a carga e o normal dele. O atleta não tem esse motivo.
+- **Frase de dor por papel (`checagens_chat@2`)**: a frase que o texto precisa ter quando o check-in traz dor: "Você registrou dor neste treino." para o atleta e "O aluno registrou dor neste treino." para o professor. A frase do outro papel reprova (`dor_regra`) e o texto não chega ao app nem ao banco.
+- **Cota do chat do professor**: 20 perguntas por hora **por conta**, contadas à parte da cota do atleta. Vale para todos os alunos do professor: depois do `429` ele não abre conversa nova com nenhum aluno até a janela passar.
+- **Registrado depois (`tardio`, #727)**: marca do check-in registrado mais de 7 dias depois do treino (data local de São Paulo). O `CheckinOut` traz `tardio` e o app escreve "Registrado depois" no cartão. Não muda a carga nem o feedback. Desde a #727 não há prazo para criar o check-in; os 7 dias só separam o "recente" do Início.
+- **Caixa do dia v3 (`atencao@3`)**: a caixa do professor com o nome do aluno como link para a ficha; sem alunos conectados mostra "Convidar aluno". Calculada a cada leitura ([[modulos/api]]).
+- **Logs sem par (#725)**: aceite do convite, desfazer e consentimento logam só `conta=<id>`, nunca o par professor e aluno; a trilha de verdade é `consentimento_evento` no banco.
+
