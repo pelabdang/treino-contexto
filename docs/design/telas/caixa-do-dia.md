@@ -140,7 +140,7 @@ aberta numa mesa de assessoria. Se o ensaio mostrar que o professor sempre abre,
 │ Últimos 7 dias. Primeiro quem tem    │  fonte.legenda, cor.texto-2
 │ dor marcada, depois fora do normal,  │
 │ diferença da semana-padrão e         │
-│ check-in perto do prazo.             │
+│ treino sem check-in.                 │
 │ ┌──────────────────────────────────┐ │  cartão (superficie, raio.grande, borda.fina)
 │ │ Ana Exemplo                      │ │  fonte.titulo-secao
 │ │ ┌──────────────────────────────┐ │ │  linha de treino tocável (alvo >= 72)
@@ -445,7 +445,7 @@ Todos em português, frases curtas, sem "alerta", sem "erro" nem "falha" na tela
 | data | "Quinta, 13/11/25" |
 | resumo | "3 alunos para olhar · 4 treinos novos" (1: "1 aluno para olhar"; 1: "1 treino novo"; 0: "0 alunos para olhar") |
 | seção 1 | "Para olhar hoje" |
-| apoio da seção 1 | "Últimos 7 dias. Primeiro quem tem dor marcada, depois fora do normal, diferença da semana-padrão e check-in perto do prazo." |
+| apoio da seção 1 | "Últimos 7 dias. Primeiro quem tem dor marcada, depois fora do normal, diferença da semana-padrão e treino sem check-in." |
 | sem motivo | "Nada a destacar nos últimos 7 dias." (vem da API) |
 | seção 2 | "Treinos novos" |
 | apoio da seção 2 | "Últimos 14 dias, com tipo sugerido. Confirme como está ou mude o tipo." |
