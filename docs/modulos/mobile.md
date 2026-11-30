@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: rafa
-atualizado: 2026-11-29
+atualizado: 2026-11-30
 links: [[design/telas/professor-e-conexoes]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/identidade-visual-v2]], [[design/telas/feedback]], [[decisoes/0013-feedback-automatico]], [[modulos/api]], [[modulos/api-client]], [[produto/roadmap]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/meta-2-como-rodar]], [[decisoes/0006-upload-de-fit]], [[design/guia-visual]], [[design/tokens]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[design/telas/treino]], [[design/telas/semana-padrao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[design/telas/checkin]], [[decisoes/0012-check-in-pos-treino]], [[design/telas/caixa-do-dia]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[design/telas/chat]], [[design/telas/inicio-v5-direcoes]]
 ---
 # Módulo: mobile
