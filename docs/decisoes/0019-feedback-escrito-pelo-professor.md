@@ -2,12 +2,12 @@
 tipo: decisao
 status: proposta
 dono: caio
-atualizado: 2026-11-29
+atualizado: 2026-11-30
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/termo-1-texto]], [[produto/roadmap]], [[metricas/checagens-feedback]], [[modulos/camada-llm]], [[glossario]]
 ---
 # ADR: 0019 Feedback escrito pelo professor, rascunho da IA e "Gerar feedback da IA"
 
-> **Proposta** (issue #702, Meta 16 em paralelo; entrada da Meta 17). O aceite é do Theo. **Nenhuma linha de código nem migração muda neste PR.**
+> **Proposta, ajustada em 30/11 com as respostas do Angelo** (issue #702, Meta 16 em paralelo; entrada da Meta 17). O aceite é do Theo. **Nenhuma linha de código nem migração muda neste PR.**
 > Todos os números, textos e exemplos são **sintéticos**. Feedback do professor, rascunho e texto da IA falam de dado pessoal e de saúde: nada disso, real, no
 > repositório, em log ou em captura.
 > **Substitui** da [[decisoes/0013-feedback-automatico]] o **item 2, "Quando é gerado"** (só o worker gera, depois do check-in). O resto da 0013 (pacote de
@@ -29,6 +29,15 @@ continua: **quem calcula é o código; a IA só redige**, e as checagens em cód
 5. **Semanal e quinzenal** seguem a mesma regra: **semana fechada de segunda a domingo**, quinzena = **duas semanas fechadas**, comparando com a
    **semana-padrão** e com o **normal**, mais **carga e forma**. Sem push; o professor escreve quando quiser, pela ficha. O mensal continua fora.
 6. **Sem filtro de nomes** no texto do professor: aviso curto na tela; ele aceita o risco.
+
+### Respostas do Angelo (30/11, comentário no PR #719) que esta ADR passa a respeitar
+1. **Semanal e quinzenal num cartão no Início** quando há resumo novo (não numa lista na aba Treinos). Efeito aqui: `resumo_visto` (item 8) e a leitura do cartão (item 6).
+2. **O professor edita sempre depois de enviar; o aluno vê "editado em dd/mm".** Efeito: `editado_em` e a frase pronta `editado_texto` (itens 1 e 8).
+3. **O professor vê, na ficha, o feedback da IA que o aluno gerou, marcado "da IA".** Efeito: leitura do professor (item 1) e o texto **não** entra nos exemplos nem no chat do professor.
+4. **O "Gerar feedback da IA" do atleta não usa o estilo do professor** (tom do app, marca "da IA"): é a regra 6 do item 3, agora decidida.
+5. **O botão da IA e o rascunho existem também em treino sem check-in.** Efeito: o pacote de fatos passa a funcionar sem check-in e as checagens mudam (item 2A). O Angelo pediu à parte que o check-in não suma depois de 7 dias (issue própria, **fora desta ADR**; a janela da ADR 0012 não muda aqui).
+6. **Depois de desconectar, o feedback do professor segue visível ao aluno até a exclusão da conta**; sai dos exemplos (regra 4 do item 3).
+7. **`termo@2` com novo aceite, na Meta 17**; o que ele precisa dizer está em "Consequências".
 
 ### Condições que o Caio deixou para o `termo@1` (29/11), cumpridas aqui
 - **Condição 1:** o feedback de **aluno desconectado sai dos exemplos**, **com teste** (item 3).
@@ -56,8 +65,8 @@ continua: **quem calcula é o código; a IA só redige**, e as checagens em cód
 | `worker.gerar_feedback` | ninguém | **deixa de gerar sozinho** (item 2) | chamar o provedor por conta própria |
 
 - **Nada sai no nome do professor sem o toque dele.** O rascunho **não é gravado** pelo servidor (a tela o guarda): o que existe no banco como feedback do professor
-  é só o que ele **enviou**. Editar um enviado troca o texto; apagar retira o feedback do aluno.
-- O professor **não vê** o "da IA" do aluno e o aluno **não vê** o rascunho. Os dois textos nunca se misturam: o do professor é `feedback_professor` (item 8) e o da IA é
+  é só o que ele **enviou**. Editar um enviado troca o texto (**sempre pode**, decisão do Angelo): o aluno passa a ver **"editado em dd/mm"**, frase pronta da API (`editado_texto`, data local do aluno, ADR 0003); apagar retira o feedback do aluno. O texto editado é o que vale como exemplo; a **ordem** dos exemplos segue o `enviado_em` original.
+- **O professor vê o "da IA" que o aluno gerou** (só depois do toque do aluno, isto é, com `exibido_em`), na ficha, **marcado "da IA"**, por rota de leitura de `/professores/{id}/alunos/{atleta_id}/...` com `atleta_visivel`. Esse texto **não vira exemplo** e **nenhuma ferramenta do chat do professor o devolve**. O aluno **não vê** o rascunho (ele nem é gravado). Os dois textos nunca se misturam: o do professor é `feedback_professor` (item 8) e o da IA é
   `feedback_ia`, com a **marca "da IA"** vinda da API (`origem_texto = "ia"`), não do app.
 - Apagar o feedback do professor, desconectar e excluir a conta: item 3, regra 4, e item 8.
 
@@ -71,9 +80,27 @@ continua: **quem calcula é o código; a IA só redige**, e as checagens em cód
   2. não há linha, ou a linha está `sem_feedback`, ou está **desatualizada** → **gera agora**, com o pacote de fatos, as checagens atuais e o limite do item 6; o texto aprovado é guardado e `exibido_em` gravado;
   3. falha ou texto reprovado → `indisponivel` com a frase pronta da 0013 ("Ainda não foi possível gerar..."), sem texto, e o atleta pode tocar de novo.
 - Depois do primeiro toque, o texto aparece nas leituras seguintes sem novo toque (o atleta já pediu). Não existe "gerar de novo" quando o texto está em dia.
-- **O botão aparece sempre** (inclusive com feedback do professor e sem professor vinculado). **Condição:** o treino tem **check-in** (o pacote de fatos é o da 0013 e exige check-in);
-  sem check-in o botão não aparece e a tela mostra a frase "Faça o check-in..." (o item 2 de "A confirmar" pede o "sim" do Angelo a isso).
+- **O botão aparece sempre** (inclusive com feedback do professor, sem professor vinculado e **sem check-in**, decisão do Angelo). Só o treino **não elegível** (`multiesporte_pai` e `troca`, ADR 0012, item 4) fica sem botão e sem rascunho. A frase "Faça o check-in para ver o feedback" **deixa de existir** (item 2A).
 - **A mesma regra** vale para o resumo semanal e o quinzenal (item 6): o toque gera e guarda; o professor escreve quando quiser.
+
+### 2A. Treino sem check-in: o que sai do pacote e como as checagens ficam
+A 0013 (decisão 5 e item 1) só montava o pacote com check-in. Agora o `fatos_treino` **funciona sem check-in**; sobe para **`fatos_treino@3`** (muda um estado, regra de versão da 0013). Vale para o feedback da IA do atleta **e** para o rascunho do professor.
+
+| Bloco | Sem check-in | Observação |
+|---|---|---|
+| `treino`, `linha_base`, `esforcos`, `clima`, `recuperacao`, `carga` | **iguais** | não dependem do check-in |
+| `checkin` | `{"estado": "sem_checkin"}` e **nada mais**: sem `pse`, `sensacao`, `nada_a_relatar` nem `atalhos` | o estado é explícito (a 0013: "todo bloco diz o seu estado") |
+| `carga_pse` | `{"estado": "sem_checkin"}`, sem `valor` | a PSE vem do check-in; **sem PSE não há UA** |
+| não elegível | continua sem pacote | `multiesporte_pai` e `troca` |
+
+**Checagens** (`checagens_feedback@7` para o feedback da IA; as mesmas regras entram na `checagens_rascunho@1`). Com `checkin.estado = sem_checkin`:
+- **`checkin_inexistente_citado` (nova):** reprova texto que fale de esforço, sensação (a do atleta, não a térmica do clima), PSE, UA, atalho (cansaço, sono ruim, calor, estresse), "nada a relatar" ou **dor**. Dor sem check-in não existe: a frase da decisão 7 **não** pode aparecer (`dor_regra` e `dor_nao_marcada` já reprovam; a nova pega as demais).
+- **Uma frase neutra é permitida:** "Sem check-in neste treino." (uma vez, sem culpa nem conselho: não pode dizer "faça" nem "esqueceu"). Não é obrigatória.
+- **Números:** a conferência de número contra o pacote não muda; como não há `pse_texto` nem `carga_pse`, qualquer "UA" reprova por `numero_fora_do_pacote`.
+- **Forma:** o mínimo de linhas cai de **3 para 2** quando `sem_checkin`, só para o treino (o caso mais magro, natação sem tipo e sem carga, tem treino, "sem comparação" e "sem carga": 2 a 3 linhas); teto de 5 e 140 por linha seguem. **Teste:** a fixture sintética "natação sem tipo e sem check-in" fecha com 2 linhas e passa; um texto de 1 linha reprova.
+- **Desatualizado:** o feedback gerado sem check-in fica `desatualizado` (motivo `checkin`) quando o atleta **faz o check-in depois**, e o toque seguinte gera de novo (item 2). O motivo existe hoje para o check-in editado; aqui ele vale também para "apareceu".
+- **Testes:** o oráculo ganha os casos sem check-in (corrida leve, intervalado, natação) com **textos bons que passam** e **textos ruins que reprovam** (cita esforço, sensação, UA, dor, atalho); um teste confere que `fatos_treino` sem check-in **não** leva nenhum campo do check-in, nem o texto livre.
+- O rascunho do professor, sem check-in, sai com os mesmos fatos e as mesmas proibições; o professor completa o que souber.
 
 ### 3. Os exemplos de estilo (os 10 últimos) e a saída ao desconectar
 **Regras, todas com teste:**
@@ -123,7 +150,7 @@ caracteres, o maior pacote do oráculo) e confere que o pedido **fecha em 14.000
 ### 6. Resumos semanal e quinzenal (`fatos_periodo@1`)
 **O período fechado.** Datas **locais do atleta** (ADR 0003; `hoje_do_atleta`, o mesmo fuso das séries). **Semana** = de **segunda a domingo**, **fechada** quando o domingo já passou (`domingo < hoje`). A
 semana em curso **não** tem resumo. **Quinzena** = **duas semanas fechadas seguidas**, escolhidas pelo **fim** (a quinzena "terminada na semana S" é S e a semana anterior); **não há calendário fixo de quinzenas**. Pode-se escrever
-sobre **qualquer** semana ou quinzena fechada das **últimas 12 semanas** (a janela da linha de base). Chave do período: a **segunda-feira da primeira semana** mais o escopo. Sem treino no período: **não há resumo** (a tela diz
+sobre **qualquer** semana ou quinzena fechada das **últimas 12 semanas** (a janela da linha de base). Chave do período: a **segunda-feira da primeira semana** mais o escopo. **Onde o atleta o vê:** num **cartão no Início**, não numa lista (decisão do Angelo). O cartão aparece quando há um resumo **novo**: um feedback do professor de semana ou quinzena **enviado ou editado** depois do último que o atleta abriu, **ou** a última semana fechada com treino que ele ainda não abriu (e então o cartão traz o botão "Gerar feedback da IA"; para o atleta sem professor, só essa segunda condição). "Abriu" = o toque no cartão, gravado em `resumo_visto` (item 8). A semana ou a quinzena **só entra no cartão por esse caminho**; o desenho do cartão é da Lia. Sem treino no período: **não há resumo** (a tela diz
 "Sem treinos nesta semana"; o professor ainda pode escrever à mão).
 
 **O pacote** (função pura em `app/explicacao/fatos_periodo.py`, sem banco, sem rede, sem IA; só números que o código já calcula, cada um com o **`*_texto` pronto**; nenhuma conta nova e **nenhuma causa afirmada**, como na 0013):
@@ -135,7 +162,7 @@ sobre **qualquer** semana ou quinzena fechada das **últimas 12 semanas** (a jan
 | `normal` | por tipo de treino do período: quantas métricas ficaram `dentro`, `fora` e `aprendendo` e **o que ficou fora, em texto** (a mesma `diferenca_texto` da linha de base) | `linha_base@3` por treino |
 | `carga` | soma da carga da semana (`carga@2`, pontos) **e**, em campo separado, da carga pela PSE (`carga_pse@1`, UA), **nunca somadas entre si** (0013, item 1) | carga por atividade |
 | `forma` | CTL, ATL e TSB **no domingo**, com `versao = serie_carga@2`, o estado ("poucos dias de histórico") e a **diferença para o domingo anterior** em texto | `serie_carga_banco` |
-| `checkins` | quantos treinos têm check-in; **contagem** dos atalhos marcados (`dor` só como contagem, ver abaixo) | `checkin_treino`, **nunca** a observação livre |
+| `checkins` | quantos treinos têm check-in **e quantos não têm** (os sem check-in contam no resto do pacote e saem só da parte de esforço e atalhos); **contagem** dos atalhos marcados (`dor` só como contagem, ver abaixo) | `checkin_treino`, **nunca** a observação livre |
 
 - **Sem datas reais**: os treinos aparecem como "semana 1" e "semana 2" da quinzena; sem nomes, ids, posição ou arquivo. **Sem recuperação** (sono, VFC, FC de repouso) nesta versão: o pedido não a fez e o pacote fica menor.
 - **Dor:** só a frase neutra da 0013 (decisão 7), no plural, **fixa**: "Você registrou dor em N treinos." para o atleta, e sem conselho. O texto do **professor** sobre dor é dele.
@@ -170,14 +197,16 @@ Migração **`0023`**, aditiva e reversível. Esta é a **forma**, não o SQL fi
 
 | Tabela | Colunas | Observações |
 |---|---|---|
-| `feedback_professor` (nova) | `id`; `professor_id` FK `professor.id` `ON DELETE CASCADE`; `atleta_id` FK `atleta.id` `ON DELETE CASCADE`; `escopo` (`treino`, `semana`, `quinzena`); `atividade_id` FK `atividade.id` `ON DELETE CASCADE`, anulável (só em `treino`); `periodo_inicio` date, anulável (segunda-feira; só em `semana` e `quinzena`); `texto` (1 a 1.000); `enviado_em`; `atualizado_em`, **definidos pela aplicação** | `CHECK` de coerência do `escopo` (treino tem `atividade_id` e não tem `periodo_inicio`; período, o contrário); `CHECK` do tamanho (treino até 700); `UNIQUE` por alvo (professor, aluno, escopo e `atividade_id` ou `periodo_inicio`): **um feedback por alvo e professor** (editar substitui). **Só existe linha de feedback enviado**: não há `rascunho`. Sem coluna de "veio do rascunho da IA": é o texto dele |
+| `feedback_professor` (nova) | `id`; `professor_id` FK `professor.id` `ON DELETE CASCADE`; `atleta_id` FK `atleta.id` `ON DELETE CASCADE`; `escopo` (`treino`, `semana`, `quinzena`); `atividade_id` FK `atividade.id` `ON DELETE CASCADE`, anulável (só em `treino`); `periodo_inicio` date, anulável (segunda-feira; só em `semana` e `quinzena`); `texto` (1 a 1.000); `enviado_em`; `editado_em` (anulável: preenchido quando o texto muda depois de enviado; é o que o aluno vê como "editado em dd/mm"); `atualizado_em`, **definidos pela aplicação** | `CHECK` de coerência do `escopo` (treino tem `atividade_id` e não tem `periodo_inicio`; período, o contrário); `CHECK` do tamanho (treino até 700); `UNIQUE` por alvo (professor, aluno, escopo e `atividade_id` ou `periodo_inicio`): **um feedback por alvo e professor** (editar substitui). **Só existe linha de feedback enviado**: não há `rascunho`. Sem coluna de "veio do rascunho da IA": é o texto dele |
 | `feedback_ia_periodo` (nova) | `id`; `atleta_id` FK `CASCADE`; `escopo`; `periodo_inicio`; `estado` (`pronto`, `sem_feedback`); `motivo`; `texto`; `versao_fatos`, `versao_prompt`, `versao_checagens`; `provedor`; `modelo`; `tentativas`; `exibido_em`; `tentado_em` | mesmo desenho do `feedback_treino` (0013), para semana e quinzena; **sem** `checkin_atualizado_em`: fica **desatualizada** quando o pacote muda (impressão do pacote, como o `clima_visto` do adendo 4 da 0013). `UNIQUE` (atleta, escopo, `periodo_inicio`) |
-| `feedback_treino` | **+ `exibido_em`** (datetime com fuso, anulável) | as linhas antigas ficam com `NULL`: **não aparecem até o toque** (item 2). Nada mais muda |
+| `feedback_treino` | **+ `exibido_em`** (datetime com fuso, anulável); **+ `atividade_id`** (FK `atividade.id` `ON DELETE CASCADE`, preenchida nas linhas antigas pelo check-in); **`checkin_id` passa a anulável**; **`checkin_atualizado_em` passa a anulável** | as linhas antigas ficam com `exibido_em` `NULL`: **não aparecem até o toque** (item 2). O feedback **sem check-in** (item 2A) tem `checkin_id` nulo; `UNIQUE (atividade_id)` no lugar do `UNIQUE (checkin_id)` (um feedback da IA por treino); o `CHECK` `estado_campos` e a coerência `checkin_id`/`checkin_atualizado_em` (os dois nulos ou os dois preenchidos) a Duda reescreve. Apagar o check-in **continua** apagando o feedback gerado a partir dele (a cascata deixa de ser do banco: passa a ser por código e teste, a Duda propõe; alternativa: tabela própria para o feedback sem check-in) |
+| `resumo_visto` (nova) | `id`; `atleta_id` FK `CASCADE`; `escopo` (`semana`, `quinzena`); `periodo_inicio`; `visto_em` | só diz que o atleta abriu o cartão do Início daquele período (item 6); `UNIQUE` (atleta, escopo, período); apagada com a conta |
 | `uso_ia` (nova) | `id`; `conta_id` FK `conta.id` `ON DELETE CASCADE`; `tipo` (`rascunho`, `feedback_ia`); `ocorrida_em` | só conta chamadas para o limite do item 9 (sem texto, sem pacote); limpeza de linhas com mais de 1 dia, no `limpar-sessoes-expiradas`, como a `tentativa_convite` |
 
 - **Apagar com a conta:** `atleta_id` com `CASCADE` apaga o feedback que o professor escreveu para aquele aluno **e** o da IA; a conta do **professor** excluída apaga o que ele escreveu (`professor_id`). O teste que percorre as tabelas com `atleta_id` **ganha** `feedback_professor`, `feedback_ia_periodo` e `uso_ia` (por conta). **O que já foi ao provedor não se apaga por nós**, como diz o termo.
 - **Desconectar** (0018, item 3): **não** apaga `feedback_professor` (item 3, regra 4); as leituras do professor dão `404`; e a transação do desfazer **não** mexe nos exemplos: eles se **filtram na leitura** (regras 2 e 3), sem trabalho de limpeza que se possa esquecer.
-- **Leitura do atleta:** `feedback_professor` em cima, `feedback_ia` embaixo (item 2), com `origem_texto` em cada um. **Rotas** (contrato fino na Meta 17, adendo da ADR 0004): `PUT /professores/{id}/alunos/{atleta_id}/feedbacks` (escrever e enviar), `DELETE` (apagar), `POST .../feedbacks/rascunho` (a IA), `POST /atletas/{id}/feedback-ia` (o botão). Todas passam por `atleta_visivel` ou `atleta_da_sessao` com o `id` **da sessão**.
+- **Leitura do professor:** o `GET` da ficha traz o `feedback_ia` do aluno **só com `exibido_em`**, marcado "da IA" (`origem_texto`), e o `feedback_professor` dele. Nada disso entra no chat do professor (ADR 0017, adendo 1) nem nos exemplos.
+- **Leitura do atleta:** `feedback_professor` em cima, `feedback_ia` embaixo (item 2), com `origem_texto` em cada um, e `editado_texto` no do professor quando há `editado_em`. **Rotas** (contrato fino na Meta 17, adendo da ADR 0004): `PUT /professores/{id}/alunos/{atleta_id}/feedbacks` (escrever e enviar), `DELETE` (apagar), `POST .../feedbacks/rascunho` (a IA), `POST /atletas/{id}/feedback-ia` (o botão). Todas passam por `atleta_visivel` ou `atleta_da_sessao` com o `id` **da sessão**.
 - **Quem escreve só escreve para aluno visível:** professor sem vínculo vivo com consentimento recebe o `404` uniforme da 0018; e **não** pode escrever para alvo de outro aluno (a `atividade_id` é conferida contra o `atleta_id` do caminho).
 
 ### 9. Limites de uso e logs
@@ -201,7 +230,15 @@ Migração **`0023`**, aditiva e reversível. Esta é a **forma**, não o SQL fi
 - Um dado novo de saúde (o texto do professor, `feedback_professor`) e um de IA por período (`feedback_ia_periodo`), com as regras de dado de saúde das Metas 6 e 9: só no banco, nunca em log, apagado com a conta.
 - Os textos de professor viajam ao provedor **como exemplo**, em pedidos sobre **outros** alunos. É risco **aceito** pelo Angelo (sem filtro de nomes) e **contido** pelo teto de 500 caracteres, pela regra de só alunos conectados, pela cópia literal reprovada e pelo `nome_fora_do_pacote`.
 - Nascem `rascunho_prompt@1`, `checagens_rascunho@1`, `checagens_periodo@1`, `fatos_periodo@1` e o módulo de limites. **Nenhuma `VERSAO` existente sobe** por esta ADR; mudar uma lista de linguagem sobe as versões ligadas (regra da 0017).
-- **Divergência com o `termo@1` (para o Theo e a Nina).** O termo cobre: o feedback do professor como exemplo, vindo de todos os alunos dele e saindo ao desconectar, sem filtro de nomes; o da IA só ao toque e marcado; a mesma regra para os resumos. Ele **não diz** que, quando o **professor** pede o rascunho, o **resumo do treino do aluno** (números, comparação com o normal, clima, carga, esforço, atalhos como a dor) vai ao serviço de IA **a pedido do professor**, e não do aluno; e **não cobre** o pacote do período (carga, forma, semana-padrão). Recomendo **uma frase a mais** no tópico "Feedback do professor como exemplo", dizendo isso. Como o `termo@1` já vale no `main`, a mudança é **`termo@2`**, com novo aceite (a Meta 17 P8). Se o Theo decidir que o texto atual basta, registre-se aqui.
+- **`termo@2` com novo aceite, na Meta 17 (decisão do Angelo, 30/11).** O `termo@1` não diz tudo o que esta ADR faz. O `termo@2` precisa dizer, **em texto simples**, e só vale quando a Meta 17 for ao ar (para não prometer o que não existe; os vínculos na `@1` caem para "sem consentimento" até o novo aceite, como na 0018):
+  1. **Rascunho pedido pelo professor:** quando o professor pede o rascunho, o **resumo do treino do aluno** (números, comparação com o normal, clima, carga e, quando existem, esforço, sensação, atalhos como a dor, sono, VFC e FC de repouso) vai ao serviço de IA **a pedido do professor**, e não do aluno; sem a observação escrita e sem datas.
+  2. **Treino sem check-in:** o resumo vai sem a parte do check-in, e o feedback da IA e o rascunho existem mesmo assim.
+  3. **Resumos semanal e quinzenal:** vai ao serviço o resumo do período (treinos feitos, comparação com a semana-padrão e com o normal, carga, forma e a contagem dos check-ins e dos atalhos), sem datas, sem a observação e sem sono.
+  4. **O professor vê o feedback da IA que o aluno gerou**, marcado "da IA", e vê **o que o aluno vê** do feedback (`ve[]`, item "O feedback de cada treino").
+  5. **O professor pode editar o feedback depois de enviar**; o aluno vê "editado em dd/mm". Depois de desconectar, o feedback que ele escreveu **continua visível ao aluno** até a exclusão da conta, e **deixa de servir de exemplo**.
+  6. **O feedback da IA do aluno não usa os textos do professor** como exemplo; e a frase "hoje ele é gerado sozinho depois que você registra o check-in" **sai**: o da IA só nasce no toque (os já gerados ficam e só aparecem no toque).
+  7. **Continuam:** o professor não vê a Evolução nem as conversas do chat; o chat do professor não lê os feedbacks; o aviso de nomes para o professor; provisório até a consulta de LGPD.
+  8. **Escopo (`ve[]`/`nao_ve[]`):** o item 4 da lista `ve[]` ("O feedback de cada treino") passa a dizer "O feedback de cada treino, o escrito por ele e o da IA que você gerou". Texto e listas mudam **juntos** ([[produto/termo-1-texto]] vira a fonte do `@2`; a Nina escreve, o Caio revisa o que vai à IA).
 - O **adendo da 0013** (adendo 6) marca o item substituído; o `meta-17-como-rodar` e o glossário (Nina) passam a dizer "feedback do professor" e "da IA".
 
 ## Limitações
@@ -220,14 +257,23 @@ Feedback **mensal**; filtro de nomes; plano por data; a IA mudar o plano ou pres
 ## Fontes
 Nenhuma fonte de literatura é nova: o pacote de período usa só o que as ADRs 0003, 0010 e 0011 e as notas de métrica já definem (`carga@2`, `serie_carga@2`, `linha_base@3`, semana-padrão). Regra própria do projeto, sem artigo: os tetos de tamanho, a cópia literal de 8 palavras, o corte de exemplo, os limites por hora e as checagens do rascunho (propostas desta ADR; números nossos). A estimativa de **3,5 caracteres por token** é nossa, a conferir. Decisões do Angelo de 29/11 (respostas 1A a 5A no PR #699 e comentário na #658) no Contexto; LiteLLM e Groq como na 0013 e na 0017.
 
-## A confirmar (padrão em negrito; sem resposta, vale o padrão)
-1. **O "Gerar feedback da IA" do atleta usa o estilo do professor?** **Não** (item 3, regra 6). *Angelo.*
-2. **Treino sem check-in tem o botão e o rascunho?** **Não para a IA do treino e para o rascunho de treino** (o pacote da 0013 exige check-in); **semana e quinzena não exigem** check-in (os treinos sem check-in entram sem a parte do esforço). O professor escreve à mão em qualquer caso. *Angelo.*
-3. **O feedback que o professor escreveu continua visível ao aluno depois de desconectar?** **Sim**, só sai dos exemplos e some para o professor (item 3, regra 4). *Angelo.*
-4. **Aviso de nomes: texto exato.** **"O seu texto vai à IA como exemplo; evite nomes."** (decisão do Angelo, no termo). *Lia, na spec.*
-5. **Os tetos** (700 e 1.000 de escrita; 500 por exemplo; 14.000 no pedido; 3.500 no pacote; 4.000 no prompt) e **os limites de 10 por hora**. **Valem como estão**; ajustam-se na rodada do Groq. *Caio e Theo.*
-6. **`termo@2` por causa do rascunho pedido pelo professor.** **Sim**, uma frase a mais (ver "Consequências"). *Theo e Nina.*
-7. **O comando `worker.gerar_feedback` fica só para o operador ou sai?** **Fica só para o operador**, sem execução automática. *Duda e Theo.*
+## A confirmar
+### Respondidos pelo Angelo em 30/11 (comentário no PR #719)
+1. **O "Gerar feedback da IA" do atleta usa o estilo do professor?** **Não.** (Resposta 4a; item 3, regra 6.)
+2. **Treino sem check-in tem o botão e o rascunho?** **Sim**, também (resposta 5b; item 2A). O pacote funciona sem check-in. Semana e quinzena também não exigem.
+3. **O feedback do professor continua visível ao aluno depois de desconectar?** **Sim, até a exclusão da conta**; sai dos exemplos. (Resposta 6a.)
+4. **Onde o resumo semanal e o quinzenal aparecem:** **cartão no Início**, quando há resumo novo (resposta 1b; item 6).
+5. **O professor pode editar depois de enviar?** **Sim, sempre**; o aluno vê "editado em dd/mm" (resposta 2a).
+6. **O professor vê o feedback da IA que o aluno gerou?** **Sim**, na ficha, marcado "da IA" (resposta 3a).
+7. **`termo@2` com novo aceite, na Meta 17.** **Sim** (resposta 7a; lista em "Consequências").
+
+### Com o padrão (Caio, Theo, Duda, Lia)
+8. **Aviso de nomes: texto exato.** **"O seu texto vai à IA como exemplo; evite nomes."** (decisão do Angelo, no termo). *Lia, na spec.*
+9. **Os tetos** (700 e 1.000 de escrita; 500 por exemplo; 14.000 no pedido; 3.500 no pacote; 4.000 no prompt) e **os limites de 10 por hora**. **Valem como estão**; ajustam-se na rodada do Groq. *Caio e Theo.*
+10. **O comando `worker.gerar_feedback` fica só para o operador ou sai?** **Fica só para o operador**, sem execução automática. *Duda e Theo.*
+11. **Feedback sem check-in: tabela própria ou colunas anuláveis em `feedback_treino`** (item 8). **Colunas anuláveis**, a Duda confirma; a alternativa é uma tabela própria, que mantém a cascata do banco. *Duda e Theo.*
+12. **Mínimo de 2 linhas** no feedback da IA de treino sem check-in (item 2A). **Sim**, para a fixture mais magra. *Caio.*
+13. **Check-in de treino antigo (sem o limite de 7 dias):** pedido do Angelo, **issue própria**, fora desta ADR (muda a ADR 0012). *Paulo e Theo.*
 
 ## Data e quem decidiu
-2026-11-29. Proposta do Caio (ciência), com a Duda para o modelo de dados (item 8). Decisões do Angelo de 29/11 no Contexto. **Status: proposta; o aceite é do Theo.** Issue #702.
+2026-11-29. Proposta do Caio (ciência), com a Duda para o modelo de dados (item 8). Decisões do Angelo de 29/11 e respostas de 30/11 no Contexto. **Status: proposta; o aceite é do Theo.** Issue #702.
