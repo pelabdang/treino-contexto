@@ -51,14 +51,32 @@ describe("cartão Check-in na tela do treino", () => {
     expect(fazer).toHaveBeenCalled();
   });
 
-  it("sem check-in e prazo vencido: aviso de prazo com info-outline e sem o botão", async () => {
+  it("treino antigo sem check-in (a API manda checkin_aberto true): 'Fazer check-in' sempre, sem aviso de prazo (#727)", async () => {
+    const antigo = { ...atividadesCheckin.semCheckin, data_local: "2025-01-02", checkin_aberto: true, checkin_tardio: true, checkin_tardio_texto: "Este treino foi em 02/01. Responda pelo que você lembra." };
+    await render(tela(servidor([antigo as never])));
+    const cartao = await screen.findByTestId("cartao-checkin");
+    expect(within(cartao).getByText("Fazer check-in")).toBeTruthy();
+    expect(within(cartao).queryByTestId("aviso-sem-checkin")).toBeNull();
+    expect(screen.queryByText(/prazo/i)).toBeNull();
+  });
+
+  it("sem check-in e a API diz que não abre (checkin_aberto false, fora dos multiesporte): 'Este treino não pede check-in.', sem botão", async () => {
     await render(tela(servidor([atividadesCheckin.foraDoPrazo])));
     const cartao = await screen.findByTestId("cartao-checkin");
-    const aviso = within(cartao).getByTestId("aviso-prazo");
+    const aviso = within(cartao).getByTestId("aviso-sem-checkin");
     expect(within(aviso).getByText("info-outline:20")).toBeTruthy();
-    expect(within(aviso).getByText("O prazo para fazer o check-in deste treino acabou (7 dias depois do treino).")).toBeTruthy();
+    expect(within(aviso).getByText("Este treino não pede check-in.")).toBeTruthy();
     expect(within(cartao).queryByText("Fazer check-in")).toBeNull();
-    expect(within(cartao).queryByText(/Sem check-in: a carga/)).toBeNull();
+  });
+
+  it("check-in registrado mais de 7 dias depois do treino mostra 'Registrado depois'", async () => {
+    const tardio = { ...atividadesCheckin.comCheckin, checkin: { ...atividadesCheckin.comCheckin.checkin!, tardio: true } };
+    await render(tela(servidor([tardio as never])));
+    const cartao = await screen.findByTestId("cartao-checkin");
+    expect(within(cartao).getByTestId("registrado-depois")).toBeTruthy();
+    expect(within(cartao).getByText("Registrado depois")).toBeTruthy();
+    await render(tela(servidor([atividadesCheckin.comCheckin])));
+    expect(screen.queryByTestId("registrado-depois")).toBeNull();
   });
 
   it.each(["multiesportePai", "troca"] as const)("%s sem check-in e sem prazo: o cartão não aparece", async (chave) => {

@@ -23,7 +23,8 @@ describe("lista de check-ins pendentes", () => {
     const f = fetchCom(200, pendentes);
     await render(tela(f));
     await screen.findByTestId("lista-pendentes");
-    expect(f.mock.calls[0][0]).toBe("http://api.teste/atletas/1/checkins/pendentes");
+    // lista "Sem check-in" (#727): o histórico todo, uma página de 50 por vez
+    expect(f.mock.calls[0][0]).toBe("http://api.teste/atletas/1/checkins/pendentes?dias=3650&limite=50");
   });
 
   it("carregando: esqueleto de três linhas e texto", async () => {
@@ -35,7 +36,9 @@ describe("lista de check-ins pendentes", () => {
   it("lista: título do treino, ícone da modalidade, data e hora, total, mais recente no alto", async () => {
     await render(tela(fetchCom(200, pendentes)));
     const lista = await screen.findByTestId("lista-pendentes");
-    expect(screen.getByText("Treinos dos últimos 7 dias sem check-in")).toBeTruthy();
+    expect(screen.getByText("Sem check-in")).toBeTruthy();
+    expect(screen.getByText("Treinos que ainda não têm check-in")).toBeTruthy(); // sem "7 dias"
+    expect(screen.queryByText(/7 dias/)).toBeNull();
     const linhas = within(lista).getAllByRole("button");
     expect(linhas).toHaveLength(2);
     expect(within(linhas[0]).getByText("Corrida, 52 min")).toBeTruthy();
@@ -59,13 +62,44 @@ describe("lista de check-ins pendentes", () => {
     expect(abrir).toHaveBeenCalledWith(106);
   });
 
-  it("vazio: ícone, título e frase com os dias da API, sem botão primário", async () => {
+  it("vazio: ícone, título e frase, sem botão primário", async () => {
     await render(tela(fetchCom(200, { dias: 7, total: 0, pendentes: [] })));
     const vazio = await screen.findByTestId("estado-vazio");
     expect(within(vazio).getByText("check-circle-outline:40")).toBeTruthy();
-    expect(within(vazio).getByText("Nenhum check-in pendente")).toBeTruthy();
-    expect(within(vazio).getByText("Você fez o check-in de todos os treinos dos últimos 7 dias.")).toBeTruthy();
+    expect(within(vazio).getByText("Nenhum treino sem check-in")).toBeTruthy();
+    expect(within(vazio).getByText("Você fez o check-in de todos os seus treinos.")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("paginação: 'Mostrar mais' pede a página seguinte pelo cursor, acrescenta e some quando acaba", async () => {
+    const p1 = { ...pendentes, total: 3, pendentes: pendentes.pendentes, proximo: "cursor-2" };
+    const p2 = { ...pendentes, total: 3, pendentes: [{ ...pendentes.pendentes[0], atividade_id: 77, titulo: "Corrida antiga, 30 min", data_local: "2025-01-02" }], proximo: null };
+    const f = jest.fn(async (url: string) => resposta(200, url.includes("antes_de=cursor-2") ? p2 : p1)) as unknown as typeof fetch & jest.Mock;
+    await render(tela(f));
+    await fireEvent.press(await screen.findByTestId("mostrar-mais"));
+    expect(await screen.findByTestId("pendente-77")).toBeTruthy();
+    expect(f.mock.calls[1][0]).toBe("http://api.teste/atletas/1/checkins/pendentes?dias=3650&limite=50&antes_de=cursor-2");
+    expect(screen.queryByTestId("mostrar-mais")).toBeNull();
+    expect(screen.getByTestId("total-pendentes").props.children).toBe("3 treinos sem check-in");
+    expect(within(screen.getByTestId("lista-pendentes")).getAllByRole("button")).toHaveLength(3);
+  });
+
+  it("sem próxima página não há 'Mostrar mais'; erro ao mostrar mais mantém a lista e avisa", async () => {
+    await render(tela(fetchCom(200, pendentes)));
+    await screen.findByTestId("lista-pendentes");
+    expect(screen.queryByTestId("mostrar-mais")).toBeNull();
+    const f = jest.fn(async (url: string) => (url.includes("antes_de") ? resposta(500, {}) : resposta(200, { ...pendentes, proximo: "c2" }))) as unknown as typeof fetch;
+    await render(tela(f));
+    await fireEvent.press(await screen.findByTestId("mostrar-mais"));
+    expect(await screen.findByText("Não foi possível carregar mais. Tente de novo.")).toBeTruthy();
+    expect(screen.getByTestId("pendente-106")).toBeTruthy();
+  });
+
+  it("treino antigo aparece na lista como qualquer outro, sem nada do check-in", async () => {
+    const antigo = { ...pendentes.pendentes[0], atividade_id: 5, titulo: "Corrida, 30 min", data_local: "2025-01-02", checkin_tardio: true, checkin_tardio_texto: "Este treino foi em 02/01." };
+    await render(tela(fetchCom(200, { ...pendentes, pendentes: [antigo] })));
+    expect(await screen.findByTestId("pendente-5")).toBeTruthy();
+    expect(screen.queryByText(/Este treino foi em/)).toBeNull();
   });
 
   it("erro de rede tem 'Tentar de novo'; outro erro não", async () => {

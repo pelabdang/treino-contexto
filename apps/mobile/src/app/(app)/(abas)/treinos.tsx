@@ -17,6 +17,7 @@ export default function Treinos() {
       atualizar={atualizar}
       semCheckinInicial={(Array.isArray(filtro) ? filtro[0] : filtro) === "sem-checkin"}
       aoAbrirTreino={(id) => router.push(`/treino/${id}`)}
+      aoAbrirSemCheckin={() => router.push("/checkins-pendentes")}
     />
   );
 }

@@ -20,6 +20,8 @@ type Props = {
   semCheckinInicial?: boolean;
   /** Muda quando a aba volta ao foco: busca a primeira página de novo. */
   atualizar?: number;
+  /** Abre a lista "Sem check-in" (#727). Sem ele, a linha "N treinos sem check-in ›" não aparece. */
+  aoAbrirSemCheckin?: () => void;
   fetchFn?: typeof fetch;
   limite?: number;
   /** Depois de enviar um FIT com sucesso a lista é buscada de novo; esta função avisa o resto do app (selo da aba). */
@@ -40,7 +42,7 @@ export const TEXTO_VAZIO = "Nenhum treino ainda. Envie o arquivo do seu relógio
 export const TEXTO_VAZIO_FILTRO = "Nenhum treino com esses filtros.";
 export const TEXTO_FIM = "Esses são todos os seus treinos.";
 
-export function TelaTreinos({ apiUrl, atletaId, aoAbrirTreino, semCheckinInicial = false, atualizar = 0, fetchFn, limite = 20, aoEnviar }: Props) {
+export function TelaTreinos({ apiUrl, atletaId, aoAbrirTreino, semCheckinInicial = false, atualizar = 0, aoAbrirSemCheckin, fetchFn, limite = 20, aoEnviar }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -52,6 +54,8 @@ export function TelaTreinos({ apiUrl, atletaId, aoAbrirTreino, semCheckinInicial
   const [maisCarregando, setMaisCarregando] = useState(false);
   const [maisErro, setMaisErro] = useState(false);
   const [tentativa, setTentativa] = useState(0);
+  // "3 treinos sem check-in": o texto pronto da API (`sem_checkin_texto`, o mesmo em toda página; nulo com zero). O app não conta.
+  const [semCheckinTexto, setSemCheckinTexto] = useState<string | null>(null);
   const [recarregar, setRecarregar] = useState(0);
   // Cada busca de primeira página invalida as respostas atrasadas das anteriores (troca de filtro).
   const geracao = useRef(0);
@@ -73,6 +77,7 @@ export function TelaTreinos({ apiUrl, atletaId, aoAbrirTreino, semCheckinInicial
       setMaisCarregando(false);
       if (r.ok) {
         setItens(r.dados.itens);
+        setSemCheckinTexto((r.dados as { sem_checkin_texto?: string | null }).sem_checkin_texto ?? null);
         setProximo(r.dados.proximo ?? null);
         setMaisErro(false);
         setEstado({ tipo: "ok" });
@@ -131,6 +136,13 @@ export function TelaTreinos({ apiUrl, atletaId, aoAbrirTreino, semCheckinInicial
         </Text>
         <BotaoEnviarFit apiUrl={apiUrl} atletaId={atletaId} fetchFn={fetchFn} aoEnviar={enviado} rotulo="Enviar FIT" />
       </View>
+      {aoAbrirSemCheckin && semCheckinTexto && (
+        <Pressable testID="linha-sem-checkin" accessibilityRole="button" accessibilityLabel={`${semCheckinTexto}. Abre a lista.`} onPress={aoAbrirSemCheckin} style={comFoco(styles.linhaSemCheckin, styles.foco)}>
+          <MaterialIcons name="assignment" size={tamanho.iconeMedio} color={tema.cor.alerta} accessible={false} />
+          <Text style={styles.linhaSemCheckinTexto}>{semCheckinTexto}</Text>
+          <MaterialIcons name="chevron-right" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />
+        </Pressable>
+      )}
       <View accessibilityRole="radiogroup" style={styles.chips}>
         {CHIPS.map((c) => {
           const marcado = modalidade === c.valor;
@@ -234,6 +246,8 @@ function criarEstilos({ cor }: Tema, margem: number) {
   return StyleSheet.create({
     container: { padding: margem, alignSelf: "center", width: "100%", maxWidth: larguraConteudoMax + 2 * margem, flexGrow: 1 },
     titulos: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: espaco[3], flexWrap: "wrap" },
+    linhaSemCheckin: { minHeight: tamanho.alvoMinimo, flexDirection: "row", alignItems: "center", gap: espaco[2] },
+    linhaSemCheckinTexto: { ...fonte["corpo-forte"], color: cor.texto, flex: 1 },
     cabecalho: { gap: espaco[3], marginBottom: espaco[3] },
     titulo: { ...fonte["titulo-tela"], color: cor.texto },
     texto: { ...fonte.corpo, color: cor["texto-2"] },

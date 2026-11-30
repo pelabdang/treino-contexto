@@ -37,6 +37,7 @@ import {
   type ChaveAtalho,
   type Observacao,
 } from "../checkin/escala";
+import { apoioTardio } from "../checkin/tardio";
 import { borda, espaco, fonte, larguraConteudoMax, raio, tamanho, useMargemTela, useTema, type Tema } from "../tema";
 import { ChipsAtalhos, Dialogo, Folha, GradePse, ListaSensacao } from "./CheckinOpcoes";
 import { EsqueletoCheckin } from "./Esqueleto";
@@ -349,6 +350,12 @@ export function TelaCheckin({ apiUrl, atletaId, atividadeId, aoVoltar, aoConclui
                 {Math.round(atividade.duracao_s / 60)} min · {dataCurta(atividade.data_local)}
               </Text>
             </View>
+            {!editando && passo === 1 && apoioTardio(atividade) && (
+              <View testID="apoio-tardio" style={styles.apoioTardio}>
+                <MaterialIcons name="info-outline" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />
+                <Text style={styles.apoioTardioTexto}>{apoioTardio(atividade)}</Text>
+              </View>
+            )}
 
             {editando ? (
               <Edicao
@@ -753,6 +760,8 @@ function criarEstilos({ cor }: Tema, margem: number = espaco[4]) {
     voltarTexto: { ...fonte.botao, color: cor.link },
     titulo: { ...fonte["titulo-tela"], color: cor.texto },
     tituloSecao: { ...fonte["titulo-secao"], color: cor.texto },
+    apoioTardio: { flexDirection: "row", alignItems: "center", gap: espaco[2], marginTop: espaco[2] },
+    apoioTardioTexto: { ...fonte.corpo, color: cor["texto-2"], flex: 1 },
     cabecalho: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: espaco[3], rowGap: espaco[2], marginTop: espaco[2] },
     chip: {
       flexDirection: "row",

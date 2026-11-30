@@ -229,3 +229,10 @@ describe("rotas da ficha do aluno (#708)", () => {
     for (const r of ROTAS.filter((x: any) => x.nome.startsWith("ficha") || x.nome === "treino-do-aluno")) expect(acessoDaRota(r)).toMatch(/^token-sintetico-professor-/);
   });
 });
+
+describe("rotas do check-in sem prazo (#727)", () => {
+  const nomes = ROTAS.map((r: any) => r.nome);
+  it("cobre a linha da aba Treinos, a lista com 'Mostrar mais', a lista vazia, o treino antigo e a pergunta com a linha de apoio", () => {
+    for (const n of ["sem-prazo-aba-treinos", "sem-prazo-lista", "sem-prazo-lista-mais", "sem-prazo-lista-vazia", "sem-prazo-treino-antigo", "sem-prazo-pergunta1"]) expect(nomes).toContain(n);
+  });
+});
