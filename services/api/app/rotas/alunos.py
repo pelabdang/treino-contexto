@@ -13,6 +13,7 @@ from fastapi import Depends, HTTPException, Response, APIRouter
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.autenticacao import ContaAtual, conta_liberada
 from app.db.session import get_session
 from app.rotas.evolucao import Erro
 from app.rotas.professor import RotaProfessor
@@ -43,7 +44,7 @@ def alunos(professor_id: int = Depends(professor_da_rota), session: Session = De
     responses={404: {"model": Erro, "description": "Aluno inexistente ou fora do vínculo e consentimento (`atleta_nao_encontrado`, uniforme)"}},
 )
 def desfazer(atleta_id: int, professor_id: int = Depends(professor_da_rota), session: Session = Depends(get_session),
-             agora: datetime = Depends(agora_utc)) -> Response:
+             agora: datetime = Depends(agora_utc), conta: ContaAtual = Depends(conta_liberada)) -> Response:
     """Desfaz a conexão (ADR 0018, item 3): apaga o vínculo, acrescenta `desfeito_pelo_professor` e apaga as conversas do chat do professor sobre o aluno."""
     try:
         vivas.desfazer(session, atleta_id, professor_id, "professor", agora)
@@ -51,5 +52,5 @@ def desfazer(atleta_id: int, professor_id: int = Depends(professor_da_rota), ses
         session.rollback()
         raise HTTPException(status_code=404, detail=ATLETA_NAO_ENCONTRADO["detail"]) from None
     session.commit()
-    log.info("aluno desfeito pelo professor: professor=%s atleta=%s", professor_id, atleta_id)
+    log.info("aluno desfeito pelo professor: conta=%s", conta.conta_id)  # so a conta: o par professor e aluno diria quem acompanhava quem
     return Response(status_code=204)

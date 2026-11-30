@@ -219,3 +219,13 @@ describe("rotas dos alunos do professor (#666)", () => {
     for (const r of alunos) expect(acessoDaRota(r)).toMatch(/^token-sintetico-professor-/);
   });
 });
+
+describe("rotas da ficha do aluno (#708)", () => {
+  const nomes = ROTAS.map((r: any) => r.nome);
+  it("cobre resumo, treinos, semana, menu, desfazer, sem treinos, conexão desfeita, erro, treino do aluno e a caixa sem alunos", () => {
+    for (const n of ["ficha", "ficha-treinos", "ficha-semana", "ficha-menu", "ficha-desfazer", "ficha-sem-treinos", "ficha-conexao-desfeita", "ficha-erro", "treino-do-aluno", "caixa-v3-sem-alunos"]) expect(nomes).toContain(n);
+  });
+  it("todo acesso pedido existe e é de professor", () => {
+    for (const r of ROTAS.filter((x: any) => x.nome.startsWith("ficha") || x.nome === "treino-do-aluno")) expect(acessoDaRota(r)).toMatch(/^token-sintetico-professor-/);
+  });
+});

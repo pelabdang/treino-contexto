@@ -376,7 +376,7 @@ def test_listas_dos_dois_lados_com_um_professor(ctx):
     assert j["termo_vigente"] == TERMO
     assert [(p["nome"], p["estado"], p["consentimento"]) for p in j["professores"]] == [("Carlos Fixture", "ativo", True)]
     assert re.match(r"^Conectado desde \d\d/\d\d/\d\d$", j["professores"][0]["conectado_texto"])
-    assert j["seu_professor"]["texto"] == "Carlos vê seus treinos e check-ins" and j["seu_professor"]["quantidade"] == 1
+    assert j["seu_professor"]["texto"] == "Carlos vê seus treinos" and j["seu_professor"]["quantidade"] == 1
     assert j["seu_professor"]["rotulo_falado"] == "Carlos Fixture vê seus treinos e check-ins. Abre suas conexões."
     alunos = _alunos(ctx)
     assert [(a["atleta_id"], a["nome"], a["ultimo_treino_texto"]) for a in alunos] == [(1, "Atleta Fixture Ana", "Sem treino em 14 dias")]
@@ -491,7 +491,7 @@ def test_termo_0_derrubado_o_atleta_antigo_vira_sem_consentimento(ctx):
     (p,) = j["professores"]
     assert (p["nome"], p["estado"], p["consentimento"], p["termo_desatualizado"], p["conectado_texto"]) == (
         "Carlos Fixture", "termo_desatualizado", False, True, None)
-    assert j["seu_professor"] == {"texto": "Tem um código do seu professor?", "rotulo_falado": "Tem um código do seu professor? Digitar o código.",
+    assert j["seu_professor"] == {"texto": "Tem um código do professor?", "rotulo_falado": "Tem um código do seu professor? Digitar o código.",
                                   "quantidade": 0, "acao": "Digitar"}
     assert [a["atleta_id"] for a in _alunos(ctx)] == [1]  # o Velho nao aparece
     assert "Velho" not in ctx["client"].get("/professores/1/caixa-do-dia", headers=_h(ctx, "professor1")).text
@@ -553,7 +553,7 @@ def test_o_professor_desfaz_e_o_atleta_perde_so_aquela_conexao(ctx):
     assert 1 not in [a["atleta_id"] for a in _alunos(ctx)] and "Atleta Fixture Ana" not in str(_trem_da_caixa(ctx)[0])
     j = c.get("/atletas/1/professores", headers=_h(ctx, "atleta1")).json()
     assert [p["nome"] for p in j["professores"]] == ["Marina Fixture"]  # a outra conexao segue
-    assert j["seu_professor"]["texto"] == "Marina vê seus treinos e check-ins"
+    assert j["seu_professor"]["texto"] == "Marina vê seus treinos"
     assert _sql(ctx, "select acao from consentimento_evento where atleta_id = 1 and professor_id = 1 order by id") == [
         ("aceito",), ("desfeito_pelo_professor",)]
 
@@ -564,7 +564,7 @@ def test_o_atleta_desfaz_a_ultima_e_o_inicio_volta_a_pedir_o_codigo(ctx):
     assert c.delete("/atletas/1/conexoes/2", headers=_h(ctx, "atleta1")).status_code == 404
     assert 1 not in [a["atleta_id"] for a in _alunos(ctx, 2)] and "Atleta Fixture Ana" not in str(_alunos(ctx, 2))  # na leitura seguinte
     j = c.get("/atletas/1/professores", headers=_h(ctx, "atleta1")).json()
-    assert j["professores"] == [] and j["seu_professor"]["texto"] == "Tem um código do seu professor?" and j["seu_professor"]["quantidade"] == 0
+    assert j["professores"] == [] and j["seu_professor"]["texto"] == "Tem um código do professor?" and j["seu_professor"]["quantidade"] == 0
     # reconectar e sempre com codigo novo; o antigo (usado) nao volta
     assert _aceita(ctx, 1, ctx["ana_codigo"]).json() == INVALIDO
     _, novo = _gera(ctx, 1)

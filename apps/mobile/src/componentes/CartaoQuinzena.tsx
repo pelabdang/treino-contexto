@@ -24,7 +24,8 @@ export function pontos(valores: number[], maximo: number): string {
     .join(" ");
 }
 
-export function CartaoQuinzena({ serie }: { serie: SerieCarga }) {
+/** `titulo`: padrão "Seus últimos 14 dias" (o atleta); a ficha do professor passa o texto neutro da API. */
+export function CartaoQuinzena({ serie, titulo = "Seus últimos 14 dias" }: { serie: SerieCarga; titulo?: string }) {
   const tema = useTema();
   const styles = useMemo(() => criarEstilos(tema), [tema]);
   const dias = serie.dias ?? [];
@@ -41,7 +42,7 @@ export function CartaoQuinzena({ serie }: { serie: SerieCarga }) {
     <View testID="quinzena" style={styles.cartao}>
       <View style={styles.cabecalho}>
         <Text accessibilityRole="header" style={styles.titulo}>
-          Seus últimos 14 dias
+          {titulo}
         </Text>
         <View style={styles.selo}>
           <Text style={styles.seloTexto}>estimativa</Text>

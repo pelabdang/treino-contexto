@@ -3,7 +3,7 @@ tipo: design
 status: rascunho
 dono: lia
 atualizado: 2026-11-29
-links: [[design/telas/inicio-v5-direcoes]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/identidade-visual-v3]], [[design/guia-visual]], [[design/tokens]], [[design/telas/consentimento]], [[design/telas/entrar]], [[design/telas/caixa-do-dia]], [[design/telas/chat]], [[design/telas/semana-padrao]], [[design/telas/treino]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0016-login-e-deploy-do-piloto]], [[decisoes/0017-chat-do-atleta]], [[produto/roadmap]], [[modulos/mobile]]
+links: [[design/telas/feedback-professor]], [[design/telas/inicio-v5-direcoes]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/identidade-visual-v3]], [[design/guia-visual]], [[design/tokens]], [[design/telas/consentimento]], [[design/telas/entrar]], [[design/telas/caixa-do-dia]], [[design/telas/chat]], [[design/telas/semana-padrao]], [[design/telas/treino]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0016-login-e-deploy-do-piloto]], [[decisoes/0017-chat-do-atleta]], [[produto/roadmap]], [[modulos/mobile]]
 ---
 # Telas: conexões por código de convite e área do professor
 
@@ -266,11 +266,11 @@ dia; aqui é **ordem alfabética**, para achar rápido.
 │ │ Último treino: ter, 25/11    │ │  fonte.rotulo, texto-2
 │ ├──────────────────────────────┤ │
 │ │ [BE] Bruno Exemplo        ›  │ │
-│ │ Sem treino nos últimos 14 dias │
+│ │ Sem treino em 14 dias        │
 │ └──────────────────────────────┘ │
 └──────────────────────────────────┘
 ```
-- Cada linha é um alvo único (≥ 56 de altura), leva à ficha. "Último treino" vem pronto da API (texto); sem treino, a frase acima.
+- Cada linha é um alvo único (≥ 56 de altura), leva à ficha. "Último treino" vem pronto da API (texto); sem treino, "Sem treino em 14 dias" (21 caracteres; limites em [[design/telas/feedback-professor]]).
 - **Convites abertos não têm "Copiar":** a API **não guarda o código em claro** (só o hash, ADR 0018, item 1) e o mostra uma vez, ao
   gerar. A linha mostra a **etiqueta** (ou "Sem nome"), a validade e **Cancelar convite**. Esta nota dizia o contrário antes da ADR;
   vale a ADR. Convite **vencido** sai da lista de abertos; **usado** vira aluno na lista abaixo (a etiqueta é apagada).

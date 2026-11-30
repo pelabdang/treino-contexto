@@ -16,7 +16,7 @@ const resposta = (status: number, corpo: unknown) => ({ ok: status >= 200 && sta
 const fetchCom = (status: number, corpo: unknown) =>
   jest.fn(async (..._a: Parameters<typeof fetch>) => resposta(status, corpo)) as unknown as typeof fetch & jest.Mock;
 const copia = (): CaixaDoDia => JSON.parse(JSON.stringify(caixa));
-const tela = (f: typeof fetch, professorId: number | null = 7) => <TelaCaixaDoDia apiUrl="http://api.teste" professorId={professorId} fetchFn={f} />;
+const tela = (f: typeof fetch, professorId: number | null = 7, extra = {}) => <TelaCaixaDoDia apiUrl="http://api.teste" professorId={professorId} fetchFn={f} {...extra} />;
 
 describe("caixa do dia: lista de atenção", () => {
   it("chama a API do professor configurado", async () => {
@@ -199,6 +199,27 @@ describe("caixa do dia: detalhe em acordeão", () => {
   });
 });
 
+describe("caixa do dia v3: nome do aluno abre a ficha", () => {
+  it("o nome é um alvo só com rótulo falado, nos alunos com e sem motivo, e leva o id (nunca o nome)", async () => {
+    const aoAbrirAluno = jest.fn();
+    await render(tela(fetchCom(200, caixa), 7, { aoAbrirAluno }));
+    await screen.findByTestId("resumo");
+    const doPrimeiro = caixa.alunos[0];
+    const link = screen.getByTestId(`ficha-${doPrimeiro.atleta_id}`);
+    expect(link.props.accessibilityLabel).toBe(`${doPrimeiro.nome}. Abre a ficha.`);
+    await fireEvent.press(link);
+    expect(aoAbrirAluno).toHaveBeenCalledWith(doPrimeiro.atleta_id);
+    for (const a of caixa.alunos) expect(screen.getByTestId(`ficha-${a.atleta_id}`)).toBeTruthy();
+  });
+
+  it("sem a ligação da rota, o nome fica como texto", async () => {
+    await render(tela(fetchCom(200, caixa)));
+    await screen.findByTestId("resumo");
+    expect(screen.queryByTestId(`ficha-${caixa.alunos[0].atleta_id}`)).toBeNull();
+    expect(screen.getAllByText(caixa.alunos[0].nome).length).toBeGreaterThan(0);
+  });
+});
+
 describe("caixa do dia: estados", () => {
   it("sem alunos nem novos: estado vazio sem botão primário", async () => {
     const c = copia();
@@ -206,9 +227,20 @@ describe("caixa do dia: estados", () => {
     c.novos = [];
     await render(tela(fetchCom(200, c)));
     await screen.findByTestId("estado-sem-alunos");
-    expect(screen.getByText("Nenhum aluno na caixa do dia")).toBeTruthy();
-    expect(screen.getByText("Aparecem aqui os alunos com vínculo e consentimento registrados.")).toBeTruthy();
+    expect(screen.getByText("Você ainda não tem alunos conectados.")).toBeTruthy();
     expect(screen.queryByText("Tentar de novo")).toBeNull();
+    expect(screen.queryByTestId("convidar-aluno")).toBeNull(); // sem a ligação da rota, sem botão
+  });
+
+  it("vazio v3: 'Convidar aluno' abre a tela de convidar", async () => {
+    const c = copia();
+    c.alunos = [];
+    c.novos = [];
+    const aoConvidar = jest.fn();
+    await render(tela(fetchCom(200, c), 7, { aoConvidar }));
+    await screen.findByText("Gere um código e mande para o primeiro aluno.");
+    await fireEvent.press(screen.getByTestId("convidar-aluno"));
+    expect(aoConvidar).toHaveBeenCalled();
   });
 
   it("alunos sem nenhum motivo e sem novos", async () => {

@@ -62,7 +62,7 @@ class VinculoOut(BaseModel):
 class SeuProfessorOut(BaseModel):
     """A linha "Seu professor" do Inicio, pronta (spec do Inicio v5): o app so mostra, nao monta frase."""
 
-    texto: str  # "Carlos vê seus treinos e check-ins", "Carlos e mais 1 veem ...", ou "Tem um código do seu professor?"
+    texto: str  # curto: "Tem um código do professor?" (0), "Carlos vê seus treinos" (1), "Carlos e mais N veem seus treinos" (2+)
     rotulo_falado: str  # completo, com todos os nomes, para leitor de tela
     quantidade: int  # conexoes ativas (quem de fato ve os dados)
     acao: str | None  # "Digitar" sem conexao ativa; nulo nas outras (o app desenha o ›)
@@ -97,7 +97,7 @@ def professores_do_atleta(atleta_id: int, session: Session = Depends(get_session
     responses={404: _404, 409: {"model": Erro, "description": "`termo_versao` diferente da vigente: leia o termo de novo"}},
 )
 def aceitar(atleta_id: int, professor_id: int, corpo: AceiteIn, session: Session = Depends(get_session),
-            agora: datetime = Depends(agora_utc)) -> VinculoOut:
+            agora: datetime = Depends(agora_utc), conta: ContaAtual = Depends(conta_liberada)) -> VinculoOut:
     try:
         v = svc.aceitar(session, atleta_id, professor_id, corpo.termo_versao, agora)
     except svc.VinculoNaoEncontrado:
@@ -105,25 +105,26 @@ def aceitar(atleta_id: int, professor_id: int, corpo: AceiteIn, session: Session
     except svc.TermoDesatualizado:
         raise HTTPException(status_code=409, detail="o termo mudou: leia a versão atual") from None
     session.commit()
-    log.info("consentimento aceito: atleta=%s professor=%s", atleta_id, professor_id)
+    log.info("consentimento aceito: conta=%s", conta.conta_id)
     return VinculoOut(**v.__dict__)
 
 
-def desfazer_como_atleta(atleta_id: int, professor_id: int, session: Session, agora: datetime) -> Response:
+def desfazer_como_atleta(atleta_id: int, professor_id: int, session: Session, agora: datetime, conta_id: int) -> Response:
     """Desconecta (ADR 0018, item 3): apaga o vinculo e acrescenta o evento `revogado`; sem aviso ao professor. Repetir da 404."""
     try:
         vivas.desfazer(session, atleta_id, professor_id, "atleta", agora)
     except vivas.ConexaoInexistente:
         raise HTTPException(status_code=404, detail="vínculo não encontrado") from None
     session.commit()
-    log.info("conexao desfeita pelo atleta: atleta=%s professor=%s", atleta_id, professor_id)
+    log.info("conexao desfeita pelo atleta: conta=%s", conta_id)
     return Response(status_code=204)
 
 
 @router.delete("/{professor_id}/consentimento", status_code=204, operation_id="retirarConsentimento", responses={404: _404})
-def retirar(atleta_id: int, professor_id: int, session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> Response:
+def retirar(atleta_id: int, professor_id: int, session: Session = Depends(get_session), agora: datetime = Depends(agora_utc),
+            conta: ContaAtual = Depends(conta_liberada)) -> Response:
     """Apelido antigo do desfazer (`DELETE /atletas/{id}/conexoes/{professor_id}`), para o app antigo nao quebrar. Mesmo efeito."""
-    return desfazer_como_atleta(atleta_id, professor_id, session, agora)
+    return desfazer_como_atleta(atleta_id, professor_id, session, agora, conta.conta_id)
 
 
 @router_termo.get("/termo-de-consentimento", response_model=TermoOut, operation_id="termoDeConsentimento",
