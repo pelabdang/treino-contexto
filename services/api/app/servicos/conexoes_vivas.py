@@ -57,7 +57,7 @@ def desfazer(session: Session, atleta_id: int, professor_id: int, quem: str, ago
 
 JANELA_ULTIMO_TREINO_DIAS = 14
 DIAS_CURTOS = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
-SEM_TREINO_TEXTO = f"Sem treino nos últimos {JANELA_ULTIMO_TREINO_DIAS} dias"
+SEM_TREINO_TEXTO = f"Sem treino em {JANELA_ULTIMO_TREINO_DIAS} dias"  # 21 caracteres: cabe em uma linha ao lado do botao (limite 28, spec da Lia)
 
 
 @dataclass(frozen=True)

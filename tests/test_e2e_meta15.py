@@ -379,7 +379,7 @@ def test_listas_dos_dois_lados_com_um_professor(ctx):
     assert j["seu_professor"]["texto"] == "Carlos vê seus treinos e check-ins" and j["seu_professor"]["quantidade"] == 1
     assert j["seu_professor"]["rotulo_falado"] == "Carlos Fixture vê seus treinos e check-ins. Abre suas conexões."
     alunos = _alunos(ctx)
-    assert [(a["atleta_id"], a["nome"], a["ultimo_treino_texto"]) for a in alunos] == [(1, "Atleta Fixture Ana", "Sem treino nos últimos 14 dias")]
+    assert [(a["atleta_id"], a["nome"], a["ultimo_treino_texto"]) for a in alunos] == [(1, "Atleta Fixture Ana", "Sem treino em 14 dias")]
     assert "Atleta Fixture Velho" not in str(alunos)  # termo@0 vale como sem consentimento (passo 8)
 
 

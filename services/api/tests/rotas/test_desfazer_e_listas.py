@@ -92,8 +92,8 @@ def test_lista_direta_ordenada_por_nome_com_texto_do_ultimo_treino_sempre_preenc
     assert all(set(x) == {"atleta_id", "nome", "conectado_desde", "conectado_texto", "ultimo_treino_texto"} for x in j)
     textos = {x["atleta_id"]: x["ultimo_treino_texto"] for x in j}
     assert textos[ANA] == "Último treino: qua, 25/11"
-    assert textos[BIA] == "Sem treino nos últimos 14 dias"  # treino antigo
-    assert textos[DUDU] == "Sem treino nos últimos 14 dias"  # nenhum treino
+    assert textos[BIA] == "Sem treino em 14 dias"  # treino antigo
+    assert textos[DUDU] == "Sem treino em 14 dias"  # nenhum treino
     assert all(x["ultimo_treino_texto"] for x in j)
     assert j[0]["conectado_desde"].startswith("2026-11-29T15:00:00")
     assert all(x["conectado_texto"] == "Conectado desde 29/11/26" for x in j)
@@ -112,7 +112,7 @@ def test_o_limite_dos_14_dias(client, session):
     session.query(Atividade).delete()
     session.commit()
     _treino(session, ANA, 14)
-    assert _alunos(client).json()[0]["ultimo_treino_texto"] == "Sem treino nos últimos 14 dias"
+    assert _alunos(client).json()[0]["ultimo_treino_texto"] == "Sem treino em 14 dias"
 
 
 def test_so_as_conexoes_vivas_do_proprio_professor(client, session):
