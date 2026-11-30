@@ -2,7 +2,7 @@
 tipo: design
 status: rascunho
 dono: lia
-atualizado: 2026-11-14
+atualizado: 2026-11-30
 links: [[design/guia-visual]], [[design/tokens]], [[design/telas/treino]], [[design/telas/checkin]], [[produto/plano-mvp-execucao]], [[produto/roadmap]], [[decisoes/0012-check-in-pos-treino]], [[modulos/mobile]], [[glossario]]
 ---
 # Tela: cartão "Feedback" na tela de um treino

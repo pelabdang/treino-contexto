@@ -275,9 +275,9 @@ O Angelo quer fazer check-in de treinos de semanas atrás. **O prazo de 7 dias d
 "Este treino foi em 12/10. Responda pelo que você lembra." (data pronta da API, ícone `info-outline`; o app não calcula "antigo").
 Sem essa linha o fluxo é o mesmo de hoje.
 
-**Efeito (dúvida de contrato para a Duda, issue #727):** o check-in tardio entra na **carga pela PSE** do treino e, por consequência, na
-carga e forma do período; o app só busca o treino de novo ao salvar, como já faz. **Feedback já gerado não é refeito sem pedido**:
-o feedback do professor não muda; o da IA, se o aluno quiser, ele pede de novo no botão. A API diz se a carga mudou; o app não calcula.
+**Efeito (ADR 0012, adendo 1):** o check-in tardio dá ao treino a **carga pela PSE** (cartão "Carga pela PSE"), mas essa carga **não entra
+na CTL/ATL**: a carga e a forma do período **não mudam**. O app só busca o treino de novo ao salvar, como já faz. **Feedback já gerado não
+é refeito sem pedido**: o feedback do professor não muda; o da IA, se o aluno quiser, ele pede de novo no botão. O app não calcula nada.
 
 ## Lista "Sem check-in" (`/checkins-pendentes`)
 ```
