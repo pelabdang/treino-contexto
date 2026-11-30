@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 
 import { TelaFicha } from "../../../../componentes/TelaFicha";
-import { deixarAviso } from "../../../../conexoes/passagem";
+import { deixarAviso, guardarNomeDoAluno } from "../../../../conexoes/passagem";
 import { useContadorDeFoco } from "../../../../navegacao/useContadorDeFoco";
 import { useProfessor } from "../../../../sessao/SessaoProvider";
 
@@ -20,6 +20,8 @@ export default function Ficha() {
       fetchFn={fetchFn}
       atualizar={atualizar}
       aoVoltar={voltar}
+      aoConhecerNome={(nome) => guardarNomeDoAluno(id, nome)}
+      aoPerguntar={() => router.push(`/alunos/${id}/chat`)}
       aoAbrirTreino={(atividadeId) => router.push(`/alunos/${id}/treino/${atividadeId}`)}
       aoDesfeita={(nome) => {
         deixarAviso({ tipo: "desfeita", nome });

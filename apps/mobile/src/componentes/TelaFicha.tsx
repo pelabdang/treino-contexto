@@ -30,6 +30,8 @@ type Props = {
   aoDesfeita: (nome: string) => void;
   /** Chat do professor sobre o aluno (Meta 16, outra issue). Sem ele o botão não aparece. */
   aoPerguntar?: () => void;
+  /** Avisa o nome do aluno quando a ficha carrega (a rota o guarda em memória para o chat do professor). */
+  aoConhecerNome?: (nome: string) => void;
 };
 
 type Secao = "resumo" | "treinos" | "semana";
@@ -50,7 +52,7 @@ type Carga<T> = { tipo: "carregando" } | { tipo: "ok"; dados: T } | { tipo: "err
 
 export const TEXTO_DESFEITA = "Esta conexão foi desfeita.";
 
-export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 0, aoVoltar, aoAbrirTreino, aoDesfeita, aoPerguntar }: Props) {
+export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 0, aoVoltar, aoAbrirTreino, aoDesfeita, aoPerguntar, aoConhecerNome }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -85,6 +87,10 @@ export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 
   }, []);
 
   const nome = resumo.tipo === "ok" ? resumo.dados.nome : "";
+  useEffect(() => {
+    if (nome) aoConhecerNome?.(nome);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nome]);
 
   const desfazer = useCallback(async () => {
     if (professorId == null || ocupado) return;

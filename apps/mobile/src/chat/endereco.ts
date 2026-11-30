@@ -3,7 +3,7 @@
 // no celular não há endereço, então não há nada a fazer. O id não é dado de saúde; a pergunta e a resposta nunca vão para a URL.
 import { Platform } from "react-native";
 
-export function trocarEnderecoDaConversa(id: number): void {
+export function trocarEnderecoDaConversa(id: number, base = "/chat"): void {
   if (Platform.OS !== "web" || typeof window === "undefined" || !window.history?.replaceState) return;
-  window.history.replaceState(window.history.state, "", `/chat/${id}`);
+  window.history.replaceState(window.history.state, "", `${base}/${id}`);
 }

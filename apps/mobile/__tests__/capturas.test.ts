@@ -230,6 +230,16 @@ describe("rotas da ficha do aluno (#708)", () => {
   });
 });
 
+describe("rotas do chat do professor (#709)", () => {
+  const nomes = ROTAS.map((r: any) => r.nome);
+  it("cobre começo, resposta, conversas e conexão desfeita", () => {
+    for (const n of ["chat-professor", "chat-professor-resposta", "chat-professor-conversas", "chat-professor-desfeita"]) expect(nomes).toContain(n);
+  });
+  it("todo acesso pedido existe e é de professor", () => {
+    for (const r of ROTAS.filter((x: any) => x.nome.startsWith("chat-professor"))) expect(acessoDaRota(r)).toMatch(/^token-sintetico-professor-/);
+  });
+});
+
 describe("rotas do check-in sem prazo (#727)", () => {
   const nomes = ROTAS.map((r: any) => r.nome);
   it("cobre a linha da aba Treinos, a lista com 'Mostrar mais', a lista vazia, o treino antigo e a pergunta com a linha de apoio", () => {

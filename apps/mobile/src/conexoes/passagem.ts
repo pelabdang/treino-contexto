@@ -7,6 +7,11 @@ export type Aviso = { tipo: "conectado"; nome: string } | { tipo: "ja_conectado"
 type Estado = { codigo: string; consulta: ConsultaConvite | null; aviso: Aviso | null };
 let estado: Estado = { codigo: "", consulta: null, aviso: null };
 
+/** Nome do aluno aberto na ficha, só em memória, para os títulos do chat do professor (o nome nunca vai ao endereço nem ao título da aba). */
+const nomes = new Map<number, string>();
+export const guardarNomeDoAluno = (atletaId: number, nome: string) => void nomes.set(atletaId, nome);
+export const nomeDoAluno = (atletaId: number): string => nomes.get(atletaId) ?? "";
+
 export const guardarConsulta = (codigo: string, consulta: ConsultaConvite) => {
   estado = { ...estado, codigo, consulta };
 };
@@ -24,5 +29,6 @@ export const tirarAviso = (): Aviso | null => {
   return a;
 };
 export const limparTudo = () => {
+  nomes.clear();
   estado = { codigo: "", consulta: null, aviso: null };
 };

@@ -6,6 +6,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 
 import { apagarConversa, listarConversas, type ConversaResumo } from "../chat/api";
 import { dataDaLista } from "../chat/hora";
+import { raizDoProfessor, textosDoProfessor, type ContextoProfessor } from "../chat/professor";
 import { RODAPE_LISTA, TEXTO_APAGADA, TEXTO_APAGAR, TEXTO_APAGAR_ERRO, TEXTO_LISTA_ERRO, TEXTO_LISTA_VAZIA, TITULO_APAGAR } from "../chat/textos";
 import { comFoco } from "../tema/foco";
 import { borda, espaco, fonte, larguraConteudoMax, raio, tamanho, useMargemTela, useTema, type Tema } from "../tema";
@@ -19,16 +20,24 @@ type Props = {
   aoNovaConversa: () => void;
   /** Muda quando a tela volta ao foco: a lista é buscada de novo. */
   atualizar?: number;
+  /** Conversas do PROFESSOR sobre o aluno (#709): `atletaId` é o do aluno. Sem ele, é a lista do atleta. */
+  professor?: ContextoProfessor;
   agora?: () => Date;
 };
 
 type Lista = { tipo: "carregando" } | { tipo: "erro" } | { tipo: "ok"; conversas: ConversaResumo[] };
 
-export function TelaConversas({ apiUrl, atletaId, fetchFn, aoVoltar, aoAbrirConversa, aoNovaConversa, atualizar = 0, agora = () => new Date() }: Props) {
+export function TelaConversas({ apiUrl, atletaId, fetchFn, aoVoltar, aoAbrirConversa, aoNovaConversa, atualizar = 0, professor, agora = () => new Date() }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
-  const opcoes: OpcoesCliente = useMemo(() => ({ baseUrl: apiUrl, fetch: fetchFn }), [apiUrl, fetchFn]);
+  const professorId = professor?.professorId;
+  const opcoes: OpcoesCliente & { prefixo?: string } = useMemo(
+    () => ({ baseUrl: apiUrl, fetch: fetchFn, ...(professorId != null ? { prefixo: raizDoProfessor(professorId, atletaId) } : {}) }),
+    [apiUrl, fetchFn, professorId, atletaId],
+  );
+  const t = useMemo(() => (professor ? textosDoProfessor(professor.nome) : null), [professor]);
+  const [desfeita, setDesfeita] = useState(false);
   const [lista, setLista] = useState<Lista>({ tipo: "carregando" });
   const [tentativa, setTentativa] = useState(0);
   const [menu, setMenu] = useState<number | null>(null);
@@ -40,11 +49,13 @@ export function TelaConversas({ apiUrl, atletaId, fetchFn, aoVoltar, aoAbrirConv
     listarConversas(atletaId, opcoes).then((r) => {
       if (!vivo) return;
       if (r.ok) setLista({ tipo: "ok", conversas: r.dados });
+      else if (professor && r.erro.tipo === "nao_encontrada") setDesfeita(true); // 404 uniforme: a conexão foi desfeita
       else setLista((atual) => (atual.tipo === "ok" ? atual : { tipo: "erro" }));
     });
     return () => {
       vivo = false;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [atletaId, opcoes, tentativa, atualizar]);
 
   useEffect(() => {
@@ -72,9 +83,18 @@ export function TelaConversas({ apiUrl, atletaId, fetchFn, aoVoltar, aoAbrirConv
           <MaterialIcons name="chevron-left" size={tamanho.iconeGrande} color={tema.cor.link} accessible={false} />
         </Pressable>
         <Text accessibilityRole="header" style={styles.titulo}>
-          Conversas
+          {professor?.nome ? `Conversas · ${professor.nome}` : "Conversas"}
         </Text>
       </View>
+      {desfeita && (
+        <View testID="conversas-desfeita" style={styles.conteudo}>
+          <Text accessibilityRole="alert" style={styles.textoErro}>{t?.desfeita}</Text>
+          <Pressable testID="conversas-voltar-alunos" accessibilityRole="button" onPress={professor?.aoAlunos} style={comFoco(styles.alvoTexto, styles.foco)}>
+            <Text style={styles.linkTexto}>Voltar para Alunos</Text>
+          </Pressable>
+        </View>
+      )}
+      {!desfeita && (
       <ScrollView testID="tela-conversas" contentContainerStyle={styles.conteudo}>
         <Pressable testID="nova-conversa" accessibilityRole="button" onPress={aoNovaConversa} style={comFoco(styles.primario, styles.foco)}>
           <MaterialIcons name="add" size={tamanho.iconeMedio} color={tema.cor["sobre-botao"]} accessible={false} />
@@ -110,8 +130,9 @@ export function TelaConversas({ apiUrl, atletaId, fetchFn, aoVoltar, aoAbrirConv
               )}
             </View>
           ))}
-        <Text style={styles.rodape}>{RODAPE_LISTA}</Text>
+        <Text style={styles.rodape}>{t?.rodapeLista ?? RODAPE_LISTA}</Text>
       </ScrollView>
+      )}
       {aviso && (
         <View testID="conversas-aviso" accessibilityLiveRegion="polite" style={styles.aviso}>
           <Text style={styles.avisoTexto}>{aviso}</Text>

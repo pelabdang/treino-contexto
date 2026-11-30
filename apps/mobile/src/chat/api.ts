@@ -21,7 +21,8 @@ export type ErroChat =
   | { tipo: "http"; status: number };
 export type ResultadoChat<T> = { ok: true; dados: T } | { ok: false; erro: ErroChat };
 
-type Opcoes = OpcoesCliente & { tempoMs?: number };
+/** `prefixo`: raiz das rotas de conversas. Padrão `/atletas/{id}`; o chat do professor usa `/professores/{id}/alunos/{atleta_id}` (adendo 1 da ADR 0017). */
+type Opcoes = OpcoesCliente & { tempoMs?: number; prefixo?: string };
 
 const BASE_PADRAO = "http://localhost:8000";
 const JSON_ACEITO = { Accept: "application/json" };
@@ -29,7 +30,8 @@ const JSON_ENVIADO = { ...JSON_ACEITO, "Content-Type": "application/json" };
 
 async function chamar<T>(atletaId: number, caminho: string, init: RequestInit, opcoes: Opcoes): Promise<ResultadoChat<T>> {
   const base = (opcoes.baseUrl ?? BASE_PADRAO).replace(/\/+$/, "");
-  const url = `${base}/atletas/${encodeURIComponent(String(atletaId))}/conversas${caminho}`;
+  const raiz = opcoes.prefixo ?? `/atletas/${encodeURIComponent(String(atletaId))}`;
+  const url = `${base}${raiz}/conversas${caminho}`;
   const controle = new AbortController();
   const relogio = setTimeout(() => controle.abort(), opcoes.tempoMs ?? TEMPO_LIMITE_PEDIDO_MS);
   (relogio as { unref?: () => void }).unref?.(); // no Node (testes) o relógio não segura o processo
@@ -63,10 +65,11 @@ async function chamar<T>(atletaId: number, caminho: string, init: RequestInit, o
   return { ok: false, erro: { tipo: "http", status: resposta.status } };
 }
 
-/** `GET /atletas/{id}/chat/perguntas-prontas` (#629): as perguntas prontas escolhidas pela API conforme os treinos (até 6; o app ignora o que passar). */
+/** `GET /atletas/{id}/chat/perguntas-prontas` (#629) ou, com `prefixo`, `GET /professores/{id}/alunos/{atleta_id}/chat/perguntas-prontas` (#706): as perguntas prontas escolhidas pela API conforme os treinos (até 6; o app ignora o que passar). */
 export async function buscarPerguntasProntas(atletaId: number, opcoes: Opcoes = {}): Promise<ResultadoChat<string[]>> {
   const base = (opcoes.baseUrl ?? BASE_PADRAO).replace(/\/+$/, "");
-  const url = `${base}/atletas/${encodeURIComponent(String(atletaId))}/chat/perguntas-prontas`;
+  const raiz = opcoes.prefixo ?? `/atletas/${encodeURIComponent(String(atletaId))}`;
+  const url = `${base}${raiz}/chat/perguntas-prontas`;
   try {
     const resposta = await (opcoes.fetch ?? fetch)(url, { headers: JSON_ACEITO });
     if (!resposta.ok) return { ok: false, erro: { tipo: "http", status: resposta.status } };

@@ -580,6 +580,11 @@ function conversasDe(atleta) {
   if (!conversasChat.has(atleta)) {
     const msg = (ordem, pergunta, minutos) => ({ id: ++proximaMensagem, ordem, pergunta, estado: "respondida", motivo: null, ...RESPOSTAS_CHAT[pergunta.toLowerCase()], criada_em: ha(minutos) });
     const mk = (titulo, minutos, mensagens) => ({ id: ++proximaConversa, titulo, criada_em: ha(minutos + 5), atualizada_em: ha(minutos), mensagens });
+    if (atleta >= 200000) {
+      const m = { id: ++proximaMensagem, ordem: 1, pergunta: "Como foi a semana do aluno?", estado: "respondida", motivo: null, ...RESPOSTAS_PROF["como foi a semana do aluno?"], criada_em: ha(30) };
+      conversasChat.set(atleta, [mk("Como foi a semana do aluno?", 30, [m])]);
+      return conversasChat.get(atleta);
+    }
     conversasChat.set(atleta, [
       mk("Como foi minha semana?", 30, [msg(1, "Como foi minha semana?", 30)]),
       mk("Meu pace nos treinos leves melhorou?", 26 * 60, [msg(1, "Meu pace nos treinos leves melhorou?", 26 * 60)]),
@@ -588,7 +593,22 @@ function conversasDe(atleta) {
   }
   return conversasChat.get(atleta);
 }
-function responderChat(pergunta) {
+const RESPOSTAS_PROF = {
+  "como foi a semana do aluno?": { texto: "Nesta semana o aluno treinou 3 vezes, 28,4 km no total. O treino mais longo foi de 12,1 km, no domingo.", links: [{ tipo: "treino", rotulo: "Abrir treino", atividade_id: 107, data_texto: "dom, 16/03" }] },
+  "quais treinos do aluno estiveram fora do normal?": { texto: "Um treino ficou fora do normal: a corrida de terça, com FC média acima da faixa do aluno.", links: [{ tipo: "treino", rotulo: "Abrir treino", atividade_id: 107, data_texto: "ter, 18/03" }] },
+  "o aluno respondeu os check-ins?": { texto: "O aluno respondeu 2 de 3 check-ins desta semana. O de quarta ficou sem resposta.", links: [] },
+};
+function responderProfessor(pergunta) {
+  const p = pergunta.toLowerCase();
+  const base = { id: ++proximaMensagem, pergunta, links: [], criada_em: emSaoPaulo(new Date()) };
+  if (p.includes("evolução") || p.includes("evolucao")) return { ...base, estado: "recusada", motivo: "evolucao_do_aluno", texto: "A tela de Evolução é só do aluno e não faz parte do que você vê. Posso mostrar os treinos, a carga e o normal dele." };
+  if (p.includes("compare") || p.includes("receita")) return { ...base, estado: "recusada", motivo: "fora_do_tema", texto: "Eu respondo perguntas sobre os treinos deste aluno, um aluno por conversa. Pergunte, por exemplo, sobre o pace, a carga ou como foi a semana dele." };
+  if (p.includes("mude") || p.includes("monte")) return { ...base, estado: "recusada", motivo: "pedido_de_mudanca", texto: "Este chat mostra o que os treinos do aluno registram. Montar ou mudar treino, e interpretar dor, é decisão sua." };
+  if (p.includes("quebrar")) return { ...base, estado: "erro", motivo: "provedor", texto: TEXTO_FALHA };
+  return { ...base, estado: "respondida", motivo: null, ...(RESPOSTAS_PROF[p.trim()] ?? { texto: "Pelos treinos do aluno, tudo está dentro do normal dele nas últimas semanas.", links: [] }) };
+}
+function responderChat(pergunta, professor = false) {
+  if (professor) return responderProfessor(pergunta);
   const p = pergunta.toLowerCase();
   const base = { id: ++proximaMensagem, pergunta, links: [], criada_em: emSaoPaulo(new Date()) };
   if (p.includes("receita")) return { ...base, estado: "recusada", motivo: "fora_do_tema", texto: TEXTO_RECUSA_TEMA };
@@ -751,6 +771,7 @@ createServer((req, res) => {
   };
   if (req.method === "OPTIONS") return res.writeHead(204, cabecalhos).end();
   let { pathname } = new URL(req.url, "http://x");
+  let ehProf = false; // chat do professor: reaproveita o do atleta com textos e respostas neutros
   const { searchParams } = new URL(req.url, "http://x");
   const acesso = (req.headers.authorization ?? "").replace(/^Bearer /, "");
   const falar = (status, obj) => res.writeHead(status, cabecalhos).end(obj === undefined ? undefined : JSON.stringify(obj));
@@ -805,6 +826,27 @@ createServer((req, res) => {
   // Ficha do aluno, leitura do professor (#708, ADR 0018 item 6; contrato assumido até a #704): `/professores/{id}/alunos/{atleta_id}/resumo`, `/treinos`,
   // `/treinos/{id}` e `/semana-padrao`, com os MESMOS corpos do atleta (treinos, treino e semana são reaproveitados). Alunos do professor 1: 101 Ana (tudo),
   // 102 Bruno (sem treinos e sem semana), 103 (a conexão foi desfeita: 404 em tudo), 104 (resumo dá 500). Qualquer aluno fora da lista dá o 404 uniforme.
+  // Chat do professor sobre o aluno (#709, adendo 1 da ADR 0017): `/professores/{id}/alunos/{atleta_id}/conversas...`, um aluno por conversa. Alunos do
+  // professor 1: 101 e 102 (conversam), 103 (a conexão foi desfeita: 404 uniforme), 104 (o POST dá 429 com espere_texto). Gatilhos: "evolução" = recusa de Evolução;
+  // "compare" ou "receita" = fora do tema; "mude" ou "monte" = pedido de mudança; "quebrar" = erro; "demorar" = responde só depois de 40 s.
+  // Perguntas prontas do professor (#706): `GET /professores/{id}/alunos/{atleta_id}/chat/perguntas-prontas`. O aluno 101 recebe a lista da API (diferente das 3 fixas do app,
+  // para dar para ver de onde veio); o 102 recebe 500 (plano B depois de 4 s); o 103 e quem não é aluno dão o 404 uniforme.
+  const pp = pathname.match(/^\/professores\/(\d+)\/alunos\/(\d+)\/chat\/perguntas-prontas$/);
+  if (pp && req.method === "GET") {
+    const aluno = Number(pp[2]);
+    if (!alunosDe(Number(pp[1])).some((a) => a.atleta_id === aluno) || aluno === 103) return falar(404, { detail: [{ loc: [], msg: "aluno não encontrado", type: "atleta_nao_encontrado" }] });
+    if (aluno === 102) return falar(500, { detail: "erro sintético" });
+    return falar(200, { versao: "perguntas_prontas_professor@1", atleta_id: aluno, perguntas: ["Como foi o último treino do aluno?", "Como está a carga do aluno nesta semana?", "O aluno marcou dor em algum check-in?"] });
+  }
+  const pc = pathname.match(/^\/professores\/(\d+)\/alunos\/(\d+)\/conversas((?:\/\d+)?(?:\/mensagens)?)$/);
+  if (pc) {
+    const prof = Number(pc[1]);
+    const aluno = Number(pc[2]);
+    if (!alunosDe(prof).some((a) => a.atleta_id === aluno) || aluno === 103) return falar(404, { detail: [{ loc: [], msg: "aluno não encontrado", type: "atleta_nao_encontrado" }] });
+    if (req.method === "POST" && aluno === 104) return res.writeHead(429, { ...cabecalhos, "retry-after": "720" }).end(JSON.stringify({ detail: "Você fez 20 perguntas na última hora.", espere_s: 720, espere_texto: "Você pode perguntar de novo em 12 min." }));
+    ehProf = true;
+    pathname = `/atletas/${200000 + aluno}/conversas${pc[3]}`;
+  }
   const fi = pathname.match(/^\/professores\/(\d+)\/alunos\/(\d+)\/(resumo|treinos|semana-padrao)(?:\/(\d+))?$/);
   if (fi && req.method === "GET") {
     const prof = Number(fi[1]);
@@ -902,7 +944,7 @@ createServer((req, res) => {
         if (chat[2] && !conversa) return falar(404, naoAchou);
         const demora = pergunta.toLowerCase().includes("demorar") ? 40000 : 0;
         setTimeout(() => {
-          const m = responderChat(pergunta);
+          const m = responderChat(pergunta, ehProf);
           if (conversa) {
             m.ordem = conversa.mensagens.length + 1;
             conversa.mensagens.push(m);

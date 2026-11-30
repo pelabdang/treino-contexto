@@ -16,6 +16,8 @@ import {
   type ResultadoChat,
 } from "../chat/api";
 import { horaCurta, rotuloDoDia } from "../chat/hora";
+import { PERGUNTAS_PRONTAS_PROFESSOR, raizDoProfessor, textosDoProfessor, type ContextoProfessor } from "../chat/professor";
+import { buscarTreinosDoAluno } from "../ficha/api";
 import {
   AVISO_IA,
   CONTADOR_A_PARTIR_DE,
@@ -59,6 +61,8 @@ type Props = {
   aoCriada?: (id: number) => void;
   /** Abre com o teclado (toque na caixa do Início). */
   focoInicial?: boolean;
+  /** Chat do PROFESSOR sobre o aluno (#709): `atletaId` é o do aluno, as rotas são as do professor e os textos mudam. Sem ele, é o chat do atleta. */
+  professor?: ContextoProfessor;
   agora?: () => Date;
 };
 
@@ -74,11 +78,16 @@ function erroLocal(chave: string, pergunta: string): Item {
   return { chave, pergunta, msg, local: true };
 }
 
-export function TelaChat({ apiUrl, atletaId, fetchFn, conversaId, perguntaInicial, aoVoltar, aoAbrirConversas, aoAbrirTreino, aoAbrirEvolucao, aoEsperarNoInicio, aoCriada, focoInicial, agora = () => new Date() }: Props) {
+export function TelaChat({ apiUrl, atletaId, fetchFn, conversaId, perguntaInicial, aoVoltar, aoAbrirConversas, aoAbrirTreino, aoAbrirEvolucao, aoEsperarNoInicio, aoCriada, focoInicial, professor, agora = () => new Date() }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
-  const opcoes: OpcoesCliente = useMemo(() => ({ baseUrl: apiUrl, fetch: fetchFn }), [apiUrl, fetchFn]);
+  const professorId = professor?.professorId;
+  const opcoes: OpcoesCliente & { prefixo?: string } = useMemo(
+    () => ({ baseUrl: apiUrl, fetch: fetchFn, ...(professorId != null ? { prefixo: raizDoProfessor(professorId, atletaId) } : {}) }),
+    [apiUrl, fetchFn, professorId, atletaId],
+  );
+  const t = useMemo(() => (professor ? textosDoProfessor(professor.nome) : null), [professor]);
   const [itens, setItens] = useState<Item[]>([]);
   const [carga, setCarga] = useState<Carga>(conversaId != null ? "carregando" : "ok");
   const [tentativa, setTentativa] = useState(0);
@@ -92,7 +101,8 @@ export function TelaChat({ apiUrl, atletaId, fetchFn, conversaId, perguntaInicia
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const campo = useRef<ComponentRef<typeof TextInput>>(null);
   const altura = useWindowDimensions().height;
-  const { perguntas } = usePerguntasProntas(apiUrl, atletaId, fetchFn, conversaId == null);
+  // Professor: as prontas vêm da rota do aluno (#706); as fixas e neutras são o plano B (4 s, erro ou lista vazia), como no chat do atleta.
+  const { perguntas } = usePerguntasProntas(apiUrl, atletaId, fetchFn, conversaId == null, professorId != null ? { professorId, planoB: PERGUNTAS_PRONTAS_PROFESSOR } : undefined);
 
   // Conversa existente: busca as mensagens.
   useEffect(() => {
@@ -114,13 +124,14 @@ export function TelaChat({ apiUrl, atletaId, fetchFn, conversaId, perguntaInicia
   useEffect(() => {
     if (conversaId != null) return;
     let vivo = true;
-    buscarTreinos(atletaId, { limite: 1 }, opcoes).then((r) => {
+    const busca = professorId != null ? buscarTreinosDoAluno(professorId, atletaId, { limite: 1 }, opcoes) : buscarTreinos(atletaId, { limite: 1 }, opcoes);
+    busca.then((r) => {
       if (vivo && r.ok) setSemTreinos((r.dados.itens ?? []).length === 0);
     });
     return () => {
       vivo = false;
     };
-  }, [atletaId, conversaId, opcoes]);
+  }, [atletaId, conversaId, opcoes, professorId]);
 
   // O limite acaba sozinho: a contagem interna em `espere_s` só reabre o campo (nenhum número aparece).
   useEffect(() => {
@@ -202,12 +213,19 @@ export function TelaChat({ apiUrl, atletaId, fetchFn, conversaId, perguntaInicia
           <MaterialIcons name="chevron-left" size={tamanho.iconeGrande} color={tema.cor.link} accessible={false} />
         </Pressable>
         <Text accessibilityRole="header" numberOfLines={1} style={styles.titulo}>
-          {TITULO_CHAT}
+          {t?.titulo ?? TITULO_CHAT}
         </Text>
         <Pressable testID="chat-conversas" accessibilityRole="button" onPress={aoAbrirConversas} style={comFoco([styles.alvo, styles.alvoTexto], styles.foco)}>
           <Text style={styles.linkTexto}>Conversas ›</Text>
         </Pressable>
       </View>
+
+      {t && (
+        <View testID="chat-aviso-professor" style={styles.avisoProfessor}>
+          <MaterialIcons name="lock-outline" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />
+          <Text style={styles.avisoProfessorTexto}>{t.aviso}</Text>
+        </View>
+      )}
 
       <ScrollView
         ref={rolagem}
@@ -230,18 +248,18 @@ export function TelaChat({ apiUrl, atletaId, fetchFn, conversaId, perguntaInicia
         {carga === "nao_encontrada" && (
           <View testID="chat-nao-encontrada" style={styles.estado}>
             <MaterialIcons name="error-outline" size={tamanho.iconeEstado} color={tema.cor.erro} accessible={false} />
-            <Text accessibilityRole="alert" style={styles.textoErro}>{TEXTO_NAO_ENCONTRADA}</Text>
-            <Pressable testID="chat-voltar-conversas" accessibilityRole="button" onPress={aoAbrirConversas} style={comFoco([styles.alvo, styles.alvoTexto], styles.foco)}>
-              <Text style={styles.linkTexto}>Voltar às conversas</Text>
+            <Text accessibilityRole="alert" style={styles.textoErro}>{t ? t.desfeita : TEXTO_NAO_ENCONTRADA}</Text>
+            <Pressable testID="chat-voltar-conversas" accessibilityRole="button" onPress={professor ? professor.aoAlunos : aoAbrirConversas} style={comFoco([styles.alvo, styles.alvoTexto], styles.foco)}>
+              <Text style={styles.linkTexto}>{professor ? "Voltar para Alunos" : "Voltar às conversas"}</Text>
             </Pressable>
           </View>
         )}
 
         {comeco && (
           <View testID="chat-comeco" style={styles.comeco}>
-            <Text accessibilityRole="header" style={styles.tituloComeco}>{TITULO_COMECO}</Text>
+            <Text accessibilityRole="header" style={styles.tituloComeco}>{t?.tituloComeco ?? TITULO_COMECO}</Text>
             {semTreinos ? (
-              <Text testID="chat-sem-treinos" style={styles.apoio}>{SEM_TREINOS}</Text>
+              <Text testID="chat-sem-treinos" style={styles.apoio}>{t?.semTreinos ?? SEM_TREINOS}</Text>
             ) : (
               <>
                 <Text style={styles.apoio}>{FRASE_COMECO}</Text>
@@ -276,7 +294,7 @@ export function TelaChat({ apiUrl, atletaId, fetchFn, conversaId, perguntaInicia
               {item.msg === null ? (
                 <EsperaChat aoEsperarNoInicio={aoEsperarNoInicio} />
               ) : (
-                <CartaoResposta msg={item.msg} aoAvaliar={async (v) => idAtual.current != null && (await avaliarMensagem(atletaId, idAtual.current, item.msg!.id, v, opcoes)).ok} aoTentar={() => void enviar(item.pergunta, item.local ? item.chave : undefined)} aoAbrirTreino={aoAbrirTreino} aoAbrirEvolucao={aoAbrirEvolucao} desligado={pensando || limite} styles={styles} tema={tema} />
+                <CartaoResposta msg={item.msg} aoAvaliar={async (v) => idAtual.current != null && (await avaliarMensagem(atletaId, idAtual.current, item.msg!.id, v, opcoes)).ok} aoTentar={() => void enviar(item.pergunta, item.local ? item.chave : undefined)} aoAbrirTreino={aoAbrirTreino} aoAbrirEvolucao={aoAbrirEvolucao} rotuloIa={t?.rotuloIa ?? ROTULO_IA} semEvolucao={!!professor} desligado={pensando || limite} styles={styles} tema={tema} />
               )}
             </View>
           );
@@ -334,8 +352,9 @@ export function TelaChat({ apiUrl, atletaId, fetchFn, conversaId, perguntaInicia
 
 type Estilos = ReturnType<typeof criarEstilos>;
 
-function CartaoResposta({ msg, aoAvaliar, aoTentar, aoAbrirTreino, aoAbrirEvolucao, desligado, styles, tema }: { msg: MensagemChat; aoAvaliar: (valor: 1 | -1 | null) => Promise<boolean>; aoTentar: () => void; aoAbrirTreino: (id: number) => void; aoAbrirEvolucao: (serie: string) => void; desligado: boolean; styles: Estilos; tema: Tema }) {
+function CartaoResposta({ msg, aoAvaliar, aoTentar, aoAbrirTreino, aoAbrirEvolucao, rotuloIa, semEvolucao, desligado, styles, tema }: { rotuloIa: string; semEvolucao: boolean; msg: MensagemChat; aoAvaliar: (valor: 1 | -1 | null) => Promise<boolean>; aoTentar: () => void; aoAbrirTreino: (id: number) => void; aoAbrirEvolucao: (serie: string) => void; desligado: boolean; styles: Estilos; tema: Tema }) {
   const hora = msg.criada_em ? horaCurta(msg.criada_em) : "";
+  const links = msg.links.filter((l) => !(semEvolucao && l.tipo === "evolucao"));
   const abrir = (l: LinkChat) => {
     if (l.tipo === "treino" && l.atividade_id != null) aoAbrirTreino(l.atividade_id);
     else if (l.tipo === "evolucao" && l.serie_id) aoAbrirEvolucao(l.serie_id);
@@ -360,16 +379,17 @@ function CartaoResposta({ msg, aoAvaliar, aoTentar, aoAbrirTreino, aoAbrirEvoluc
   }
   return (
     <View testID="chat-resposta" accessibilityLiveRegion="polite" style={styles.resposta}>
-      <Text accessibilityLabel={`Resposta${hora ? `, ${hora}` : ""}: ${msg.texto}${msg.links.length > 0 ? `, ${msg.links.length} ${msg.links.length === 1 ? "link" : "links"}` : ""}`} style={styles.respostaTexto}>
+      <Text accessibilityLabel={`Resposta${hora ? `, ${hora}` : ""}: ${msg.texto}${links.length > 0 ? `, ${links.length} ${links.length === 1 ? "link" : "links"}` : ""}`} style={styles.respostaTexto}>
         {msg.texto}
       </Text>
-      {msg.links.map((l, i) => (
+      {/* No chat do professor nunca há link para a Evolução (a tela é só do aluno), mesmo que a API mande. */}
+      {links.map((l, i) => (
         <Pressable key={`${l.tipo}-${l.atividade_id ?? l.serie_id ?? i}-${i}`} testID={`chat-link-${i}`} accessibilityRole="button" onPress={() => abrir(l)} style={comFoco(styles.botaoContorno, styles.foco)}>
           <Text style={styles.botaoContornoTexto}>{l.data_texto ? `${l.rotulo} · ${l.data_texto}` : l.rotulo}</Text>
           <MaterialIcons name="chevron-right" size={tamanho.iconeMedio} color={tema.cor.link} accessible={false} />
         </Pressable>
       ))}
-      <Text style={styles.hora}>{hora ? `${hora} · ${ROTULO_IA}` : ROTULO_IA}</Text>
+      <Text style={styles.hora}>{hora ? `${hora} · ${rotuloIa}` : rotuloIa}</Text>
       <AcoesResposta texto={msg.texto} avaliacaoInicial={msg.avaliacao ?? null} aoAvaliar={aoAvaliar} />
     </View>
   );
@@ -418,6 +438,8 @@ function criarEstilos({ cor }: Tema, margem: number) {
     enviarDesligado: { backgroundColor: cor["superficie-2"], opacity: 0.8 },
     contador: { ...fonte.legenda, color: cor["texto-2"], textAlign: "right" },
     avisoIa: { ...fonte.legenda, color: cor["texto-2"] },
+    avisoProfessor: { flexDirection: "row", alignItems: "center", gap: espaco[2], paddingHorizontal: margem, paddingVertical: espaco[2], backgroundColor: cor["superficie-2"] },
+    avisoProfessorTexto: { ...fonte.rotulo, color: cor["texto-2"], flex: 1 },
     foco: { outlineWidth: borda.foco, outlineStyle: "solid", outlineColor: cor.foco, outlineOffset: 2 },
   });
 }
