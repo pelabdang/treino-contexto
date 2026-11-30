@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from app.db.models import Atividade, Atleta
+from app.servicos import checkin as checkin_svc
 from app.servicos.checkin import pergunta_do_checkin
 
 from tests.rotas.test_inicio_cartoes import DIAS, HOJE, SEG, _ativ, _cartoes, _por_id, atleta, client  # noqa: F401
@@ -131,9 +132,48 @@ def test_pergunta_do_checkin_com_data_relativa(modalidade, dias_atras, esperado)
     assert pergunta_do_checkin(_ativ_em(modalidade, dias_atras), HOJE_FIXO) == esperado
 
 
-def test_pendente_traz_a_pergunta_pronta(client, session, atleta):
+def test_pendente_traz_a_pergunta_pronta(client, session, atleta, monkeypatch):
+    monkeypatch.setattr(checkin_svc, "hoje_local", lambda: HOJE)  # relogio fixo (#715); antes valia o relogio real
     a = _ativ(session, atleta, 1, modalidade="natacao", tipo=None)
     session.commit()
     j = client.get(f"/atletas/{atleta.id}/checkins/pendentes").json()
     [p] = [x for x in j["pendentes"] if x["atividade_id"] == a.id]
     assert p["pergunta_texto"] == "Como foi a natação de ontem?" and p["titulo"].startswith("Natação")
+
+
+# --- entre 21h e 24h em Sao Paulo (#715) -----------------------------------------------------------------------------------------------
+# 21h30 de Sao Paulo no dia D sao 00h30 UTC de D+1: a data UTC ja e a do dia seguinte. O atleta de Sao Paulo (fuso -180) tem de ver o dia D.
+
+NOITE_SP = datetime(2030, 3, 15, 0, 30, tzinfo=timezone.utc)  # 21h30 de quinta, 14/03/2030, em Sao Paulo
+
+
+def _treino_sp(session, atleta, dia, hora_sp, modalidade="corrida"):
+    inicio = datetime(2030, 3, dia, hora_sp + 3, 0, tzinfo=timezone.utc)
+    a = Atividade(atleta_id=atleta.id, fonte="t", fonte_id=f"sp{dia}{hora_sp}{modalidade}", modalidade=modalidade, fuso_min=-180, duracao_s=1800.0,
+                  distancia_m=5000.0, inicio=inicio)
+    session.add(a)
+    session.flush()
+    return a
+
+
+def test_as_21h30_de_sao_paulo_o_hoje_e_o_dia_local_e_nao_o_utc(client, session, atleta):
+    from app.servicos.professor import agora_utc
+    client.app.dependency_overrides[agora_utc] = lambda: NOITE_SP
+    _treino_sp(session, atleta, 14, 9)  # quinta de manha, em Sao Paulo
+    _treino_sp(session, atleta, 7, 9)  # semana passada
+    session.commit()
+    j = _cartoes(client, atleta)
+    assert j["data"] == "2030-03-14"  # nao 15/03
+    esta = _por_id(j)["esta_semana"]
+    assert esta["valor"] == "1 treino" and esta["comparacao_texto"] == "semana passada: 1"
+    dias = esta["dias"]
+    assert len(dias) == 7 and dias[3]["estado"] == "hoje" and dias[4]["estado"] == "futuro"  # quinta e hoje, sexta ainda nao chegou
+
+
+def test_as_21h30_de_sao_paulo_a_pergunta_do_checkin_diz_ontem_e_hoje_pelo_dia_local(client, session, atleta, monkeypatch):
+    monkeypatch.setattr(checkin_svc, "hoje_local", lambda: date(2030, 3, 14))  # o relogio do app em 21h30 de Sao Paulo
+    ontem = _treino_sp(session, atleta, 13, 20, "natacao")  # quarta, 20h em Sao Paulo (23h UTC)
+    hoje = _treino_sp(session, atleta, 14, 9, "corrida")
+    session.commit()
+    perguntas = {p["atividade_id"]: p["pergunta_texto"] for p in client.get(f"/atletas/{atleta.id}/checkins/pendentes").json()["pendentes"]}
+    assert perguntas[ontem.id] == "Como foi a natação de ontem?" and perguntas[hoje.id] == "Como foi a corrida de hoje?"
