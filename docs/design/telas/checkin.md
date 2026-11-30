@@ -2,7 +2,7 @@
 tipo: design
 status: rascunho
 dono: lia
-atualizado: 2026-11-10
+atualizado: 2026-11-30
 links: [[design/guia-visual]], [[design/tokens]], [[design/telas/treino]], [[design/telas/semana-padrao]], [[design/telas/evolucao-tiros]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0010-carga-de-treino]], [[modulos/mobile]], [[glossario]]
 ---
 # Tela: check-in pós-treino e lista de pendentes
@@ -253,19 +253,39 @@ tocável; a sugestão **não vem marcada**, para não virar resposta sem o atlet
   | existe | `true` (sempre, pois editar não tem prazo) | "Com check-in", com "Editar" e "Apagar check-in" |
   | `null` | `true` | "Sem check-in", com "Fazer check-in" |
   | `null` | `false` e a atividade é `multiesporte_pai` ou `troca` | **não aparece** (o treino inteiro e a troca não têm check-in; as partes têm) |
-  | `null` | `false` nos demais casos (prazo de criação vencido) | "Sem check-in" **sem o botão**, com o aviso de prazo: ícone `info-outline` e "O prazo para fazer o check-in deste treino acabou (7 dias depois do treino)." |
+  | `null` | `false` nos demais casos (prazo de criação vencido) | **(substituído em 30/11, #727: o prazo de 7 dias acaba; esta linha deixa de existir quando a API passar a mandar `checkin_aberto: true` para todo treino elegível sem check-in)** |
 - O app não calcula prazo: só lê `checkin_aberto`. O `422` `fora_do_prazo` e o `422` `atividade_sem_checkin` (ver Estados)
   ficam como rede de segurança, para quando a tela estava aberta e o prazo venceu no meio, ou para o endereço `/checkin/<id>`
   digitado direto na web.
 - **Apagar** abre o diálogo: título "Apagar este check-in?", texto "A PSE, a sensação e a observação deste treino serão
   apagadas. Isso não pode ser desfeito.", botões "Cancelar" (primário) e "Apagar" (secundário, texto `cor.erro`).
 
-## Lista de pendentes (`/checkins-pendentes`)
+## Check-in de treino antigo (#727, decidido em 30/11)
+O Angelo quer fazer check-in de treinos de semanas atrás. **O prazo de 7 dias deixa de existir**: todo treino elegível sem check-in aceita
+"Fazer check-in", pela tela do treino. Só o **Início** continua olhando os recentes.
+
+**Onde fica (nenhuma tela nova de verdade; sem poluir o Início):**
+| lugar | o que muda |
+|---|---|
+| **tela do treino** (principal) | o cartão "Check-in" mostra "Sem check-in" com "Fazer check-in" **sempre** (some o aviso de prazo). É por aqui que o atleta chega ao treino antigo, pela aba Treinos, onde o selo "Sem check-in" já existe |
+| **aba Treinos** | linha no topo "N treinos sem check-in ›" quando N > 0 (N vem da API); leva à lista abaixo. Cabe junto dos filtros, em linha própria, sem cartão grande |
+| **lista "Sem check-in"** (`/checkins-pendentes`, mesma rota, **renomeada**) | todos os treinos sem check-in, do mais recente ao mais antigo, com "Mostrar mais" (a API pagina); título "Sem check-in"; subtítulo "Treinos que ainda não têm check-in" (sem "7 dias") |
+| **Início** | **não muda**: a pergunta do dia e "+ N treinos sem check-in" continuam só para os **recentes** (a API diz quais; o app não calcula a janela). O link "+ N" abre a mesma lista |
+
+**Treino antigo:** quando a API marcar `checkin_tardio` (treino fora da janela recente), o cabeçalho da pergunta 1 ganha uma linha de apoio:
+"Este treino foi em 12/10. Responda pelo que você lembra." (data pronta da API, ícone `info-outline`; o app não calcula "antigo").
+Sem essa linha o fluxo é o mesmo de hoje.
+
+**Efeito (dúvida de contrato para a Duda, issue #727):** o check-in tardio entra na **carga pela PSE** do treino e, por consequência, na
+carga e forma do período; o app só busca o treino de novo ao salvar, como já faz. **Feedback já gerado não é refeito sem pedido**:
+o feedback do professor não muda; o da IA, se o aluno quiser, ele pede de novo no botão. A API diz se a carga mudou; o app não calcula.
+
+## Lista "Sem check-in" (`/checkins-pendentes`)
 ```
 ┌──────────────────────────────────┐
 │ ← Voltar                         │
-│ Check-ins pendentes              │  fonte.titulo-tela
-│ Treinos dos últimos 7 dias sem   │  fonte.corpo, cor.texto-2 (usa `dias` da API)
+│ Sem check-in                     │  fonte.titulo-tela
+│ Treinos que ainda não têm        │  fonte.corpo, cor.texto-2
 │ check-in                         │
 │ ┌──────────────────────────────┐ │  cartão com linhas tocáveis (altura 72)
 │ │ (🏃) Corrida, 45 min       > │ │  chip + titulo (corpo-forte)
@@ -305,14 +325,15 @@ Segue [[design/guia-visual]], "Estados". O conteúdo na tela não some quando um
 | apagado | volta ao treino com o cartão "sem check-in"; aviso curto (live region) | "Check-in apagado." |
 | erro ao apagar | aviso de erro; o check-in continua | "Não foi possível apagar. Tente de novo." |
 
-O texto "7 dias" vem do contrato (A confirmar 1 da ADR, aceito pelo Angelo em 10/11). Se o prazo mudar, muda
+(Desde 30/11 o prazo some, #727; este erro fica só como rede de segurança.) O texto "7 dias" vem do contrato (A confirmar 1 da ADR, aceito pelo Angelo em 10/11). Se o prazo mudar, muda
 essa frase. O app **não** mostra o texto técnico do `detail` da API (que não repete a entrada) e **não** escreve respostas em log.
 
 ### Pendentes
 | estado | o que aparece | texto |
 |---|---|---|
 | carregando | esqueleto de três linhas | "Carregando seus treinos..." |
-| vazio | `check-circle-outline` de 40 em `cor.texto-2`, título e frase; sem botão primário | "Nenhum check-in pendente" / "Você fez o check-in de todos os treinos dos últimos 7 dias." |
+| vazio | `check-circle-outline` de 40 em `cor.texto-2`, título e frase; sem botão primário | "Nenhum treino sem check-in" / "Você fez o check-in de todos os seus treinos." |
+| carregando mais | o botão "Mostrar mais" vira "Carregando..." | |
 | lista | as linhas e o total | "2 treinos sem check-in" (1: "1 treino sem check-in") |
 | erro (rede) | `wifi-off`, frase e "Tentar de novo" | "Não foi possível falar com o servidor" |
 | erro (outro) | `error-outline` e frase | "Não foi possível carregar os pendentes. Tente de novo mais tarde." |
