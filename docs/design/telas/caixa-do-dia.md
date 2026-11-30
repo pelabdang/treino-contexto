@@ -164,7 +164,7 @@ aberta numa mesa de assessoria. Se o ensaio mostrar que o professor sempre abre,
 │ │ Carla Exemplo                    │ │
 │ │ (🚴) Ciclismo · 1 h 10 · 08/11   │ │
 │ │ (◷) Treino de sábado sem check-in│ │
-│ │     ; o prazo termina em 2 dias. │ │
+│ │     há 5 dias.                   │ │
 │ └──────────────────────────────────┘ │
 │ Diego Exemplo                        │  linha compacta, sem cartão: nome em fonte.corpo-forte
 │ Nada a destacar nos últimos 7 dias.  │  fonte.corpo, cor.texto-2
@@ -463,7 +463,7 @@ Todos em português, frases curtas, sem "alerta", sem "erro" nem "falha" na tela
 
 **Motivos** (vêm da API; estes são os da ADR 0015, só para o esboço e a captura): "Treino de terça com dor marcada no check-in.",
 "Treino de terça fora do normal: FC média acima do habitual.", "Treino de quarta diferente da semana-padrão: previsto intervalado,
-sem esforço detectado.", "Treino de sábado sem check-in; o prazo termina em 2 dias.".
+sem esforço detectado.", "Treino de sábado sem check-in há 5 dias.".
 
 ## Acessibilidade
 - **Contraste AA em todos os pares**; nenhuma cor nova ([[design/tokens]], seção "Contraste"). Os pares usados: `cor.texto` e
