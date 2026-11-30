@@ -133,7 +133,7 @@ def aceitar(corpo: AceiteConexaoIn, atleta_id: int, conta: ContaAtual = Depends(
         session.rollback()
         raise _erro(409, "termo_desatualizado", "o termo mudou: leia a versão atual") from None
     session.commit()
-    log.info("convite: aceito atleta=%s professor=%s", atleta_id, r.professor_id)
+    log.info("convite: aceito conta=%s", conta.conta_id)
     return ConexaoOut(professor_id=r.professor_id, nome=r.nome, consentimento_em=r.consentimento_em, termo_versao=r.termo_versao)
 
 
@@ -141,6 +141,7 @@ def aceitar(corpo: AceiteConexaoIn, atleta_id: int, conta: ContaAtual = Depends(
     "/conexoes/{professor_id}", status_code=204, operation_id="desfazerConexao",
     responses={404: {"model": Erro, "description": "Sem conexão com esse professor, ou o 404 de sempre (atleta de outro, conta de professor)"}},
 )
-def desfazer(atleta_id: int, professor_id: int, session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> Response:
+def desfazer(atleta_id: int, professor_id: int, session: Session = Depends(get_session), agora: datetime = Depends(agora_utc),
+             conta: ContaAtual = Depends(conta_liberada)) -> Response:
     """Desconecta (ADR 0018, item 3): apaga a conexão, sem aviso ao professor. Efeito imediato; para voltar, código novo."""
-    return desfazer_como_atleta(atleta_id, professor_id, session, agora)
+    return desfazer_como_atleta(atleta_id, professor_id, session, agora, conta.conta_id)
