@@ -97,7 +97,7 @@ def test_resumo_de_aluno_sem_treinos_traz_o_texto_do_estado_vazio(client, sessio
     _conectar(client, session, "bia", BIA, PAULO)
     j = client.get(_url(BIA, "resumo"), headers=_h(client, "paulo")).json()
     assert j["sem_treinos"] is True and j["sem_treinos_texto"] == ficha.SEM_TREINOS_TEXTO
-    assert j["ultimo_treino_texto"] == "Sem treino nos últimos 14 dias" and j["checkins_recentes"] == []
+    assert j["ultimo_treino_texto"] == "Sem treino em 14 dias" and j["checkins_recentes"] == []
 
 
 def test_treinos_e_um_treino_tem_o_mesmo_corpo_do_atleta(client, session, com_ana):

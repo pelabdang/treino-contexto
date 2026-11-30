@@ -30,7 +30,7 @@ class AlunoConectadoOut(BaseModel):
     nome: str
     conectado_desde: datetime  # o `consentimento_em`
     conectado_texto: str  # pronto: "Conectado desde 10/11/26" (data local)
-    ultimo_treino_texto: str  # sempre preenchido e pronto: "Último treino: ter, 25/11" ou "Sem treino nos últimos 14 dias"
+    ultimo_treino_texto: str  # sempre preenchido e pronto: "Último treino: ter, 25/11" ou "Sem treino em 14 dias"
 
 
 @router.get("", response_model=list[AlunoConectadoOut], operation_id="alunosDoProfessor")

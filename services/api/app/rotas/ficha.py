@@ -2,7 +2,8 @@
 
 - Toda rota passa por `professor_da_rota` (o professor e o da SESSAO) e por `atleta_visivel` (o filtro unico de vinculo e consentimento). Aluno
   inexistente, de outro professor, sem consentimento, na `termo@0` ou desfeito: o MESMO `404` `atleta_nao_encontrado`, byte a byte.
-- Reusam os servicos e os corpos do atleta (mesmos textos de dado: o app nao recalcula). Nenhuma rota `/atletas/{id}/...` aceita o professor.
+- Reusam os servicos e os corpos do atleta (mesmos numeros e campos; o app nao recalcula), com os textos prontos em forma NEUTRA para o professor
+  (`servicos/texto_professor.py`, #723): "o normal do aluno", "O aluno registrou dor", nunca "seu" nem "Voce". Os do atleta nao mudam. Nenhuma rota `/atletas/{id}/...` aceita o professor.
 - SEM a Evolucao (a tela e as series ao longo do tempo) e SEM as conversas do atleta com o chat: nao ha rota para elas aqui.
 - So le. Corrigir o tipo continua no `PUT /professores/{id}/tipos-de-treino`; check-in, upload e semana-padrao gravam so pelo atleta.
 - Nada de nome, treino ou texto do aluno em log; so o `conta_id` (nunca professor e aluno juntos: diria quem consultou quem).
@@ -31,6 +32,7 @@ from app.rotas.evolucao import Erro
 from app.rotas.professor import RotaProfessor
 from app.servicos import checkin as checkin_svc
 from app.servicos import conexoes_vivas as vivas
+from app.servicos import texto_professor
 from app.servicos import consentimento as cons
 from app.servicos.fuso import FUSO_PADRAO, data_local
 from app.servicos.professor import atleta_visivel, agora_utc, professor_da_rota
@@ -99,6 +101,11 @@ class SemanaPadraoFichaOut(r_semana.SemanaPadraoOut):
     atualizada_texto: str | None = None  # "Atualizada em 10/11/26" (a vigencia em uso); nulo sem plano
 
 
+def _neutro(modelo):
+    """Os textos prontos do atleta ("seu normal", "Voce registrou dor") em forma neutra para o professor (#723); numeros e campos iguais."""
+    return type(modelo).model_validate(texto_professor.neutralizar(modelo.model_dump(mode="json")))
+
+
 def _visivel(session: Session, professor_id: int, atleta_id: int, agora: datetime):
     return atleta_visivel(session, professor_id, atleta_id, agora)
 
@@ -129,13 +136,13 @@ def resumo(atleta_id: int, professor_id: int = Depends(professor_da_rota), sessi
             atalhos=[AtalhoOut(chave=k, texto=checkin_svc.ATALHO_TEXTO[k]) for k in checkin_svc.ATALHO_TEXTO if getattr(ch, k)],
             observacao_texto=ch.texto or None))
     log.info("ficha: resumo conta=%s", conta.conta_id)  # so a conta: professor e aluno juntos diriam quem consultou quem
-    return ResumoOut(
+    return _neutro(ResumoOut(
         atleta_id=atleta_id, nome=atleta.nome, conectado_texto=cons.conectado_texto(vinculo.consentimento_em), periodo_texto=PERIODO_TEXTO,
         sem_treinos=not tem_treino, sem_treinos_texto=None if tem_treino else SEM_TREINOS_TEXTO,
         ultimo_treino_texto=vivas.ultimo_treino_texto(session, atleta_id, agora), carga=carga,
         recuperacao=RecuperacaoResumoOut(versao=rec["versao"], estado=rec["estado"], motivo_texto=rec.get("motivo_texto"),
                                          noites=[NoiteOut(**n) for n in rec.get("noites", [])]),
-        checkins_recentes=checkins)
+        checkins_recentes=checkins))
 
 
 @router.get("/treinos", response_model=r_lista.ListaOut, operation_id="treinosDoAluno", responses={404: _404})
@@ -150,7 +157,7 @@ def treinos(
 ) -> r_lista.ListaOut:
     """Os treinos do aluno, do mais recente para o mais antigo: o mesmo corpo e os mesmos filtros de `GET /atletas/{id}/atividades`."""
     _visivel(session, professor_id, atleta_id, agora)
-    return r_lista.listar_atividades(atleta_id=atleta_id, limite=limite, antes_de=antes_de, modalidade=modalidade, checkin_pendente=False, session=session)
+    return _neutro(r_lista.listar_atividades(atleta_id=atleta_id, limite=limite, antes_de=antes_de, modalidade=modalidade, checkin_pendente=False, session=session))
 
 
 @router.get("/treinos/{atividade_id}", response_model=r_atividades.AtividadeOut, operation_id="treinoDoAluno",
@@ -159,7 +166,7 @@ def treino(atleta_id: int, atividade_id: int, professor_id: int = Depends(profes
            agora: datetime = Depends(agora_utc)) -> r_atividades.AtividadeOut:
     """Um treino do aluno: o mesmo corpo de `GET /atletas/{id}/atividades/{id}` (clima, esforcos, carga, check-in, feedback, linha de base)."""
     _visivel(session, professor_id, atleta_id, agora)
-    return r_atividades.buscar_atividade(atleta_id=atleta_id, atividade_id=atividade_id, session=session)
+    return _neutro(r_atividades.buscar_atividade(atleta_id=atleta_id, atividade_id=atividade_id, session=session))
 
 
 @router.get("/semana-padrao", response_model=SemanaPadraoFichaOut, operation_id="semanaPadraoDoAluno", responses={404: _404})
@@ -169,4 +176,4 @@ def semana_padrao(atleta_id: int, em: date | None = None, professor_id: int = De
     _visivel(session, professor_id, atleta_id, agora)
     base = r_semana.semana_padrao_do_atleta(atleta_id=atleta_id, em=em, session=session)
     texto = None if base.vigente is None else f"Atualizada em {base.vigente.vigente_desde:%d/%m/%y}"
-    return SemanaPadraoFichaOut(**base.model_dump(), atualizada_texto=texto)
+    return _neutro(SemanaPadraoFichaOut(**base.model_dump(), atualizada_texto=texto))
