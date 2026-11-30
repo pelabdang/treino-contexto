@@ -1,13 +1,13 @@
 ---
 tipo: decisao
-status: proposta
+status: aceita
 dono: caio
 atualizado: 2026-11-30
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/termo-1-texto]], [[produto/roadmap]], [[metricas/checagens-feedback]], [[modulos/camada-llm]], [[glossario]]
 ---
 # ADR: 0019 Feedback escrito pelo professor, rascunho da IA e "Gerar feedback da IA"
 
-> **Proposta, ajustada em 30/11 com as respostas do Angelo** (issue #702, Meta 16 em paralelo; entrada da Meta 17). O aceite é do Theo. **Nenhuma linha de código nem migração muda neste PR.**
+> **Aceita pelo Theo em 30/11/2026**, com as respostas do Angelo de 30/11 (issue #702, Meta 16 em paralelo; entrada da Meta 17). O aceite é do Theo. **Aceite: Theo, 30/11/2026.** Os itens 11 e 12 de "A confirmar" ficam para a migração `0023` da Meta 17, com a Duda. **Nenhuma linha de código nem migração muda neste PR.**
 > Todos os números, textos e exemplos são **sintéticos**. Feedback do professor, rascunho e texto da IA falam de dado pessoal e de saúde: nada disso, real, no
 > repositório, em log ou em captura.
 > **Substitui** da [[decisoes/0013-feedback-automatico]] o **item 2, "Quando é gerado"** (só o worker gera, depois do check-in). O resto da 0013 (pacote de
@@ -271,9 +271,9 @@ Nenhuma fonte de literatura é nova: o pacote de período usa só o que as ADRs 
 8. **Aviso de nomes: texto exato.** **"O seu texto vai à IA como exemplo; evite nomes."** (decisão do Angelo, no termo). *Lia, na spec.*
 9. **Os tetos** (700 e 1.000 de escrita; 500 por exemplo; 14.000 no pedido; 3.500 no pacote; 4.000 no prompt) e **os limites de 10 por hora**. **Valem como estão**; ajustam-se na rodada do Groq. *Caio e Theo.*
 10. **O comando `worker.gerar_feedback` fica só para o operador ou sai?** **Fica só para o operador**, sem execução automática. *Duda e Theo.*
-11. **Feedback sem check-in: tabela própria ou colunas anuláveis em `feedback_treino`** (item 8). **Colunas anuláveis**, a Duda confirma; a alternativa é uma tabela própria, que mantém a cascata do banco. *Duda e Theo.*
-12. **Mínimo de 2 linhas** no feedback da IA de treino sem check-in (item 2A). **Sim**, para a fixture mais magra. *Caio.*
-13. **Check-in de treino antigo (sem o limite de 7 dias):** pedido do Angelo, **issue própria**, fora desta ADR (muda a ADR 0012). *Paulo e Theo.*
+11. **Feedback sem check-in: tabela própria ou colunas anuláveis em `feedback_treino`** (item 8). **Colunas anuláveis**; a alternativa é uma tabela própria, que mantém a cascata do banco. **Fica para a migração `0023` da Meta 17** (Theo, 30/11). *Duda e Theo.*
+12. **Mínimo de 2 linhas** no feedback da IA de treino sem check-in (item 2A). **Sim**, para a fixture mais magra. **Confirmado na migração `0023` e no oráculo da Meta 17** (Theo, 30/11). *Caio e Duda.*
+13. **Check-in de treino antigo (sem o limite de 7 dias):** pedido do Angelo, **issue #727**, fora desta ADR; a Duda faz o adendo da ADR 0012 (`PRAZO_DIAS = 7`). *Duda.*
 
 ## Data e quem decidiu
-2026-11-29. Proposta do Caio (ciência), com a Duda para o modelo de dados (item 8). Decisões do Angelo de 29/11 e respostas de 30/11 no Contexto. **Status: proposta; o aceite é do Theo.** Issue #702.
+2026-11-29. Proposta do Caio (ciência), com a Duda para o modelo de dados (item 8). Decisões do Angelo de 29/11 e respostas de 30/11 no Contexto. **Status: aceita. Aceite: Theo, 30/11/2026.** Issue #702.
