@@ -2,11 +2,12 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-11-18
-links: [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0007-clima-da-atividade]], [[decisoes/0008-deteccao-de-esforcos]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/esforcos]], [[modulos/banco]], [[modulos/api]], [[modulos/worker]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
+atualizado: 2026-11-29
+links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0007-clima-da-atividade]], [[decisoes/0008-deteccao-de-esforcos]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/esforcos]], [[modulos/banco]], [[modulos/api]], [[modulos/worker]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
 ---
 # ADR: 0013 Feedback automático por treino (pacote de fatos, guarda, camada de LLM, checagens)
 
+> **Parcialmente substituída pela [[decisoes/0019-feedback-escrito-pelo-professor]] (proposta de 29/11, Meta 16):** o item 2, "Quando é gerado" (só o `worker.gerar_feedback`, sem toque de ninguém), deixa de valer quando a 0019 for aceita. O resto desta ADR segue valendo para o feedback da IA (ver o adendo 6).
 > **Aceita em 10/11** (issue #322). Modelo de dados aprovado pelo Theo (PR #340, item 2, com a ordem da fila do worker); camada de LLM revisada pela Duda no mesmo PR (item 3);
 > o Angelo leu os 6 exemplos de tom e respondeu "ok para as quatro" (itens 1, 2, 9 e 10 de "A confirmar"). Os itens 3, 4 e 6 foram resolvidos pelo Theo e os itens 5, 7 e 8 seguem com o padrão (Caio, Caio e Theo com a Lia).
 > **Nenhuma linha de código nem migração muda neste PR.** Todos os números, textos e exemplos são **sintéticos**. Check-in e feedback são
@@ -468,3 +469,11 @@ Pergunta C da Meta 12 ([[decisoes/0004-contrato-tela-evolucao]], adendo 12, e [[
 4. **Mensagem do `GET`:** só a transição, "A marcação de treino de transição mudou depois deste feedback. O feedback será refeito."; tipo e transição juntos, "O tipo e a marcação de transição do treino mudaram depois deste feedback. O feedback será refeito."; com noite ou clima na mesma hora vale a frase deles.
 5. **A outra parte do brick não refaz.** Corrigir a transição de uma atividade não desatualiza o feedback da outra parte: o `fatos_treino@2` só leva `parte_de_transicao` da **própria** atividade, e o prompt e as checagens não citam transição. O efeito do rótulo de outra atividade sobre a linha de base é o mesmo caso de "entrou treino novo", que esta ADR (item 2) já decidiu **não** desatualizar. Por isso `fatos_treino@2` e `checagens_feedback@1` **não mudam**.
 6. **`downgrade`** remove a coluna.
+
+## Adendo 6 (2026-11-29): o que a ADR 0019 substitui (#702)
+Vale **quando a [[decisoes/0019-feedback-escrito-pelo-professor]] for aceita** (hoje é proposta). Decisões do Angelo de 29/11 (Meta 16).
+1. **Substituído: o item 2, "Quando é gerado" e "Quando fica desatualizado"** no que toca a geração automática. O feedback da IA **só nasce no toque do atleta em "Gerar feedback da IA"** (com ou sem professor), marcado "da IA". O `worker.gerar_feedback` **para de gerar sozinho** e nenhuma execução automática o chama. A fila por `tentativas` e o estado `pendente` do `GET` deixam de existir como espera pelo worker.
+2. **Os feedbacks já guardados** (`feedback_treino`, estado `pronto`) **ficam**, e só aparecem no toque, sem nova chamada ao provedor, enquanto estiverem em dia; desatualizado ou ausente, o toque gera de novo. O `GET` deixa de devolver o texto sem o toque (coluna `exibido_em`, migração `0023`).
+3. **Segue valendo, sem mudança:** o pacote de fatos (item 1), as checagens (item 4), o tom (item 5), a camada de LLM (item 3), o que vai ao provedor e o que nunca vai, o apagar com o check-in e a decisão 6 (o app fala, sem o nome do professor no texto da IA). Os **exemplos do professor não entram** no feedback da IA do atleta (0019, item 3, regra 6).
+4. **Fora desta ADR, agora na 0019:** o feedback escrito pelo professor, o rascunho da IA, os resumos semanal e quinzenal, os exemplos de estilo e a saída dos exemplos ao desconectar.
+5. **Também substituído (resposta do Angelo, 30/11):** a decisão 5 ("feedback só depois do check-in") e a frase "Faça o check-in para ver o feedback". O feedback da IA existe **também em treino sem check-in**: o pacote de fatos ganha o estado `sem_checkin` (`fatos_treino@3`) e as checagens ganham `checkin_inexistente_citado`; ver a 0019, item 2A. Só o treino não elegível (`multiesporte_pai` e `troca`) segue sem feedback.
