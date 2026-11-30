@@ -820,6 +820,15 @@ createServer((req, res) => {
   // Chat do professor sobre o aluno (#709, adendo 1 da ADR 0017): `/professores/{id}/alunos/{atleta_id}/conversas...`, um aluno por conversa. Alunos do
   // professor 1: 101 e 102 (conversam), 103 (a conexão foi desfeita: 404 uniforme), 104 (o POST dá 429 com espere_texto). Gatilhos: "evolução" = recusa de Evolução;
   // "compare" ou "receita" = fora do tema; "mude" ou "monte" = pedido de mudança; "quebrar" = erro; "demorar" = responde só depois de 40 s.
+  // Perguntas prontas do professor (#706): `GET /professores/{id}/alunos/{atleta_id}/chat/perguntas-prontas`. O aluno 101 recebe a lista da API (diferente das 3 fixas do app,
+  // para dar para ver de onde veio); o 102 recebe 500 (plano B depois de 4 s); o 103 e quem não é aluno dão o 404 uniforme.
+  const pp = pathname.match(/^\/professores\/(\d+)\/alunos\/(\d+)\/chat\/perguntas-prontas$/);
+  if (pp && req.method === "GET") {
+    const aluno = Number(pp[2]);
+    if (!alunosDe(Number(pp[1])).some((a) => a.atleta_id === aluno) || aluno === 103) return falar(404, { detail: [{ loc: [], msg: "aluno não encontrado", type: "atleta_nao_encontrado" }] });
+    if (aluno === 102) return falar(500, { detail: "erro sintético" });
+    return falar(200, { versao: "perguntas_prontas_professor@1", atleta_id: aluno, perguntas: ["Como foi o último treino do aluno?", "Como está a carga do aluno nesta semana?", "O aluno marcou dor em algum check-in?"] });
+  }
   const pc = pathname.match(/^\/professores\/(\d+)\/alunos\/(\d+)\/conversas((?:\/\d+)?(?:\/mensagens)?)$/);
   if (pc) {
     const prof = Number(pc[1]);

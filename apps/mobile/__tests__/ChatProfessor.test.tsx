@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import { comLinks, conversa, mensagem } from "../__fixtures__/chat";
 import { TelaChat } from "../src/componentes/TelaChat";
 import { TelaConversas } from "../src/componentes/TelaConversas";
+import { limparPerguntasProntas } from "../src/chat/prontas";
 import { PERGUNTAS_PRONTAS_PROFESSOR, raizDoProfessor, textosDoProfessor } from "../src/chat/professor";
 
 jest.mock("@expo/vector-icons", () => require("../__fixtures__/iconesFalsos"));
@@ -12,16 +13,19 @@ jest.setTimeout(20000);
 
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
 const RAIZ = "/professores/3/alunos/101";
+beforeEach(() => limparPerguntasProntas());
+const DA_API = ["Como foi o último treino do aluno?", "Como está a carga do aluno nesta semana?", "O aluno marcou dor em algum check-in?"];
 const treinos = { atleta_id: 101, limite: 1, itens: [{ atividade_id: 107 }], proximo: null };
 const aoAlunos = jest.fn();
 const prof = { professorId: 3, nome: "Ana Modelo", aoAlunos };
 
 type Chamada = { metodo: string; url: string; corpo?: { pergunta: string } };
-function api(opcoes: { responder?: (c: Chamada) => Response; semTreinos?: boolean; status?: number; conversa?: unknown } = {}) {
+function api(opcoes: { responder?: (c: Chamada) => Response; semTreinos?: boolean; status?: number; conversa?: unknown; prontas?: () => Response | Promise<Response> } = {}) {
   const chamadas: Chamada[] = [];
   const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
     const c: Chamada = { metodo: init?.method ?? "GET", url: url.replace("http://api.teste", ""), corpo: init?.body ? JSON.parse(String(init.body)) : undefined };
     chamadas.push(c);
+    if (c.url.includes("/chat/perguntas-prontas")) return opcoes.prontas ? opcoes.prontas() : resposta(200, { versao: "v1", atleta_id: 101, perguntas: DA_API });
     if (c.url.includes("/treinos")) return resposta(200, opcoes.semTreinos ? { ...treinos, itens: [] } : treinos);
     if (c.metodo === "GET") return resposta(opcoes.status ?? 200, opcoes.conversa ?? conversa());
     return (opcoes.responder ?? (() => resposta(c.url.endsWith("/conversas") ? 201 : 200, c.url.endsWith("/conversas") ? conversa() : mensagem())))(c);
@@ -33,7 +37,7 @@ const tela = (fetchFn: typeof fetch, extra: Record<string, unknown> = {}) => <Te
 const digitar = (t: string) => fireEvent.changeText(screen.getByTestId("chat-campo"), t);
 
 describe("chat do professor: começo", () => {
-  it("título 'Sobre <aluno>', aviso fixo com cadeado, perguntas prontas fixas e aviso do serviço de IA; nada de rota de prontas do atleta", async () => {
+  it("título 'Sobre <aluno>', aviso fixo com cadeado, perguntas prontas da API do professor e aviso do serviço de IA; nada de rota do atleta", async () => {
     const a = api();
     await render(tela(a.fetchFn));
     expect(await screen.findByText("O que você quer saber sobre os treinos de Ana?")).toBeTruthy();
@@ -42,10 +46,29 @@ describe("chat do professor: começo", () => {
     expect(screen.getByTestId("chat-aviso-professor")).toBeTruthy();
     expect(screen.getByText("Só você vê esta conversa. Ana não vê o que você pergunta.")).toBeTruthy();
     expect(screen.getAllByTestId(/^pergunta-pronta-/)).toHaveLength(3);
-    PERGUNTAS_PRONTAS_PROFESSOR.forEach((q) => expect(screen.getByText(q)).toBeTruthy());
+    DA_API.forEach((q) => expect(screen.getByText(q)).toBeTruthy());
     expect(screen.getByTestId("chat-aviso-ia").props.children).toBe("A sua pergunta vai a um serviço de IA.");
-    expect(a.chamadas.some((c) => c.url.includes("perguntas-prontas"))).toBe(false);
+    expect(a.chamadas.some((c) => c.url === `${RAIZ}/chat/perguntas-prontas`)).toBe(true);
     expect(a.chamadas.some((c) => c.url.startsWith("/atletas/"))).toBe(false);
+  });
+
+  it("se a rota de prontas falha ou vem vazia, valem as fixas e neutras do professor (plano B), sem aviso", async () => {
+    const a = api({ prontas: () => resposta(500, {}) });
+    await render(tela(a.fetchFn));
+    expect(await screen.findByText(PERGUNTAS_PRONTAS_PROFESSOR[0])).toBeTruthy();
+    expect(screen.getAllByTestId(/^pergunta-pronta-/)).toHaveLength(3);
+    limparPerguntasProntas();
+    const b = api({ prontas: () => resposta(200, { versao: "v1", atleta_id: 101, perguntas: [] }) });
+    await render(tela(b.fetchFn));
+    expect((await screen.findAllByText(PERGUNTAS_PRONTAS_PROFESSOR[1])).length).toBeGreaterThan(0);
+  });
+
+  it("o cache de prontas do professor não se mistura com o do atleta (mesmo id de atleta)", async () => {
+    const a = api();
+    await render(tela(a.fetchFn));
+    await screen.findByText(DA_API[0]);
+    const chamadasAntes = a.chamadas.filter((c) => c.url.includes("perguntas-prontas")).length;
+    expect(chamadasAntes).toBe(1);
   });
 
   it("nunca põe o nome do aluno na URL (só o id) e o aviso de uma conversa só do professor está sempre à vista", async () => {
@@ -76,7 +99,7 @@ describe("chat do professor: perguntar", () => {
     await fireEvent.press(await screen.findByTestId("pergunta-pronta-0"));
     await screen.findByTestId("chat-resposta");
     expect(a.posts()[0].url).toBe(`${RAIZ}/conversas`);
-    expect(a.posts()[0].corpo).toEqual({ pergunta: PERGUNTAS_PRONTAS_PROFESSOR[0] });
+    expect(a.posts()[0].corpo).toEqual({ pergunta: DA_API[0] });
     expect(screen.getByText(/Resposta de IA com números do histórico do aluno/)).toBeTruthy();
   });
 

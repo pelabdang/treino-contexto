@@ -65,10 +65,11 @@ async function chamar<T>(atletaId: number, caminho: string, init: RequestInit, o
   return { ok: false, erro: { tipo: "http", status: resposta.status } };
 }
 
-/** `GET /atletas/{id}/chat/perguntas-prontas` (#629): as perguntas prontas escolhidas pela API conforme os treinos (até 6; o app ignora o que passar). */
+/** `GET /atletas/{id}/chat/perguntas-prontas` (#629) ou, com `prefixo`, `GET /professores/{id}/alunos/{atleta_id}/chat/perguntas-prontas` (#706): as perguntas prontas escolhidas pela API conforme os treinos (até 6; o app ignora o que passar). */
 export async function buscarPerguntasProntas(atletaId: number, opcoes: Opcoes = {}): Promise<ResultadoChat<string[]>> {
   const base = (opcoes.baseUrl ?? BASE_PADRAO).replace(/\/+$/, "");
-  const url = `${base}/atletas/${encodeURIComponent(String(atletaId))}/chat/perguntas-prontas`;
+  const raiz = opcoes.prefixo ?? `/atletas/${encodeURIComponent(String(atletaId))}`;
+  const url = `${base}${raiz}/chat/perguntas-prontas`;
   try {
     const resposta = await (opcoes.fetch ?? fetch)(url, { headers: JSON_ACEITO });
     if (!resposta.ok) return { ok: false, erro: { tipo: "http", status: resposta.status } };

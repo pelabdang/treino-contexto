@@ -101,8 +101,8 @@ export function TelaChat({ apiUrl, atletaId, fetchFn, conversaId, perguntaInicia
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const campo = useRef<ComponentRef<typeof TextInput>>(null);
   const altura = useWindowDimensions().height;
-  const { perguntas: prontasDaApi } = usePerguntasProntas(apiUrl, atletaId, fetchFn, conversaId == null && !professor);
-  const perguntas = professor ? PERGUNTAS_PRONTAS_PROFESSOR : prontasDaApi;
+  // Professor: as prontas vêm da rota do aluno (#706); as fixas e neutras são o plano B (4 s, erro ou lista vazia), como no chat do atleta.
+  const { perguntas } = usePerguntasProntas(apiUrl, atletaId, fetchFn, conversaId == null, professorId != null ? { professorId, planoB: PERGUNTAS_PRONTAS_PROFESSOR } : undefined);
 
   // Conversa existente: busca as mensagens.
   useEffect(() => {
