@@ -76,10 +76,9 @@ export function apagarCheckin(atletaId: number, atividadeId: number, opcoes: Opc
   return chamar<null>(rotaCheckin(atletaId, atividadeId), { method: "DELETE", headers: { Accept: "application/json" } }, opcoes, true);
 }
 
-// Campos novos da API sem prazo (#727, PR #730): `checkin_tardio` e `checkin_tardio_texto` por treino, `proximo` na página. Os tipos entram à mão até o
-// cliente regerado trazer os do #730.
-export type PendenteSemPrazo = CheckinsPendentes["pendentes"][number] & { checkin_tardio?: boolean; checkin_tardio_texto?: string | null };
-export type PendentesPagina = Omit<CheckinsPendentes, "pendentes"> & { pendentes: PendenteSemPrazo[]; proximo?: string | null };
+// API sem prazo (#727, PR #730), tipos do cliente gerado: `checkin_tardio` e `checkin_tardio_texto` por treino, `proximo` e `total` na página.
+export type PendenteSemPrazo = CheckinsPendentes["pendentes"][number];
+export type PendentesPagina = CheckinsPendentes;
 export const DIAS_SEM_CHECKIN = 3650;
 
 /** `GET /atletas/{id}/checkins/pendentes` da lista "Sem check-in": todo o histórico (`dias=3650`), do mais recente ao mais antigo, paginado por cursor (`antes_de` = o `proximo` anterior). */

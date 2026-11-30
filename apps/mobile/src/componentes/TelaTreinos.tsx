@@ -77,7 +77,7 @@ export function TelaTreinos({ apiUrl, atletaId, aoAbrirTreino, semCheckinInicial
       setMaisCarregando(false);
       if (r.ok) {
         setItens(r.dados.itens);
-        setSemCheckinTexto((r.dados as { sem_checkin_texto?: string | null }).sem_checkin_texto ?? null);
+        setSemCheckinTexto(r.dados.sem_checkin_texto ?? null);
         setProximo(r.dados.proximo ?? null);
         setMaisErro(false);
         setEstado({ tipo: "ok" });
