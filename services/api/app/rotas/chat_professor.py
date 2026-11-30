@@ -1,4 +1,4 @@
-"""Chat do professor sobre um aluno (#706, adendo 1 da ADR 0017; adendo 22 da ADR 0004).
+"""Chat do professor sobre um aluno (#706, adendo 1 da ADR 0017; adendo 23 da ADR 0004).
 
 Rotas em `/professores/{professor_id}/alunos/{atleta_id}/conversas...`. O professor e o da SESSAO (`professor_da_rota`); o aluno vem do caminho mas so
 vale se estiver no filtro unico (`atleta_visivel`: vinculo, consentimento, versao vigente do termo). Aluno inexistente, de outro professor, sem
