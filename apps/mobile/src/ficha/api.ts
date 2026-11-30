@@ -1,43 +1,21 @@
 // Ficha do aluno, leitura do professor (#708, ADR 0018 item 6, Meta 16). Rotas sob `/professores/{id}/alunos/{atleta_id}/...`: resumo de 14 dias, treinos, um
 // treino e a semana-padrão. Os corpos de treinos, treino e semana são os MESMOS do atleta (os serviços são reusados); só o `resumo` é novo.
-// Tipos escritos à mão no contrato combinado com a Duda (PR #720, #704); trocar pelos gerados (`ResumoOut`, `RecuperacaoResumoOut`, `CheckinResumoOut`, `SemanaPadraoFichaOut`) quando o cliente entrar.
 // Sem Evolução e sem conversas do atleta. Privacidade: nome, check-in, observação e corpo das respostas NUNCA vão para log, console, URL nem mensagem de erro.
-import type { Atividade, OpcoesCliente, Resultado, SemanaPadrao, SerieCarga } from "@treino/api-client";
+import type { Atividade, components, OpcoesCliente, Resultado } from "@treino/api-client";
 
 import { chamar } from "../checkin/api";
 import type { FiltroTreinos, ListaTreinos } from "../treinos/api";
 
+// Tipos do cliente gerado (PR #720, #704): `ResumoOut`, `RecuperacaoResumoOut`, `CheckinResumoOut` e `SemanaPadraoFichaOut`.
 /** Um check-in recente (só treinos COM check-in): data, modalidade, PSE e sensação prontas, atalhos em palavras. A `observacao_texto` NÃO entra em lista: só no treino aberto. */
-export type CheckinRecente = {
-  atividade_id: number;
-  data_texto: string;
-  modalidade: string;
-  pse_texto?: string | null;
-  sensacao_texto?: string | null;
-  atalhos: { chave: string; texto: string }[];
-  observacao_texto?: string | null;
-};
+export type CheckinRecente = components["schemas"]["CheckinResumoOut"];
 /** Recuperação diária já formatada pela API (ADR 0014): `noites[].medidas[]` com texto pronto; sem dado, `estado: "sem_dados"` e `motivo_texto`. */
-export type MedidaRecuperacao = { chave: string; rotulo: string; estado?: string | null; valor_texto?: string | null; normal_texto?: string | null; diferenca_texto?: string | null; texto?: string | null };
-export type RecuperacaoResumo = { versao?: string; estado: "ok" | "sem_dados"; motivo_texto?: string | null; noites: { data_texto: string; medidas: MedidaRecuperacao[] }[] };
-export type ResumoAluno = {
-  atleta_id: number;
-  nome: string;
-  /** "Conectado desde 10/11/26": pronto (a data é da API). */
-  conectado_texto: string;
-  /** "Últimos 14 dias": título do cartão da quinzena. */
-  periodo_texto?: string | null;
-  /** Aluno que nunca sincronizou: a seção Resumo mostra só `sem_treinos_texto`, neutro (sem nome nem gênero). */
-  sem_treinos: boolean;
-  sem_treinos_texto?: string | null;
-  ultimo_treino_texto?: string | null;
-  /** O mesmo corpo de `GET /atletas/{id}/carga?ultimos=14`. */
-  carga: SerieCarga;
-  recuperacao: RecuperacaoResumo;
-  checkins_recentes: CheckinRecente[];
-};
-/** O corpo do atleta, mais o texto pronto "Atualizada em dd/mm/aa" (ou nulo). */
-export type SemanaDoAluno = SemanaPadrao & { atualizada_texto?: string | null };
+export type RecuperacaoResumo = components["schemas"]["RecuperacaoResumoOut"];
+export type MedidaRecuperacao = components["schemas"]["NoiteMedidaOut"];
+/** Resumo do aluno: nome, "Conectado desde ...", título do cartão, frase de análise e recuperação, tudo pronto; `sem_treinos_texto` neutro, sem nome nem gênero. */
+export type ResumoAluno = components["schemas"]["ResumoOut"];
+/** O corpo do atleta, mais o texto pronto "Atualizada em dd/mm/aa" (nulo sem plano). */
+export type SemanaDoAluno = components["schemas"]["SemanaPadraoFichaOut"];
 
 const base = (professorId: number, atletaId: number) => `/professores/${encodeURIComponent(String(professorId))}/alunos/${encodeURIComponent(String(atletaId))}`;
 const json = { Accept: "application/json" };

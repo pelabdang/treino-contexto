@@ -3,7 +3,7 @@ import { cancelarConvite, desfazerConexao, iniciais, listarAlunos, listarConvite
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
 const fetchCom = (status: number, corpo?: unknown) => jest.fn(async (..._a: Parameters<typeof fetch>) => resposta(status, corpo)) as jest.Mock & typeof fetch;
 const base = { baseUrl: "http://api.teste" };
-const al = (atleta_id: number, nome: string) => ({ atleta_id, nome, conectado_desde: "2099-11-05T12:00:00Z", conectado_texto: "Conectado desde 05/11/26", ultimo_treino_texto: "Sem treino nos últimos 14 dias" });
+const al = (atleta_id: number, nome: string) => ({ atleta_id, nome, conectado_desde: "2099-11-05T12:00:00Z", conectado_texto: "Conectado desde 05/11/26", ultimo_treino_texto: "Sem treino em 14 dias" });
 
 describe("chamadas do professor", () => {
   it("convites abertos: GET com ?estado=aberto, lista simples", async () => {

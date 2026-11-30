@@ -9,7 +9,7 @@ jest.setTimeout(20000);
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
 const aluno = (id: number, nome: string, texto: string | null = "Último treino: ter, 25/11") => ({ atleta_id: id, nome, conectado_desde: "2099-11-05T12:00:00Z", conectado_texto: "Conectado desde 05/11/26", ultimo_treino_texto: texto });
 const convite = (id: number, etiqueta: string | null) => ({ convite_id: id, estado: "aberto", criado_em: "2099-11-29T14:20:00", expira_em: "2099-12-01T14:20:00", expira_texto: "Vale até 01/12, 14:20", etiqueta });
-const ALUNOS = [aluno(102, "Bruno Exemplo", "Sem treino nos últimos 14 dias"), aluno(101, "Ana Modelo")];
+const ALUNOS = [aluno(102, "Bruno Exemplo", "Sem treino em 14 dias"), aluno(101, "Ana Modelo")];
 const CONVITES = [convite(901, "Ana"), convite(902, null)];
 
 type Rota = (init?: RequestInit) => Response | Promise<Response>;
@@ -41,7 +41,7 @@ describe("Alunos: lista", () => {
     expect(screen.getByText("AM")).toBeTruthy();
     expect(screen.getByText("Último treino: ter, 25/11")).toBeTruthy();
     expect(screen.getAllByText("Conectado desde 05/11/26")).toHaveLength(2); // texto pronto da API, sem o app formatar a data
-    expect(screen.getByText("Sem treino nos últimos 14 dias")).toBeTruthy();
+    expect(screen.getByText("Sem treino em 14 dias")).toBeTruthy();
     // a linha do aluno é um alvo só, que abre a ficha; o "Desfazer conexão" mora na ficha
     expect(screen.getByTestId("aluno-101").props.accessibilityRole).toBe("button");
     expect(screen.queryByTestId("desfazer-101")).toBeNull();

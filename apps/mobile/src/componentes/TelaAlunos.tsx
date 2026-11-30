@@ -1,6 +1,6 @@
 // Alunos do professor (#666, spec docs/design/telas/professor-e-conexoes.md, "Professor: lista de alunos"): convites abertos (etiqueta, validade e
 // "Cancelar convite") e alunos conectados em ordem alfabética. Tocar no aluno abre a ficha (#708); o "Desfazer conexão" mora na ficha.
-// Convites abertos não têm "Copiar": a API só mostra o código ao gerar. O app não calcula nada: validade (`expira_texto`), "último treino" (sempre preenchido pela API, inclusive "Sem treino nos últimos 14 dias"), "Conectado desde ..." (`conectado_texto`) e os estados vêm da API.
+// Convites abertos não têm "Copiar": a API só mostra o código ao gerar. O app não calcula nada: validade (`expira_texto`), "último treino" (sempre preenchido pela API, inclusive "Sem treino em 14 dias"), "Conectado desde ..." (`conectado_texto`) e os estados vêm da API.
 import { MaterialIcons } from "@expo/vector-icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";

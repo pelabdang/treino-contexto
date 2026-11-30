@@ -656,7 +656,7 @@ const alunosDe = (p) => {
       p,
       p === 1 || p === 4 || p === 6
         ? [
-            { atleta_id: 102, nome: "Bruno Exemplo", conectado_desde: "2099-11-10T12:00:00Z", conectado_texto: "Conectado desde 10/11/26", ultimo_treino_texto: "Sem treino nos últimos 14 dias" },
+            { atleta_id: 102, nome: "Bruno Exemplo", conectado_desde: "2099-11-10T12:00:00Z", conectado_texto: "Conectado desde 10/11/26", ultimo_treino_texto: "Sem treino em 14 dias" },
             { atleta_id: 101, nome: "Ana Modelo", conectado_desde: "2099-11-05T12:00:00Z", conectado_texto: "Conectado desde 05/11/26", ultimo_treino_texto: "Último treino: ter, 25/11" },
             { atleta_id: 103, nome: "Carla Exemplo", conectado_desde: "2099-11-12T12:00:00Z", conectado_texto: "Conectado desde 12/11/26", ultimo_treino_texto: "Último treino: qui, 27/11" },
             { atleta_id: 104, nome: "Diego Modelo", conectado_desde: "2099-11-15T12:00:00Z", conectado_texto: "Conectado desde 15/11/26", ultimo_treino_texto: "Último treino: sex, 28/11" },
@@ -805,7 +805,7 @@ createServer((req, res) => {
     if (fi[3] === "resumo") {
       if (aluno === 104) return falar(500, { detail: "erro sintético" });
       if (aluno === 102) {
-        return falar(200, { atleta_id: aluno, nome: meu.nome, conectado_texto: meu.conectado_texto, periodo_texto: "Últimos 14 dias", sem_treinos: true, sem_treinos_texto: "Ainda não há treinos. Quando o primeiro for sincronizado, ele aparece aqui.", ultimo_treino_texto: "Sem treino nos últimos 14 dias", carga: { atleta_id: aluno, aviso: null, dias: [], frase_forma: null, periodo: null, totais: {}, versao: "serie_carga@2", versao_carga: "carga@2" }, recuperacao: { versao: "recuperacao_resumo@1", estado: "sem_dados", motivo_texto: "Sem sono, VFC nem FC de repouso importados nesse período.", noites: [] }, checkins_recentes: [] });
+        return falar(200, { atleta_id: aluno, nome: meu.nome, conectado_texto: meu.conectado_texto, periodo_texto: "Últimos 14 dias", sem_treinos: true, sem_treinos_texto: "Ainda não há treinos. Quando o primeiro for sincronizado, ele aparece aqui.", ultimo_treino_texto: "Sem treino em 14 dias", carga: { atleta_id: aluno, aviso: null, dias: [], frase_forma: null, periodo: null, totais: {}, versao: "serie_carga@2", versao_carga: "carga@2" }, recuperacao: { versao: "recuperacao_resumo@1", estado: "sem_dados", motivo_texto: "Sem sono, VFC nem FC de repouso importados nesse período.", noites: [] }, checkins_recentes: [] });
       }
       const dias = Array.from({ length: 14 }, (_, i) => {
         const ctl = 40 + i * 0.6;

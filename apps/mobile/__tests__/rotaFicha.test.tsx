@@ -73,7 +73,7 @@ describe("rotas da ficha", () => {
 
   it("tocar no aluno em Alunos abre a ficha (só o id no endereço) e 'Convidar' abre a tela de convidar", async () => {
     globalThis.fetch = jest.fn(async (url: RequestInfo | URL) =>
-      resposta(200, String(url).includes("/convites") ? [] : [{ atleta_id: 101, nome: "Ana Modelo", conectado_desde: "x", conectado_texto: "Conectado desde 10/11/26", ultimo_treino_texto: "Sem treino nos últimos 14 dias" }]),
+      resposta(200, String(url).includes("/convites") ? [] : [{ atleta_id: 101, nome: "Ana Modelo", conectado_desde: "x", conectado_texto: "Conectado desde 10/11/26", ultimo_treino_texto: "Sem treino em 14 dias" }]),
     ) as unknown as typeof fetch;
     await render(<ComSessao sessao={sessao()}><Alunos /></ComSessao>);
     await fireEvent.press(await screen.findByTestId("aluno-101"));
