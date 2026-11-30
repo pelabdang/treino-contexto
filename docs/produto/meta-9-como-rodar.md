@@ -2,7 +2,7 @@
 tipo: guia
 status: em-uso
 dono: nina
-atualizado: 2026-11-16
+atualizado: 2026-11-30
 links: [[produto/meta-8-como-rodar]], [[produto/roadmap]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[metricas/checagens-feedback]], [[design/telas/feedback]], [[modulos/camada-llm]], [[modulos/banco]], [[modulos/api]], [[modulos/mobile]], [[modulos/worker]], [[modulos/ingestao-garmin]], [[diario/2026-11-11]], [[glossario]]
 ---
 # Meta 9: como rodar o feedback automático por treino
@@ -65,9 +65,8 @@ A Bia também rodou o provedor de verdade em 11/11, só com fixtures sintéticas
    ```
    Esperado:
    - 18 (com check-in): `estado` `pendente`, `mensagem` "O feedback deste treino ainda não foi gerado. Ele é preparado em lote; volte mais tarde.";
-   - 12 (sem check-in, no prazo): `sem_checkin`, `checkin_aberto` `true`, "Faça o check-in para ver o feedback.";
-   - 2 (fora do prazo): `sem_checkin`, `checkin_aberto` `false`, "O prazo do check-in deste treino acabou, então ele fica sem
-     feedback.";
+   - 12 (sem check-in, recente): `sem_checkin`, `checkin_aberto` `true`, "Faça o check-in para ver o feedback.";
+   - 2 (sem check-in, antigo): `sem_checkin`, `checkin_aberto` `true` (sem prazo desde a #727, ADR 0012 adendo 1; antes era `false` com a frase do prazo), "Faça o check-in para ver o feedback.";
    - 5 (`multiesporte_pai`): `None` (o campo vem nulo e o app não mostra o cartão).
    Em todos, `texto`, `origem` e `motivo` vêm nulos fora do estado que os usa.
 7. **Sem provedor configurado.** Na raiz, com a mesma `DATABASE_URL`:
