@@ -192,6 +192,11 @@ const ROTAS = [
   { nome: "ficha-sem-treinos", caminho: "/alunos/102", acesso: "professor" },
   { nome: "ficha-conexao-desfeita", caminho: "/alunos/103", acesso: "professor" },
   { nome: "ficha-erro", caminho: "/alunos/104", acesso: "professor" },
+  // Chat do professor sobre o aluno (#709): abre pela ficha (o nome do aluno só existe em memória, nunca no endereço).
+  { nome: "chat-professor", caminho: "/alunos/101", acesso: "professor", clicar: ["perguntar"] },
+  { nome: "chat-professor-resposta", caminho: "/alunos/101", acesso: "professor", clicar: ["perguntar", "pergunta-pronta-0"] },
+  { nome: "chat-professor-conversas", caminho: "/alunos/101", acesso: "professor", clicar: ["perguntar", "chat-conversas"] },
+  { nome: "chat-professor-desfeita", caminho: "/alunos/103/chat", acesso: "professor" },
   { nome: "treino-do-aluno", caminho: "/alunos/101/treino/107", acesso: "professor" },
   { nome: "caixa-v3-sem-alunos", caminho: "/caixa-do-dia", acesso: "professor2" },
   { nome: "alunos-cancelar-convite", caminho: "/alunos", acesso: "professor", clicar: ["cancelar-convite-901"] },
