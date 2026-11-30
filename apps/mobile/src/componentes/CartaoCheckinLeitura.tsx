@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { observacaoDoCheckin, pseDoCheckin } from "../checkin/escala";
+import { registradoDepois } from "../checkin/tardio";
 import { borda, espaco, fonte, raio, tamanho, useTema, type Tema } from "../tema";
 
 export function CartaoCheckinLeitura({ atividade }: { atividade: Atividade }) {
@@ -30,6 +31,12 @@ export function CartaoCheckinLeitura({ atividade }: { atividade: Atividade }) {
         <Linha styles={styles} rotulo="Sensação" valor={checkin.sensacao_texto} />
         <Linha styles={styles} rotulo="Observação" valor={obs.linha} />
         {obs.texto ? <Text style={styles.corpo}>{obs.texto}</Text> : null}
+        {registradoDepois(checkin) && (
+          <View testID="registrado-depois" style={styles.nota}>
+            <MaterialIcons name="schedule" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />
+            <Text style={styles.secundario}>Registrado depois</Text>
+          </View>
+        )}
       </View>
       {carga && carga.estado !== "sem_checkin" && (
         <View testID="cartao-carga-pse-leitura" style={styles.cartao}>

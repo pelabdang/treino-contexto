@@ -25,7 +25,8 @@ export function pontos(valores: number[], maximo: number): string {
 }
 
 /** `titulo`: padrão "Seus últimos 14 dias" (o atleta); a ficha do professor passa o texto neutro da API. */
-export function CartaoQuinzena({ serie, titulo = "Seus últimos 14 dias" }: { serie: SerieCarga; titulo?: string }) {
+/** `paraProfessor`: o texto fixo de "aprendendo" sem segunda pessoa. A frase de análise vem da API. */
+export function CartaoQuinzena({ serie, titulo = "Seus últimos 14 dias", paraProfessor = false }: { serie: SerieCarga; titulo?: string; paraProfessor?: boolean }) {
   const tema = useTema();
   const styles = useMemo(() => criarEstilos(tema), [tema]);
   const dias = serie.dias ?? [];
@@ -79,7 +80,7 @@ export function CartaoQuinzena({ serie, titulo = "Seus últimos 14 dias" }: { se
         </Text>
       ) : aprendendo ? (
         <Text testID="frase-quinzena" style={styles.frase}>
-          Ainda estamos aprendendo o seu ritmo. Com mais treinos, o gráfico aparece aqui.
+          {paraProfessor ? "Ainda estamos aprendendo o ritmo do aluno. Com mais treinos, o gráfico aparece aqui." : "Ainda estamos aprendendo o seu ritmo. Com mais treinos, o gráfico aparece aqui."}
         </Text>
       ) : null}
     </View>

@@ -201,7 +201,7 @@ function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao
       )}
 
       <Bloco styles={styles} n={2} titulo={leitura ? "Comparado ao normal do aluno" : "Comparado ao seu normal"} />
-      <CartaoNormal linhaBase={atividade.linha_base} />
+      <CartaoNormal linhaBase={atividade.linha_base} paraProfessor={leitura} />
 
       {leitura ? (
         <>
@@ -237,7 +237,7 @@ function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao
         />
       </View>
 
-      <CartaoCargaForma carga={atividade.carga} forma={atividade.forma_do_dia} />
+      <CartaoCargaForma carga={atividade.carga} forma={atividade.forma_do_dia} paraProfessor={leitura} />
 
       {!leitura && (
       <CartaoTransicao
