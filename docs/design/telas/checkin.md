@@ -56,12 +56,12 @@ Pelo cliente gerado (a ser regerado na #296 e #298):
 | `atalhos[].chave`, `.texto` | `dor`, `cansaco`, `sono_ruim`, `calor`, `trabalho_estresse` | chips; o texto vem da API no resumo |
 | `nada_a_relatar`, `texto` | booleano; até 500 caracteres | botão e campo |
 | `carga_pse.texto`, `valor_texto`, `estado` | "270 UA", `calculada`, `sem_checkin`, `sem_duracao` | cartão "Carga pela PSE" |
-| `checkin_aberto` | `true` quando dá para criar (ou já existe check-in, pois editar não tem prazo); `false` em `multiesporte_pai`, `troca` e com o prazo de criação vencido | decide se o cartão "Check-in" oferece "Fazer check-in" (ver "Cartões na tela do treino") |
+| `checkin_aberto` | `true` quando dá para criar (ou já existe check-in, pois editar não tem prazo); `false` em `multiesporte_pai` e `troca`. **Não há mais prazo de criação** (#727, 30/11) | decide se o cartão "Check-in" oferece "Fazer check-in" (ver "Cartões na tela do treino") |
 | `pse_sugerida` | 0 a 10 ou `null`; numa parte de multiesporte, a PSE do check-in da parte anterior | aviso "Na parte anterior você marcou N (âncora)." e botão "Usar N" na pergunta 1 |
 | `pendentes[].titulo`, `data_local`, `hora_local` | texto pronto | linha da lista |
 
-O app não calcula carga, não escolhe âncora de PSE fora da escala fixa da ADR e não decide quem é pendente nem se o prazo
-está aberto (`checkin_aberto` vem pronto). Só a data curta `dd/mm/aa` é convertida, como nas outras telas.
+O app não calcula carga, não escolhe âncora de PSE fora da escala fixa da ADR e não decide quem é pendente nem se o treino aceita
+check-in (`checkin_aberto` vem pronto; não há mais prazo). Só a data curta `dd/mm/aa` é convertida, como nas outras telas.
 
 ### Escala da PSE (CR-10) e da sensação
 Os rótulos dos botões são os da ADR 0012 (item 2), conferidos nas fontes pelo Caio. Se uma âncora mudar na ADR, muda aqui.
@@ -253,9 +253,8 @@ tocável; a sugestão **não vem marcada**, para não virar resposta sem o atlet
   | existe | `true` (sempre, pois editar não tem prazo) | "Com check-in", com "Editar" e "Apagar check-in" |
   | `null` | `true` | "Sem check-in", com "Fazer check-in" |
   | `null` | `false` e a atividade é `multiesporte_pai` ou `troca` | **não aparece** (o treino inteiro e a troca não têm check-in; as partes têm) |
-  | `null` | `false` nos demais casos (prazo de criação vencido) | **(substituído em 30/11, #727: o prazo de 7 dias acaba; esta linha deixa de existir quando a API passar a mandar `checkin_aberto: true` para todo treino elegível sem check-in)** |
-- O app não calcula prazo: só lê `checkin_aberto`. O `422` `fora_do_prazo` e o `422` `atividade_sem_checkin` (ver Estados)
-  ficam como rede de segurança, para quando a tela estava aberta e o prazo venceu no meio, ou para o endereço `/checkin/<id>`
+- O app só lê `checkin_aberto` (não existe prazo). O `422` `atividade_sem_checkin` (ver Estados)
+  fica como rede de segurança, para o endereço `/checkin/<id>`
   digitado direto na web.
 - **Apagar** abre o diálogo: título "Apagar este check-in?", texto "A PSE, a sensação e a observação deste treino serão
   apagadas. Isso não pode ser desfeito.", botões "Cancelar" (primário) e "Apagar" (secundário, texto `cor.erro`).
@@ -276,9 +275,9 @@ O Angelo quer fazer check-in de treinos de semanas atrás. **O prazo de 7 dias d
 "Este treino foi em 12/10. Responda pelo que você lembra." (data pronta da API, ícone `info-outline`; o app não calcula "antigo").
 Sem essa linha o fluxo é o mesmo de hoje.
 
-**Efeito (dúvida de contrato para a Duda, issue #727):** o check-in tardio entra na **carga pela PSE** do treino e, por consequência, na
-carga e forma do período; o app só busca o treino de novo ao salvar, como já faz. **Feedback já gerado não é refeito sem pedido**:
-o feedback do professor não muda; o da IA, se o aluno quiser, ele pede de novo no botão. A API diz se a carga mudou; o app não calcula.
+**Efeito (ADR 0012, adendo 1):** o check-in tardio dá ao treino a **carga pela PSE** (cartão "Carga pela PSE"), mas essa carga **não entra
+na CTL/ATL**: a carga e a forma do período **não mudam**. O app só busca o treino de novo ao salvar, como já faz. **Feedback já gerado não
+é refeito sem pedido**: o feedback do professor não muda; o da IA, se o aluno quiser, ele pede de novo no botão. O app não calcula nada.
 
 ## Lista "Sem check-in" (`/checkins-pendentes`)
 ```
@@ -317,7 +316,6 @@ Segue [[design/guia-visual]], "Estados". O conteúdo na tela não some quando um
 | erro ao carregar `404` | `error-outline` e frase | "Treino não encontrado" (ou "Atleta não encontrado") |
 | erro ao salvar (rede) | aviso de erro (`alert`) acima do botão; **as respostas ficam**; o botão volta a ligar | "Não foi possível falar com o servidor. Suas respostas continuam aqui. Tente salvar de novo." |
 | erro ao salvar `422` genérico | aviso de erro; respostas ficam | "Algum dado do check-in não foi aceito. Confira as respostas e tente de novo." |
-| `422` `fora_do_prazo` | tela de aviso (sem "Tentar de novo"): ícone `error-outline`, frase e botão "Voltar ao treino" | "O prazo para fazer o check-in deste treino acabou (7 dias depois do treino). Check-ins que já existem ainda podem ser editados." |
 | `422` `atividade_sem_checkin` | tela de aviso e "Voltar ao treino" | "Este treino não pede check-in." |
 | erro ao salvar `404` | aviso de erro | "Treino não encontrado." |
 | erro ao salvar (outro) | aviso de erro; respostas ficam | "Não foi possível salvar. Tente de novo mais tarde." |
@@ -325,8 +323,7 @@ Segue [[design/guia-visual]], "Estados". O conteúdo na tela não some quando um
 | apagado | volta ao treino com o cartão "sem check-in"; aviso curto (live region) | "Check-in apagado." |
 | erro ao apagar | aviso de erro; o check-in continua | "Não foi possível apagar. Tente de novo." |
 
-(Desde 30/11 o prazo some, #727; este erro fica só como rede de segurança.) O texto "7 dias" vem do contrato (A confirmar 1 da ADR, aceito pelo Angelo em 10/11). Se o prazo mudar, muda
-essa frase. O app **não** mostra o texto técnico do `detail` da API (que não repete a entrada) e **não** escreve respostas em log.
+Desde 30/11 (#727) **não há prazo de 7 dias**: o `422` `fora_do_prazo` deixa de existir e, se a API ainda o devolver, o app trata como erro genérico ao salvar. O app **não** mostra o texto técnico do `detail` da API (que não repete a entrada) e **não** escreve respostas em log.
 
 ### Pendentes
 | estado | o que aparece | texto |
@@ -375,7 +372,7 @@ Cartão: "Check-in", "Carga pela PSE" (UA, nunca "pontos").
 
 ## Como gerar capturas sintéticas
 Como em [[modulos/mobile]] (`npm run api-falsa`): a API falsa precisa dos cinco endpoints, com atividades sintéticas
-com e sem check-in, uma natação, uma fora do prazo e uma parte de multiesporte; e estados forçados pelo `EXPO_PUBLIC_ATLETA_ID`,
+com e sem check-in, uma natação, um treino antigo (30 dias) sem check-in e uma parte de multiesporte; e estados forçados pelo `EXPO_PUBLIC_ATLETA_ID`,
 como na semana-padrão. Um estado por captura, 390 de largura, claro e escuro.
 As capturas ficam em `docs/design/telas/checkin/` (`checkin-<estado>-<tema>.png`); a lista completa está em [[modulos/mobile]]. O estado de erro de cada fluxo e o tema escuro foram capturados no #334.
 
@@ -408,7 +405,4 @@ Todas respondidas pelo Theo em 09/11 (comentário no PR #309). O que decidiu já
    **Respondida (Theo, 09/11):** pode buscar o `total` ao abrir a evolução.
 5. **"Mudar" na edição** abre a mesma folha da criação. Prefere que a edição reaproveite o passo a passo, com as respostas marcadas?
    **Respondida (Theo, 09/11):** fica a tela única com "Mudar".
-6. **Prazo de 7 dias** ainda depende da resposta do Angelo (A confirmar 1 da ADR). A frase do `fora_do_prazo` está escrita com "7 dias".
-   **Respondida (Theo, 09/11):** 7 dias segue como padrão até o Angelo responder. Se mudar, só o texto do `fora_do_prazo`
-   (e o do aviso de prazo no cartão) muda.
-   **Decidido (Angelo, 10/11):** 7 dias, no "ok para as cinco" do "A confirmar" da ADR 0012.
+6. **Prazo de 7 dias: acabou** (Angelo, 30/11, #727). Antes: decidido em 10/11 como 7 dias. Hoje todo treino elegível sem check-in aceita "Fazer check-in" (ver "Check-in de treino antigo").
