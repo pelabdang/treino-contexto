@@ -1,16 +1,20 @@
 """`GET /atletas/{id}/inicio/cartoes`: os cartões "Seus números" do início v4 (issue #575). Dados inventados; contas à mão."""
 
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 import pytest
 from app.db.models import Atividade, Atleta, RecordePessoal, SemanaPadrao, SemanaPadraoItem
 from app.db.session import get_session
 from app.main import criar_app
+from app.servicos.professor import agora_utc
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 from tests.acesso_de_teste import sem_login
 
-HOJE = datetime.now(timezone.utc).date()
+# O relogio e FIXO (era `datetime.now()`): entre 21h e 24h de Sao Paulo a data UTC ja e a do dia seguinte e os testes quebravam (#715).
+# As atividades de `_ativ` ficam as 12h UTC de `HOJE - n`, entao `AGORA` fica depois delas, as 18h UTC de `HOJE`.
+HOJE = date(2030, 3, 14)
+AGORA = datetime(2030, 3, 14, 18, 0, tzinfo=timezone.utc)
 DIAS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
 SEG = HOJE - timedelta(days=HOJE.weekday())
 
@@ -19,6 +23,7 @@ SEG = HOJE - timedelta(days=HOJE.weekday())
 def client(session):
     a = criar_app("http://localhost:8081")
     a.dependency_overrides[get_session] = lambda: session
+    a.dependency_overrides[agora_utc] = lambda: AGORA
     return TestClient(sem_login(a))
 
 
