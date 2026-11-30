@@ -66,11 +66,11 @@ def test_o_dono_ve_os_numeros_e_o_outro_atleta_nada(session, mundo):
         assert executar(session, _consulta(a.id), nome, {**args, "atleta_id": b.id}) == {"estado": "erro", "codigo": "argumento_invalido", "argumento": "atleta_id"}
 
 
-def test_o_professor_nao_recebe_a_evolucao_nem_a_recuperacao(session, mundo):
+def test_o_professor_nao_recebe_a_evolucao_mas_recebe_a_recuperacao(session, mundo):
     _, b = mundo
     nomes = {e["function"]["name"] for e in esquemas_para("professor")}
-    assert {"ler_carga_forma", "ler_linha_base"} <= nomes and not {"ler_serie", "comparar_periodos", "ler_recuperacao"} & nomes
-    for nome in ("ler_serie", "comparar_periodos", "ler_recuperacao"):
+    assert {"ler_carga_forma", "ler_linha_base", "ler_recuperacao"} <= nomes and not {"ler_serie", "comparar_periodos"} & nomes
+    for nome in ("ler_serie", "comparar_periodos"):
         assert executar(session, _consulta(b.id, "professor"), nome, CHAMADAS[nome]) == {"estado": "erro", "codigo": "ferramenta_nao_permitida"}
     assert executar(session, _consulta(b.id, "professor"), "ler_linha_base", CHAMADAS["ler_linha_base"])["estado"] == "parcial"
 

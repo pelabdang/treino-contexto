@@ -10,18 +10,19 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.chat.esquema import ArgumentoInvalido, validar
+from app.servicos.texto_professor import neutralizar
 
 
 @dataclass(frozen=True)
 class Quem:
-    papel: str  # hoje so "atleta"; "professor" na Meta 16 (so desenho)
+    papel: str  # "atleta" (Meta 14) ou "professor" (Meta 16; o aluno vem do filtro `atleta_visivel`, nunca do modelo)
     conta_id: int
 
 
@@ -44,20 +45,33 @@ class Ferramenta:
     esquema: dict[str, Any]  # JSON Schema do objeto de argumentos; sem campo de atleta
     papeis: frozenset[str]
     funcao: Funcao
+    por_papel: dict[str, tuple[str, dict[str, Any]]] = field(default_factory=dict)  # papel -> (descricao, esquema) quando difere do padrao
+
+    def para(self, papel: str) -> tuple[str, dict[str, Any]]:
+        return self.por_papel.get(papel, (self.descricao, self.esquema))
 
 
 REGISTRO: dict[str, Ferramenta] = {}
 
 
-def registrar(nome: str, descricao: str, propriedades: dict[str, Any], papeis: tuple[str, ...], obrigatorios: tuple[str, ...] = ()):
-    """Decorador: registra a funcao com o esquema `{type: object, additionalProperties: false}`."""
+def _esquema(propriedades: dict[str, Any], obrigatorios: tuple[str, ...]) -> dict[str, Any]:
+    esquema = {"type": "object", "properties": propriedades, "additionalProperties": False}
+    if obrigatorios:
+        esquema["required"] = list(obrigatorios)
+    return esquema
+
+
+def registrar(nome: str, descricao: str, propriedades: dict[str, Any], papeis: tuple[str, ...], obrigatorios: tuple[str, ...] = (),
+              por_papel: dict[str, tuple[str, dict[str, Any]]] | None = None):
+    """Decorador: registra a funcao com o esquema `{type: object, additionalProperties: false}`.
+
+    `por_papel`: `{papel: (descricao, propriedades)}` para o papel que ve um esquema diferente (hoje so `recusar`, com o motivo `evolucao_do_aluno`
+    so no professor); o executor valida contra o esquema do papel de quem perguntou."""
 
     def deco(funcao: Funcao) -> Funcao:
         assert nome not in REGISTRO and not {"atleta_id", "conta_id", "professor_id"} & set(propriedades)
-        esquema = {"type": "object", "properties": propriedades, "additionalProperties": False}
-        if obrigatorios:
-            esquema["required"] = list(obrigatorios)
-        REGISTRO[nome] = Ferramenta(nome, descricao, esquema, frozenset(papeis), funcao)
+        variantes = {p: (d, _esquema(props, obrigatorios)) for p, (d, props) in (por_papel or {}).items()}
+        REGISTRO[nome] = Ferramenta(nome, descricao, _esquema(propriedades, obrigatorios), frozenset(papeis), funcao, variantes)
         return funcao
 
     return deco
@@ -65,7 +79,7 @@ def registrar(nome: str, descricao: str, propriedades: dict[str, Any], papeis: t
 
 def esquemas_para(papel: str) -> list[dict[str, Any]]:
     """As ferramentas do papel, no formato `tools` do provedor (OpenAI)."""
-    return [{"type": "function", "function": {"name": f.nome, "description": f.descricao, "parameters": f.esquema}}
+    return [{"type": "function", "function": {"name": f.nome, "description": f.para(papel)[0], "parameters": f.para(papel)[1]}}
             for f in REGISTRO.values() if papel in f.papeis]
 
 
@@ -81,11 +95,13 @@ def executar(session: Session, consulta: Consulta, nome: str, argumentos: Any) -
     if consulta.quem.papel not in f.papeis:
         return erro("ferramenta_nao_permitida")
     try:
-        validar(f.esquema, argumentos if argumentos is not None else {})
+        validar(f.para(consulta.quem.papel)[1], argumentos if argumentos is not None else {})
     except ArgumentoInvalido as e:
         return erro("argumento_invalido", argumento=e.caminho)
     try:
-        return f.funcao(session, consulta, argumentos or {})
+        resultado = f.funcao(session, consulta, argumentos or {})
+        # Os servicos escrevem para o atleta ("seu normal", "Voce registrou dor"): o professor le o MESMO dado em forma neutra (#723), como na ficha.
+        return neutralizar(resultado) if consulta.quem.papel == "professor" else resultado
     except Exception as e:  # noqa: BLE001 - so o tipo da excecao sai; a mensagem pode ter dado de saude
         session.rollback()
         return erro("ferramenta_erro", tipo=type(e).__name__)

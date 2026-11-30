@@ -1,5 +1,5 @@
 """O laco do chat (#596, ADR 0017, item 3): pergunta -> modelo escolhe ferramentas -> o servidor roda (escopo da sessao) -> modelo redige ->
-`checagens_chat@1`.
+`checagens_chat@2` (no papel do professor, `prompt_chat_professor@1`).
 
 Limites: no maximo 6 chamadas de ferramenta por pergunta (as paralelas contam uma a uma), 8 chamadas ao provedor (voltas e, no maximo,
 uma regeneracao), 20 s por chamada e 45 s por pergunta, e 1 correcao de erro de ferramenta (o 2o erro encerra). Sem nova tentativa dentro
@@ -75,7 +75,7 @@ def responder(
 ) -> ResultadoPergunta:
     """Roda uma pergunta ate o texto final. Nunca levanta. `executar(nome, argumentos)` ja leva a sessao e a `Consulta`."""
     inicio = relogio()
-    mensagens = [{"role": "system", "content": prompt.sistema(hoje or consulta.hoje)}, *historico_para_provedor(historico),
+    mensagens = [{"role": "system", "content": prompt.sistema(hoje or consulta.hoje, consulta.quem.papel)}, *historico_para_provedor(historico),
                  {"role": "user", "content": pergunta}]
     ferramentas = esquemas_para(consulta.quem.papel)
     r = ResultadoPergunta(ERRO, provedor=redator.nome_provedor, modelo=redator.modelo)
@@ -116,7 +116,7 @@ def responder(
                 r.chamadas_ferramenta.append({"nome": chamada.nome, "argumentos": chamada.argumentos or {}, "resultado": resultado})
                 mensagens.append({"role": "tool", "tool_call_id": chamada.id, "content": json.dumps(resultado, ensure_ascii=False)})
                 if chamada.nome == "recusar" and resultado.get("estado") == "ok":
-                    r.estado, r.motivo, r.resposta = RECUSADA, resultado["motivo"], ck.texto_da_recusa(resultado["motivo"])
+                    r.estado, r.motivo, r.resposta = RECUSADA, resultado["motivo"], ck.texto_da_recusa(resultado["motivo"], consulta.quem.papel)
                     return r
                 if resultado.get("estado") == "erro":
                     erros_de_ferramenta += 1
@@ -124,7 +124,7 @@ def responder(
                         return encerra("ferramenta_erro")
             continue
 
-        veredito = ck.checar_texto(r.chamadas_ferramenta, resposta.texto or "")
+        veredito = ck.checar_texto(r.chamadas_ferramenta, resposta.texto or "", consulta.quem.papel)
         if veredito.aprovado:
             r.estado, r.resposta, r.motivo, r.motivos = RESPONDIDA, resposta.texto, None, ()
             return r
