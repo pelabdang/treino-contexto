@@ -2,7 +2,7 @@
 tipo: design
 status: rascunho
 dono: lia
-atualizado: 2026-11-29
+atualizado: 2026-11-30
 links: [[design/telas/professor-e-conexoes]], [[design/telas/feedback]], [[design/telas/treino]], [[design/telas/checkin]], [[design/identidade-visual-v3]], [[design/tokens]], [[decisoes/0013-feedback-automatico]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[produto/roadmap]], [[modulos/mobile]]
 ---
 # Telas: feedback escrito pelo professor e tamanho das frases prontas
@@ -77,7 +77,7 @@ aceita anexo, link nem formatação.
     marca "da IA" nesse texto.
   - O rascunho usa os 10 últimos feedbacks dele como exemplo; a API decide quais e o app não os mostra.
 - **Enviar:** o botão leva o nome do aluno ("Enviar para Ana"). Sem diálogo de confirmação, porque o texto é curto e **editável depois**
-  (pergunta B). Depois de enviar, volta à tela de origem com a faixa "Feedback enviado para Ana." (anunciada).
+  (decidido: editar sempre; ver "Editar depois"). Depois de enviar, volta à tela de origem com a faixa "Feedback enviado para Ana." (anunciada).
 - **Semana e quinzena:** a mesma tela, com o título "Feedback da semana" ou "Feedback da quinzena" e o período em texto pronto da API
   ("Semana de 17/11 a 23/11"). Acima do campo, um cartão **"Resumo do período"**, só leitura, com as frases e os números que a API
   mandar (semana-padrão, normal, carga e forma); **o app não calcula nada**. Sem dado: "Sem dados nesta semana." e o campo continua livre.
@@ -100,6 +100,9 @@ aceita anexo, link nem formatação.
 | conexão desfeita (`404`) | tela cheia, a mesma da ficha | "Esta conexão foi desfeita." e "Voltar para Alunos" |
 | `401` | `/entrar` | "Seu acesso expirou. Entre de novo." |
 | sair com texto não enviado | diálogo | "Sair sem enviar?" e "Seu texto será perdido."; "Continuar escrevendo" (foco) e "Sair" |
+
+**Editar depois (decidido, Angelo 30/11):** o professor edita **sempre**; o aluno vê "editado em dd/mm" sob o texto (texto pronto da
+API, `editado_em`). "Salvar alterações" substitui o texto; sem diálogo. Não há prazo para editar.
 
 **Privacidade do texto:** o que o professor digita **não** vai para log, armazenamento local, endereço nem captura (é dado de saúde de
 terceiro). Só vive em memória enquanto a tela está aberta, como no cartão de feedback do atleta.
@@ -126,7 +129,7 @@ depois de tocar, abaixo do bloco do professor:
 ```
 - **Ordem fixa:** professor em cima. O da IA só aparece **depois do toque** do aluno (nunca por conta própria) e **sempre com o selo
   "Da IA"** (ícone `auto-awesome` mais a palavra, não só cor), em fundo `cor.superficie-2`, para nunca parecer do professor.
-- **O botão aparece mesmo com o do professor** (decisão do Angelo) e **sem professor**: então é o único bloco e o cabeçalho "Do seu
+- **O botão aparece em todo treino**, até **sem check-in** (decidido pelo Angelo em 30/11), mesmo com o do professor (decisão do Angelo) e **sem professor**: então é o único bloco e o cabeçalho "Do seu
   professor" não existe.
 - **"Carlos Exemplo · 25/11"** (autor e data) vem pronto da API; o app não monta a frase.
 - **Feedbacks antigos (automáticos já gerados):** ficam guardados e **só aparecem no toque** de "Gerar feedback da IA", com o selo "Da
@@ -137,6 +140,7 @@ depois de tocar, abaixo do bloco do professor:
 | estado | o que aparece | texto |
 |---|---|---|
 | sem professor e antes do toque | só o botão e uma linha | "Peça um feedback da IA sobre este treino." |
+| **treino sem check-in** (decidido, Angelo 30/11) | o cartão e o botão aparecem do mesmo jeito; a IA usa o que existir | (nenhum texto extra) |
 | professor escreveu, antes do toque | bloco do professor e o botão | |
 | gerando | botão "Gerando..." desligado | |
 | da IA pronto | bloco "Da IA" abaixo do do professor | |
@@ -147,10 +151,23 @@ depois de tocar, abaixo do bloco do professor:
 | sem internet | idem | "Sem conexão com a internet. Confira o sinal e tente de novo." |
 
 ## Resumos semanal e quinzenal no app do atleta
-Mesma regra: o do professor em cima, o botão "Gerar feedback da IA" embaixo, selo "Da IA". **Onde o atleta os lê** é a pergunta A.
-Desenho proposto: uma **lista "Resumos"** na aba Treinos (cartões "Semana de 17/11 a 23/11" e "Quinzena de 10/11 a 23/11", o mais
-recente primeiro), cada um abrindo o mesmo cartão de dois blocos. Sem resumo ainda: "Os resumos da semana aparecem aqui quando seu
-professor escrever ou quando você pedir um à IA."
+Mesma regra: o do professor em cima, o botão "Gerar feedback da IA" embaixo, selo "Da IA". **Decidido pelo Angelo (30/11): um cartão no
+Início quando há resumo novo**, não uma lista na aba Treinos.
+```
+┌ Resumo da semana ────────────────┐   cartão no Início, só com resumo novo
+│ Semana de 17/11 a 23/11          │   fonte.titulo-secao (texto pronto da API)
+│ Seu professor escreveu um resumo.│   ou "Peça um resumo da IA." (sem professor)
+│ [ Ler resumo ›]                  │   alvo 48
+└──────────────────────────────────┘
+```
+- **Só aparece com resumo novo:** o do professor ainda não lido, ou, para quem não tem professor ou quer a IA, um **convite** "Peça um
+  resumo da IA" **uma vez por período fechado** (segunda a domingo). A API diz quando há resumo novo (`resumo_novo`); o app não calcula
+  período nem decide "novo".
+- **Um cartão por vez** (o mais recente: quinzena se houver, senão semana), para não poluir o Início; fica abaixo do bloco de check-in
+  e acima do panorama. **Some** depois de lido (ou dispensado com "Agora não", que não pune: volta no próximo período).
+- **Ler resumo** abre `/resumos/<id>` com o mesmo cartão de dois blocos (professor em cima; "Gerar feedback da IA" embaixo; selo "Da IA").
+  Os resumos antigos ficam acessíveis em **Conta → Resumos** (lista, mais recente primeiro): fora do Início e das abas.
+- Sem resumo: "Os resumos aparecem aqui quando seu professor escrever ou quando você pedir um à IA." (em Conta → Resumos).
 
 ---
 
@@ -201,6 +218,7 @@ uma captura com a **frase mais longa permitida** a 390 e a 360, claro e escuro, 
 - O texto do professor sobre o aluno **não** vai para log, URL, captura nem armazenamento local.
 - O aviso de nomes é sempre visível: **não há filtro** de nomes no sistema (decisão do Angelo); o aviso é o controle.
 - O aluno **não** vê o aviso nem os exemplos; o professor **não** vê o chat do aluno.
+- **O professor vê o feedback da IA** que o aluno gerou (decidido, 30/11): na ficha e no treino do aluno, **sempre com o selo "Da IA"** e sem dizer quando o aluno o pediu.
 - Repo público: capturas só com Ana Modelo, Bruno Exemplo e Carlos Exemplo.
 
 ## O que muda em relação ao app de hoje
@@ -219,10 +237,8 @@ D. "Gerar feedback da IA" pelo atleta sem depender de professor; o texto antigo 
 E. Resumo do período para o professor ler ao escrever: frases e números prontos, sem número novo no app.
 F. Teste de **comprimento** por campo de texto pronto da tabela da Parte 3.
 
-## Perguntas para o Angelo
-1. **A. Onde o atleta lê o semanal e o quinzenal?** (a) lista "Resumos" na aba Treinos; (b) cartão no Início quando houver resumo novo;
-   (c) dentro da Evolução. **Recomendação: (a)**, porque o Início já está cheio e a Evolução do atleta não é do professor.
-2. **B. O professor pode editar o feedback depois de enviar?** (a) sim, sempre, e o aluno vê "editado em dd/mm"; (b) sim, só em 24 h;
-   (c) não. **Recomendação: (a)**: erro de digitação é comum e a marca de edição mantém a honestidade.
-3. **C. Quando o aluno gera o "feedback da IA", o professor o vê?** (a) sim, o texto marcado "da IA", na ficha; (b) não.
-   **Recomendação: (a)**: o termo já diz que o professor vê o feedback, e ele evita repetir o que a IA já disse.
+## Respostas do Angelo (30/11)
+1. **Resumos semanal e quinzenal:** um **cartão no Início** quando há resumo novo (resposta 1b), com a lista em Conta → Resumos.
+2. **Editar:** sempre, com "editado em dd/mm" (2a).
+3. **O professor vê o da IA:** sim, marcado "Da IA" (3a).
+4. **Botão "Gerar feedback da IA":** em todo treino, até sem check-in (5b).

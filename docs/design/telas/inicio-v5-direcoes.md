@@ -2,7 +2,7 @@
 tipo: design
 status: proposto
 dono: lia
-atualizado: 2026-11-29
+atualizado: 2026-11-30
 links: [[design/identidade-visual-v3]], [[design/telas/inicio-v4]], [[design/telas/inicio-atleta-v3]], [[design/telas/checkin]], [[design/telas/semana-padrao]], [[design/telas/professor-e-conexoes]], [[design/tokens]], [[modulos/mobile]]
 ---
 # Início v5: spec final (mistura) e direções descartadas
@@ -34,6 +34,8 @@ O Angelo escolheu uma **mistura das três** com o **chat em tamanho médio**. Mo
 | 4 | Pergunte ao seu treino | sempre (depende do chat da Meta 14) | título com "Conversas ›" (lista de conversas); caixa "Ex.: como foi minha semana?"; perguntas prontas **fixas no app** (as 3 primeiras da lista de spec do chat (PR #621)); botão "Enviar pergunta". Toque numa pergunta pronta abre o chat e envia; toque na caixa abre o chat com o teclado |
 | 5 | hoje e último treino (par) | só **sem pendência** (com pendência o último treino já está no cartão de check-in); "Hoje" só com semana-padrão | "Corrida leve · da sua rotina"; "0:45:12 · Natação · qui 20/03" |
 | 6 | check-ins em dia | só sem pendência e com ao menos 1 check-in | "✓ Check-ins em dia" e "Ver feedback ›" |
+| 6b | resumo da semana ou da quinzena | só quando a API diz que há resumo novo (`resumo_novo`); um cartão por vez, abaixo do check-in | "Resumo da semana", "Semana de 17/11 a 23/11", "Ler resumo ›" e "Agora não"; detalhes em [[design/telas/feedback-professor]] (decisão do Angelo, 30/11) |
+| 2b | "+ N treinos sem check-in" | só treinos **recentes** (a API decide); abre a lista "Sem check-in", que mostra todos, até os antigos ([[design/telas/checkin]], #727) | |
 | 7 | seu professor | sempre | **uma linha só**, qualquer que seja o número de professores (texto e regras em "Seu professor" abaixo); sem conexão: "Tem um código do professor?" e "Digitar ›" |
 | 8 | abaixo da dobra | como na [[design/telas/inicio-v4]] | quinzena, "Seus números" e treinos recentes |
 
