@@ -653,7 +653,10 @@ def test_nome_digitado_vira_o_aluno_e_o_prompt_do_professor_sem_dado(ctx):
 
 def test_frase_de_dor_por_papel(ctx):
     cham = _chamada("listar_checkins", {"periodo": "ultimas_12_semanas"})
-    voce = "Você registrou dor neste treino.\nFoi em 16/09."
+    # a data sai do proprio resultado da ferramenta (o treino 11), nao de uma data fixa: vale em qualquer dia
+    dia = _get(ctx, "professor1", "/professores/1/alunos/1/treinos/11").json()["data_local"]
+    dd = datetime.fromisoformat(dia).strftime("%d/%m")
+    voce = f"Você registrou dor neste treino.\nFoi em {dd}."
     # no professor a frase do atleta e reprovada e nunca chega ao app nem ao banco
     _roteiro(ctx, cham, voce, voce)
     j = _pergunta_prof(ctx, "Em quais treinos o aluno sentiu dor?")
@@ -662,8 +665,6 @@ def test_frase_de_dor_por_papel(ctx):
     assert "Você registrou" not in json.dumps(_ultima(j), ensure_ascii=False)
     assert _sql(ctx, "select resposta from mensagem where conversa_id = :c", c=j["id"]) == [(None,)]
     # a frase do professor passa
-    dia = _get(ctx, "professor1", "/professores/1/alunos/1/treinos/11").json()["data_local"]
-    dd = datetime.fromisoformat(dia).strftime("%d/%m")
     certa = f"O aluno registrou dor neste treino.\nFoi em {dd}."
     _roteiro(ctx, cham, certa)
     j = _pergunta_prof(ctx, "Em quais treinos o aluno sentiu dor?")
