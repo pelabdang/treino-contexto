@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { numeroDoTreino, linhaDeApoio, primeirasLinhas, seloDoNormal } from "../inicio/numero";
 import { comFoco } from "../tema/foco";
 import type { ItemTreino } from "../treinos/api";
-import { ORIGEM_AUTOMATICO, ORIGEM_TESTE } from "./CartaoFeedback";
+import { origemDoFeedback } from "./CartaoFeedback";
 import { TIPOS } from "./CartaoTreino";
 import { diaCurto } from "./datasInicio";
 import { MODALIDADES } from "./modalidades";
@@ -91,7 +91,7 @@ export function CartaoUltimoTreino({ item, atividade, outrosSemCheckin, aoAbrir,
           <Text numberOfLines={3} style={styles.feedbackTexto}>
             {primeirasLinhas(fb.texto)}
           </Text>
-          <Text style={styles.origem}>{fb.origem === "teste" ? ORIGEM_TESTE : ORIGEM_AUTOMATICO}</Text>
+          {origemDoFeedback(fb) && <Text style={styles.origem}>{origemDoFeedback(fb)}</Text>}
           <Pressable testID="ler-feedback" accessibilityRole="button" onPress={aoAbrir} style={comFoco(styles.link, styles.foco)}>
             <Text style={styles.linkTexto}>Ler feedback completo</Text>
           </Pressable>

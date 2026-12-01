@@ -8,8 +8,8 @@ import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from "
 
 import { borda, espaco, fonte, raio, tamanho, useTema, type Tema } from "../tema";
 
-export const ORIGEM_AUTOMATICO = "Gerado automaticamente a partir dos dados deste treino e do seu check-in.";
-export const ORIGEM_TESTE = "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade.";
+/** A linha de origem ("Gerado automaticamente a partir dos dados deste treino e do seu check-in.") vem pronta da API em `feedback.origem_texto`, só em `pronto`, e já fala com quem lê (atleta ou professor). Nulo: a linha não aparece. */
+export const origemDoFeedback = (fb: { origem_texto?: string | null } | null | undefined): string | null => fb?.origem_texto?.trim() || null;
 
 /** Frases de reserva, só para quando a API não manda a `mensagem` (spec, tabela de estados). */
 const RESERVA: Record<Exclude<EstadoFeedback, "pronto">, string> = {
@@ -93,10 +93,14 @@ export function CartaoFeedback({ feedback, aoFazerCheckin, aoAtualizar }: Props)
           <Text testID="feedback-texto" selectable style={styles.texto}>
             {texto}
           </Text>
-          <View style={styles.divisoria} />
-          <Text testID="feedback-origem" style={styles.legenda}>
-            {teste ? ORIGEM_TESTE : ORIGEM_AUTOMATICO}
-          </Text>
+          {origemDoFeedback(feedback) && (
+            <>
+              <View style={styles.divisoria} />
+              <Text testID="feedback-origem" style={styles.legenda}>
+                {origemDoFeedback(feedback)}
+              </Text>
+            </>
+          )}
         </>
       ) : (
         <>

@@ -18,7 +18,7 @@ const detalheComCheckin: DetalheTreino = {
     nada_a_relatar: false,
     observacao: OBSERVACAO_MARCADOR,
   },
-  feedback: { estado: "pronto", texto: "Texto de exemplo do feedback.", origem: "automatico" },
+  feedback: { estado: "pronto", texto: "Texto de exemplo do feedback.", origem: "automatico", origem_texto: "Gerado automaticamente a partir dos dados deste treino e do check-in do aluno." },
 };
 const detalheSemCheckin: DetalheTreino = {
   tipo_confirmado: false,
