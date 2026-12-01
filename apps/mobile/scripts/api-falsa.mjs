@@ -285,9 +285,12 @@ const iniciarCheckins = () => {
 // Feedback sintético (#330, ADR 0013): um id por estado, sempre com texto marcador. 107 pronto (automático), 111 pronto de teste,
 // 112 pendente, 113 desatualizado, 114 indisponível, 115 indisponível sem provedor; 101 e 106 sem check-in, 108 sem check-in e antigo (`checkin_tardio`); 110 não elegível (`feedback: null`). Os demais ids com check-in (só o PUT cria) ficam `pendente`.
 const TEXTO_FEEDBACK = "Texto de exemplo do feedback.\nSegunda linha do texto de exemplo.\nTerceira linha do texto de exemplo.";
+// A linha de origem vem pronta da API (`origem_texto`, #744): para o atleta "...e do seu check-in."; para o professor "...e do check-in do aluno." (a rota do professor troca a frase abaixo).
+const ORIGEM_AUTOMATICO = "Gerado automaticamente a partir dos dados deste treino e do seu check-in.";
+const ORIGEM_AUTOMATICO_PROFESSOR = "Gerado automaticamente a partir dos dados deste treino e do check-in do aluno.";
 const FEEDBACK_POR_ID = {
-  107: { estado: "pronto", texto: TEXTO_FEEDBACK, origem: "automatico" },
-  111: { estado: "pronto", texto: TEXTO_FEEDBACK, origem: "teste" },
+  107: { estado: "pronto", texto: TEXTO_FEEDBACK, origem: "automatico", origem_texto: ORIGEM_AUTOMATICO },
+  111: { estado: "pronto", texto: TEXTO_FEEDBACK, origem: "teste", origem_texto: "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade." },
   112: { estado: "pendente", mensagem: "O feedback deste treino ainda não foi gerado. Ele é preparado em lote; volte mais tarde." },
   113: { estado: "desatualizado", mensagem: "Você editou o check-in. O feedback será refeito." },
   114: { estado: "indisponivel", motivo: "provedor_erro", mensagem: "Ainda não foi possível gerar o feedback deste treino. Uma nova tentativa será feita mais tarde." },
@@ -442,7 +445,7 @@ const detalheCheckin = {
     nada_a_relatar: false,
     observacao: "Texto de exemplo escrito à mão.",
   },
-  feedback: { estado: "pronto", texto: "Texto de exemplo do feedback.", origem: "automatico" },
+  feedback: { estado: "pronto", texto: "Texto de exemplo do feedback.", origem: "automatico", origem_texto: ORIGEM_AUTOMATICO_PROFESSOR },
 };
 const detalheSemCheckin = {
   tipo_confirmado: false,
@@ -771,6 +774,7 @@ createServer((req, res) => {
   };
   if (req.method === "OPTIONS") return res.writeHead(204, cabecalhos).end();
   let { pathname } = new URL(req.url, "http://x");
+  let vistoPeloProfessor = false; // treino da ficha: o corpo é o do atleta, com a origem do feedback no tom do professor
   let ehProf = false; // chat do professor: reaproveita o do atleta com textos e respostas neutros
   const { searchParams } = new URL(req.url, "http://x");
   const acesso = (req.headers.authorization ?? "").replace(/^Bearer /, "");
@@ -897,6 +901,7 @@ createServer((req, res) => {
     }
     // treinos e um treino: reaproveita as rotas do atleta 1 (corpo igual)
     pathname = fi[4] ? `/atletas/1/atividades/${fi[4]}` : "/atletas/1/atividades";
+    vistoPeloProfessor = true;
     if (aluno === 102 && !fi[4]) return falar(200, { atleta_id: aluno, limite: 10, itens: [], proximo: null });
   }
   if (pathname === "/termo-de-consentimento" && req.method === "GET") return falar(200, TERMO_CONEXAO);
@@ -1198,7 +1203,8 @@ createServer((req, res) => {
     const atleta = Number(m[1]);
     if (atleta === 9) return req.destroy();
     if (atleta === 19) return res.writeHead(404, cabecalhos).end(JSON.stringify({ detail: "atividade não encontrada" }));
-    const enviar = () => res.writeHead(200, cabecalhos).end(JSON.stringify(atividade(Number(m[2]), atleta)));
+    // Visto pelo professor (ficha), a mesma atividade traz a origem do feedback no tom dele.
+    const enviar = () => res.writeHead(200, cabecalhos).end(JSON.stringify(atividade(Number(m[2]), atleta)).replace(ORIGEM_AUTOMATICO, vistoPeloProfessor ? ORIGEM_AUTOMATICO_PROFESSOR : ORIGEM_AUTOMATICO));
     return atleta === 18 ? void setTimeout(enviar, 6000) : enviar();
   }
   res.writeHead(corpo ? 200 : 404, cabecalhos).end(JSON.stringify(corpo ?? { detail: "não encontrado" }));

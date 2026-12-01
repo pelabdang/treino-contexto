@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import type { Atividade, FeedbackTreino } from "@treino/api-client";
 import { AccessibilityInfo, Platform } from "react-native";
 
-import { CartaoFeedback, ORIGEM_AUTOMATICO, ORIGEM_TESTE } from "../src/componentes/CartaoFeedback";
+import { CartaoFeedback } from "../src/componentes/CartaoFeedback";
 import { TelaTreino } from "../src/componentes/TelaTreino";
 import { coresClaro, coresEscuro } from "../src/tema/tokens";
 import { atividadesCheckin } from "../__fixtures__/checkin";
@@ -16,7 +16,11 @@ jest.setTimeout(20000);
 
 // Só texto marcador sintético (o feedback é dado de saúde derivado).
 const TEXTO = "Texto de exemplo do feedback.\nSegunda linha do texto de exemplo.";
-const pronto: FeedbackTreino = { estado: "pronto", texto: TEXTO, origem: "automatico" };
+// A linha de origem vem pronta da API (`origem_texto`); o app só a mostra, para quem lê (atleta ou professor).
+const ORIGEM_AUTOMATICO = "Gerado automaticamente a partir dos dados deste treino e do seu check-in.";
+const ORIGEM_PROFESSOR = "Gerado automaticamente a partir dos dados deste treino e do check-in do aluno.";
+const ORIGEM_TESTE = "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade.";
+const pronto: FeedbackTreino = { estado: "pronto", texto: TEXTO, origem: "automatico", origem_texto: ORIGEM_AUTOMATICO };
 
 describe("cartão Feedback: um teste por estado", () => {
   it("pronto: mostra o texto como veio, o título e a origem automática; sem selo, sem botões", async () => {
@@ -33,10 +37,25 @@ describe("cartão Feedback: um teste por estado", () => {
   });
 
   it("pronto de teste: selo 'Texto de teste' e a origem trocada", async () => {
-    await render(<CartaoFeedback feedback={{ ...pronto, origem: "teste" }} />);
+    await render(<CartaoFeedback feedback={{ ...pronto, origem: "teste", origem_texto: ORIGEM_TESTE }} />);
     expect(screen.getByTestId("selo-teste")).toHaveTextContent("Texto de teste");
     expect(screen.getByTestId("feedback-origem")).toHaveTextContent(ORIGEM_TESTE);
     expect(screen.queryByText(ORIGEM_AUTOMATICO)).toBeNull();
+  });
+
+  it("a origem é o texto da API, palavra por palavra: o professor lê 'do check-in do aluno'", async () => {
+    await render(<CartaoFeedback feedback={{ ...pronto, origem_texto: ORIGEM_PROFESSOR }} />);
+    expect(screen.getByTestId("feedback-origem")).toHaveTextContent(ORIGEM_PROFESSOR);
+    expect(screen.queryByText(/do seu check-in/)).toBeNull();
+  });
+
+  it("sem `origem_texto` (nulo, vazio ou ausente) a linha de origem não aparece", async () => {
+    for (const origem_texto of [null, "", "   ", undefined]) {
+      const { unmount } = await render(<CartaoFeedback feedback={{ ...pronto, origem_texto }} />);
+      expect(screen.getByTestId("feedback-texto")).toHaveTextContent(TEXTO);
+      expect(screen.queryByTestId("feedback-origem")).toBeNull();
+      await unmount();
+    }
   });
 
   it("sem check-in com prazo aberto: ícone assignment, a mensagem da API e 'Fazer check-in' (secundário, com rótulo próprio)", async () => {
@@ -229,6 +248,21 @@ describe("cartão Feedback na tela do treino", () => {
       const { unmount } = await render(tela(f as unknown as typeof fetch));
       await screen.findByTestId("cartao-checkin");
       expect(screen.queryByTestId("cartao-feedback")).toBeNull();
+      await unmount();
+    }
+  });
+
+  it("a origem é o texto da API, palavra por palavra: o professor lê 'do check-in do aluno'", async () => {
+    await render(<CartaoFeedback feedback={{ ...pronto, origem_texto: ORIGEM_PROFESSOR }} />);
+    expect(screen.getByTestId("feedback-origem")).toHaveTextContent(ORIGEM_PROFESSOR);
+    expect(screen.queryByText(/do seu check-in/)).toBeNull();
+  });
+
+  it("sem `origem_texto` (nulo, vazio ou ausente) a linha de origem não aparece", async () => {
+    for (const origem_texto of [null, "", "   ", undefined]) {
+      const { unmount } = await render(<CartaoFeedback feedback={{ ...pronto, origem_texto }} />);
+      expect(screen.getByTestId("feedback-texto")).toHaveTextContent(TEXTO);
+      expect(screen.queryByTestId("feedback-origem")).toBeNull();
       await unmount();
     }
   });
