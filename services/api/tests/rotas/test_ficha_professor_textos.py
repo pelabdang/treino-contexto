@@ -15,7 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app.db.models import Assessoria, Atividade, Professor, VinculoProfessorAtleta
+from app.db.models import Assessoria, Atividade, CheckinTreino, FeedbackTreino, Professor, VinculoProfessorAtleta
 from app.db.session import get_session
 from app.main import criar_app
 from app.servicos import consentimento as cons
@@ -109,3 +109,23 @@ def test_a_lista_de_treinos_e_a_semana_tambem_sao_neutras(session, mundo, client
     assert not [t for c, t in _textos(lista) if SEGUNDA_PESSOA.search(t)]
     semana = prof.get(f"/professores/{prof_id}/alunos/{atleta_id}/semana-padrao").json()
     assert not [t for c, t in _textos(semana) if SEGUNDA_PESSOA.search(t)]
+
+
+def test_a_frase_de_origem_do_feedback_sai_neutra_para_o_professor_e_o_texto_do_feedback_como_foi_escrito(session, mundo, clientes):
+    """#740: "do seu check-in" aparecia ao professor. O texto do feedback (escrito por alguem) nao e reescrito (decisao do Theo, #724)."""
+    atleta_id, prof_id = mundo
+    prof, atleta = clientes
+    a = session.scalars(select(Atividade).order_by(Atividade.inicio)).first()
+    c = CheckinTreino(atividade_id=a.id, pse=5, sensacao=3, nada_a_relatar=True, versao="checkin@1", registrado_em=AGORA, atualizado_em=AGORA)
+    session.add(c)
+    session.flush()
+    texto = "Você correu leve e seu pace ficou estável."
+    session.add(FeedbackTreino(checkin_id=c.id, estado="pronto", motivo=None, texto=texto, versao_fatos="fatos_treino@2", versao_prompt="feedback_prompt@1",
+                               versao_checagens="checagens_feedback@1", provedor="groq", modelo="modelo-x", tentativas=1,
+                               checkin_atualizado_em=c.atualizado_em, tentado_em=AGORA))
+    session.commit()
+    do_atleta = atleta.get(f"/atletas/{atleta_id}/atividades/{a.id}").json()["feedback"]
+    do_prof = prof.get(f"/professores/{prof_id}/alunos/{atleta_id}/treinos/{a.id}").json()["feedback"]
+    assert do_atleta["origem_texto"] == "Gerado automaticamente a partir dos dados deste treino e do seu check-in."
+    assert do_prof["origem_texto"] == "Gerado automaticamente a partir dos dados deste treino e do check-in do aluno."
+    assert do_atleta["texto"] == do_prof["texto"] == texto  # o feedback sai como foi escrito para os dois

@@ -161,6 +161,7 @@
     "estado": "sem_checkin",
     "texto": null,
     "origem": null,
+    "origem_texto": null,
     "mensagem": "Faça o check-in para ver o feedback.",
     "checkin_aberto": true,
     "motivo": null

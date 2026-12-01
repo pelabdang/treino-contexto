@@ -374,3 +374,9 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 - **`429`** igual ao do atleta (`detail`, `espere_texto`, `espere_s`, `Retry-After`): 20 perguntas por hora **por conta do professor**, todos os alunos somados. A cota do atleta passa a contar só `dono_papel = 'atleta'`.
 - `mensagem.versao_prompt` = `prompt_chat_professor@1`, `versao_checagens` = `checagens_chat@2` (também nas do atleta). `recusar` ganha o motivo `evolucao_do_aluno`, só no papel professor (`motivo` e texto fixo vêm no corpo como os outros).
 - Só colunas e rotas novas; nenhum campo existente muda. Cliente regerado.
+
+## Adendo 24 (2026-11-30): `feedback.origem_texto` e ajustes do chat do professor (#740)
+**Status: proposto (Duda).** Um campo novo e dois ajustes sem mudança de contrato.
+- **`feedback.origem_texto`** (`GET .../atividades/{id}`, só em `estado = pronto`; `null` nos outros): a frase pronta que o app mostra sob o texto do feedback. Antes era uma constante do app ("Gerado automaticamente a partir dos dados deste treino e do seu check-in."), que o professor lia em segunda pessoa. `origem = automatico`: essa frase; `origem = teste`: "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade.". Na ficha do professor (`GET /professores/{id}/alunos/{atleta_id}/treinos/{id}`, adendo 21) a frase sai neutra: "...e do check-in do aluno." O texto do feedback em si continua como foi escrito, para os dois.
+- **Provedor falso do `.env`** (`LLM_PROVIDER=falso`): no chat do professor responde neutro ("O treino mais recente do aluno foi em ..."); no do atleta, como antes. Só o provedor de demonstração; o contrato não muda.
+- **Chat do professor:** a gravação da mensagem não dispara mais o aviso de autoflush da sessão (`no_autoflush` ao reconferir o vínculo), sem mudar comportamento.

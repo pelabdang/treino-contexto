@@ -661,9 +661,9 @@ def test_22_roteiro_e_guia_registram_que_celular_de_verdade_nao_foi_verificado()
     assert "Não rodado aqui" in guia and "celular de" in guia and "verdade" in guia
 
 
-def test_23_contrato_do_feedback_segue_sem_campos_novos_e_o_cartao_tem_teste_no_app():
+def test_23_contrato_do_feedback_so_ganhou_o_origem_texto_e_o_cartao_tem_teste_no_app():
     """Item: sem tela nova: a recuperação aparece só no texto do cartão que já existe."""
     spec = json.loads((RAIZ / "packages" / "api-client" / "openapi.json").read_text(encoding="utf-8"))
     campos = set(spec["components"]["schemas"]["FeedbackOut"]["properties"])
-    assert campos == {"estado", "texto", "origem", "mensagem", "checkin_aberto", "motivo"}
+    assert campos == {"estado", "texto", "origem", "mensagem", "checkin_aberto", "motivo", "origem_texto"}  # `origem_texto`: #740 (a Meta 10 nao mexeu no contrato)
     assert (RAIZ / "apps" / "mobile" / "__tests__" / "CartaoFeedback.test.tsx").exists()

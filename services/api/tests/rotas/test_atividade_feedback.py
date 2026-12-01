@@ -95,7 +95,7 @@ def _get(client, atleta, a):
 def test_sem_checkin_com_prazo_aberto(session, client, atleta):
     j = _get(client, atleta, _atividade(session, atleta))
     assert j["feedback"] == {"estado": "sem_checkin", "texto": None, "origem": None, "mensagem": FRASES["sem_checkin"],
-                             "checkin_aberto": True, "motivo": None}
+                             "checkin_aberto": True, "motivo": None, "origem_texto": None}
 
 
 def test_sem_checkin_de_30_dias_atras_continua_aberto_e_traz_a_linha_de_apoio(session, client, atleta):
@@ -331,3 +331,15 @@ def test_check_in_editado_e_clima_juntos_usam_a_frase_do_check_in(session, clien
     c.atualizado_em = AGORA + timedelta(minutes=5)
     _linha_clima(session, a)
     assert _get(client, atleta, a)["feedback"]["mensagem"] == FRASES["desatualizado"]
+
+
+def test_pronto_traz_a_frase_de_origem_pronta_e_so_nele(session, client, atleta):
+    """#740: a frase sob o texto vem da API (o app a tinha numa constante, com "do seu check-in" tambem para o professor)."""
+    a = _atividade(session, atleta)
+    _feedback(session, _checkin(session, a))
+    f = _get(client, atleta, a)["feedback"]
+    assert f["origem_texto"] == "Gerado automaticamente a partir dos dados deste treino e do seu check-in."
+    b = _atividade(session, atleta, dias_atras=3, fid="2")
+    _feedback(session, _checkin(session, b), provedor="falso", modelo="falso")
+    assert _get(client, atleta, b)["feedback"]["origem_texto"] == "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade."
+    assert _get(client, atleta, _atividade(session, atleta, dias_atras=4, fid="3"))["feedback"]["origem_texto"] is None  # sem_checkin: sem frase

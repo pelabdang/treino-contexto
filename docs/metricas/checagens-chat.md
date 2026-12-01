@@ -25,7 +25,7 @@ reprovou. Texto reprovado é descartado e o atleta recebe uma frase fixa ([[deci
 | `prescricao` | conselho, ordem ou plano (lista de conselho do feedback mais "faça", "treine", "troque", "siga", "deveria", "monte", "plano de"...) |
 | `comparacao_sem_ferramenta` | palavra de comparação ("melhorou", "mais rápido", "subiu", "a mais") sem resultado com `direcao` maior ou menor; o `diferenca_texto` do resultado, citado, é permitido |
 | `dor_regra` | com atalho `dor` nos resultados, o texto não é só a frase neutra da ADR 0013; sem atalho, qualquer menção a dor |
-| `forma` | mais de 8 linhas, mais de 900 caracteres, Markdown, link, emoji ou nome próprio (siglas FC, PSE, UA, CTL, ATL, TSB e VFC e a observação citada entre aspas ficam de fora) |
+| `forma` | mais de 8 linhas, mais de 900 caracteres, Markdown, link, emoji ou nome próprio (siglas FC, PSE, UA, CTL, ATL, TSB e VFC e a observação citada entre aspas ficam de fora). **Nome próprio** é toda palavra capitalizada fora do começo de frase, igual nos dois papéis e **sem lista de nomes**; não pega um nome no começo da frase nem em minúsculas (limite conhecido, coberto por teste, #740; a rodada real no Groq mede, e uma lista com o nome do aluno seria `checagens_chat@3`, decisão do Caio) |
 | `fora_do_escopo_respondido` | o modelo chamou `recusar`: o atleta lê só o texto fixo (`TEXTOS_FIXOS`), nunca o do modelo |
 
 ## O prompt (`prompt_chat@4`)

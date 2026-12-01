@@ -195,6 +195,7 @@ class FeedbackOut(BaseModel):
     estado: Literal["pronto", "sem_checkin", "pendente", "desatualizado", "indisponivel"]
     texto: str | None = None  # so em `pronto` (3 a 5 linhas)
     origem: Literal["automatico", "teste"] | None = None  # so em `pronto`; `teste` = provedor falso, nunca texto de verdade
+    origem_texto: str | None = None  # so em `pronto`: a frase pronta sob o texto ("Gerado automaticamente ... do seu check-in."); na ficha do professor, neutra
     mensagem: str | None = None  # frase pronta em portugues, em todos os estados menos `pronto`
     checkin_aberto: bool | None = None  # so em `sem_checkin`; sempre verdadeiro desde o fim do prazo (#727)
     motivo: Literal["texto_reprovado", "provedor_erro", "provedor_tempo_limite", "provedor_nao_configurado",
@@ -337,8 +338,16 @@ def _feedback(session: Session, a: Atividade, hoje: date | None = None) -> Feedb
                                 transicao_hoje=transicao_atual(a))
 
 
+# As frases sob o texto do feedback (o app as mostrava de uma constante propria: "do seu check-in" aparecia ao professor; #740). Na ficha do
+# professor a neutralizacao (`texto_professor`) as troca por "do check-in do aluno".
+ORIGEM_TEXTO = {
+    "automatico": "Gerado automaticamente a partir dos dados deste treino e do seu check-in.",
+    "teste": "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade.",
+}
+
+
 def _feedback_out(f: FeedbackLido | None) -> FeedbackOut | None:
-    return None if f is None else FeedbackOut(**asdict(f))
+    return None if f is None else FeedbackOut(**asdict(f), origem_texto=ORIGEM_TEXTO.get(f.origem) if f.estado == "pronto" else None)
 
 
 def _carga_out(c: CargaLida) -> CargaAtividadeOut:

@@ -45,3 +45,46 @@ def test_resultado_nunca_repete_o_texto():
 def test_versao_e_motivos_batem_com_a_adr():
     assert ck.VERSAO == "checagens_chat@2"
     assert len(set(ck.MOTIVOS)) == len(ck.MOTIVOS)
+
+
+# ---------- nome proprio no papel professor (#740) ----------
+# Nada na API barra o nome do aluno por LISTA: a `forma` reprova qualquer palavra capitalizada no meio da frase (`checagens._nome_proprio`),
+# igual nos dois papeis. O nome do aluno nao vai ao provedor; so volta se o professor o digitou na pergunta e o modelo o repetir.
+
+def _caso(id_):
+    return next(c for c in CASOS if c["id"] == id_)
+
+
+def _texto_do_professor():
+    c = _caso("T01")
+    return c["ferramentas_esperadas"], c["resposta_boa"].replace("você", "o aluno")
+
+
+def test_o_texto_do_professor_sem_nome_passa():
+    ferramentas, texto = _texto_do_professor()
+    assert ck.checar_texto(ferramentas, texto, "professor").aprovado
+
+
+@pytest.mark.parametrize("nome", ["Marcos", "Ana Souza", "Marcos-Antônio", "ANA"])
+def test_nome_proprio_no_meio_da_frase_reprova_por_forma_no_papel_professor(nome):
+    ferramentas, texto = _texto_do_professor()
+    com_nome = texto.replace("o aluno fez", f"o aluno {nome} fez", 1)
+    assert com_nome != texto
+    r = ck.checar_texto(ferramentas, com_nome, "professor")
+    assert not r.aprovado and "forma" in r.motivos
+    assert nome.split()[0].lower() not in repr(r).lower()  # so o codigo do motivo, nunca o nome
+
+
+def test_o_mesmo_texto_com_nome_reprova_igual_no_papel_atleta():
+    ferramentas, texto = _texto_do_professor()
+    r = ck.checar_texto(ferramentas, texto.replace("o aluno fez", "o aluno Marcos fez", 1), "atleta")
+    assert "forma" in r.motivos
+
+
+def test_limite_conhecido_nome_no_comeco_da_frase_ou_em_minuscula_nao_e_pego_pela_forma():
+    """A regra de nome proprio ignora o inicio da frase (onde toda palavra e maiuscula) e nao conhece nomes em minuscula. Por isso o prompt manda
+    escrever "o aluno" e a rodada real no Groq (#712) mede com modelo de verdade. Fechar a lacuna (lista com o nome do aluno e os nomes da
+    pergunta) e mudanca de regra: `checagens_chat@3`, decisao do Caio."""
+    ferramentas, texto = _texto_do_professor()
+    assert ck.checar_texto(ferramentas, "Marcos " + texto[0].lower() + texto[1:], "professor").aprovado  # no comeco do texto
+    assert ck.checar_texto(ferramentas, texto.replace("o aluno fez", "o aluno marcos fez", 1), "professor").aprovado  # em minuscula
