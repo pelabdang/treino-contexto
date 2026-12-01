@@ -95,7 +95,8 @@ def criar_conversa(atleta_id: int, corpo: PerguntaIn, professor_id: int = Depend
                         criada_em=agora_c, atualizada_em=agora_c)
     m = _responder(session, redator, conta, atleta_id, conversa, corpo.pergunta)
     try:
-        _visivel(session, professor_id, atleta_id)  # a conexao pode ter acabado durante o laco: descarta, nada gravado
+        with session.no_autoflush:  # a conversa ainda nao esta na sessao: nada a gravar antes de conferir
+            _visivel(session, professor_id, atleta_id)  # a conexao pode ter acabado durante o laco: descarta, nada gravado
     except HTTPException:
         session.rollback()
         raise
@@ -115,7 +116,8 @@ def enviar_mensagem(atleta_id: int, conversa_id: int, corpo: PerguntaIn, profess
         return limite
     m = _responder(session, redator, conta, atleta_id, conversa, corpo.pergunta)
     try:
-        _visivel(session, professor_id, atleta_id)
+        with session.no_autoflush:  # `m.conversa = conversa` ja pendurou a mensagem na conversa da sessao: nao a grave antes de conferir (SAWarning)
+            _visivel(session, professor_id, atleta_id)
     except HTTPException:
         session.rollback()
         raise

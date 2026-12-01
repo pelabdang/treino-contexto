@@ -161,6 +161,14 @@ class ProvedorFalso:
         return self.TEXTO_RUIM if self.modo == "ruim" else self.TEXTO_BOM
 
 
+PREFIXO_SISTEMA_PROFESSOR = "Voce responde perguntas de um professor"  # o inicio do `prompt_chat_professor` (um teste confere que continua igual)
+
+
+def _fala_com_professor(mensagens: list[dict[str, Any]]) -> bool:
+    """O sistema do chat do professor fala do professor e do aluno; o do atleta, do atleta. O provedor falso so olha o inicio do sistema."""
+    return any(m.get("role") == "system" and str(m.get("content", "")).startswith(PREFIXO_SISTEMA_PROFESSOR) for m in mensagens)
+
+
 def _conversar_demo(mensagens: list[dict[str, Any]]) -> RespostaConversa:
     """Resposta do provedor falso do `.env` ao chat (issue #648): sem rede, sem chave, a mesma saida para o mesmo banco.
 
@@ -179,7 +187,8 @@ def _conversar_demo(mensagens: list[dict[str, Any]]) -> RespostaConversa:
     if not atividades:
         return RespostaConversa(texto="Não encontrei treinos nos últimos 28 dias.")
     a = atividades[0]
-    linha = f"Seu treino mais recente foi em {a['data_texto']}: {a['modalidade']}, {a['distancia_texto']} em {a['duracao_texto']}"
+    sujeito = "O treino mais recente do aluno foi" if _fala_com_professor(mensagens) else "Seu treino mais recente foi"  # #740: neutro para o professor
+    linha = f"{sujeito} em {a['data_texto']}: {a['modalidade']}, {a['distancia_texto']} em {a['duracao_texto']}"
     linha += f", pace de {a['pace_texto']}." if a.get("pace_texto") else "."
     total = r["total"]
     return RespostaConversa(texto=f"{linha}\nNo período, {total} treino." if total == 1 else f"{linha}\nNo período, {total} treinos.")

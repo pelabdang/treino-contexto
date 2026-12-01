@@ -2550,6 +2550,17 @@
             ],
             "title": "Origem"
           },
+          "origem_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origem Texto"
+          },
           "texto": {
             "anyOf": [
               {

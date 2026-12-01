@@ -34,3 +34,22 @@ def test_sem_o_modo_o_comportamento_dos_testes_nao_muda():
 def test_so_o_env_liga_o_modo():
     assert criar_redator(Settings(_env_file=None, llm_provider="falso"))._provedor.demo_chat is True
     assert criar_redator(Settings(_env_file=None)).configurado is False
+
+
+def test_o_provedor_falso_fala_neutro_com_o_professor_e_o_prefixo_acompanha_o_prompt():
+    """#740: no papel professor o texto do `.env` fala "do aluno", nunca "Seu treino". O prefixo e o inicio do `prompt_chat_professor`."""
+    from datetime import date
+
+    from app.chat import prompt
+    from app.llm.camada import PREFIXO_SISTEMA_PROFESSOR
+
+    assert prompt.sistema(date(2026, 11, 30), "professor").startswith(PREFIXO_SISTEMA_PROFESSOR)
+    assert not prompt.sistema(date(2026, 11, 30), "atleta").startswith(PREFIXO_SISTEMA_PROFESSOR)
+    res = {"estado": "ok", "total": 3, "atividades": [{"data_texto": "26/11", "modalidade": "corrida", "distancia_texto": "8,2 km",
+                                                        "duracao_texto": "46 min", "pace_texto": "5:37/km"}]}
+    sistema = {"role": "system", "content": prompt.sistema(date(2026, 11, 30), "professor")}
+    t = ProvedorFalso(demo_chat=True).conversar([sistema, {"role": "user", "content": "oi"}, _tool(res)], [], 5).texto
+    assert t == "O treino mais recente do aluno foi em 26/11: corrida, 8,2 km em 46 min, pace de 5:37/km.\nNo período, 3 treinos."
+    assert "seu" not in t.lower()
+    do_atleta = {"role": "system", "content": prompt.sistema(date(2026, 11, 30), "atleta")}
+    assert ProvedorFalso(demo_chat=True).conversar([do_atleta, _tool(res)], [], 5).texto.startswith("Seu treino mais recente")
