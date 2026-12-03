@@ -12,3 +12,6 @@ node_modules/
 # Gerado pelo Graphify (local)
 graphify-out/
 dados-garmin/
+
+# Obsidian: layout local de cada computador
+docs/.obsidian/workspace.json
