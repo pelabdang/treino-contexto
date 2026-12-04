@@ -26,13 +26,17 @@ Plano completo: docs/produto/plano-mvp-execucao.md
 - Nada de serviços pagos ou contas novas sem "PRECISA DO ANGELO".
 
 ## Roteiro
-- O roteiro de metas fica em docs/produto/roadmap.md e é mantido pelo Paulo.
+- O roteiro de metas fica em docs/produto/roadmap.md e é mantido pelo Paulo. Ele traz só a meta atual, a próxima
+  e as candidatas; metas fechadas ficam em docs/produto/roadmap-arquivo.md (não leia inteiro, busque por "### Meta N:").
 - Só se trabalha em issues da meta atual.
 
 ## Documentação
-- Antes de procurar arquivos, leia graphify-out/GRAPH_REPORT.md. Se graphify-out/ não existir (fica fora do git),
-  rode `/graphify . --update` primeiro. Para relações entre partes do
-  código use /graphify query "<tema>" ou /graphify explain "<item>".
+- Para achar código ou relações, use /graphify query "<tema>" ou /graphify explain "<item>". Se graphify-out/ não
+  existir (fica fora do git), rode `/graphify . --update` primeiro.
+- Não leia graphify-out/GRAPH_REPORT.md inteiro (cerca de 124 KB): só com Grep por um termo ou Read com offset/limit.
+  Idem para docs/produto/roadmap.md e docs/00-inicio.md: leia só a seção da sua tarefa.
+- Não busque em docs/design/ (imagens, marca) nem em docs/_grafo/ sem filtro de pasta ou de extensão.
+- Economia de contexto: a issue já traz arquivos e critério de pronto; vá direto a eles. Uma sessão por issue.
 - Toda mudança de comportamento atualiza a nota do módulo ou da métrica em docs/.
 - Métrica nova = nota nova em docs/metricas/ usando o template.
 - Decisão que afeta mais de um módulo = ADR em docs/decisoes/.

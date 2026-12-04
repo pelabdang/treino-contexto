@@ -653,7 +653,7 @@ def test_21_adr_0014_aceita_notas_da_metrica_e_guia_existem():
 
 def test_22_roteiro_e_guia_registram_que_celular_de_verdade_nao_foi_verificado():
     """Item: simulação no Chrome não é celular de verdade; o que não foi rodado fica escrito (decisão 6 do Angelo)."""
-    roadmap = (RAIZ / "docs" / "produto" / "roadmap.md").read_text(encoding="utf-8")
+    roadmap = (RAIZ / "docs" / "produto" / "roadmap-arquivo.md").read_text(encoding="utf-8")
     meta = roadmap[roadmap.index("### Meta 10:"):roadmap.index("### Meta 11:")]
     assert "simulação não é celular de verdade" in meta
     assert "celular de verdade" in meta and "decisão 6" in meta
