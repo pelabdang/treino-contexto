@@ -1,14 +1,14 @@
 ---
 tipo: design
-status: rascunho
+status: em-uso
 dono: lia
-atualizado: 2026-11-30
-links: [[design/telas/professor-e-conexoes]], [[design/telas/feedback]], [[design/telas/treino]], [[design/telas/checkin]], [[design/identidade-visual-v3]], [[design/tokens]], [[decisoes/0013-feedback-automatico]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[produto/roadmap]], [[modulos/mobile]]
+atualizado: 2026-12-07
+links: [[design/telas/professor-e-conexoes]], [[design/telas/feedback]], [[design/telas/treino]], [[design/telas/checkin]], [[design/identidade-visual-v3]], [[design/tokens]], [[decisoes/0013-feedback-automatico]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[produto/roadmap]], [[modulos/mobile]]
 ---
 # Telas: feedback escrito pelo professor e tamanho das frases prontas
 
-Spec da issue #703 (Meta 16, paralela). Implementação na **Meta 17** (P6 do professor e P7 do atleta, do Rafa). O contrato é da
-ADR 0019 (Caio e Duda, em escrita): onde esta nota supõe um campo, ele está em "Dúvidas de contrato". Nomes, textos e números de
+Spec da issue #703 (Meta 16, paralela). Implementação na **Meta 17** (P7, #758, do professor e P8, #759, do atleta, do Rafa). O contrato é da
+[[decisoes/0019-feedback-escrito-pelo-professor]], aceita em 30/11: onde esta nota supõe um campo, ele está em "Dúvidas de contrato". Nomes, textos e números de
 exemplo são **sintéticos**. Nada em `apps/mobile/` muda nesta nota.
 
 ## Decisões do Angelo (29/11) que esta spec obedece
