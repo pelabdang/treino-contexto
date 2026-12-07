@@ -382,7 +382,13 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 - **Chat do professor:** a gravação da mensagem não dispara mais o aviso de autoflush da sessão (`no_autoflush` ao reconferir o vínculo), sem mudar comportamento.
 
 ## Adendo 25 (2026-12-07): contrato fino da Meta 17, feedback do professor, da IA e resumos (#754, [[decisoes/0019-feedback-escrito-pelo-professor]])
-**Status: proposto (Duda). O aceite é do Theo e ainda não foi dado.** Só documentação: este adendo não implementa nada. Serve à #754, #755 e #756 e às telas da #758 e da #759, e trata os itens em aberto A a L da spec [[design/telas/feedback-professor]]. Onde divergir da ADR 0019, vale a ADR. As frases e os nomes de exemplo são sintéticos. O que depende de decisão está em "Em aberto", no fim.
+**Status: proposto (Duda). O aceite é do Theo e ainda não foi dado.** Só documentação: este adendo não implementa nada. Serve à #754, #755 e #756 e às telas da #758 e da #759, e trata os itens em aberto A a L da spec [[design/telas/feedback-professor]]. Onde divergir da ADR 0019, vale a ADR, salvo no que o Angelo decidiu depois (07/12, abaixo). As frases e os nomes de exemplo são sintéticos. O que depende de decisão está em "Em aberto", no fim.
+
+### Respostas de 07/12 que este adendo já segue
+- **Angelo** (repassadas pelo Theo): (1) o professor escreve à mão em `multiesporte_pai` e `troca`, sem rascunho; (2) a tela do professor precisa de um caminho até o feedback de período com mais de 12 semanas; (3) a semana aberta sem pedir a IA e sem texto do professor sai da lista do atleta; (4) a caixa do dia do professor **e** o cartão do último treino no Início do atleta mostram o feedback (o do professor ou o da IA já pedido). Nas palavras dele: "Nos dois, mas o professor vai precisar de um menu de atletas pra ele poder ver individualmente cada um". A resposta 4 vai além da ADR 0019, item 1, que só falava da ficha.
+- **Menu de atletas:** este adendo entende que é a aba **Alunos**, com a ficha por aluno, que já existe. Nenhum menu novo. O Theo vai confirmar com o Angelo.
+- **Lia** ([comentário no #770](https://github.com/pelabdang/treino-contexto/pull/770#issuecomment-7486351215)): frases aprovadas; "Sem treinos nesta semana." e "Sem treinos nesta quinzena.", com ponto, iguais para atleta e professor; no `resumo_novo` a quinzena só desempata.
+- **Caio** ([comentário no #770](https://github.com/pelabdang/treino-contexto/pull/770#issuecomment-7486384080)): elogio, dor, siglas, `resumo_periodo` e `fatos_periodo@1` (seção "Regras da ciência").
 
 ### Regras de todas as rotas
 - A API formata, o app mostra (adendo 2): campo `*_texto` vem pronto, salvo `origem_texto` nos objetos novos (é código; abaixo). Datas das frases no fuso do aluno (ADR 0003; o mesmo de `hoje_do_atleta`).
@@ -402,7 +408,7 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 | `editado_texto` | texto ou `null` | "editado em 27/11"; só com `editado_em` |
 | `enviado_em` | data e hora UTC | o app não formata nem ordena por ele |
 
-**`feedback_ia`: um objeto ou `null`.** Na leitura do atleta, `null` quer dizer **sem botão**: treino não elegível (`multiesporte_pai`, `troca`) ou período sem treino (item H).
+**`feedback_ia`: um objeto ou `null`.** Na leitura do atleta, `null` quer dizer **sem botão**: treino não elegível (`multiesporte_pai`, `troca`), período sem treino (item H) ou período fora da janela sem texto da IA em dia. O texto do professor aparece do mesmo jeito.
 
 | Campo | Tipo | Conteúdo |
 |---|---|---|
@@ -423,6 +429,12 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 `GET /atletas/{id}/atividades/{atividade_id}` e `GET /professores/{id}/alunos/{atleta_id}/treinos/{atividade_id}` ganham `feedback_professor` e `feedback_ia`.
 - **Transição:** as duas chaves entram **juntas**, no mesmo PR (#755), nas duas rotas, e nesse PR o `feedback` antigo passa a ser sempre `null` (o tipo já aceita; o app de hoje só esconde o cartão). O campo sai do contrato depois que as telas não o lerem. As telas usam a presença das chaves para escolher o cartão novo: só com `feedback_professor`, o atleta ficaria sem botão.
 - Para o texto não sair antes do toque (ADR 0019, itens 1 e 2), no mesmo PR `detalhe.feedback` da caixa do dia (adendo 11) passa a `null`, e `feedback_estado` da lista (adendo 13), que perde o sentido sem a geração automática, também.
+- **`multiesporte_pai` e `troca`:** o professor escreve, edita e apaga como em qualquer treino (`PUT` e `DELETE` aceitam); `rascunho_disponivel = false` e `feedback_ia = null`.
+
+### Caixa do dia e cartão do último treino (resposta 4 do Angelo)
+- **Caixa do dia** (`GET /professores/{id}/caixa-do-dia`, adendo 11): cada `detalhe` ganha `feedback_professor` (**só o do professor da sessão**) e `feedback_ia` (as regras da leitura do professor: só `pronto`, em dia e com `exibido_em`). Entram no mesmo PR que zera `detalhe.feedback` (#755). A caixa continua com os mesmos treinos e o mesmo filtro `atletas_do_professor`; nada disso vai a exemplo nem a chat.
+- **Cartão do último treino no Início do atleta:** sem campo novo; o app usa `feedback_professor` e `feedback_ia` do `GET` da atividade, que ele já lê para esse cartão.
+- **Quando há os dois (proposta, não decidida):** os dois cartões mostram **só o do professor**; sem ele, o "da IA" já pedido, com o selo "Da IA"; sem nenhum, nada. Os dois textos continuam juntos na tela do treino. No atleta com mais de um professor vale o primeiro item da lista (o envio mais recente), com o `autor_texto`. Na caixa do dia, "do professor" é o do professor que está olhando.
 
 ### Botão da IA
 `POST /atletas/{id}/feedback-ia`, corpo = alvo. `200` com o `feedback_ia` (`pronto` ou `indisponivel`). O guardado em dia volta sem chamar o provedor e sem contar no limite.
@@ -437,7 +449,8 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 | `periodos[]` | `{periodo_inicio, periodo_texto}`: todos os fechados das últimas 12 semanas, com ou sem treino, o mais recente primeiro; a quinzena com as duas semanas dentro da janela; `[]` no treino |
 | `aviso_nomes` | o texto da ADR 0019, item 7 |
 | `limite_caracteres` | 700 (treino) ou 1000 (semana e quinzena) |
-| `rascunho_disponivel` | `false` em treino não elegível e em período sem treino |
+| `periodos_enviados[]` | `{periodo_inicio, periodo_texto}`: **todos** os períodos deste escopo com texto deste professor para este aluno, **de qualquer idade**, o mais recente primeiro, sem paginação; `[]` no treino |
+| `rascunho_disponivel` | `false` em treino não elegível, em período sem treino e em período fora da janela |
 | `sem_exemplos_texto` | "Você ainda não tem feedbacks enviados; o rascunho vem sem o seu estilo." ou `null` (calculado na leitura, com as regras dos exemplos) |
 | `resumo_periodo` | `null` no treino; senão `{frases[], sem_treinos_texto}`: frases neutras, até 90 caracteres cada; sem treino, `frases = []` e "Sem treinos nesta semana." (ou "nesta quinzena.") |
 | `feedback_professor`, `feedback_ia` | os objetos acima, deste alvo |
@@ -445,6 +458,7 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 - **`PUT .../feedbacks`**: alvo e `texto`. A API apara as pontas e conta caracteres (pontos de código; a quebra de linha é 1). `200` com o item de `feedback_professor`. Texto igual ao gravado não muda `editado_em`.
 - **`DELETE .../feedbacks?...`**: `204`, também se já não havia texto.
 - A janela de 12 semanas vale para **escrever** o primeiro texto; editar e apagar o que existe não têm prazo.
+- **Caminho até o texto antigo (resposta 2 do Angelo):** a tela escolhe em `periodos_enviados` e abre com `periodo_inicio`; o `GET` aceita período fora da janela quando há texto deste professor (senão `422 periodo_invalido`). `periodos[]` continua só com os das 12 semanas. Apagado um texto fora da janela, não se escreve outro no lugar. Período de outro ano leva o ano no `periodo_texto` ("Semana de 17/11/25 a 23/11/25"; formato proposto, a Lia confere).
 
 ### Rascunho
 `POST .../feedbacks/rascunho`, corpo = alvo. `200` com `texto`, `mensagem`, `motivo` e `sem_exemplos_texto`.
@@ -453,10 +467,11 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 
 ### Resumos do atleta (itens K e L)
 - **`GET /atletas/{id}/resumos`**: `{resumo_novo, itens[]}`. Item e `resumo_novo` têm o mesmo formato, `{escopo, periodo_inicio, periodo_texto, do_professor}`; `resumo_novo` é `null` sem novidade.
-- `itens`: os períodos com texto de professor ou com texto da IA já pedido, do que termina mais tarde ao mais antigo (empate: quinzena antes), sem paginação nesta versão.
+- `itens`: os períodos com texto de professor **ou em que o atleta pediu a IA, com qualquer resultado**, do que termina mais tarde ao mais antigo (empate: quinzena antes), sem paginação nesta versão. O período aberto sem pedido e sem texto de professor **não entra** (resposta 3 do Angelo). Pedido sem texto aprovado e já fora da janela, sem texto de professor, sai: não há mais como tentar.
+- **O pedido que falhou fica registrado** (furo apontado pela Lia). Todo `POST` válido de período deixa a linha em `feedback_ia_periodo`, também no `indisponivel` e no `429`; no `429` sem linha anterior, grava `sem_feedback`, `motivo = limite_de_chamadas` e `tentativas = 0`, e uma linha que já existe não muda. Sem migração: as colunas da `0023` bastam. Assim o período continua em `itens` e o atleta volta para tentar de novo.
 - **`resumo_novo`** (um só; a API decide): são candidatos (a) o período com texto de professor enviado ou editado depois do `visto_em` daquele período, ou nunca aberto, e (b) a última semana fechada, se tem treino e nunca foi aberta. Vence o que termina mais tarde; no empate, a quinzena. Ler (a) "por período" é interpretação do item 6 da ADR 0019.
-- **`GET /atletas/{id}/resumos/{escopo}/{periodo_inicio}`**: `{escopo, periodo_inicio, periodo_texto, sem_treinos_texto, feedback_professor, feedback_ia}`. Sem treino: `sem_treinos_texto` preenchido e `feedback_ia = null`. Existe para período fechado com treino dentro da janela, ou com texto de professor, ou com IA já pedida; senão `404`. O `GET` não grava nada.
-- **"Visto":** `PUT .../resumos/{escopo}/{periodo_inicio}/visto`, sem corpo, `204`; grava ou atualiza `visto_em`. O app chama quando o resumo carrega na tela, vindo do cartão ou da lista.
+- **`GET /atletas/{id}/resumos/{escopo}/{periodo_inicio}`**: `{escopo, periodo_inicio, periodo_texto, sem_treinos_texto, feedback_professor, feedback_ia}`. Sem treino: `sem_treinos_texto` "Sem treinos nesta semana." (ou "Sem treinos nesta quinzena."), a mesma frase do professor, e `feedback_ia = null`; com treino, `sem_treinos_texto = null`. Existe para período fechado com treino dentro da janela, ou com texto de professor, ou com IA já pedida; senão `404`. O `GET` não grava nada. Fora da janela a IA não gera: só o texto guardado em dia aparece.
+- **"Visto":** `PUT .../resumos/{escopo}/{periodo_inicio}/visto`, sem corpo, `204`; grava ou atualiza `visto_em`. O app chama quando o resumo carrega na tela, vindo do cartão ou da lista. **Exceção:** quando a tela foi aberta pelo botão "Gerar feedback da IA" do cartão e vai fazer o pedido, o app só chama depois de o `POST` responder `200` ou `429`. Se o pedido não chegar (sem internet, erro `500`), o cartão continua no Início. Isto ajusta o item 6 do que a Lia pediu à #766, só nesse caminho.
 - O professor lê o "da IA" do período pelo `GET .../feedbacks` do mesmo alvo.
 
 ### Erros
@@ -471,26 +486,76 @@ Os erros novos usam `{"detail": [{"loc", "msg", "type"}]}`; o app decide por `de
 | `404` | resumo que não existe para o atleta | `resumo_nao_encontrado` |
 | `422` | `PUT` vazio; acima do limite | `texto_vazio`; `texto_longo` |
 | `422` | alvo incompleto ou misturado | `alvo_invalido` |
-| `422` | período que não começa na segunda, em curso, ou fora da janela (no primeiro texto, no rascunho e na IA) | `periodo_invalido` |
+| `422` | período que não começa na segunda ou está em curso; fora da janela no primeiro texto do professor, no rascunho e no pedido da IA sem texto guardado em dia | `periodo_invalido` |
 | `422` | rascunho ou IA de período sem treino | `periodo_sem_treino` |
 | `422` | rascunho, ou botão da IA, em treino não elegível | `atividade_sem_rascunho`; `atividade_sem_feedback_ia` |
 | `429` | 10 rascunhos por hora por professor; 10 pedidos à IA por hora por atleta | `{detail, espere_s, espere_texto}` e `Retry-After` |
 
 `espere_texto`: "Tente de novo em 12 minutos." (minutos para cima, "1 minuto" no singular, até 40 caracteres). Conta um uso por toque que chama o provedor, mesmo com a segunda tentativa da checagem.
 
+### Regras da ciência (Caio, 07/12)
+**Elogio.** Conta como julgamento: **só elogio com fato**.
+- Rascunho de treino: a mesma lista `ELOGIO` e a mesma regra da `checagens_feedback` (linha de base `ok`, ao menos uma métrica `dentro`, nenhuma `fora`, sem o atalho dor), com o código `elogio_sem_fato`, na `checagens_rascunho@1`. O `linguagem_julgamento` da linha de sono, VFC e FC de repouso continua.
+- **Semana e quinzena: sem elogio**, no rascunho e na IA.
+- Limitação: o que não está na lista ("gostei") passa.
+
+**Dor no período.** N é exatamente `checkins.atalhos.dor`.
+
+| Quem lê | N = 1 | N > 1 |
+|---|---|---|
+| aluno (IA e rascunho) | "Você registrou dor em 1 treino." | "Você registrou dor em N treinos." |
+| professor (`resumo_periodo.frases`) | "O aluno registrou dor em 1 treino." | "O aluno registrou dor em N treinos." |
+
+Sem o atalho, nenhuma menção a dor; nunca parte do corpo nem conselho. No texto da IA a frase é obrigatória quando há dor; no rascunho é opcional.
+
+**CTL, ATL e TSB** são siglas permitidas na `checagens_periodo@1` e no rascunho de período, **só com `forma.estado = "ok"`**; em treino, `poucos_dias` e `sem_serie`, reprovam.
+- Lista local (como o `_trocar_siglas` do chat); `checagens.SIGLAS_PERMITIDAS` não muda.
+- "fadiga" continua reprovando por diagnóstico: o texto da IA usa a sigla.
+- Quem cita o TSB traz o `tsb_texto` com o sinal ("-" aceito no lugar de "−"), senão `numero_fora_do_pacote`. Teste com TSB negativo.
+- Limitação: a checagem não pega o valor do CTL trocado com o do ATL.
+
+**`fatos_periodo@1`** (nomes confirmados; deixam de ser proposta):
+- `versao`; `periodo{escopo, semanas, treinos, duracao_texto, distancia_texto, por_modalidade[{modalidade, treinos, duracao_texto, distancia_texto}]}`
+- `semana_padrao[{semana, estado: ok|sem_semana_padrao, tipos[{tipo, previsto, feito}]}]` (sem `tipos` quando não há semana-padrão)
+- `normal[{tipo, dentro, fora, aprendendo, fora_textos[]}]` (contam medidas, não treinos; treino sem tipo não entra)
+- `carga`: na semana `{carga_texto, carga_pse_texto}`; na quinzena `{semanas[{semana, carga_texto, carga_pse_texto}]}`
+- `forma{versao, estado, ctl_texto, atl_texto, tsb_texto, diferenca_ctl_texto, diferenca_atl_texto, diferenca_tsb_texto}`
+- `checkins{com, sem, atalhos{<atalho>: n}}`; `tipos_omitidos` na raiz, só se maior que 0
+
+Ajustes sobre as fixtures da #757, a fazer na #756:
+1. `diferenca_atl_texto` e `diferenca_tsb_texto` (a ADR pede a diferença da forma).
+2. `forma.estado`: `ok`, `poucos_dias` (o `aprendendo` da série) ou `sem_serie`; os números só saem em `ok`.
+3. `tsb_texto` com sinal ("+2,0", "−13,0").
+4. `carga_texto` e `carga_pse_texto` são `null` quando nenhum treino da semana tem o dado (ausência não é zero), e cada entrada de `carga` ganha `treinos_sem_carga` quando maior que 0. **`treinos_sem_carga` vai além da ADR 0019** (proposta do Caio, para a soma parcial não parecer total; **aceito pelo Theo em 07/12**).
+
+Na `checagens_periodo@1`, atalhos e dor se leem de `checkins.atalhos`.
+
+**`resumo_periodo.frases`:** montadas por código a partir do mesmo pacote, sem IA, nesta ordem, até 90 caracteres. Bloco sem dado não gera frase; o que passar de 90 vira duas frases, sem cortar.
+
+| Bloco | Frase (exemplo sintético) |
+|---|---|
+| totais | "3 treinos, 155 min e 26,00 km." ("1 treino"; sem distância, omite) |
+| modalidade (só com mais de uma) | "Corrida: 5 treinos, 255 min e 44,00 km." |
+| semana-padrão (por semana) | "Semana 1, feito/previsto: leve 2/1, intervalado 0/1, longo 1/1." ou "Semana 1: sem semana-padrão." |
+| normal (por tipo) | "Leve, medidas: 5 no normal, 1 fora, 0 aprendendo." |
+| fora do normal (uma por item) | "Leve, fora do normal: 20 s/km mais lento." |
+| carga (por semana) | "Carga: 130,0 pontos." e, em outra frase, "Carga pela PSE: 660 UA." (na quinzena, com "Semana 1," antes) |
+| treinos sem carga | "1 treino sem carga calculada." ou "2 treinos sem carga calculada." |
+| forma | "Condicionamento (CTL) 30,0, fadiga (ATL) 28,0, forma (TSB) +2,0." |
+| diferença da forma | "CTL: 1,0 abaixo do domingo anterior." (idem ATL e TSB) |
+| forma sem número | "Forma: poucos dias de histórico." (`sem_serie`: nenhuma frase) |
+| check-ins | "Check-in em 2 de 3 treinos." |
+| atalhos (um por frase) | "Calor marcado em 1 treino." |
+| dor | a da tabela de dor, forma do professor |
+| tipos omitidos | "Há mais 2 tipos de treino fora deste resumo." |
+
+**Condição para a #755:** o mínimo de 2 linhas (feedback da IA de treino sem check-in) e a checagem `checkin_inexistente_citado` entram **no mesmo PR**; baixar só o mínimo deixa passar texto que cita a sensação. "Sem check-in neste treino." é a única exceção, uma vez.
+
 ### Em aberto
-**Do Angelo (produto; não decidido aqui):**
-1. **O professor escreve à mão em `multiesporte_pai` e `troca`?** A spec diz que sim (só não há rascunho); a tela da #758 esconde o botão; a ADR 0019 não diz. Até a resposta, o contrato segue a spec: o `PUT` aceita.
-2. **Período com mais de 12 semanas:** o professor "edita sempre", mas a lista de períodos não chega lá. Basta a API aceitar, ou a tela precisa de um caminho?
-3. **Conta → Resumos:** a semana que o atleta abriu sem pedir a IA (e sem texto de professor) não fica na lista, e ele não volta a ela por ali. Está certo?
-4. **Caixa do dia e cartão do último treino no Início** deixam de mostrar o feedback. Algum dos dois deve mostrar o do professor ou o "da IA" já pedido? Padrão: não.
-
-**Do Caio (a ADR 0019 não define):**
-1. **Elogio no rascunho** conta como "julgamento"? Se conta, vale o `elogio_sem_fato` (elogio só com fato) ou nenhum elogio? A resposta fecha a `checagens_rascunho@1`.
-2. **Frase de dor do período com 1 treino:** a ADR só dá "Você registrou dor em N treinos.". Qual é o singular, e qual a forma neutra na tela do professor?
-3. **CTL, ATL e TSB** são tratados como nome próprio pela heurística atual. Entram nas siglas permitidas (período e rascunho) ou o texto não pode usá-las?
-4. Quais frases entram em `resumo_periodo.frases`, e os nomes de campo do `fatos_periodo@1` (hoje proposta nas fixtures da #757).
-
-**Da Lia:** as frases novas de "indisponível", `espere_texto` e "sem treinos"; e se o "quinzena se houver" da spec é só desempate (como acima) ou põe a quinzena antes até de uma semana mais recente.
+- **Angelo** (o Theo confirma): o "menu de atletas" é a aba Alunos que já existe?
+- **Angelo:** com os dois textos, os cartões mostram só o do professor (proposta acima)?
+- **Angelo:** depois de desconectar e reconectar, o professor volta a ver e editar o que escreveu antes? A ADR 0019 só diz que ele deixa de ver ao desconectar e que o texto antigo não volta a ser exemplo. Proposta: volta a ver.
+- **Theo:** gravar a linha `sem_feedback` com `tentativas = 0` no `429` (uso novo das colunas, sem migração).
+- **Lia:** o ano no `periodo_texto` antigo; onde a tela do professor põe os `periodos_enviados`; o desenho do feedback na caixa do dia e no cartão do último treino; a frase "Responda o check-in e receba o feedback deste treino." desse cartão, que deixa de ser verdade; e a exceção do "visto".
 
 **Item F** (teste de comprimento por frase) não muda o contrato: os limites da spec viram teste na API em cada issue.
