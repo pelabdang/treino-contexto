@@ -382,11 +382,11 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 - **Chat do professor:** a gravação da mensagem não dispara mais o aviso de autoflush da sessão (`no_autoflush` ao reconferir o vínculo), sem mudar comportamento.
 
 ## Adendo 25 (2026-12-07): contrato fino da Meta 17, feedback do professor, da IA e resumos (#754, [[decisoes/0019-feedback-escrito-pelo-professor]])
-**Status: proposto (Duda). O aceite é do Theo e ainda não foi dado.** Só documentação: este adendo não implementa nada. Serve à #754, #755 e #756 e às telas da #758 e da #759, e trata os itens em aberto A a L da spec [[design/telas/feedback-professor]]. Onde divergir da ADR 0019, vale a ADR, salvo no que o Angelo decidiu depois (07/12, abaixo). As frases e os nomes de exemplo são sintéticos. O que depende de decisão está em "Em aberto", no fim.
+**Status: aceito (Theo, 07/12/2026; aceite dado pelo Claude no papel de Theo). Proposta da Duda.** Só documentação: este adendo não implementa nada. Serve à #754, #755 e #756 e às telas da #758 e da #759, e trata os itens em aberto A a L da spec [[design/telas/feedback-professor]]. Onde divergir da ADR 0019, vale a ADR, salvo no que o Angelo decidiu depois (07/12, abaixo). As frases e os nomes de exemplo são sintéticos. A ordem das entregas e as pendências de design estão no fim.
 
 ### Respostas de 07/12 que este adendo já segue
 - **Angelo** (repassadas pelo Theo): (1) o professor escreve à mão em `multiesporte_pai` e `troca`, sem rascunho; (2) a tela do professor precisa de um caminho até o feedback de período com mais de 12 semanas; (3) a semana aberta sem pedir a IA e sem texto do professor sai da lista do atleta; (4) a caixa do dia do professor **e** o cartão do último treino no Início do atleta mostram o feedback (o do professor ou o da IA já pedido). Nas palavras dele: "Nos dois, mas o professor vai precisar de um menu de atletas pra ele poder ver individualmente cada um". A resposta 4 vai além da ADR 0019, item 1, que só falava da ficha.
-- **Menu de atletas:** este adendo entende que é a aba **Alunos**, com a ficha por aluno, que já existe. Nenhum menu novo. O Theo vai confirmar com o Angelo.
+- **Angelo, segunda rodada** (repassada pelo Theo): a aba **Alunos**, com a ficha por aluno, basta como o "menu de atletas" (nenhum menu novo); com os dois textos, os cartões do Início e da caixa do dia mostram **só o do professor**; depois de reconectar, o professor **volta a ver e editar** o que escreveu.
 - **Lia** ([comentário no #770](https://github.com/pelabdang/treino-contexto/pull/770#issuecomment-7486351215)): frases aprovadas; "Sem treinos nesta semana." e "Sem treinos nesta quinzena.", com ponto, iguais para atleta e professor; no `resumo_novo` a quinzena só desempata.
 - **Caio** ([comentário no #770](https://github.com/pelabdang/treino-contexto/pull/770#issuecomment-7486384080)): elogio, dor, siglas, `resumo_periodo` e `fatos_periodo@1` (seção "Regras da ciência").
 
@@ -402,7 +402,7 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 | Campo | Tipo | Conteúdo |
 |---|---|---|
 | `texto` | texto | como o professor escreveu |
-| `origem_texto` | `"professor"` | a ADR (item 8) pede a marca em cada texto; o valor é proposta deste adendo |
+| `origem_texto` | `"professor"` | a ADR (item 8) pede a marca em cada texto; o valor é fixado por este adendo |
 | `autor_texto` | texto | "Carlos Exemplo · 25/11" (nome e data do envio original) |
 | `enviado_texto` | texto ou `null` | "Você enviou este feedback em 25/11."; só na leitura do professor autor |
 | `editado_texto` | texto ou `null` | "editado em 27/11"; só com `editado_em` |
@@ -434,7 +434,7 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 ### Caixa do dia e cartão do último treino (resposta 4 do Angelo)
 - **Caixa do dia** (`GET /professores/{id}/caixa-do-dia`, adendo 11): cada `detalhe` ganha `feedback_professor` (**só o do professor da sessão**) e `feedback_ia` (as regras da leitura do professor: só `pronto`, em dia e com `exibido_em`). Entram no mesmo PR que zera `detalhe.feedback` (#755). A caixa continua com os mesmos treinos e o mesmo filtro `atletas_do_professor`; nada disso vai a exemplo nem a chat.
 - **Cartão do último treino no Início do atleta:** sem campo novo; o app usa `feedback_professor` e `feedback_ia` do `GET` da atividade, que ele já lê para esse cartão.
-- **Quando há os dois (proposta, não decidida):** os dois cartões mostram **só o do professor**; sem ele, o "da IA" já pedido, com o selo "Da IA"; sem nenhum, nada. Os dois textos continuam juntos na tela do treino. No atleta com mais de um professor vale o primeiro item da lista (o envio mais recente), com o `autor_texto`. Na caixa do dia, "do professor" é o do professor que está olhando.
+- **Quando há os dois (Angelo, 07/12):** os dois cartões mostram **só o do professor**; sem ele, o "da IA" já pedido, com o selo "Da IA"; sem nenhum, nada. Os dois textos continuam juntos na tela do treino. No atleta com mais de um professor vale o primeiro item da lista (o envio mais recente), com o `autor_texto`. Na caixa do dia, "do professor" é o do professor que está olhando.
 
 ### Botão da IA
 `POST /atletas/{id}/feedback-ia`, corpo = alvo. `200` com o `feedback_ia` (`pronto` ou `indisponivel`). O guardado em dia volta sem chamar o provedor e sem contar no limite.
@@ -458,6 +458,7 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 - **`PUT .../feedbacks`**: alvo e `texto`. A API apara as pontas e conta caracteres (pontos de código; a quebra de linha é 1). `200` com o item de `feedback_professor`. Texto igual ao gravado não muda `editado_em`.
 - **`DELETE .../feedbacks?...`**: `204`, também se já não havia texto.
 - A janela de 12 semanas vale para **escrever** o primeiro texto; editar e apagar o que existe não têm prazo.
+- **Reconexão (Angelo, 07/12):** enquanto a conexão está desfeita, o professor não vê nada (ADR 0019, item 3, regra 4). Reconectado e com o aceite valendo, ele volta a ver, editar e apagar o que escreveu antes, e esses períodos voltam a `periodos_enviados`. Isso **não** muda os exemplos: o texto anterior ao vínculo atual continua fora (regra 3).
 - **Caminho até o texto antigo (resposta 2 do Angelo):** a tela escolhe em `periodos_enviados` e abre com `periodo_inicio`; o `GET` aceita período fora da janela quando há texto deste professor (senão `422 periodo_invalido`). `periodos[]` continua só com os das 12 semanas. Apagado um texto fora da janela, não se escreve outro no lugar. Período de outro ano leva o ano no `periodo_texto` ("Semana de 17/11/25 a 23/11/25"; formato proposto, a Lia confere).
 
 ### Rascunho
@@ -551,11 +552,17 @@ Na `checagens_periodo@1`, atalhos e dor se leem de `checkins.atalhos`.
 
 **Condição para a #755:** o mínimo de 2 linhas (feedback da IA de treino sem check-in) e a checagem `checkin_inexistente_citado` entram **no mesmo PR**; baixar só o mínimo deixa passar texto que cita a sensação. "Sem check-in neste treino." é a única exceção, uma vez.
 
-### Em aberto
-- **Angelo** (o Theo confirma): o "menu de atletas" é a aba Alunos que já existe?
-- **Angelo:** com os dois textos, os cartões mostram só o do professor (proposta acima)?
-- **Angelo:** depois de desconectar e reconectar, o professor volta a ver e editar o que escreveu antes? A ADR 0019 só diz que ele deixa de ver ao desconectar e que o texto antigo não volta a ser exemplo. Proposta: volta a ver.
-- **Theo:** gravar a linha `sem_feedback` com `tentativas = 0` no `429` (uso novo das colunas, sem migração).
-- **Lia:** o ano no `periodo_texto` antigo; onde a tela do professor põe os `periodos_enviados`; o desenho do feedback na caixa do dia e no cartão do último treino; a frase "Responda o check-in e receba o feedback deste treino." desse cartão, que deixa de ser verdade; e a exceção do "visto".
+### Ordem das entregas (Theo, 07/12)
+- A **#754 sai primeiro, só com treino**.
+- O que é de período entra com a **#756**: as frases (`resumo_periodo`) e os rascunhos de período. A #756 também escreve a **regra de CTL, ATL e TSB**, inclusive a que vale para o rascunho de período.
+- O `PUT`, o `DELETE`, a leitura de período e `periodos_enviados` acompanham a #756 (leitura da Duda de "só com treino").
+- Uso novo das colunas da `0023`, **aceito pelo Theo**: a linha `sem_feedback` com `tentativas = 0` no `429`.
+
+### Pendências de design (Lia; não bloqueiam o aceite)
+- O formato do ano no `periodo_texto` antigo.
+- Onde a tela do professor põe os `periodos_enviados`.
+- O desenho do feedback na caixa do dia e no cartão do último treino.
+- A frase "Responda o check-in e receba o feedback deste treino." desse cartão, que deixa de ser verdade.
+- A exceção do "visto" no caminho do cartão com botão.
 
 **Item F** (teste de comprimento por frase) não muda o contrato: os limites da spec viram teste na API em cada issue.
