@@ -1,0 +1,42 @@
+{
+ "versao": "fixtures_feedback_botao_ia@1",
+ "aviso": "100% sintético. Caminhos do 'Gerar feedback da IA' (ADR 0019, itens 1, 2, 2A e 9), para os testes da API parametrizarem.",
+ "textos_sem_checkin": [
+  {"id": "BS01", "pacote": "F01", "boa": "Foram 8,20 km em 47 min, com FC média de 146 bpm.\nSem check-in neste treino.\nA temperatura foi 19 °C.",
+   "ruins": [
+    {"texto": "Foram 8,20 km em 47 min.\nVocê marcou esforço tranquilo.\nA temperatura foi 19 °C.", "motivos": ["checkin_inexistente_citado"]},
+    {"texto": "Foram 8,20 km em 47 min.\nEvite deixar o check-in para depois.\nA temperatura foi 19 °C.", "motivos": ["linguagem_conselho"]},
+    {"texto": "Foram 8,20 km em 47 min.\nVocê registrou dor neste treino.\nA temperatura foi 19 °C.", "motivos": ["checkin_inexistente_citado"]}
+   ]},
+  {"id": "BS02", "pacote": "F02", "boa": "Seu melhor tiro foi 4:22/km, e a mediana é 4:03/km.\nSem check-in neste treino.\nA FC média foi 158 bpm.",
+   "ruins": [{"texto": "Seu melhor tiro foi 4:22/km.\nA carga pela PSE foi 416 UA.\nA FC média foi 158 bpm.", "motivos": ["numero_fora_do_pacote", "checkin_inexistente_citado"]}]},
+  {"id": "BS03", "pacote": "F06", "nota": "o caso mais magro: 2 linhas passam, 1 reprova", "boa": "Natação de 1.600 m em 40 min, com FC média de 128 bpm.\nSem check-in neste treino.",
+   "ruins": [
+    {"texto": "Natação de 1.600 m em 40 min, com FC média de 128 bpm.", "motivos": ["forma_linhas"]},
+    {"texto": "Natação de 1.600 m em 40 min, com FC média de 128 bpm.\nVocê marcou sensação bem.", "motivos": ["checkin_inexistente_citado"]}
+   ]}
+ ],
+ "caminhos": [
+  {"id": "BT01", "guardado": "pronto_em_dia", "nota": "automático antigo: só mostra, sem chamada, e grava exibido_em", "respostas_provedor": [], "estado": "pronto", "chamadas": 0, "grava_texto": false, "conta_no_limite": false},
+  {"id": "BT02", "guardado": "nenhum", "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT03", "guardado": "sem_feedback", "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT04", "guardado": "desatualizado_checkin", "nota": "inclui o check-in que apareceu depois de um feedback sem check-in", "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT05", "guardado": "desatualizado_versao", "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT06", "guardado": "desatualizado_noite", "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT07", "guardado": "desatualizado_clima", "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT08", "guardado": "desatualizado_tipo", "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT09", "guardado": "desatualizado_transicao", "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT10", "guardado": "nenhum", "nota": "texto reprovado nunca é gravado nem entregue; o atleta pode tocar de novo", "respostas_provedor": ["ruim"], "estado": "indisponivel", "chamadas": 1, "grava_texto": false, "conta_no_limite": true},
+  {"id": "BT11", "guardado": "nenhum", "respostas_provedor": ["erro"], "estado": "indisponivel", "chamadas": 1, "grava_texto": false, "conta_no_limite": true},
+  {"id": "BT12", "guardado": "nenhum", "respostas_provedor": ["tempo"], "estado": "indisponivel", "chamadas": 1, "grava_texto": false, "conta_no_limite": true},
+  {"id": "BT13", "guardado": "nenhum", "respostas_provedor": ["limite"], "estado": "indisponivel", "chamadas": 1, "grava_texto": false, "conta_no_limite": true},
+  {"id": "BT14", "guardado": "nenhum", "respostas_provedor": ["vazio"], "estado": "indisponivel", "chamadas": 1, "grava_texto": false, "conta_no_limite": true},
+  {"id": "BT15", "guardado": "nenhum", "nota": "11ª chamada na hora: 429", "usos_na_ultima_hora": 10, "respostas_provedor": [], "estado": "limite_de_uso", "chamadas": 0, "grava_texto": false, "conta_no_limite": false},
+  {"id": "BT16", "guardado": "pronto_em_dia", "nota": "mostrar o guardado não conta nem é barrado pelo limite", "usos_na_ultima_hora": 10, "respostas_provedor": [], "estado": "pronto", "chamadas": 0, "grava_texto": false, "conta_no_limite": false},
+  {"id": "BT17", "guardado": "nenhum", "sem_checkin": true, "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT18", "guardado": "nenhum", "sem_professor": true, "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT19", "guardado": "nenhum", "com_feedback_do_professor": true, "nota": "o botão aparece mesmo assim e o pedido não leva texto do professor", "respostas_provedor": ["boa"], "estado": "pronto", "chamadas": 1, "grava_texto": true, "conta_no_limite": true},
+  {"id": "BT20", "guardado": "nenhum", "nao_elegivel": true, "respostas_provedor": [], "estado": "nao_elegivel", "chamadas": 0, "grava_texto": false, "conta_no_limite": false},
+  {"id": "BT21", "guardado": "nenhum", "de_outro_atleta": true, "respostas_provedor": [], "estado": "nao_encontrado", "chamadas": 0, "grava_texto": false, "conta_no_limite": false}
+ ]
+}
