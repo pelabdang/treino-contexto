@@ -23,6 +23,7 @@ AGORA = datetime(2026, 11, 18, 12, 0, tzinfo=timezone.utc)
 AJUSTES = {
     ("carga_atividade", "estado"): "sem_carga",
     ("feedback_treino", "estado"): "sem_feedback",
+    ("feedback_ia_periodo", "estado"): "sem_feedback",
     ("rotulo_transicao", "origem"): "atleta",
     ("checkin_treino", "nada_a_relatar"): True,
     ("checkin_treino", "pse"): 5,
@@ -35,7 +36,8 @@ AJUSTES = {
 }
 EXTRAS = {  # colunas anulaveis que o CHECK exige preenchidas
     "carga_atividade": {"motivo": "sem_fc"},
-    "feedback_treino": {"motivo": "provedor_erro"},
+    "feedback_treino": {"motivo": "provedor_erro", "checkin_atualizado_em": AGORA},  # anda junto de `checkin_id`
+    "feedback_ia_periodo": {"motivo": "provedor_erro"},
     "mensagem": {"resposta": "x"},
     "rotulo_transicao": {},
 }

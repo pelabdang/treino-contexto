@@ -130,8 +130,8 @@ def apagar_checkin(session: Session, atividade_id: int) -> bool:
 def apagar_checkins_e_feedbacks_do_atleta(session: Session, atleta_id: int) -> tuple[int, int]:
     """Apaga todos os check-ins das atividades do atleta e os feedbacks deles (LGPD). Devolve so as contagens.
 
-    O banco ja apaga o feedback pela cascata (`ON DELETE CASCADE`); aqui ele e apagado antes, de forma explicita, para a
-    contagem e porque o SQLite dos testes nao aplica a cascata sem o `PRAGMA foreign_keys`.
+    O banco NAO apaga o feedback junto do check-in (a FK de `checkin_id` nao tem `ON DELETE`, ADR 0019, item 8): ele e apagado
+    antes, aqui. So sai o feedback gerado a partir de um check-in; o gerado sem check-in fica.
     """
     checkins = select(CheckinTreino.id).where(
         CheckinTreino.atividade_id.in_(select(Atividade.id).where(Atividade.atleta_id == atleta_id)))

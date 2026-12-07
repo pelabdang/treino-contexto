@@ -226,7 +226,7 @@ def test_fila_nunca_tentados_primeiro_depois_menos_tentativas(fabrica):
         ids = [c.id for c in s.scalars(select(CheckinTreino).order_by(CheckinTreino.id))]
         agora = AGORA
         for cid, tent in ((ids[0], 3), (ids[1], 1)):  # tentados e reprovados antes
-            s.add(FeedbackTreino(checkin_id=cid, estado="sem_feedback", motivo="texto_reprovado", versao_fatos=V.fatos,
+            s.add(FeedbackTreino(atividade_id=s.get(CheckinTreino, cid).atividade_id, checkin_id=cid, estado="sem_feedback", motivo="texto_reprovado", versao_fatos=V.fatos,
                                  versao_prompt=V.prompt, versao_checagens=V.checagens, tentativas=tent,
                                  checkin_atualizado_em=agora, tentado_em=agora))
         s.commit()

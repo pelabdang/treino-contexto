@@ -120,7 +120,7 @@ def test_a_frase_de_origem_do_feedback_sai_neutra_para_o_professor_e_o_texto_do_
     session.add(c)
     session.flush()
     texto = "Você correu leve e seu pace ficou estável."
-    session.add(FeedbackTreino(checkin_id=c.id, estado="pronto", motivo=None, texto=texto, versao_fatos="fatos_treino@2", versao_prompt="feedback_prompt@1",
+    session.add(FeedbackTreino(atividade_id=c.atividade_id, checkin_id=c.id, estado="pronto", motivo=None, texto=texto, versao_fatos="fatos_treino@2", versao_prompt="feedback_prompt@1",
                                versao_checagens="checagens_feedback@1", provedor="groq", modelo="modelo-x", tentativas=1,
                                checkin_atualizado_em=c.atualizado_em, tentado_em=AGORA))
     session.commit()

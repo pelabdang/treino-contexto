@@ -75,7 +75,7 @@ def _feedback(session, atleta_id, fonte_id, recuperacao):
                       registrado_em=T0, atualizado_em=T0)
     session.add(c)
     session.flush()
-    session.add(FeedbackTreino(checkin_id=c.id, estado="pronto", texto="Texto sintetico.", versao_fatos="fatos_treino@2",
+    session.add(FeedbackTreino(atividade_id=at.id, checkin_id=c.id, estado="pronto", texto="Texto sintetico.", versao_fatos="fatos_treino@2",
                                versao_prompt="p", versao_checagens="c", provedor="falso", modelo="falso",
                                checkin_atualizado_em=T0, tentado_em=T0, recuperacao_importada_em=recuperacao))
     session.flush()
