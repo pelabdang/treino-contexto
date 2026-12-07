@@ -555,7 +555,7 @@ Na `checagens_periodo@1`, atalhos e dor se leem de `checkins.atalhos`.
 ### Ordem das entregas (Theo, 07/12)
 - A **#754 sai primeiro, só com treino**.
 - O que é de período entra com a **#756**: as frases (`resumo_periodo`) e os rascunhos de período. A #756 também escreve a **regra de CTL, ATL e TSB**, inclusive a que vale para o rascunho de período.
-- O `PUT`, o `DELETE`, a leitura de período e `periodos_enviados` acompanham a #756 (leitura da Duda de "só com treino").
+- O `PUT`, o `DELETE` e a leitura **de período**, e `periodos_enviados`, acompanham a #756; a escrita por treino sai na #754 (escopo **confirmado pelo Theo**, 07/12).
 - Uso novo das colunas da `0023`, **aceito pelo Theo**: a linha `sem_feedback` com `tentativas = 0` no `429`.
 
 ### Pendências de design (Lia; não bloqueiam o aceite)
