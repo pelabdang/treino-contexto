@@ -282,16 +282,16 @@ Nenhuma fonte de literatura é nova: o pacote de período usa só o que as ADRs 
 **Status: aceito pelo Theo em 07/12/2026** (PR #769; mudança no modelo de dados). Proposta da Duda. A FK de `checkin_id` fica **sem `ON DELETE`**, como proposto. O item 12 ainda passa pela conferência do Caio na #755.
 
 ### Item 11: colunas anuláveis em `feedback_treino`
-**Proposta: colunas anuláveis** (o padrão desta ADR), não tabela própria.
+**Aceito: colunas anuláveis** (o padrão desta ADR), não tabela própria.
 - Um treino tem **um** feedback da IA, com ou sem check-in: o `UNIQUE (atividade_id)` garante isso no banco. Com duas tabelas, não haveria como garantir, e o texto gerado sem check-in teria de mudar de tabela quando o atleta fizesse o check-in.
 - Leitura, "desatualizado", exclusão da conta e `apagar_recuperacao` ficam num lugar só.
 - **Preço:** a cascata do check-in sai do banco. A FK de `checkin_id` fica **sem `ON DELETE`** (nem `CASCADE` nem `SET NULL`): um caminho que apague check-in sem apagar antes o feedback **falha com erro de chave estrangeira**, em vez de deixar texto de saúde para trás. No código: `apagar_checkin` apaga pela relação do ORM e `apagar_checkins_e_feedbacks_do_atleta` e a exclusão da conta apagam o feedback antes. Há teste de cada um.
-- **Para o Theo escolher:** uma FK anulável com `ON DELETE CASCADE` continuaria funcionando no banco. Segui o item 8 e a #753 (cascata por código). Se preferir manter a cascata do banco como rede de segurança, a mudança é só o `ondelete` da FK na `0023` e no modelo.
+- **Alternativa não adotada** (Theo, 07/12): uma FK anulável com `ON DELETE CASCADE` manteria a cascata do banco como rede de segurança. Ficou a cascata por código, como pedem o item 8 e a #753.
 - Apagar a **atividade** continua apagando tudo pelo banco (`ON DELETE CASCADE` em `atividade_id`).
 - Apagar o check-in **não** apaga o feedback gerado **sem** check-in (ele não veio do check-in).
 
 ### Item 12: mínimo de 2 linhas sem check-in
-**Proposta: sim**, só para o feedback da IA de **treino** com `checkin.estado = sem_checkin`; com check-in segue 3; teto de 5 linhas e 140 por linha. É regra de `checagens_feedback@7`, **não do banco** (o `CHECK` mede só caracteres, 1 a 700). Quem implementa é a Meta 17 (#755, com o oráculo da #757), com o teste do item 2A. **Não foi testado aqui:** `fatos_treino@3` e `checagens_feedback@7` ainda não existem, e o Caio não conferiu esta proposta.
+**Aceito: sim**, só para o feedback da IA de **treino** com `checkin.estado = sem_checkin`; com check-in segue 3; teto de 5 linhas e 140 por linha. É regra de `checagens_feedback@7`, **não do banco** (o `CHECK` mede só caracteres, 1 a 700). Quem implementa é a Meta 17 (#755, com o oráculo da #757), com o teste do item 2A. **Não foi testado aqui:** `fatos_treino@3` e `checagens_feedback@7` ainda não existem, e o Caio ainda não conferiu esta regra.
 
 ### O que a `0023` fixou além da tabela do item 8
 1. `feedback_treino.atividade_id` é **`NOT NULL`** (a frase da #753 pode ser lida como "anulável"; anulável, o `UNIQUE` deixaria passar vários feedbacks sem atividade).
