@@ -120,7 +120,7 @@ def test_detalhe_traz_tipo_checkin_e_feedback(client):
     assert (t["tipo_texto"], t["tipo_origem_texto"], t["tipo_confirmado"]) == ("Leve", "definido pelo professor", True)
     c = t["checkin"]
     assert c["pse_texto"] and c["sensacao"] == 3 and c["observacao"] == OBS and [x["chave"] for x in c["atalhos"]] == ["dor"]
-    assert t["feedback"]["estado"] == "pendente"
+    assert t["feedback"] is None and t["feedback_professor"] == [] and t["feedback_ia"] is None  # #755: nada antes de o aluno pedir
     carla = _caixa(client)["alunos"][2]["treinos"][0]["detalhe"]
     assert carla["checkin"] is None and carla["tipo_texto"] is None
 

@@ -21,6 +21,7 @@ import re
 import socket
 import subprocess
 import sys
+from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -224,10 +225,17 @@ def _ids(ctx):
 
 
 def _fb(ctx, f):
-    """O `feedback` do GET da atividade (fonte_id da fixture -> dict ou None)."""
+    """O estado do feedback guardado (fonte_id da fixture -> dict ou None). Desde a #755 (ADR 0019) o GET manda `feedback` sempre `null`:
+    confere isso e le o estado da linha com a mesma leitura de antes."""
+    from app.db.models import Atividade
+    from app.servicos.feedback_leitura import feedback_lido
+
     r = ctx["client"].get(f"/atletas/1/atividades/{_ids(ctx)[f]}")
     assert r.status_code == 200, (f, r.text[:200])
-    return r.json()["feedback"]
+    assert r.json()["feedback"] is None
+    with ctx["fabrica"]() as s:
+        lido = feedback_lido(s, s.get(Atividade, _ids(ctx)[f]))
+    return None if lido is None else asdict(lido)
 
 
 def _put(ctx, f, corpo, status=200):
@@ -248,7 +256,7 @@ def _gerar(ctx, *args, provedor=None, capsys=None, **kw):
 
     falso = provedor or ProvedorFalso(texto=TEXTO_OK)
     redator = Redator(falso, "falso", "falso", timeout_s=5, limite_chamadas=20, **kw)
-    codigo = main(["--atleta", ATLETA, *args], redator=redator, session_factory=ctx["fabrica"])
+    codigo = main(["--atleta", ATLETA, "--operador", *args], redator=redator, session_factory=ctx["fabrica"])
     return codigo, redator, falso
 
 
@@ -305,11 +313,11 @@ def test_03_pacote_de_fatos_do_banco_nao_leva_dado_pessoal_nem_o_texto_livre(ctx
             if a.id in (5, 7, 9):  # pai e trocas: sem pacote
                 assert p is None
                 continue
-            if ck is None:
-                assert p is None
+            if ck is None:  # `@3` (ADR 0019, item 2A): ha pacote, so com o estado nos blocos do check-in
+                assert p["checkin"] == p["carga_pse"] == {"estado": "sem_checkin"}
                 continue
             n += 1
-            assert p["versao"] == "fatos_treino@2"
+            assert p["versao"] == "fatos_treino@3"
             bruto = json.dumps(p, ensure_ascii=False)
             assert MARCADOR not in bruto and a.fonte_id not in bruto and "Atleta" not in bruto
 
@@ -362,7 +370,7 @@ def test_06_sem_provedor_configurado_o_worker_so_conta(ctx, capsys):
 
     from worker.gerar_feedback import main
 
-    codigo = main(["--atleta", ATLETA], redator=Redator(None, None, None), session_factory=ctx["fabrica"])
+    codigo = main(["--atleta", ATLETA, "--operador"], redator=Redator(None, None, None), session_factory=ctx["fabrica"])
     out = _saida(capsys)
     assert codigo == 0
     assert "feedback: gerados=0 sem_feedback=9 ignorados=0 adiados=0 erros=0" in out and "provedor_nao_configurado=9" in out
@@ -484,7 +492,7 @@ def test_14_o_prompt_so_leva_o_pacote_e_o_texto_livre_nunca_vai_ao_provedor(ctx,
     assert len(vistos) == 2  # o desse check-in e o da atividade 8 (reprovada por dor, tentada de novo a cada execucao)
     assert any('"cansaco"' in v for v in vistos) or any("cansaco" in v for v in vistos)
     for v in vistos:
-        assert MARCADOR not in v and "fatos_treino@2" in v  # o pacote vai; o texto livre, o nome e a data nao
+        assert MARCADOR not in v and "fatos_treino@3" in v  # o pacote vai; o texto livre, o nome e a data nao
         assert "Atleta Fictício" not in v and "2026-11-0" not in v
     assert MARCADOR not in out
     _put(ctx, "2026-11-09/cor2", CHECKINS["2026-11-09/cor2"])  # volta o check-in do guia
@@ -554,7 +562,8 @@ def test_20_worker_na_linha_de_comando_com_llm_provider_falso_gera_feedback(ctx)
     """Item: o guia roda o worker com LLM_PROVIDER=falso (passo 8). O texto fixo passa nas checagens (#361)."""
     for f in ("2026-11-09/cor2", "2026-11-08/nat1"):
         _put(ctx, f, CHECKINS[f])
-    out = _worker(ctx, "worker.gerar_feedback", env_extra={"LLM_PROVIDER": "falso"})
+    assert "nada gerado" in _worker(ctx, "worker.gerar_feedback", env_extra={"LLM_PROVIDER": "falso"})  # #755: nada gera sozinho
+    out = _worker(ctx, "worker.gerar_feedback", "--operador", env_extra={"LLM_PROVIDER": "falso"})
     assert "gerados=0" not in out
     assert _fb(ctx, "2026-11-09/cor2")["estado"] == "pronto"
 

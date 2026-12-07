@@ -127,12 +127,14 @@ def test_chaves_na_ordem_da_adr(i):
     assert tuple(p["linha_base"]) == O.CHAVES["linha_base"]
     assert tuple(p["checkin"]) == O.CHAVES["checkin"]
     assert tuple(p["carga"]) == O.CHAVES["carga"] and tuple(p["carga_pse"]) == O.CHAVES["carga_pse"]
-    assert p["versao"] == ft.VERSAO == "fatos_treino@2"
+    assert p["versao"] == ft.VERSAO == "fatos_treino@3"
 
 
-def test_sem_checkin_nao_ha_pacote():
-    assert _pacote("F07") is None
-    assert O.PACOTES["F07"] is None
+def test_sem_checkin_o_pacote_leva_so_o_estado_nos_blocos_do_checkin():
+    p = _pacote("F07")
+    assert p == O.PACOTE_F07_SEM_CHECKIN
+    assert tuple(p) == O.CHAVES["pacote"]
+    assert p["checkin"] == {"estado": "sem_checkin"} and p["carga_pse"] == {"estado": "sem_checkin"}
 
 
 def test_nao_elegivel_nao_tem_pacote():

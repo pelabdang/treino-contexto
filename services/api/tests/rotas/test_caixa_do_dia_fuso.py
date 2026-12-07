@@ -14,7 +14,7 @@ from app.db.session import get_session
 from app.main import criar_app
 from tests.acesso_de_teste import sem_login
 from app.servicos import professor as svc_prof
-from app.servicos.feedback_leitura import MSG_SEM_CHECKIN
+
 
 URL = "/professores/1/caixa-do-dia"
 UTC = timezone.utc
@@ -74,14 +74,6 @@ def test_hoje_e_o_aviso_do_checkin_seguem_a_data_local(app, nome):
     assert _motivo(j, 1) == sexta
     assert _motivo(j, 2) == quarta
 
-
-def test_o_checkin_continua_aberto_depois_do_oitavo_dia_sem_prazo(app):
-    def mensagem(agora):
-        novos = {n["atividade_id"]: n for n in _get(app, agora)["novos"]}
-        return novos[2]["detalhe"]["feedback"]["mensagem"]
-
-    assert mensagem(_utc(19, 2)) == MSG_SEM_CHECKIN  # 23h do dia 18: o treino de 11/11 esta no 7o dia
-    assert mensagem(_utc(19, 4)) == MSG_SEM_CHECKIN  # 01h do dia 19: 8 dias, e o check-in segue aberto (o prazo acabou, #727)
 
 
 @pytest.mark.parametrize("agora,texto", [

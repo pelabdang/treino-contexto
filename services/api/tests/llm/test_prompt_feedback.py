@@ -1,4 +1,4 @@
-"""Prompt `feedback_prompt@9` e seus 6 exemplos (issue #327, revisão do Caio no PR #348): fonte única conferida contra as fixtures da meta 9."""
+"""Prompt `feedback_prompt@10` e seus 6 exemplos (issue #327, revisão do Caio no PR #348): fonte única conferida contra as fixtures da meta 9."""
 
 import importlib.util
 import sys
@@ -57,7 +57,14 @@ def test_os_seis_exemplos_estao_no_prompt_e_o_prompt_nao_tem_dado():
     for e in EXEMPLOS:
         assert e["texto"] in prompt_feedback.TEXTO
     assert O.MARCADOR_TEXTO_LIVRE not in prompt_feedback.TEXTO
-    assert prompt_feedback.VERSAO == "feedback_prompt@9"
+    assert prompt_feedback.VERSAO == "feedback_prompt@10"
+
+
+def test_o_bloco_sem_checkin_so_entra_no_pacote_sem_checkin():
+    assert prompt_feedback.para(O.PACOTES["F01"]) == prompt_feedback.TEXTO
+    sem = prompt_feedback.para({**O.PACOTES["F01"], "checkin": {"estado": "sem_checkin"}})
+    assert sem == prompt_feedback.TEXTO + "\n\n" + prompt_feedback.SEM_CHECKIN
+    assert checagens.FRASE_SEM_CHECKIN in sem and "2 a 5 linhas" in sem
 
 
 def test_prompt_com_acentos_e_sem_a_ortografia_sem_acento():

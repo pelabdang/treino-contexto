@@ -75,7 +75,7 @@ def test_ordem_mais_recente_primeiro_e_campos_do_item(client, session, atleta):
     assert i["data_local"] and len(i["hora_local"]) == 5
     c = j["itens"][1]
     assert (c["destaque"], c["distancia"], c["duracao"]) == ("Pace médio 6:00 /km", "5,00 km", "0:30:00")
-    assert (c["checkin_estado"], c["feedback_estado"]) == ("pendente", "sem_checkin")  # 5 dias: ainda dentro do prazo de 7
+    assert (c["checkin_estado"], c["feedback_estado"]) == ("pendente", None)  # #755: sem estado de feedback na lista
 
 
 def test_paginacao_por_cursor_nao_repete_nem_pula_inclusive_com_o_mesmo_inicio(client, session, atleta):
@@ -164,24 +164,12 @@ def test_estados_do_feedback_e_nada_de_texto_de_saude_na_lista(client, session, 
     session.commit()
     r = client.get(f"/atletas/{atleta.id}/atividades")
     estados = {i["atividade_id"]: (i["checkin_estado"], i["feedback_estado"]) for i in r.json()["itens"]}
-    assert estados == {sem.id: ("pendente", "sem_checkin"), so_checkin.id: ("feito", "pendente"), pronto.id: ("feito", "pronto"),
-                       pai.id: ("nao_se_aplica", None)}
+    assert estados == {sem.id: ("pendente", None), so_checkin.id: ("feito", None), pronto.id: ("feito", None),
+                       pai.id: ("nao_se_aplica", None)}  # #755 (adendo 25): sem geracao automatica, sem estado
     assert OBS not in r.text and TEXTO_FB not in r.text  # o texto fica no GET da atividade, do proprio atleta
     for proibido in ("texto", "pse", "sensacao", "fc_media", "clima", "carga", "inicio_lat"):
         assert proibido not in json.dumps(r.json()["itens"][0]), proibido
 
-
-def test_pronto_vira_desatualizado_pelo_tipo_na_propria_lista(client, session, atleta):
-    a = _ativ(session, atleta, 1, 1, tipo_treino="leve", tipo_origem="sugestao")
-    ck = _checkin(session, a, com_feedback=True)
-    session.flush()
-    fb = session.query(FeedbackTreino).one()
-    fb.tipo_visto = "leve"
-    session.commit()
-    assert _lista(client, atleta)["itens"][0]["feedback_estado"] == "pronto"
-    a.tipo_treino = "longo"  # o professor corrigiu
-    session.commit()
-    assert _lista(client, atleta)["itens"][0]["feedback_estado"] == "desatualizado"
 
 
 def test_sem_n_mais_1_o_numero_de_consultas_nao_cresce_com_o_numero_de_treinos(client, session, engine):

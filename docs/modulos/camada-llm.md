@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: duda
-atualizado: 2026-11-28
+atualizado: 2026-12-07
 links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]]
 ---
 # Módulo: camada de LLM
@@ -38,7 +38,11 @@ São os mesmos códigos do `CHECK` previsto para `feedback_treino` ([[decisoes/0
 
 Na linha de comando, os padrões são os reais: `app.servicos.feedback_fatos.fatos_da_atividade` (o **adaptador** que lê o banco e chama a função pura `app.explicacao.fatos_treino.fatos_treino`, #324), `app.explicacao.checagens.checar` (#325) e as `VERSAO` dos dois módulos. O adaptador usa os serviços de leitura que a API já tem (`linha_base_resultado`, `clima_da_atividade`, `carga_da_atividade`, `esforcos_da_atividade`, rótulo de transição) e não recalcula nada; natação fica sem bloco de clima. Desde a #374 ele também passa a recuperação (`app/servicos/recuperacao_pacote.py`, ver [[metricas/fatos-treino]]). Teste: o pacote que sai do banco semeado com as fixtures da meta 9 é igual ao do oráculo, com `recuperacao = sem_noite` (`services/api/tests/servicos/test_feedback_fatos.py`).
 
-## Prompt `feedback_prompt@9` (`app/llm/prompt_feedback.py`)
+## Prompt `feedback_prompt@10` (`app/llm/prompt_feedback.py`)
+**`@10` (07/12, #755):** `prompt_feedback.para(pacote)` acrescenta o bloco `SEM_CHECKIN` (2 a 5 linhas, nada sobre o que o check-in diria) **só** quando o pacote não tem check-in; com check-in o
+texto de sistema é o mesmo do `@9`. Nenhuma chamada ao provedor real foi feita com o `@10`. Quem pede o texto agora é o botão do aluno (`app/servicos/feedback_ia.py`, [[modulos/api]]), com
+`criar_redator(sem_pausa=True)`; o `worker.gerar_feedback` fica só para o operador. O pedido leva o texto de sistema e o pacote de fatos: **nenhum texto de professor** (teste com o oráculo).
+
 Regras de forma, tom e do que falta no pacote, mais os **6 exemplos aprovados** (G01 a G06, pacote reduzido sem campos nulos e texto da ADR 0013). Os exemplos têm **fonte única** em `app/llm/exemplos_feedback.py`; um teste confere o texto contra `tests/fixtures/meta9/textos.py`, o pacote contra o oráculo e que cada texto passa nas checagens. Estimativa da época do `@1`: uns 2,5 mil tokens. Medido na rodada da #376 com o `@5`: cerca de 4.300 tokens (ver a seção da rodada e o teste de tamanho, abaixo). Se o texto mudar de forma relevante, a `VERSAO` sobe.
 
 **`@9` (17/11, #462):** só os números dos exemplos G02 e G04 (mediana e diferença), por causa da `linha_base@3` (piso de dispersão por métrica); regras, tom e estrutura iguais à `@8`.

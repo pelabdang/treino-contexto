@@ -292,6 +292,23 @@
               }
             ]
           },
+          "feedback_ia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackIaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feedback_professor": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackProfessorOut"
+            },
+            "title": "Feedback Professor",
+            "type": "array"
+          },
           "forma_do_dia": {
             "anyOf": [
               {
@@ -1839,6 +1856,23 @@
               }
             ]
           },
+          "feedback_ia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackIaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feedback_professor": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackProfessorOut"
+            },
+            "title": "Feedback Professor",
+            "type": "array"
+          },
           "tipo_confirmado": {
             "title": "Tipo Confirmado",
             "type": "boolean"
@@ -2481,8 +2515,83 @@
         "title": "EvolucaoTiros1km",
         "type": "object"
       },
+      "FeedbackIaOut": {
+        "properties": {
+          "estado": {
+            "enum": [
+              "nao_pedido",
+              "pronto",
+              "desatualizado",
+              "indisponivel"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "mensagem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensagem"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "origem_texto": {
+            "anyOf": [
+              {
+                "const": "ia",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origem Texto"
+          },
+          "rodape_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rodape Texto"
+          },
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto"
+          }
+        },
+        "required": [
+          "estado"
+        ],
+        "title": "FeedbackIaOut",
+        "type": "object"
+      },
       "FeedbackOut": {
-        "description": "Feedback automatico do treino (ADR 0013, item 2): cinco estados e a `mensagem` pronta, que o app mostra como veio.\n\nDado de saude (derivado do check-in): so no `GET` da atividade do proprio atleta, nunca em lista. Nunca traz o texto de um\nfeedback desatualizado, o texto reprovado, o provedor, o modelo nem a versao dos fatos.",
+        "description": "O antigo feedback automatico (ADR 0013). **Nao sai mais:** o campo `feedback` e sempre `null` (ADR 0019; adendo 25 da ADR 0004).\nO tipo fica no contrato ate as telas deixarem de o ler.",
         "properties": {
           "checkin_aberto": {
             "anyOf": [
@@ -2577,6 +2686,58 @@
           "estado"
         ],
         "title": "FeedbackOut",
+        "type": "object"
+      },
+      "FeedbackProfessorOut": {
+        "properties": {
+          "autor_texto": {
+            "title": "Autor Texto",
+            "type": "string"
+          },
+          "editado_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Editado Texto"
+          },
+          "enviado_em": {
+            "format": "date-time",
+            "title": "Enviado Em",
+            "type": "string"
+          },
+          "enviado_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enviado Texto"
+          },
+          "origem_texto": {
+            "const": "professor",
+            "default": "professor",
+            "title": "Origem Texto",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "autor_texto",
+          "enviado_em"
+        ],
+        "title": "FeedbackProfessorOut",
         "type": "object"
       },
       "FormaDoDiaOut": {
@@ -3741,6 +3902,29 @@
         "title": "MuitasTentativasConvite",
         "type": "object"
       },
+      "MuitosPedidosOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "espere_s": {
+            "title": "Espere S",
+            "type": "integer"
+          },
+          "espere_texto": {
+            "title": "Espere Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail",
+          "espere_s",
+          "espere_texto"
+        ],
+        "title": "MuitosPedidosOut",
+        "type": "object"
+      },
       "MuitosPorHora": {
         "properties": {
           "detail": {
@@ -4039,6 +4223,43 @@
           "ritmo"
         ],
         "title": "ParteOut",
+        "type": "object"
+      },
+      "PedidoFeedbackIaIn": {
+        "description": "O alvo do botao (adendo 25). So treino nesta versao.",
+        "properties": {
+          "atividade_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atividade Id"
+          },
+          "escopo": {
+            "const": "treino",
+            "title": "Escopo",
+            "type": "string"
+          },
+          "periodo_inicio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo Inicio"
+          }
+        },
+        "required": [
+          "escopo"
+        ],
+        "title": "PedidoFeedbackIaIn",
         "type": "object"
       },
       "PendenteOut": {
@@ -7552,6 +7773,77 @@
         "summary": "Evolucao Tiros 1Km Png",
         "tags": [
           "evolução"
+        ]
+      }
+    },
+    "/atletas/{atleta_id}/feedback-ia": {
+      "post": {
+        "description": "Mostra o texto guardado em dia (sem chamar o provedor) ou gera agora. `pronto` ou `indisponivel`.",
+        "operationId": "gerarFeedbackIa",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoFeedbackIaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackIaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Atleta ou treino não encontrados (treino de outro atleta também)"
+          },
+          "422": {
+            "description": "`alvo_invalido` ou `atividade_sem_feedback_ia` (multiesporte_pai e troca). Nunca repete o enviado"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MuitosPedidosOut"
+                }
+              }
+            },
+            "description": "10 pedidos à IA na última hora; vem com `Retry-After`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gerar Feedback Ia",
+        "tags": [
+          "feedback da IA"
         ]
       }
     },

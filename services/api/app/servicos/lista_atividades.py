@@ -2,10 +2,9 @@
 
 - Ordem: mais recente primeiro, por `(inicio, id)` decrescente. O cursor `antes_de` e `"<inicio UTC ISO>~<id>"` (o `proximo` da pagina anterior):
   traz so o que vem DEPOIS dele na ordem, sem pular nem repetir treino mesmo se entrar atividade nova no topo.
-- Uma consulta traz a pagina inteira (`LIMIT + 1`, para saber se ha mais), com check-in, feedback e rotulo de transicao por JOIN: sem N+1.
+- Uma consulta traz a pagina inteira (`LIMIT + 1`, para saber se ha mais), com check-in e rotulo de transicao por JOIN: sem N+1.
 - Item enxuto: nada de clima, esforcos, carga, linha de base, texto de check-in nem texto de feedback (dado de saude fica no `GET` da atividade).
-- O estado do feedback aqui compara so o que a pagina ja tem (check-in, versao, tipo e transicao); a noite e o clima (que pedem outras consultas)
-  nao entram. Pode haver "pronto" aqui e "desatualizado" no detalhe por causa da noite ou do clima.
+- A lista nao diz nada do feedback: sem a geracao automatica, o `feedback_estado` e sempre `null` (adendo 25 da ADR 0004, #755).
 - `checkin_pendente`: elegivel e sem check-in, de qualquer idade (#727: o prazo de 7 dias acabou; a mesma regra de `checkin_aberto`).
 - `sem_checkin(session, atleta_id)`: quantos treinos elegiveis ainda nao tem check-in (a linha "N treinos sem check-in" da aba Treinos).
 """
@@ -19,11 +18,9 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session, joinedload
 
-from app.db.models import Atividade, CheckinTreino
+from app.db.models import Atividade
 from app.ingestao.garmin.unidades import para_utc
 from app.servicos import checkin as checkin_svc
-from app.servicos.feedback import tipo_atual, transicao_atual
-from app.servicos.feedback_leitura import feedback_da_atividade
 
 LIMITE_PADRAO = 20
 LIMITE_MAX = 100
@@ -65,7 +62,7 @@ def pagina(session: Session, atleta_id: int, limite: int = LIMITE_PADRAO, antes_
     q = (
         select(Atividade)
         .where(Atividade.atleta_id == atleta_id)
-        .options(joinedload(Atividade.checkin).joinedload(CheckinTreino.feedback), joinedload(Atividade.rotulo_transicao))
+        .options(joinedload(Atividade.checkin), joinedload(Atividade.rotulo_transicao))
         .order_by(Atividade.inicio.desc(), Atividade.id.desc())
     )
     if modalidade:
@@ -87,13 +84,6 @@ def checkin_estado(a: Atividade, hoje: date | None = None) -> str:
     if not checkin_svc.elegivel(a):
         return "nao_se_aplica"
     return "feito" if a.checkin is not None else "pendente"
-
-
-def feedback_estado(a: Atividade, hoje: date | None = None) -> str | None:
-    """O estado do cartao de feedback sem o texto. `None` em multiesporte_pai e troca."""
-    aberto = checkin_svc.checkin_aberto(a, a.checkin is not None, hoje)
-    f = feedback_da_atividade(a, a.checkin, aberto, tipo_hoje=tipo_atual(a), transicao_hoje=transicao_atual(a))
-    return None if f is None else f.estado
 
 
 def sem_checkin(session: Session, atleta_id: int) -> int:

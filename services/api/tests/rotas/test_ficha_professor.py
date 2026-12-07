@@ -112,7 +112,8 @@ def test_treinos_e_um_treino_tem_o_mesmo_corpo_do_atleta(client, session, com_an
     a = do_professor["itens"][0]["atividade_id"]
     um_prof = client.get(_url(ANA, "treinos/{a}", a=a), headers=paulo)
     assert um_prof.status_code == 200 and um_prof.json() == {**client.get(f"/atletas/{ANA}/atividades/{a}", headers=ana).json(),
-                                                             "checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None}  # o professor nao responde check-in (#727)
+                                                             "checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None,  # o professor nao responde check-in (#727)
+                                                             "feedback_ia": None}  # #755: o professor so ve o que o aluno ja pediu
     assert um_prof.json()["checkin"]["texto"] == "Perna pesada na subida"  # a observacao livre
 
 

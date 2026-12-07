@@ -2,16 +2,23 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-11-15
+atualizado: 2026-12-07
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]]
 ---
-# Checagens do texto do feedback (`checagens_feedback@6`) e lista de linguagem proibida
+# Checagens do texto do feedback (`checagens_feedback@7`) e lista de linguagem proibida
 
 ## O que mede
 Se um texto escrito pela camada de LLM pode chegar ao atleta (ADR 0013, item 4). Não é uma métrica de treino: é a **guarda em código** entre o texto e o app. Função pura
 `checar_texto(pacote, texto)` em `services/api/app/explicacao/checagens.py`: sem banco, sem rede, sem IA, sem log. Devolve `Resultado(aprovado, motivos)`, com os **códigos** dos motivos
 (nunca o texto nem o termo que reprovou, para nada de dado de saúde ir parar em log). **Qualquer reprovação descarta o texto** (decisão 8): ele não é gravado, não chega ao app, e o feedback do
 treino fica `sem_feedback` com `motivo = texto_reprovado`; a nova tentativa é a do próximo `worker.gerar_feedback`. Não há texto de reserva escrito por regra.
+
+## Versão `@7` (07/12, #755): o treino sem check-in
+[[decisoes/0019-feedback-escrito-pelo-professor]], item 2A. Vale só quando o pacote traz `checkin.estado = sem_checkin`; com check-in nada muda. Regra própria do produto, sem artigo.
+- **Mínimo de 2 linhas** (`LINHAS_MIN_SEM_CHECKIN`) em vez de 3; o máximo segue 5.
+- **`checkin_inexistente_citado`** (motivo novo): o texto não pode falar de esforço, PSE, UA, sensação, dor, cansaço, calor, estresse, "nada a relatar", do check-in nem de algo que o atleta
+  "marcou", "registrou" ou "relatou" (`SEM_CHECKIN_PROIBIDOS`). Exceções: uma vez a frase neutra "Sem check-in neste treino." e "sensação térmica" (clima).
+- A função `checkin_inexistente_citado(pacote, texto)` é pública para as outras checagens reusarem.
 
 ## Versão `@2` (11/11, #355): o que mudou
 A primeira rodada com o provedor de verdade deu textos que passavam nas checagens `@1` mas saíam telegráficos (pedido do Angelo em 11/11). Quatro casos vistos nessa rodada (só com fixtures), avaliados um a um:

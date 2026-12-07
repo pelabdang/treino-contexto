@@ -1,6 +1,6 @@
-"""Checagens do texto do feedback (issue #325, ADR 0013, item 4): `checagens_feedback@6`.
+"""Checagens do texto do feedback (issues #325 e #755; ADR 0013, item 4, e ADR 0019, item 2A): `checagens_feedback@7`.
 
-Função pura: sem banco, sem rede, sem IA, sem log. Confere um texto contra o pacote de fatos (`fatos_treino@2`) e devolve se foi aprovado e, se não,
+Função pura: sem banco, sem rede, sem IA, sem log. Confere um texto contra o pacote de fatos (`fatos_treino@3`) e devolve se foi aprovado e, se não,
 os **códigos** dos motivos. Texto reprovado é descartado pelo chamador (nunca gravado nem mostrado) e a nova tentativa fica para a próxima execução
 do worker (decisão 8 da ADR). **O resultado nunca repete o texto nem o termo que reprovou**: só códigos, para que nada do texto (dado de saúde)
 vá parar em log. Lista de linguagem proibida e regras em docs/metricas/checagens-feedback.md.
@@ -18,9 +18,11 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-VERSAO = "checagens_feedback@6"
+VERSAO = "checagens_feedback@7"
 
 LINHAS_MIN, LINHAS_MAX = 3, 5  # ADR 0013, item 4.3
+LINHAS_MIN_SEM_CHECKIN = 2  # ADR 0019, item 2A: o treino mais magro sem check-in fecha em 2 linhas (só no treino)
+FRASE_SEM_CHECKIN = "Sem check-in neste treino."  # a única menção ao check-in permitida sem ele, uma vez
 LINHA_MAX_CARACTERES = 140
 TEXTO_MAX_CARACTERES = 700  # o CHECK da coluna `feedback_treino.texto`
 
@@ -38,6 +40,8 @@ MOTIVOS = (
     "recuperacao_sem_aprendendo", "concordancia_sigla",
     # checagens_feedback@6 (#405): o que o texto diz do clima tem de bater com `clima.estado`
     "clima_estado",
+    # checagens_feedback@7 (#755, ADR 0019, item 2A): sem check-in, o texto não fala do que só o check-in diz
+    "checkin_inexistente_citado",
 )
 
 # --- Listas de linguagem proibida --------------------------------------------------------------------------------------------
@@ -118,6 +122,15 @@ TERMOS_DO_ATALHO = {
     "calor": ("calor", "quente", "quentes", "abafado", "abafada"),  # "quente" é o mesmo fato que "calor": só com o atalho marcado
     "trabalho_estresse": ("trabalho ou estresse", "estresse"),
 }
+# --- Treino sem check-in (checagens_feedback@7, ADR 0019, item 2A) --------------------------------------------------------------
+# O que só o check-in diz: esforço, sensação (a do atleta, não a térmica), PSE, UA, os atalhos, "nada a relatar" e dor. Regra própria, sem artigo.
+SEM_CHECKIN_PROIBIDOS = (
+    "esforco", "esforcos", "sensacao", "sensacoes", "sentiu", "sentindo", "se sentir", "disposicao", "pse", "ua", "cansaco", "cansado",
+    "cansada", "cansativo", "cansativa", "sono ruim", "calor", "quente", "quentes", "abafado", "abafada", "estresse", "estressado",
+    "estressada", "nada a relatar", "dor", "dores", "doer", "doi", "doloroso", "dolorosa", "dolorido", "dolorida",
+    "check-in", "checkin", "check in",
+)
+_RELATO_DO_ATLETA = re.compile(r"(?<!\w)voce (nao )?(marcou|registrou|relatou|informou|respondeu|anotou|avaliou)(?!\w)")
 # --- Concordância (checagens_feedback@5, #403): FC, VFC e PSE são femininas ("a FC média", "sua VFC"), nunca "seu FC médio" ---------------
 _SIGLAS_FEMININAS = r"(?:fc|vfc|pse)"
 _ARTIGO_MASCULINO = re.compile(rf"(?<!\w)(?:o|um|seu|meu|nosso|esse|este|aquele|do|no|ao|pelo|dele) {_SIGLAS_FEMININAS}(?!\w)")
@@ -412,9 +425,28 @@ def _recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
     return motivos
 
 
+def sem_checkin(pacote: Mapping[str, Any]) -> bool:
+    return (pacote.get("checkin") or {}).get("estado") == "sem_checkin"
+
+
+def checkin_inexistente_citado(pacote: Mapping[str, Any], texto: str) -> set[str]:
+    """Sem check-in no pacote, reprova o texto que fale do que só o check-in diz (ADR 0019, item 2A). Com check-in, vazio.
+
+    Só a frase `FRASE_SEM_CHECKIN` passa, **uma vez**; "sensação térmica" é do clima e não conta. Função pura, para o feedback da IA e o
+    rascunho do professor (as mesmas regras, ADR 0019)."""
+    if not sem_checkin(pacote):
+        return set()
+    plano = _plano(texto)
+    plano = plano.replace(_plano(FRASE_SEM_CHECKIN).rstrip("."), " ", 1).replace("sensacao termica", " ")
+    if _tem_termo(plano, SEM_CHECKIN_PROIBIDOS) or _RELATO_DO_ATLETA.search(plano):
+        return {"checkin_inexistente_citado"}
+    return set()
+
+
 def _forma(texto: str, linhas: list[str], pacote: Mapping[str, Any] | None = None) -> set[str]:
     motivos: set[str] = set()
-    if not LINHAS_MIN <= len(linhas) <= LINHAS_MAX:
+    minimo = LINHAS_MIN_SEM_CHECKIN if sem_checkin(pacote or {}) else LINHAS_MIN
+    if not minimo <= len(linhas) <= LINHAS_MAX:
         motivos.add("forma_linhas")
     if len(texto) > TEXTO_MAX_CARACTERES or any(len(x) > LINHA_MAX_CARACTERES for x in linhas):
         motivos.add("forma_tamanho_linha")
@@ -476,19 +508,21 @@ def _dor_e_atalhos(plano: str, pacote: Mapping[str, Any]) -> set[str]:
 
 
 def checar_texto(pacote: Mapping[str, Any], texto: str) -> Resultado:
-    """Confere `texto` contra o `pacote` (`fatos_treino@1`). Aprovado só se **nenhuma** checagem reprovar.
+    """Confere `texto` contra o `pacote` (`fatos_treino@3`). Aprovado só se **nenhuma** checagem reprovar.
 
     1. Todo número do texto está no pacote (valor ou `*_texto`), com a mesma unidade; número por extenso reprova.
     2. Nenhum termo da lista de linguagem proibida (diagnóstico, culpa, promessa, causa, conselho, quem fala) e elogio só com fato.
-    3. Forma: 3 a 5 linhas de até 140 caracteres (700 no total), sem Markdown.
+    3. Forma: 3 a 5 linhas (2 a 5 sem check-in) de até 140 caracteres (700 no total), sem Markdown.
     4. Dor: com o atalho, exatamente a frase da decisão 7 e nenhuma outra menção; sem o atalho, nada de dor. Só se cita atalho marcado.
     5. Nada que não vem do pacote: nome próprio, lugar ou o texto livre (maiúscula fora de começo de frase que não seja sigla do pacote).
+    6. Sem check-in (`checkin.estado = sem_checkin`): nada do que só o check-in diz (`checkin_inexistente_citado`).
     """
     linhas = [x for x in texto.split("\n") if x.strip()]
     plano = _plano(texto)
     achados = _forma(texto, linhas, pacote) | _recuperacao(linhas, pacote) | _concordancia(plano) | _clima_estado(_mascarar_rotulos(plano, pacote), pacote) | _numeros(pacote, texto, plano) | _linguagem(texto, plano, pacote) | _dor_e_atalhos(plano, pacote)
     if _nome_proprio(texto):
         achados.add("nome_fora_do_pacote")
+    achados |= checkin_inexistente_citado(pacote, texto)
     motivos = tuple(m for m in MOTIVOS if m in achados)
     return Resultado(aprovado=not motivos, motivos=motivos)
 

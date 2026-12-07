@@ -24,7 +24,7 @@ from worker.importar_garmin import importar
 
 MARCADOR = "MARCADOR-SINTETICO-123"
 AGORA = datetime(2026, 11, 10, 12, 0, tzinfo=timezone.utc)
-V = Versoes(fatos="fatos_treino@2", prompt="feedback_prompt@1", checagens="checagens_feedback@1")
+V = Versoes(fatos="fatos_treino@3", prompt="feedback_prompt@1", checagens="checagens_feedback@1")
 ZIP = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "garmin" / "exportacao_minima.zip"
 
 
@@ -279,10 +279,10 @@ def test_versao_de_fatos_nova_deixa_desatualizado(fabrica):
 
     at = _atleta(fabrica, 1)
     _gerar(fabrica, at, _redator()[0])
-    nova = Versoes(fatos="fatos_treino@3", prompt=V.prompt, checagens=V.checagens)
+    nova = Versoes(fatos="fatos_treino@4", prompt=V.prompt, checagens=V.checagens)
     with fabrica() as s:
         rel = gerar(s, at, _redator()[0], Pacotes(), _aprova, nova, prompt_feedback.TEXTO)
-    assert rel.gerados == 1 and _linhas(fabrica)[0].versao_fatos == "fatos_treino@3"
+    assert rel.gerados == 1 and _linhas(fabrica)[0].versao_fatos == "fatos_treino@4"
 
 
 def test_refazer_refaz_o_que_esta_pronto_dentro_do_limite(fabrica):
@@ -365,7 +365,7 @@ def test_nada_do_pacote_nem_do_texto_vai_para_log_ou_saida(fabrica, monkeypatch,
 # ---------- linha de comando ----------
 
 def _main(fabrica, *args, redator=None, **kw):
-    return gerar_feedback.main(["--atleta", "Ana", *args], redator=redator or _redator()[0], montar_pacote=Pacotes(),
+    return gerar_feedback.main(["--atleta", "Ana", "--operador", *args], redator=redator or _redator()[0], montar_pacote=Pacotes(),
                                checar=_aprova, versoes=V, session_factory=fabrica, **kw)
 
 
@@ -386,7 +386,7 @@ def test_comando_mostra_motivos(fabrica, capsys):
 
 
 def test_comando_atleta_inexistente_e_limite_negativo(fabrica, capsys):
-    assert gerar_feedback.main(["--atleta", "Ninguem"], redator=_redator()[0], montar_pacote=Pacotes(), checar=_aprova,
+    assert gerar_feedback.main(["--atleta", "Ninguem", "--operador"], redator=_redator()[0], montar_pacote=Pacotes(), checar=_aprova,
                                versoes=V, session_factory=fabrica) == 1
     assert "atleta nao encontrado" in capsys.readouterr().err
     assert _main(fabrica, "--limite", "-1") == 1
@@ -403,7 +403,7 @@ def test_comando_nome_repetido_usa_o_de_menor_id_e_avisa(fabrica, capsys):
 
 def test_comando_sem_pacote_e_checagens_disponiveis(fabrica, monkeypatch, capsys):
     monkeypatch.setattr(gerar_feedback, "_padroes", lambda: None)
-    assert gerar_feedback.main(["--atleta", "Ana"], redator=_redator()[0], session_factory=fabrica) == 1
+    assert gerar_feedback.main(["--atleta", "Ana", "--operador"], redator=_redator()[0], session_factory=fabrica) == 1
     assert "ainda nao estao disponiveis" in capsys.readouterr().err
 
 
@@ -433,15 +433,15 @@ def test_ponta_a_ponta_com_o_oraculo_no_banco_e_as_checagens_reais(fabrica, caps
     with fabrica() as s:
         sem._semear(s, "F01")
     bom = ProvedorFalso(texto=_texto_g01())
-    assert gerar_feedback.main(["--atleta", "Atleta Ficticio"], redator=Redator(bom, "falso", "falso"),
+    assert gerar_feedback.main(["--atleta", "Atleta Ficticio", "--operador"], redator=Redator(bom, "falso", "falso"),
                                session_factory=fabrica) == 0  # sem injecao: pacote do adaptador e checar real
     assert "gerados=1 sem_feedback=0" in capsys.readouterr().out
     (fb,) = _linhas(fabrica)
     assert (fb.estado, fb.texto, fb.versao_fatos, fb.versao_checagens) == (
-        "pronto", _texto_g01(), "fatos_treino@2", "checagens_feedback@6")
+        "pronto", _texto_g01(), "fatos_treino@3", "checagens_feedback@7")
 
     ruim = ProvedorFalso(modo="ruim")  # numero fora do pacote, causa, conselho...: reprova e nao grava o texto ruim
-    assert gerar_feedback.main(["--atleta", "Atleta Ficticio", "--refazer"], redator=Redator(ruim, "falso", "falso"),
+    assert gerar_feedback.main(["--atleta", "Atleta Ficticio", "--operador", "--refazer"], redator=Redator(ruim, "falso", "falso"),
                                session_factory=fabrica) == 0
     saida = capsys.readouterr().out
     assert "sem_feedback=0" in saida and "mantidos=1" in saida and "texto_reprovado=1" in saida
@@ -527,7 +527,7 @@ def test_falha_em_checkin_editado_nao_mantem_o_texto_antigo(fabrica):
 def test_comando_avisa_do_limite_do_provedor_e_mostra_mantidos(fabrica, capsys):
     at = _atleta(fabrica, 2, nome="Bia")
     r, _ = _redator(falso=ProvedorFalso(modo="limite"))
-    assert gerar_feedback.main(["--atleta", "Bia"], redator=r, montar_pacote=Pacotes(), checar=_aprova, versoes=V,
+    assert gerar_feedback.main(["--atleta", "Bia", "--operador"], redator=r, montar_pacote=Pacotes(), checar=_aprova, versoes=V,
                                session_factory=fabrica) == 0
     saida = capsys.readouterr()
     assert "adiados=2" in saida.out and "limite de requisicoes" in saida.err and "mantidos" not in saida.out
@@ -614,7 +614,7 @@ def test_comando_mostra_mantido_reprovado(fabrica, capsys):
     at = _atleta(fabrica, 1, nome="Cris")
     _gerar(fabrica, at, _redator(falso=ProvedorFalso(texto="Texto bom."))[0])
     r, _ = _redator(falso=ProvedorFalso(modo="erro"))
-    assert gerar_feedback.main(["--atleta", "Cris", "--refazer"], redator=r, montar_pacote=Pacotes(),
+    assert gerar_feedback.main(["--atleta", "Cris", "--operador", "--refazer"], redator=r, montar_pacote=Pacotes(),
                                checar=lambda p, t: "clima_estado", versoes=V, session_factory=fabrica) == 0
     saida = capsys.readouterr().out
     assert "sem_feedback=1" in saida and "mantido_reprovado=1" in saida and "mantidos=" not in saida
@@ -634,7 +634,7 @@ def _gravar_noite(fabrica, atleta_id, dia, sono_s, em):
 def _rodar(fabrica, **kw):
     """O worker com o adaptador de verdade (pacote do banco) e as checagens aprovando; provedor falso."""
     r, falso = _redator()
-    codigo = gerar_feedback.main(["--atleta", "Ana", *kw.pop("args", [])], redator=r, checar=_aprova, versoes=V,
+    codigo = gerar_feedback.main(["--atleta", "Ana", "--operador", *kw.pop("args", [])], redator=r, checar=_aprova, versoes=V,
                                  session_factory=fabrica)
     return codigo, falso
 
@@ -832,3 +832,39 @@ def test_linha_anterior_a_0018_nao_entra_na_fila_so_por_ter_transicao_visto_nulo
         s.commit()
     _rotulo(fabrica, True)
     assert _rodar(fabrica)[1].chamadas == 0  # nulo nao compara (como clima_visto e tipo_visto); `--refazer` resolve
+
+
+# ---------- #755: nada gera sozinho (ADR 0019, item 2) ----------
+
+@pytest.mark.parametrize("args", [[], ["--refazer"], ["--limite", "5"]])
+def test_sem_a_confirmacao_do_operador_o_comando_nao_gera_nem_chama(fabrica, capsys, args):
+    _atleta(fabrica)
+    r, falso = _redator()
+    assert gerar_feedback.main(["--atleta", "Ana", *args], redator=r, montar_pacote=Pacotes(), checar=_aprova, versoes=V,
+                               session_factory=fabrica) == 0
+    assert falso.chamadas == 0 and _linhas(fabrica) == [] and "nada gerado" in capsys.readouterr().out
+
+
+def test_o_operador_regera_e_o_texto_novo_volta_a_esperar_o_toque(fabrica):
+    at = _atleta(fabrica, 1)
+    _gerar(fabrica, at, _redator()[0])
+    with fabrica() as s:
+        linha = s.scalars(select(FeedbackTreino)).one()
+        assert linha.exibido_em is None  # o que o comando grava nao aparece sem o toque
+        linha.exibido_em = AGORA
+        s.commit()
+    _gerar(fabrica, at, _redator()[0], refazer=True)
+    (linha,) = _linhas(fabrica)
+    assert linha.exibido_em is None
+
+
+def test_o_operador_troca_a_linha_sem_checkin_quando_o_checkin_aparece(fabrica):
+    at = _atleta(fabrica, 1)
+    with fabrica() as s:
+        atividade = s.scalars(select(Atividade)).one()
+        s.add(FeedbackTreino(atividade_id=atividade.id, estado="pronto", texto="Texto sintetico sem check-in.", versao_fatos=V.fatos,
+                             versao_prompt="p", versao_checagens="c", provedor="falso", modelo="falso", tentado_em=AGORA, exibido_em=AGORA))
+        s.commit()
+    rel = _gerar(fabrica, at, _redator()[0])
+    (linha,) = _linhas(fabrica)
+    assert rel.gerados == 1 and linha.checkin_id is not None and linha.exibido_em is None and linha.tentativas == 1
