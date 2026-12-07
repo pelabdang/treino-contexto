@@ -51,7 +51,7 @@ def _feedback(session, atividade, transicao_visto):
                        calor=False, trabalho_estresse=False, versao="checkin@1", registrado_em=AGORA, atualizado_em=AGORA)
     session.add(ck)
     session.flush()
-    session.add(FeedbackTreino(checkin_id=ck.id, estado="pronto", texto="tres linhas", versao_fatos="fatos_treino@2", versao_prompt="p",
+    session.add(FeedbackTreino(atividade_id=ck.atividade_id, checkin_id=ck.id, estado="pronto", texto="tres linhas", versao_fatos="fatos_treino@2", versao_prompt="p",
                                versao_checagens="c", provedor="falso", modelo="falso", tentativas=1, checkin_atualizado_em=AGORA,
                                transicao_visto=transicao_visto, tentado_em=AGORA))
     session.commit()

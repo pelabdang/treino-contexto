@@ -54,7 +54,7 @@ def _popular(fabrica):
                                   registrado_em=AGORA, atualizado_em=AGORA)
                 s.add(c)
                 s.flush()
-                s.add(FeedbackTreino(checkin_id=c.id, estado="pronto", texto=MARCADOR, versao_fatos="fatos_treino@2",
+                s.add(FeedbackTreino(atividade_id=a.id, checkin_id=c.id, estado="pronto", texto=MARCADOR, versao_fatos="fatos_treino@2",
                                      versao_prompt="p", versao_checagens="c", provedor="f", modelo="f",
                                      checkin_atualizado_em=AGORA, tentado_em=AGORA, recuperacao_importada_em=rec))
         s.commit()

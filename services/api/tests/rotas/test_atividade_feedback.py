@@ -78,7 +78,7 @@ def _checkin(session, a, em=AGORA):
 
 
 def _feedback(session, c, **kw):
-    campos = dict(checkin_id=c.id, estado="pronto", motivo=None, texto=TEXTO, versao_fatos=V, versao_prompt="feedback_prompt@1",
+    campos = dict(atividade_id=c.atividade_id, checkin_id=c.id, estado="pronto", motivo=None, texto=TEXTO, versao_fatos=V, versao_prompt="feedback_prompt@1",
                   versao_checagens="checagens_feedback@1", provedor="groq", modelo="modelo-x", tentativas=1,
                   checkin_atualizado_em=c.atualizado_em, tentado_em=AGORA)
     campos.update(kw)

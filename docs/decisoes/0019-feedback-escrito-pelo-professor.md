@@ -2,7 +2,7 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-11-30
+atualizado: 2026-12-07
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/termo-1-texto]], [[produto/roadmap]], [[metricas/checagens-feedback]], [[modulos/camada-llm]], [[glossario]]
 ---
 # ADR: 0019 Feedback escrito pelo professor, rascunho da IA e "Gerar feedback da IA"
@@ -271,9 +271,39 @@ Nenhuma fonte de literatura é nova: o pacote de período usa só o que as ADRs 
 8. **Aviso de nomes: texto exato.** **"O seu texto vai à IA como exemplo; evite nomes."** (decisão do Angelo, no termo). *Lia, na spec.*
 9. **Os tetos** (700 e 1.000 de escrita; 500 por exemplo; 14.000 no pedido; 3.500 no pacote; 4.000 no prompt) e **os limites de 10 por hora**. **Valem como estão**; ajustam-se na rodada do Groq. *Caio e Theo.*
 10. **O comando `worker.gerar_feedback` fica só para o operador ou sai?** **Fica só para o operador**, sem execução automática. *Duda e Theo.*
-11. **Feedback sem check-in: tabela própria ou colunas anuláveis em `feedback_treino`** (item 8). **Colunas anuláveis**; a alternativa é uma tabela própria, que mantém a cascata do banco. **Fica para a migração `0023` da Meta 17** (Theo, 30/11). *Duda e Theo.*
-12. **Mínimo de 2 linhas** no feedback da IA de treino sem check-in (item 2A). **Sim**, para a fixture mais magra. **Confirmado na migração `0023` e no oráculo da Meta 17** (Theo, 30/11). *Caio e Duda.*
+11. **Feedback sem check-in: tabela própria ou colunas anuláveis em `feedback_treino`** (item 8). **Colunas anuláveis**; a alternativa é uma tabela própria, que mantém a cascata do banco. **Fica para a migração `0023` da Meta 17** (Theo, 30/11). *Duda e Theo.* **Proposta no adendo 1 (colunas anuláveis), aguarda o Theo.**
+12. **Mínimo de 2 linhas** no feedback da IA de treino sem check-in (item 2A). **Sim**, para a fixture mais magra. **Confirmado na migração `0023` e no oráculo da Meta 17** (Theo, 30/11). *Caio e Duda.* **Proposta no adendo 1 (sim, 2 linhas), aguarda o Theo; o Caio ainda não conferiu.**
 13. **Check-in de treino antigo (sem o limite de 7 dias):** pedido do Angelo, **issue #727**, fora desta ADR; a Duda faz o adendo da ADR 0012 (`PRAZO_DIAS = 7`). *Duda.*
 
 ## Data e quem decidiu
 2026-11-29. Proposta do Caio (ciência), com a Duda para o modelo de dados (item 8). Decisões do Angelo de 29/11 e respostas de 30/11 no Contexto. **Status: aceita. Aceite: Theo, 30/11/2026.** Issue #702.
+
+## Adendo 1 (2026-12-07): itens 11 e 12 e o que a migração `0023` fixou (#753)
+**Status: proposta da Duda, aguarda a aprovação do Theo** (mudança no modelo de dados). Vale como decisão só depois do aceite no PR.
+
+### Item 11: colunas anuláveis em `feedback_treino`
+**Proposta: colunas anuláveis** (o padrão desta ADR), não tabela própria.
+- Um treino tem **um** feedback da IA, com ou sem check-in: o `UNIQUE (atividade_id)` garante isso no banco. Com duas tabelas, não haveria como garantir, e o texto gerado sem check-in teria de mudar de tabela quando o atleta fizesse o check-in.
+- Leitura, "desatualizado", exclusão da conta e `apagar_recuperacao` ficam num lugar só.
+- **Preço:** a cascata do check-in sai do banco. A FK de `checkin_id` fica **sem `ON DELETE`** (nem `CASCADE` nem `SET NULL`): um caminho que apague check-in sem apagar antes o feedback **falha com erro de chave estrangeira**, em vez de deixar texto de saúde para trás. No código: `apagar_checkin` apaga pela relação do ORM e `apagar_checkins_e_feedbacks_do_atleta` e a exclusão da conta apagam o feedback antes. Há teste de cada um.
+- **Para o Theo escolher:** uma FK anulável com `ON DELETE CASCADE` continuaria funcionando no banco. Segui o item 8 e a #753 (cascata por código). Se preferir manter a cascata do banco como rede de segurança, a mudança é só o `ondelete` da FK na `0023` e no modelo.
+- Apagar a **atividade** continua apagando tudo pelo banco (`ON DELETE CASCADE` em `atividade_id`).
+- Apagar o check-in **não** apaga o feedback gerado **sem** check-in (ele não veio do check-in).
+
+### Item 12: mínimo de 2 linhas sem check-in
+**Proposta: sim**, só para o feedback da IA de **treino** com `checkin.estado = sem_checkin`; com check-in segue 3; teto de 5 linhas e 140 por linha. É regra de `checagens_feedback@7`, **não do banco** (o `CHECK` mede só caracteres, 1 a 700). Quem implementa é a Meta 17 (#755, com o oráculo da #757), com o teste do item 2A. **Não foi testado aqui:** `fatos_treino@3` e `checagens_feedback@7` ainda não existem, e o Caio não conferiu esta proposta.
+
+### O que a `0023` fixou além da tabela do item 8
+1. `feedback_treino.atividade_id` é **`NOT NULL`** (a frase da #753 pode ser lida como "anulável"; anulável, o `UNIQUE` deixaria passar vários feedbacks sem atividade).
+2. O `CHECK` `estado_campos` **não muda**; a coerência nova é o `CHECK` `checkin_par` (`checkin_id` e `checkin_atualizado_em` os dois nulos ou os dois preenchidos). Índice simples em `checkin_id` no lugar do `UNIQUE`.
+3. `feedback_ia_periodo` ganha **`pacote_visto`** (`String(64)`, obrigatória): é a "impressão do pacote" da observação do item 8, que a lista de colunas não trazia.
+4. `feedback_ia_periodo.motivo` aceita os de `feedback_treino` e **`pedido_grande_demais`** (item 5); o texto vai até **900** (item 7).
+5. `feedback_professor`: **dois `UNIQUE`**, (professor, aluno, `atividade_id`) e (professor, aluno, escopo, `periodo_inicio`). Como `NULL` não colide, cada um vale só para o seu tipo de alvo, no SQLite e no Postgres.
+6. **Fica com a aplicação, não com o banco:** `periodo_inicio` ser segunda-feira e a `atividade_id` ser do aluno da linha.
+7. `uso_ia` com mais de 1 dia é apagada por `limpar_expiradas` (`worker.conta`), sem mudar a saída do comando.
+8. O `downgrade` **apaga** os feedbacks sem check-in, o `exibido_em` e as quatro tabelas novas (com os textos do professor).
+
+### Fora da `0023` (fica para as próximas issues)
+- **Exemplos sem aluno desconectado:** a `0023` só garante que desconectar **não apaga** `feedback_professor`; o filtro na leitura (item 3, regras 2 e 3) e o teste da condição 1 são da #754.
+- Rotas, fim do automático, `GET` sem texto antes do toque e limite por hora: #754 a #756. O `GET` de hoje e o `worker.gerar_feedback` se comportam como antes.
+- **Atenção na #755:** o feedback sem check-in não aparece por `CheckinTreino.feedback`; é preciso ler por `atividade_id`, tratar `checkin_atualizado_em` nulo no "desatualizado" e decidir o que acontece com `exibido_em` ao gerar de novo. Hoje o worker, ao gerar para um treino que ganhou check-in, **substitui** a linha sem check-in.

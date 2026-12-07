@@ -158,24 +158,26 @@ def _gravar(session: Session, checkin: CheckinTreino, atualizado_em: datetime, *
             texto: str | None, provedor: str | None, modelo: str | None, versoes: Versoes, agora: datetime,
             recuperacao_em: datetime | None = None, clima_visto: str | None = None, tipo_visto: str | None = None,
             transicao_visto: bool | None = None) -> None:
-    """Upsert por `checkin_id` (`INSERT ... ON CONFLICT DO NOTHING` por dialeto, sem savepoint, como o check-in) e commit."""
-    fb = session.scalars(select(FeedbackTreino).where(FeedbackTreino.checkin_id == checkin.id)).first()
+    """Upsert por `atividade_id` (um feedback por treino, ADR 0019; `INSERT ... ON CONFLICT DO NOTHING` por dialeto, sem savepoint,
+    como o check-in) e commit. Uma linha gerada sem check-in passa a apontar para este."""
+    fb = session.scalars(select(FeedbackTreino).where(FeedbackTreino.atividade_id == checkin.atividade_id)).first()
     if fb is None:
         dialeto = session.get_bind().dialect.name
         if dialeto not in _INSERT:
             raise RuntimeError(f"upsert do feedback sem suporte no banco {dialeto}")
         session.execute(
             _INSERT[dialeto](FeedbackTreino).values(
-                checkin_id=checkin.id, estado=estado, motivo=motivo, texto=texto, versao_fatos=versoes.fatos,
+                atividade_id=checkin.atividade_id, checkin_id=checkin.id, estado=estado, motivo=motivo, texto=texto, versao_fatos=versoes.fatos,
                 versao_prompt=versoes.prompt, versao_checagens=versoes.checagens, provedor=provedor, modelo=modelo,
                 tentativas=1, checkin_atualizado_em=atualizado_em, recuperacao_importada_em=recuperacao_em, clima_visto=clima_visto, tipo_visto=tipo_visto, transicao_visto=transicao_visto, tentado_em=agora,
-            ).on_conflict_do_nothing(index_elements=["checkin_id"])
+            ).on_conflict_do_nothing(index_elements=["atividade_id"])
         )
-        fb = session.scalars(select(FeedbackTreino).where(FeedbackTreino.checkin_id == checkin.id)).one()
+        fb = session.scalars(select(FeedbackTreino).where(FeedbackTreino.atividade_id == checkin.atividade_id)).one()
         session.refresh(fb)
     else:  # `tentativas` conta sobre o MESMO check-in: volta a 1 quando ele mudou
-        mesmo = para_utc(fb.checkin_atualizado_em) == para_utc(atualizado_em)
+        mesmo = fb.checkin_atualizado_em is not None and para_utc(fb.checkin_atualizado_em) == para_utc(atualizado_em)
         fb.tentativas = fb.tentativas + 1 if mesmo else 1
+    fb.checkin_id = checkin.id
     fb.estado, fb.motivo, fb.texto, fb.provedor, fb.modelo = estado, motivo, texto, provedor, modelo
     fb.versao_fatos, fb.versao_prompt, fb.versao_checagens = versoes.fatos, versoes.prompt, versoes.checagens
     fb.checkin_atualizado_em, fb.tentado_em = atualizado_em, agora

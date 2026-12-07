@@ -52,7 +52,7 @@ def _checkin(session, a, com_feedback=None):
     session.add(ck)
     session.flush()
     if com_feedback:
-        session.add(FeedbackTreino(checkin_id=ck.id, estado="pronto", texto=TEXTO_FB, versao_fatos="fatos_treino@2", versao_prompt="p",
+        session.add(FeedbackTreino(atividade_id=ck.atividade_id, checkin_id=ck.id, estado="pronto", texto=TEXTO_FB, versao_fatos="fatos_treino@2", versao_prompt="p",
                                    versao_checagens="c", provedor="falso", modelo="falso", tentativas=1, checkin_atualizado_em=AGORA,
                                    tentado_em=AGORA))
     return ck

@@ -49,9 +49,11 @@ def _com_feedback(engine):
             "INSERT INTO checkin_treino (id, atividade_id, pse, sensacao, nada_a_relatar, dor, cansaco, sono_ruim, calor, "
             f"trabalho_estresse, versao, registrado_em, atualizado_em) VALUES (1, 1, 5, 3, TRUE, FALSE, FALSE, FALSE, FALSE, "
             f"FALSE, 'checkin@1', {_DATA}, {_DATA})")
+        nova = "atividade_id" in {c["name"] for c in inspect(conn).get_columns("feedback_treino")}  # da 0023 em diante
+        col, val = ("atividade_id, ", "1, ") if nova else ("", "")
         conn.exec_driver_sql(
-            "INSERT INTO feedback_treino (checkin_id, estado, texto, versao_fatos, versao_prompt, versao_checagens, provedor, "
-            f"modelo, tentativas, checkin_atualizado_em, tentado_em) VALUES (1, 'pronto', 'tres linhas', 'fatos_treino@1', "
+            f"INSERT INTO feedback_treino ({col}checkin_id, estado, texto, versao_fatos, versao_prompt, versao_checagens, provedor, "
+            f"modelo, tentativas, checkin_atualizado_em, tentado_em) VALUES ({val}1, 'pronto', 'tres linhas', 'fatos_treino@1', "
             f"'feedback_prompt@1', 'checagens_feedback@1', 'falso', 'falso', 1, {_DATA}, {_DATA})")
 
 

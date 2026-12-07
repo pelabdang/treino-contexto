@@ -432,13 +432,13 @@ def test_08_a_noite_que_chega_desatualiza_so_quem_tem_noite_na_janela(ctx):
 
 def test_09_gerar_refaz_o_desatualizado_soma_tentativa_e_e_idempotente(ctx, capsys):
     """Item: sem mudança nova, nenhuma chamada; noite nova soma 1 em `tentativas` e não barra o treino."""
-    antes = dict(_sql(ctx, "select atividade_id, tentativas from feedback_treino f join checkin_treino c on c.id = f.checkin_id"))
+    antes = dict(_sql(ctx, "select c.atividade_id, tentativas from feedback_treino f join checkin_treino c on c.id = f.checkin_id"))
     _, _, f1 = _gerar(ctx)
     out = _saida(capsys)
     assert re.search(r"gerados=7 sem_feedback=1 ignorados=1 adiados=0 erros=0", out), out
     _, _, f2 = _gerar(ctx)
     assert "gerados=0 sem_feedback=1 ignorados=8 adiados=0 erros=0" in _saida(capsys) and f2.chamadas == 1
-    depois = dict(_sql(ctx, "select atividade_id, tentativas from feedback_treino f join checkin_treino c on c.id = f.checkin_id"))
+    depois = dict(_sql(ctx, "select c.atividade_id, tentativas from feedback_treino f join checkin_treino c on c.id = f.checkin_id"))
     assert depois[18] == antes[18] + 1
     assert _sql(ctx, "select count(*) from feedback_treino where recuperacao_importada_em is not null") == [(8,)]  # os 7 prontos e o reprovado tentado de novo
     assert _fb(ctx, T18)["estado"] == "pronto"
