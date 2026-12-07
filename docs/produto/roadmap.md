@@ -71,7 +71,8 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
     exemplo, 3.500 no pacote, 14.000 no pedido) com teste;
   - **`termo@2`** no código e no texto, na mesma constante, com o `escopo` novo; vínculos na `@1` caem para "sem consentimento" até o
     novo aceite (como na Meta 15); provisório e marcado até a consulta de LGPD; a Nina e o Caio conferem o texto contra o código no fim;
-    **o parágrafo dos resumos** (item 3 de "Consequências" da ADR 0019) entra ou sai conforme o **item 16** de "PRECISA DO ANGELO";
+    o `@2` **já fala dos resumos** (item 3 de "Consequências" da ADR 0019; resposta (a) do Angelo ao item 16, 07/12), um aceite só, e
+    diz que eles ainda vão chegar (proposta do Theo para a Nina);
   - **com a API real, nenhuma entrada de semana ou quinzena aparece** no app do professor nem no do atleta (teste; o código de período
     dos PRs #766 e #767 fica escondido ou sai do PR, escolha do Rafa com o Theo);
   - **teste por papel no app** (aprendizado da Meta 16): nenhuma tela do professor com segunda pessoa nos textos fixos; toda frase pronta nova com tamanho máximo na spec e teste de comprimento;
@@ -92,7 +93,7 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   | P6 | #757 | Fixtures sintéticas e oráculo do rascunho e do botão da IA (no `main`, PR #768; as de período ficam lá para a Meta 18); falta o ensaio curto no Groq só com as de treino, antes da P12 | caio-ciencia | nenhuma |
   | P7 | #758 | App do professor: escrever o feedback de treino, "Usar rascunho da IA", aviso de nomes, editar e apagar, o da IA na ficha; sem entrada de período (a parte de período é a #773) | rafa-app (revisão da Lia) | spec; contra a API falsa (PR #767); liga na real com a P3 e a P4 |
   | P8 | #759 | App do atleta: feedback do professor em cima com "editado em", "Gerar feedback da IA" em todo treino, marca "da IA"; sem cartão do resumo nem Conta → Resumos (são a #774) | rafa-app (revisão da Lia) | spec; contra a API falsa (PR #766); liga na real com a P4 |
-  | P9 | #760 | `termo@2`: texto (Nina), revisão do que vai à IA (Caio), constante e `escopo` no código, vínculos na `@1` sem consentimento até o novo aceite; o parágrafo dos resumos espera o item 16 | nina-docs com caio-ciencia e duda-dados | P3, P4 |
+  | P9 | #760 | `termo@2`: texto (Nina), revisão do que vai à IA (Caio), constante e `escopo` no código, vínculos na `@1` sem consentimento até o novo aceite; já fala dos resumos, que ainda vão chegar (item 16, resposta (a)) | nina-docs com caio-ciencia e duda-dados | P3, P4 |
   | P10 | #761 | Documentação: `meta-17-como-rodar` (sem resumos), módulos, glossário, diário | nina-docs | P3, P4, P7, P8 |
   | P11 | #762 | QA de ponta a ponta: escrever, editar e enviar, rascunho, exemplos sem desconectado, aviso, botão da IA com e sem professor e sem check-in, antigos só no toque, nenhuma entrada de período, `termo@2`; tela viva e design-ok | bia-qa com lia-design | P9, P10 |
   | P12 | #763 | Rodada no Groq só com fixtures do rascunho de treino e do botão da IA, com o sim do Angelo na hora | Theo | P3, P4, P6 |
@@ -102,14 +103,13 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   Agora: P3 e P4 entram; P7 e P8 ligam na API real e escondem o período; P9 começa; o ensaio da P6 e a P12 rodam assim que a P3 e a P4
   entram, sem esperar a QA. **Caminho crítico:** P3 e P4 → P7 e P8 na API real → P10 → P11 → P13; a P9 corre ao lado e também trava a
   P11. **Risco 1:** o fim do automático mexe no worker, no treino, na caixa do dia e no Início do atleta (P4). **Risco 2:** o código de
-  período já escrito nos PRs #766 e #767 pode aparecer no app sem a API de período; o critério pede o teste. **Risco 3:** o parágrafo
-  dos resumos no `termo@2` depende do item 16; a P9 segue com o resto e o parágrafo fica isolado, para entrar ou sair sem mexer no
-  texto. **Risco 4:** a P3 e a P4 mexem nos mesmos arquivos (`rotas/feedback_objetos.py`, `main.py` e três notas) e o cliente precisa ser
+  período já escrito nos PRs #766 e #767 pode aparecer no app sem a API de período; o critério pede o teste. **Risco 3:** o `termo@2`
+  descreve os resumos antes de eles existirem (resposta (a) do item 16); o texto precisa dizer que eles ainda vão chegar. **Risco 4:** a P3 e a P4 mexem nos mesmos arquivos (`rotas/feedback_objetos.py`, `main.py` e três notas) e o cliente precisa ser
   regerado por quem entrar por último (PR #771 e #772).
 - **Paralelas (fora do critério):** #750 (fixtures SC06 e NM01, Caio; entra junto da P6), #745 (decidir a `checagens_chat@3`, Caio),
   #725 (fechar, Theo), #680 e #687 (eslint e `tsc` no CI).
 - **Quem:** caio-ciencia, duda-dados, lia-design, rafa-app, nina-docs, bia-qa, Theo (aceites, rodada no Groq), Angelo (sim da rodada no
-  Groq; item 16; aceitar o `termo@2` no vínculo de teste dele, localmente).
+  Groq; aceitar o `termo@2` no vínculo de teste dele, localmente).
 - **Fora:** os **resumos semanal e quinzenal** (Meta 18); o feedback mensal; filtro de nomes; comparação com um **plano por data** (hoje o
   planejado é só a semana-padrão); aviso por push; aluno real e a revisão jurídica do termo; servidor e deploy (Meta 13 pausada).
 
@@ -117,7 +117,8 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 > Nasce do "sim" do Angelo (07/12) ao item 14 de "PRECISA DO ANGELO": o que saiu da Meta 17. O contrato já está pronto e **não muda**: a
 > [[decisoes/0019-feedback-escrito-pelo-professor]] (item 6, `fatos_periodo@1`, `checagens_periodo@1`) e o adendo 25 da ADR 0004 (rotas
 > de período, resumos do atleta, regras da ciência, ordem das entregas). As fixtures de período já estão no `main` (PR #768). Começa
-> quando a Meta 17 fechar (#764), sem esperar o Angelo, salvo o item 16. Só dado sintético e o do Angelo.
+> quando a Meta 17 fechar (#764), sem esperar o Angelo. O termo não muda nesta meta: o `termo@2` da Meta 17 já fala dos resumos
+> (item 16, resposta (a)). Só dado sintético e o do Angelo.
 
 - **Objetivo:** o professor escreve, de dentro da ficha, os resumos **semanal e quinzenal** do aluno, podendo começar de um rascunho da
   IA; o aluno vê o do professor em cima e o da IA só ao tocar "Gerar feedback da IA", marcado "da IA", num **cartão no Início** quando há
@@ -136,7 +137,7 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   - telas com teste por estado e por papel, frases prontas com tamanho máximo e teste de comprimento, design-ok da Lia na tela rodando;
     e2e sem data fixa; QA num clone limpo seguindo só o guia, provedor falso, sem rede;
   - uma rodada no Groq só com fixtures de período, com o sim do Angelo na hora;
-  - termo: conforme a resposta do item 16 (se o `termo@2` não falar dos resumos, o `termo@3` com novo aceite entra nesta meta, como P4).
+  - sem termo novo: o que os resumos levam à IA bate com o que o `termo@2` já diz (a Nina e o Caio conferem na QA).
 - **Issues** (propostas; #756, #773 e #774 abertas; as outras abertas pelo Paulo na largada, na #764):
 
   | Proposta | Issue | Título | Dono | Depende de |
@@ -144,16 +145,15 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   | P1 | #756 | API dos resumos: `fatos_periodo@1`, `checagens_periodo@1`, rascunho de período, rotas de período do professor e do atleta, `resumo_novo`, ajustes 1 a 4 nas fixtures. **Passa de 1 dia:** dividir na largada (pacote e checagens; rotas do professor; rotas do atleta) | caio-ciencia com duda-dados | #754, #755 |
   | P2 | #773 | App do professor: escrever o feedback de semana e quinzena, na API real | rafa-app (revisão da Lia) | P1, #758 |
   | P3 | #774 | App do atleta: cartão do resumo no Início, Conta → Resumos e a tela de um resumo, na API real | rafa-app (revisão da Lia) | P1, #759 |
-  | P4 | (só se o item 16 pedir) | `termo@3` com o parágrafo dos resumos e novo aceite | nina-docs com caio-ciencia e duda-dados | P1 |
-  | P5 | (na largada) | Documentação: `meta-18-como-rodar`, módulos, glossário, diário | nina-docs | P1, P2, P3 |
-  | P6 | (na largada) | QA de ponta a ponta dos resumos; tela viva e design-ok | bia-qa com lia-design | P5 (e P4, se houver) |
-  | P7 | (na largada) | Rodada no Groq só com fixtures de período, com o sim do Angelo na hora | Theo | P1 |
-  | P8 | (na largada) | Resultado da meta e roteiro | paulo-planejador | P6, P7 |
+  | P4 | (na largada) | Documentação: `meta-18-como-rodar`, módulos, glossário, diário | nina-docs | P1, P2, P3 |
+  | P5 | (na largada) | QA de ponta a ponta dos resumos (com o `termo@2` conferido contra o que vai à IA); tela viva e design-ok | bia-qa com lia-design | P4 |
+  | P6 | (na largada) | Rodada no Groq só com fixtures de período, com o sim do Angelo na hora | Theo | P1 |
+  | P7 | (na largada) | Resultado da meta e roteiro | paulo-planejador | P5, P6 |
 
   **Ordem:** P1 primeiro (pacote e checagens, depois as rotas); P2 e P3 ligam na API real quando as rotas entram (o código contra a API
-  falsa já existe nos PRs #766 e #767); P7 assim que a P1 entra. **Caminho crítico:** P1 → P2 e P3 → P5 → P6 → P8. **Risco:** a P1 era o
+  falsa já existe nos PRs #766 e #767); P6 assim que a P1 entra. **Caminho crítico:** P1 → P2 e P3 → P4 → P5 → P7. **Risco:** a P1 era o
   maior item da Meta 17 e é do Caio; sem a divisão, não cabe em 1 dia.
-- **Quem:** caio-ciencia, duda-dados, rafa-app, lia-design, nina-docs, bia-qa, Theo (rodada no Groq), Angelo (sim da rodada; item 16).
+- **Quem:** caio-ciencia, duda-dados, rafa-app, lia-design, nina-docs, bia-qa, Theo (rodada no Groq), Angelo (sim da rodada).
 - **Fora:** o feedback mensal; plano por data; aviso por push; recuperação (sono, VFC) no pacote de período; aluno real.
 
 ### Candidatas sem número
@@ -463,16 +463,10 @@ Pendentes com o Angelo (o time segue em volta delas):
     não muda.
 15. **Meta 17, rodada no Groq (resposta 5A):** o sim na hora, de novo só com fixtures (agora só as do rascunho de treino e do botão da
     IA), assim que a P3 e a P4 entrarem. Os resumos ganham a sua rodada na Meta 18, com outro sim na hora.
-16. **Meta 17, o `termo@2` e os resumos (pergunta nova, 07/12, sem decisão):** o item 3 de "Consequências" da ADR 0019 manda o `termo@2`
-    dizer o que vai à IA nos resumos semanal e quinzenal, e a mesma seção diz que o termo só vale quando a meta for ao ar, "para não
-    prometer o que não existe". Com os resumos na Meta 18, há dois caminhos:
-    - **(a)** o `termo@2` já fala dos resumos: um aceite só, mas o termo descreve algo que só chega na Meta 18 (hoje nada vai a servidor,
-      a Meta 13 está pausada e o único vínculo é o seu, local);
-    - **(b)** o `termo@2` sai sem o parágrafo dos resumos e a Meta 18 traz um `termo@3` com mais um aceite (segue a regra da ADR; mais
-      uma queda do vínculo para "sem consentimento").
-    Toca dado de aluno e o termo, por isso fica com você. **O time segue em volta:** a #760 avança com o resto do texto, a constante e
-    o `escopo` (que não mudam com isso); o parágrafo dos resumos fica isolado, e a #760 só fecha com a resposta. Com (b), a Meta 18 ganha
-    a P4.
+16. ~~Meta 17, o `termo@2` e os resumos.~~ **Respondida em 07/12 (resposta (a), registrada pelo Theo):** o `termo@2` **já fala dos
+    resumos** semanal e quinzenal (item 3 de "Consequências" da ADR 0019), com **um aceite só**, sem `termo@3`. A pergunta era: com os
+    resumos na Meta 18, (a) o `@2` já descreve os resumos, ou (b) sai sem eles e a Meta 18 traz um `termo@3` com mais um aceite.
+    **Proposta do Theo para a Nina** (na #760): o texto diz que os resumos **ainda vão chegar**, para não prometer o que ainda não existe.
 
 Em aberto:
 1. **Próximas metas, sem pressa:** CNPJ e pedido da API da Garmin; pedido da API do TrainingPeaks com a assessoria;
