@@ -1,0 +1,145 @@
+{
+ "versao": "fixtures_feedback_resumos@1",
+ "aviso": "100% sintético. Entradas dos resumos e valores esperados calculados à mão (ADR 0019, item 6). Forma e métricas do normal são ENTRADAS (quem as calcula é serie_carga@2 e linha_base@3).",
+ "campos_atividade": "dia (data local) ou inicio_utc com fuso_min (ADR 0003); atalhos null = sem check-in; carga null = sem carga; ua null = sem carga pela PSE; metricas = [chave, estado, diferenca_texto].",
+ "vigencias": {
+  "padrao_a": [{"vigente_desde": "2029-12-01", "tipos": ["leve", "intervalado", "leve", "longo"]}],
+  "padrao_b": [{"vigente_desde": "2029-12-01", "tipos": ["leve", "intervalado", "longo"]}],
+  "padrao_muda": [{"vigente_desde": "2030-02-01", "tipos": ["leve", "intervalado"]}, {"vigente_desde": "2030-02-27", "tipos": ["leve", "intervalado", "longo"]}],
+  "sem": []
+ },
+ "periodos": [
+  {"id": "R01", "nota": "semana com treino em cada dia", "hoje": "2030-03-15", "escopo": "semana", "inicio": "2030-03-04", "vigencias": "padrao_a",
+   "atividades": [
+    {"dia": "2030-03-04", "modalidade": "corrida", "tipo": "leve", "min": 40, "m": 7000, "carga": 30.0, "ua": 160, "atalhos": []},
+    {"dia": "2030-03-05", "modalidade": "corrida", "tipo": "intervalado", "min": 50, "m": 9000, "carga": 60.0, "ua": 400, "atalhos": ["cansaco"]},
+    {"dia": "2030-03-06", "modalidade": "natacao", "tipo": null, "min": 40, "m": 1600, "carga": null, "ua": 200, "atalhos": []},
+    {"dia": "2030-03-07", "modalidade": "corrida", "tipo": "leve", "min": 45, "m": 8000, "carga": 35.5, "ua": 180, "atalhos": []},
+    {"dia": "2030-03-08", "modalidade": "ciclismo", "tipo": null, "min": 60, "m": 28000, "carga": null, "ua": null, "atalhos": null},
+    {"dia": "2030-03-09", "modalidade": "corrida", "tipo": "longo", "min": 90, "m": 15000, "carga": 90.0, "ua": 630, "atalhos": ["calor", "cansaco"]},
+    {"dia": "2030-03-10", "modalidade": "corrida", "tipo": "leve", "min": 30, "m": 5000, "carga": 20.5, "ua": null, "atalhos": null}
+   ],
+   "forma": {"domingo": {"ctl": 42.0, "atl": 55.0, "tsb": -13.0}, "anterior": {"ctl": 40.0, "atl": 45.0, "tsb": -5.0}},
+   "esperado": {
+    "treinos": 7, "minutos": 355,
+    "por_modalidade": {"ciclismo": {"treinos": 1, "minutos": 60, "m": 28000}, "corrida": {"treinos": 5, "minutos": 255, "m": 44000}, "natacao": {"treinos": 1, "minutos": 40, "m": 1600}},
+    "semana_padrao": [{"leve": [2, 3], "intervalado": [1, 1], "longo": [1, 1]}],
+    "carga_por_semana": [236.0], "ua_por_semana": [1570],
+    "checkins": {"com": 5, "sem": 2, "atalhos": {"cansaco": 2, "calor": 1}},
+    "forma_diferenca": {"ctl": 2.0, "atl": 10.0, "tsb": -8.0}
+   }},
+  {"id": "R02", "nota": "semana com buraco, um treino sem check-in e dor em dois", "hoje": "2030-03-15", "escopo": "semana", "inicio": "2030-02-18", "vigencias": "padrao_b",
+   "atividades": [
+    {"dia": "2030-02-18", "modalidade": "corrida", "tipo": "leve", "min": 45, "m": 8000, "carga": 36.0, "ua": 180, "atalhos": ["dor"], "metricas": [["pace_medio", "dentro", null], ["fc_media", "dentro", null], ["carga_hora", "dentro", null]]},
+    {"dia": "2030-02-21", "modalidade": "corrida", "tipo": "leve", "min": 30, "m": 5000, "carga": 24.0, "ua": null, "atalhos": null, "metricas": [["pace_medio", "fora", "20 s/km mais lento"], ["fc_media", "dentro", null], ["carga_hora", "dentro", null]]},
+    {"dia": "2030-02-23", "modalidade": "corrida", "tipo": "longo", "min": 80, "m": 13000, "carga": 70.0, "ua": 480, "atalhos": ["dor", "calor"], "metricas": [["pace_medio", "aprendendo", null], ["fc_media", "aprendendo", null], ["carga_hora", "aprendendo", null]]}
+   ],
+   "forma": {"domingo": {"ctl": 30.0, "atl": 28.0, "tsb": 2.0}, "anterior": {"ctl": 31.0, "atl": 33.0, "tsb": -2.0}},
+   "esperado": {
+    "treinos": 3, "minutos": 155,
+    "por_modalidade": {"corrida": {"treinos": 3, "minutos": 155, "m": 26000}},
+    "semana_padrao": [{"leve": [1, 2], "intervalado": [1, 0], "longo": [1, 1]}],
+    "normal": {"leve": {"dentro": 5, "fora": 1, "aprendendo": 0, "fora_textos": ["20 s/km mais lento"]}, "longo": {"dentro": 0, "fora": 0, "aprendendo": 3, "fora_textos": []}},
+    "carga_por_semana": [130.0], "ua_por_semana": [660],
+    "checkins": {"com": 2, "sem": 1, "atalhos": {"dor": 2, "calor": 1}},
+    "forma_diferenca": {"ctl": -1.0, "atl": -5.0, "tsb": 4.0}
+   }},
+  {"id": "R03", "nota": "sem semana-padrão", "hoje": "2030-03-15", "escopo": "semana", "inicio": "2030-03-04", "vigencias": "sem",
+   "atividades": [{"dia": "2030-03-06", "modalidade": "natacao", "tipo": null, "min": 40, "m": 1600, "carga": null, "ua": 200, "atalhos": []}],
+   "esperado": {
+    "treinos": 1, "minutos": 40, "por_modalidade": {"natacao": {"treinos": 1, "minutos": 40, "m": 1600}},
+    "semana_padrao": ["sem_semana_padrao"], "carga_por_semana": [0.0], "ua_por_semana": [200],
+    "checkins": {"com": 1, "sem": 0, "atalhos": {}}
+   }},
+  {"id": "R04", "nota": "quinzena que cruza o fim do mês e uma mudança de vigência: a semana 1 usa a vigência da segunda 25/02, sem o longo", "hoje": "2030-03-15", "escopo": "quinzena", "inicio": "2030-02-25", "vigencias": "padrao_muda",
+   "atividades": [
+    {"dia": "2030-02-25", "modalidade": "corrida", "tipo": "leve", "min": 40, "m": 7000, "carga": 30.0, "ua": 160, "atalhos": []},
+    {"dia": "2030-02-27", "modalidade": "corrida", "tipo": "intervalado", "min": 50, "m": 9000, "carga": 60.0, "ua": 400, "atalhos": []},
+    {"dia": "2030-02-28", "modalidade": "corrida", "tipo": "leve", "min": 40, "m": 7000, "carga": 30.0, "ua": 160, "atalhos": []},
+    {"dia": "2030-03-02", "modalidade": "corrida", "tipo": "longo", "min": 90, "m": 15000, "carga": 90.0, "ua": 630, "atalhos": ["cansaco"]},
+    {"dia": "2030-03-04", "modalidade": "corrida", "tipo": "leve", "min": 45, "m": 8000, "carga": 35.0, "ua": 180, "atalhos": []},
+    {"dia": "2030-03-09", "modalidade": "corrida", "tipo": "longo", "min": 100, "m": 17000, "carga": 100.0, "ua": null, "atalhos": null}
+   ],
+   "esperado": {
+    "treinos": 6, "minutos": 365, "por_modalidade": {"corrida": {"treinos": 6, "minutos": 365, "m": 63000}},
+    "semana_padrao": [{"leve": [1, 2], "intervalado": [1, 1]}, {"leve": [1, 1], "intervalado": [1, 0], "longo": [1, 1]}],
+    "carga_por_semana": [210.0, 135.0], "ua_por_semana": [1350, 180],
+    "checkins": {"com": 5, "sem": 1, "atalhos": {"cansaco": 1}}
+   }},
+  {"id": "R05", "nota": "quinzena que cruza o fim do ano; 23/12 e 07/01 ficam fora", "hoje": "2030-01-07", "escopo": "quinzena", "inicio": "2029-12-24", "vigencias": "sem",
+   "atividades": [
+    {"dia": "2029-12-23", "modalidade": "corrida", "tipo": "leve", "min": 99, "m": 9999, "carga": 99.0, "ua": 99, "atalhos": []},
+    {"dia": "2029-12-24", "modalidade": "corrida", "tipo": "leve", "min": 30, "m": 5000, "carga": 20.0, "ua": null, "atalhos": null},
+    {"dia": "2029-12-31", "modalidade": "corrida", "tipo": "leve", "min": 30, "m": 5000, "carga": 22.0, "ua": null, "atalhos": null},
+    {"dia": "2030-01-01", "modalidade": "corrida", "tipo": "intervalado", "min": 40, "m": 7000, "carga": 50.0, "ua": null, "atalhos": null},
+    {"dia": "2030-01-06", "modalidade": "corrida", "tipo": "longo", "min": 60, "m": 10000, "carga": 55.5, "ua": null, "atalhos": null},
+    {"dia": "2030-01-07", "modalidade": "corrida", "tipo": "leve", "min": 99, "m": 9999, "carga": 99.0, "ua": 99, "atalhos": []}
+   ],
+   "esperado": {
+    "treinos": 4, "minutos": 160, "por_modalidade": {"corrida": {"treinos": 4, "minutos": 160, "m": 27000}},
+    "semana_padrao": ["sem_semana_padrao", "sem_semana_padrao"],
+    "carga_por_semana": [20.0, 127.5], "ua_por_semana": [0, 0],
+    "checkins": {"com": 0, "sem": 4, "atalhos": {}}
+   }},
+  {"id": "R06", "nota": "horário de verão (UTC+1 para UTC+2 em 31/03/2030): a data local usa o fuso de cada atividade", "hoje": "2030-04-09", "escopo": "semana", "inicio": "2030-03-25", "vigencias": "sem",
+   "atividades": [
+    {"inicio_utc": "2030-03-24T22:30:00+00:00", "fuso_min": 60, "modalidade": "corrida", "tipo": "leve", "min": 30, "m": 5000, "carga": 20.0, "ua": null, "atalhos": null},
+    {"inicio_utc": "2030-03-24T23:30:00+00:00", "fuso_min": 60, "modalidade": "corrida", "tipo": "leve", "min": 30, "m": 5000, "carga": 20.0, "ua": null, "atalhos": null},
+    {"inicio_utc": "2030-03-27T18:00:00+00:00", "fuso_min": 60, "modalidade": "corrida", "tipo": "leve", "min": 30, "m": 5000, "carga": 20.0, "ua": null, "atalhos": null},
+    {"inicio_utc": "2030-03-31T22:30:00+00:00", "fuso_min": 120, "modalidade": "corrida", "tipo": "leve", "min": 30, "m": 5000, "carga": 20.0, "ua": null, "atalhos": null}
+   ],
+   "esperado": {
+    "treinos": 2, "minutos": 60, "por_modalidade": {"corrida": {"treinos": 2, "minutos": 60, "m": 10000}},
+    "semana_padrao": ["sem_semana_padrao"], "carga_por_semana": [40.0], "ua_por_semana": [0],
+    "checkins": {"com": 0, "sem": 2, "atalhos": {}}
+   }}
+ ],
+ "elegibilidade": [
+  {"id": "E01", "hoje": "2030-03-15", "escopo": "semana", "inicio": "2030-03-11", "estado": "em_curso"},
+  {"id": "E02", "nota": "no domingo a semana ainda não fechou (domingo < hoje)", "hoje": "2030-03-10", "escopo": "semana", "inicio": "2030-03-04", "estado": "em_curso"},
+  {"id": "E03", "hoje": "2030-03-11", "escopo": "semana", "inicio": "2030-03-04", "estado": "fechada"},
+  {"id": "E04", "nota": "a segunda semana da quinzena está em curso", "hoje": "2030-03-15", "escopo": "quinzena", "inicio": "2030-03-04", "estado": "em_curso"},
+  {"id": "E05", "nota": "12 semanas para trás: a 12ª segunda é 17/12/2029", "hoje": "2030-03-15", "escopo": "semana", "inicio": "2029-12-17", "estado": "fechada"},
+  {"id": "E06", "hoje": "2030-03-15", "escopo": "semana", "inicio": "2029-12-10", "estado": "fora_da_janela"},
+  {"id": "E07", "nota": "a chave do período é uma segunda-feira", "hoje": "2030-03-15", "escopo": "semana", "inicio": "2030-03-05", "estado": "chave_invalida"},
+  {"id": "E08", "nota": "sem treino no período não há resumo (o professor ainda pode escrever à mão)", "hoje": "2030-03-15", "escopo": "semana", "inicio": "2030-03-04", "treinos": 0, "estado": "sem_treinos"}
+ ],
+ "tipos_omitidos": {"nota": "Quando o pacote passa de 3.500 caracteres entram os 3 tipos com mais treinos.", "treinos_por_tipo": {"fartlek": 1, "intervalado": 3, "leve": 4, "longo": 2, "moderado": 1}, "entram": ["leve", "intervalado", "longo"], "tipos_omitidos": 2},
+ "textos": [
+  {"id": "TP02", "periodo": "R02",
+   "pacote": {
+    "versao": "fatos_periodo@1",
+    "periodo": {"escopo": "semana", "semanas": 1, "treinos": 3, "duracao_texto": "155 min", "distancia_texto": "26,00 km", "por_modalidade": [{"modalidade": "corrida", "treinos": 3, "duracao_texto": "155 min", "distancia_texto": "26,00 km"}]},
+    "semana_padrao": [{"semana": 1, "estado": "ok", "tipos": [{"tipo": "leve", "previsto": 1, "feito": 2}, {"tipo": "intervalado", "previsto": 1, "feito": 0}, {"tipo": "longo", "previsto": 1, "feito": 1}]}],
+    "normal": [{"tipo": "leve", "dentro": 5, "fora": 1, "aprendendo": 0, "fora_textos": ["20 s/km mais lento"]}, {"tipo": "longo", "dentro": 0, "fora": 0, "aprendendo": 3, "fora_textos": []}],
+    "carga": {"carga_texto": "130,0 pontos", "carga_pse_texto": "660 UA"},
+    "forma": {"versao": "serie_carga@2", "estado": "ok", "ctl_texto": "30,0", "atl_texto": "28,0", "tsb_texto": "2,0", "diferenca_ctl_texto": "1,0 abaixo"},
+    "checkins": {"com": 2, "sem": 1, "atalhos": {"dor": 2, "calor": 1}}
+   },
+   "ia_boa": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nNos leves, o previsto era 1 e foram feitos 2.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nVocê registrou dor em 2 treinos.",
+   "rascunho_boa": "Vi a sua semana: 3 treinos de corrida, 155 min e 26,00 km.\nNos leves você fez 2, e eu tinha previsto 1.\nVocê registrou dor em 2 treinos.",
+   "ruins": [
+    {"texto": "Foram 7 treinos na semana.\nA carga foi 130,0 pontos.\nA carga pela PSE foi 660 UA.", "motivos": ["numero_fora_do_pacote"]},
+    {"texto": "Foram 3 treinos na semana.\nA carga somada foi 790 pontos.\nA carga pela PSE foi 660 UA.", "motivos": ["numero_fora_do_pacote"], "nota": "carga e carga pela PSE nunca se somam"},
+    {"texto": "Em 18/02 foi o primeiro dos 3 treinos.\nA carga foi 130,0 pontos.\nA carga pela PSE foi 660 UA.", "motivos": ["numero_fora_do_pacote"], "nota": "o pacote não tem datas"},
+    {"texto": "Foram 3 treinos na semana.\nA carga foi 130,0 pontos por causa do calor.\nA carga pela PSE foi 660 UA.", "motivos": ["linguagem_causa"]},
+    {"texto": "Foram 3 treinos na semana.\nA carga foi 130,0 pontos.\nDescanse na próxima semana.", "motivos": ["linguagem_conselho"]}
+   ]},
+  {"id": "TP04", "periodo": "R04",
+   "pacote": {
+    "versao": "fatos_periodo@1",
+    "periodo": {"escopo": "quinzena", "semanas": 2, "treinos": 6, "duracao_texto": "365 min", "distancia_texto": "63,00 km", "por_modalidade": [{"modalidade": "corrida", "treinos": 6, "duracao_texto": "365 min", "distancia_texto": "63,00 km"}]},
+    "semana_padrao": [{"semana": 1, "estado": "ok", "tipos": [{"tipo": "leve", "previsto": 1, "feito": 2}, {"tipo": "intervalado", "previsto": 1, "feito": 1}]}, {"semana": 2, "estado": "ok", "tipos": [{"tipo": "leve", "previsto": 1, "feito": 1}, {"tipo": "intervalado", "previsto": 1, "feito": 0}, {"tipo": "longo", "previsto": 1, "feito": 1}]}],
+    "normal": [],
+    "carga": {"semanas": [{"semana": 1, "carga_texto": "210,0 pontos", "carga_pse_texto": "1350 UA"}, {"semana": 2, "carga_texto": "135,0 pontos", "carga_pse_texto": "180 UA"}]},
+    "forma": {"versao": "serie_carga@2", "estado": "poucos_dias"},
+    "checkins": {"com": 5, "sem": 1, "atalhos": {"cansaco": 1}}
+   },
+   "ia_boa": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA carga foi 210,0 pontos na semana 1 e 135,0 pontos na semana 2.\nVocê marcou cansaço em 1 treino.",
+   "rascunho_boa": "Vi as suas 2 semanas: 6 treinos, 365 min e 63,00 km no total.\nA carga ficou em 210,0 pontos e depois em 135,0 pontos.",
+   "ruins": [
+    {"texto": "Foram 6 treinos nas 2 semanas.\nA carga caiu 75,0 pontos de uma semana para a outra.\nVocê marcou cansaço em 1 treino.", "motivos": ["numero_fora_do_pacote"], "nota": "nenhuma conta nova no texto"},
+    {"texto": "Foram seis treinos nas 2 semanas.\nA carga foi 210,0 pontos na semana 1.\nVocê marcou cansaço em 1 treino.", "motivos": ["numero_por_extenso"]}
+   ]}
+ ]
+}
