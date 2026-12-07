@@ -2,8 +2,8 @@
 tipo: decisao
 status: em-uso
 dono: theo
-atualizado: 2026-11-30
-links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[produto/termo-1-texto]], [[decisoes/0013-feedback-automatico]], [[modulos/api]], [[modulos/grafico-tiros]], [[modulos/mobile]], [[modulos/worker]], [[metricas/tiros-1km]], [[decisoes/0002-segmento-intensidade-e-versao]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0005-serie-de-tiros-o-que-entra]], [[decisoes/0006-upload-de-fit]], [[decisoes/0007-clima-da-atividade]], [[produto/roadmap]], [[design/telas/treino]], [[decisoes/0009-treino-de-transicao]], [[metricas/evolucao-series]]
+atualizado: 2026-12-07
+links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[produto/termo-1-texto]], [[decisoes/0013-feedback-automatico]], [[modulos/api]], [[modulos/grafico-tiros]], [[modulos/mobile]], [[modulos/worker]], [[metricas/tiros-1km]], [[decisoes/0002-segmento-intensidade-e-versao]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0005-serie-de-tiros-o-que-entra]], [[decisoes/0006-upload-de-fit]], [[decisoes/0007-clima-da-atividade]], [[produto/roadmap]], [[design/telas/treino]], [[decisoes/0009-treino-de-transicao]], [[metricas/evolucao-series]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[design/telas/feedback-professor]]
 ---
 # ADR: 0004 Contrato da tela de evolução dos tiros (Meta 2)
 
@@ -380,3 +380,117 @@ Base da aba "Treinos" e da tela inicial nova ([[design/auditoria-ux-e-inicio-do-
 - **`feedback.origem_texto`** (`GET .../atividades/{id}`, só em `estado = pronto`; `null` nos outros): a frase pronta que o app mostra sob o texto do feedback. Antes era uma constante do app ("Gerado automaticamente a partir dos dados deste treino e do seu check-in."), que o professor lia em segunda pessoa. `origem = automatico`: essa frase; `origem = teste`: "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade.". Na ficha do professor (`GET /professores/{id}/alunos/{atleta_id}/treinos/{id}`, adendo 21) a frase sai neutra: "...e do check-in do aluno." O texto do feedback em si continua como foi escrito, para os dois.
 - **Provedor falso do `.env`** (`LLM_PROVIDER=falso`): no chat do professor responde neutro ("O treino mais recente do aluno foi em ..."); no do atleta, como antes. Só o provedor de demonstração; o contrato não muda.
 - **Chat do professor:** a gravação da mensagem não dispara mais o aviso de autoflush da sessão (`no_autoflush` ao reconferir o vínculo), sem mudar comportamento.
+
+## Adendo 25 (2026-12-07): contrato fino da Meta 17, feedback do professor, da IA e resumos (#754, [[decisoes/0019-feedback-escrito-pelo-professor]])
+**Status: proposto (Duda). O aceite é do Theo e ainda não foi dado.** Só documentação: este adendo não implementa nada. Serve à #754, #755 e #756 e às telas da #758 e da #759, e trata os itens em aberto A a L da spec [[design/telas/feedback-professor]]. Onde divergir da ADR 0019, vale a ADR. As frases e os nomes de exemplo são sintéticos. O que depende de decisão está em "Em aberto", no fim.
+
+### Regras de todas as rotas
+- A API formata, o app mostra (adendo 2): campo `*_texto` vem pronto, salvo `origem_texto` nos objetos novos (é código; abaixo). Datas das frases no fuso do aluno (ADR 0003; o mesmo de `hoje_do_atleta`).
+- Texto de professor, rascunho e texto da IA são dado de saúde: `Cache-Control: no-store`, nada em log, nunca em URL. **O `422` não repete o que foi enviado** (como no chat, adendo 16).
+- Nas rotas do professor o aluno passa por `atleta_visivel`; nas do atleta, por `atleta_da_sessao`. A reescrita neutra do adendo 21 **não** toca em texto escrito por professor ou gerado pela IA.
+- Um alvo é `{escopo: "treino", atividade_id}` ou `{escopo: "semana" | "quinzena", periodo_inicio}` (segunda-feira da primeira semana, `AAAA-MM-DD`). Vai no corpo (`PUT`, `POST`) ou na consulta (`GET`, `DELETE`).
+
+### Dois objetos, um formato só
+**`feedback_professor`: sempre uma lista** (`[]` sem texto; nunca objeto nem `null`). Leitura do atleta: um item por professor que escreveu, o `enviado_em` mais recente primeiro (editar não muda a ordem), inclusive de professor desconectado (ADR 0019). Leitura do professor: **só o dele**, 0 ou 1 item.
+
+| Campo | Tipo | Conteúdo |
+|---|---|---|
+| `texto` | texto | como o professor escreveu |
+| `origem_texto` | `"professor"` | a ADR (item 8) pede a marca em cada texto; o valor é proposta deste adendo |
+| `autor_texto` | texto | "Carlos Exemplo · 25/11" (nome e data do envio original) |
+| `enviado_texto` | texto ou `null` | "Você enviou este feedback em 25/11."; só na leitura do professor autor |
+| `editado_texto` | texto ou `null` | "editado em 27/11"; só com `editado_em` |
+| `enviado_em` | data e hora UTC | o app não formata nem ordena por ele |
+
+**`feedback_ia`: um objeto ou `null`.** Na leitura do atleta, `null` quer dizer **sem botão**: treino não elegível (`multiesporte_pai`, `troca`) ou período sem treino (item H).
+
+| Campo | Tipo | Conteúdo |
+|---|---|---|
+| `estado` | `nao_pedido`, `pronto`, `desatualizado`, `indisponivel` | só `pronto` traz texto; os outros mostram o botão |
+| `texto` | texto ou `null` | só em `pronto` |
+| `origem_texto` | `"ia"` ou `null` | **a marca "da IA"** (ADR 0019, itens 1 e 7); `"ia"` em `pronto`. Sem ela o app não mostra o texto |
+| `rodape_texto` | texto ou `null` | a frase sob o texto, em `pronto` |
+| `mensagem` | texto ou `null` | só em `indisponivel` |
+| `motivo` | código ou `null` | só em `indisponivel`; o app não o mostra |
+
+- **Marca "da IA" e o `origem_texto` de hoje (item J):** são objetos diferentes. Em `feedback.origem_texto` (adendo 24) continua a **frase**, sem mudança, enquanto o objeto `feedback` existir; em `feedback_ia` e `feedback_professor`, `origem_texto` é **código**, como diz a ADR 0019. A frase que o adendo 24 punha em `origem_texto` passa, no objeto novo, a `rodape_texto`.
+- `rodape_texto` (quem escreve é a API): atleta, "Gerado pela IA a partir dos seus dados. Não é uma recomendação."; professor, "Gerado pela IA a partir dos dados do aluno. Não é uma recomendação."; provedor falso, a frase de teste do adendo 24.
+- **Desatualizado (item I):** `estado = desatualizado`, **sem o texto antigo** (a regra do adendo 10), e o botão volta. Só para quem já tinha pedido (`exibido_em`); senão é `nao_pedido`.
+- **Indisponível:** sai na resposta do `POST`; o `GET` seguinte, sem texto aprovado, volta a `nao_pedido`. `mensagem`: "Ainda não foi possível gerar o feedback deste treino. Tente de novo mais tarde." (ou "deste período"); sem provedor, "O feedback da IA não está ligado neste app.". As frases de hoje falam em geração automática, que acaba. `motivo`: os códigos do adendo 10, mais `pedido_grande_demais`.
+- **Na leitura do professor**, `feedback_ia` é `null` ou `pronto`: só com `exibido_em` e em dia. Não diz quando o aluno pediu.
+
+### Treino
+`GET /atletas/{id}/atividades/{atividade_id}` e `GET /professores/{id}/alunos/{atleta_id}/treinos/{atividade_id}` ganham `feedback_professor` e `feedback_ia`.
+- **Transição:** as duas chaves entram **juntas**, no mesmo PR (#755), nas duas rotas, e nesse PR o `feedback` antigo passa a ser sempre `null` (o tipo já aceita; o app de hoje só esconde o cartão). O campo sai do contrato depois que as telas não o lerem. As telas usam a presença das chaves para escolher o cartão novo: só com `feedback_professor`, o atleta ficaria sem botão.
+- Para o texto não sair antes do toque (ADR 0019, itens 1 e 2), no mesmo PR `detalhe.feedback` da caixa do dia (adendo 11) passa a `null`, e `feedback_estado` da lista (adendo 13), que perde o sentido sem a geração automática, também.
+
+### Botão da IA
+`POST /atletas/{id}/feedback-ia`, corpo = alvo. `200` com o `feedback_ia` (`pronto` ou `indisponivel`). O guardado em dia volta sem chamar o provedor e sem contar no limite.
+
+### Professor: tela de escrever (itens A, C, E, G, H)
+`GET /professores/{id}/alunos/{atleta_id}/feedbacks?escopo=&atividade_id=` ou `&periodo_inicio=` (sem `periodo_inicio`: o último período fechado).
+
+| Campo | Conteúdo |
+|---|---|
+| `escopo`, `atividade_id`, `periodo_inicio` | o alvo resolvido (`null` o que não se aplica) |
+| `aluno_nome`, `alvo_texto` | "Ana Modelo"; "Corrida · ter, 25/11" ou "Semana de 17/11 a 23/11" |
+| `periodos[]` | `{periodo_inicio, periodo_texto}`: todos os fechados das últimas 12 semanas, com ou sem treino, o mais recente primeiro; a quinzena com as duas semanas dentro da janela; `[]` no treino |
+| `aviso_nomes` | o texto da ADR 0019, item 7 |
+| `limite_caracteres` | 700 (treino) ou 1000 (semana e quinzena) |
+| `rascunho_disponivel` | `false` em treino não elegível e em período sem treino |
+| `sem_exemplos_texto` | "Você ainda não tem feedbacks enviados; o rascunho vem sem o seu estilo." ou `null` (calculado na leitura, com as regras dos exemplos) |
+| `resumo_periodo` | `null` no treino; senão `{frases[], sem_treinos_texto}`: frases neutras, até 90 caracteres cada; sem treino, `frases = []` e "Sem treinos nesta semana." (ou "nesta quinzena.") |
+| `feedback_professor`, `feedback_ia` | os objetos acima, deste alvo |
+
+- **`PUT .../feedbacks`**: alvo e `texto`. A API apara as pontas e conta caracteres (pontos de código; a quebra de linha é 1). `200` com o item de `feedback_professor`. Texto igual ao gravado não muda `editado_em`.
+- **`DELETE .../feedbacks?...`**: `204`, também se já não havia texto.
+- A janela de 12 semanas vale para **escrever** o primeiro texto; editar e apagar o que existe não têm prazo.
+
+### Rascunho
+`POST .../feedbacks/rascunho`, corpo = alvo. `200` com `texto`, `mensagem`, `motivo` e `sem_exemplos_texto`.
+- Aprovado: `texto`; `mensagem` e `motivo` `null`.
+- **Recusado ou falha do provedor:** `texto = null`, `mensagem` "Não foi possível gerar o rascunho agora. Escreva o seu texto." (frase da spec) e `motivo` (os códigos do `feedback_ia`). Nada é gravado e o texto reprovado não sai.
+
+### Resumos do atleta (itens K e L)
+- **`GET /atletas/{id}/resumos`**: `{resumo_novo, itens[]}`. Item e `resumo_novo` têm o mesmo formato, `{escopo, periodo_inicio, periodo_texto, do_professor}`; `resumo_novo` é `null` sem novidade.
+- `itens`: os períodos com texto de professor ou com texto da IA já pedido, do que termina mais tarde ao mais antigo (empate: quinzena antes), sem paginação nesta versão.
+- **`resumo_novo`** (um só; a API decide): são candidatos (a) o período com texto de professor enviado ou editado depois do `visto_em` daquele período, ou nunca aberto, e (b) a última semana fechada, se tem treino e nunca foi aberta. Vence o que termina mais tarde; no empate, a quinzena. Ler (a) "por período" é interpretação do item 6 da ADR 0019.
+- **`GET /atletas/{id}/resumos/{escopo}/{periodo_inicio}`**: `{escopo, periodo_inicio, periodo_texto, sem_treinos_texto, feedback_professor, feedback_ia}`. Sem treino: `sem_treinos_texto` preenchido e `feedback_ia = null`. Existe para período fechado com treino dentro da janela, ou com texto de professor, ou com IA já pedida; senão `404`. O `GET` não grava nada.
+- **"Visto":** `PUT .../resumos/{escopo}/{periodo_inicio}/visto`, sem corpo, `204`; grava ou atualiza `visto_em`. O app chama quando o resumo carrega na tela, vindo do cartão ou da lista.
+- O professor lê o "da IA" do período pelo `GET .../feedbacks` do mesmo alvo.
+
+### Erros
+Os erros novos usam `{"detail": [{"loc", "msg", "type"}]}`; o app decide por `detail[0].type`.
+
+| Status | Quando | `type` ou corpo |
+|---|---|---|
+| `401` | sem sessão | o de hoje |
+| `404` | rota do professor com aluno invisível (inexistente, de outro, desconectado, termo velho) | o uniforme `atleta_nao_encontrado` (adendo 21) |
+| `404` | atleta de outro nas rotas do atleta | o uniforme de hoje |
+| `404` | treino que não é do aluno | `{"detail": "atividade não encontrada"}`, como hoje |
+| `404` | resumo que não existe para o atleta | `resumo_nao_encontrado` |
+| `422` | `PUT` vazio; acima do limite | `texto_vazio`; `texto_longo` |
+| `422` | alvo incompleto ou misturado | `alvo_invalido` |
+| `422` | período que não começa na segunda, em curso, ou fora da janela (no primeiro texto, no rascunho e na IA) | `periodo_invalido` |
+| `422` | rascunho ou IA de período sem treino | `periodo_sem_treino` |
+| `422` | rascunho, ou botão da IA, em treino não elegível | `atividade_sem_rascunho`; `atividade_sem_feedback_ia` |
+| `429` | 10 rascunhos por hora por professor; 10 pedidos à IA por hora por atleta | `{detail, espere_s, espere_texto}` e `Retry-After` |
+
+`espere_texto`: "Tente de novo em 12 minutos." (minutos para cima, "1 minuto" no singular, até 40 caracteres). Conta um uso por toque que chama o provedor, mesmo com a segunda tentativa da checagem.
+
+### Em aberto
+**Do Angelo (produto; não decidido aqui):**
+1. **O professor escreve à mão em `multiesporte_pai` e `troca`?** A spec diz que sim (só não há rascunho); a tela da #758 esconde o botão; a ADR 0019 não diz. Até a resposta, o contrato segue a spec: o `PUT` aceita.
+2. **Período com mais de 12 semanas:** o professor "edita sempre", mas a lista de períodos não chega lá. Basta a API aceitar, ou a tela precisa de um caminho?
+3. **Conta → Resumos:** a semana que o atleta abriu sem pedir a IA (e sem texto de professor) não fica na lista, e ele não volta a ela por ali. Está certo?
+4. **Caixa do dia e cartão do último treino no Início** deixam de mostrar o feedback. Algum dos dois deve mostrar o do professor ou o "da IA" já pedido? Padrão: não.
+
+**Do Caio (a ADR 0019 não define):**
+1. **Elogio no rascunho** conta como "julgamento"? Se conta, vale o `elogio_sem_fato` (elogio só com fato) ou nenhum elogio? A resposta fecha a `checagens_rascunho@1`.
+2. **Frase de dor do período com 1 treino:** a ADR só dá "Você registrou dor em N treinos.". Qual é o singular, e qual a forma neutra na tela do professor?
+3. **CTL, ATL e TSB** são tratados como nome próprio pela heurística atual. Entram nas siglas permitidas (período e rascunho) ou o texto não pode usá-las?
+4. Quais frases entram em `resumo_periodo.frases`, e os nomes de campo do `fatos_periodo@1` (hoje proposta nas fixtures da #757).
+
+**Da Lia:** as frases novas de "indisponível", `espere_texto` e "sem treinos"; e se o "quinzena se houver" da spec é só desempate (como acima) ou põe a quinzena antes até de uma semana mais recente.
+
+**Item F** (teste de comprimento por frase) não muda o contrato: os limites da spec viram teste na API em cada issue.
