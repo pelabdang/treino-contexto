@@ -1,4 +1,4 @@
-// Aba "Conta": ajustes e manutenção, fora da frente do atleta. Atleta: Semana-padrão, Conexões (com o número de conexões),
+// Aba "Conta": ajustes e manutenção, fora da frente do atleta. Atleta: Resumos, Semana-padrão, Conexões (com o número de conexões),
 // Enviar arquivo FIT, Trocar senha e Sair. Professor: Trocar senha e Sair. Sair pede confirmação (diálogo com "Cancelar" primário).
 import { MaterialIcons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
@@ -14,6 +14,8 @@ type Props = {
   papel: "atleta" | "professor";
   /** Conexões ativas com professor: "Conexões · 1". Zero ou ausente: só "Conexões". */
   conexoes?: number;
+  /** Resumos de semana e quinzena (#759), só atleta. */
+  aoAbrirResumos?: () => void;
   aoAbrirSemanaPadrao?: () => void;
   aoAbrirConexoes?: () => void;
   aoTrocarSenha: () => void;
@@ -22,7 +24,7 @@ type Props = {
   envio?: { apiUrl: string; atletaId: number; fetchFn?: typeof fetch; aoEnviar?: () => void };
 };
 
-export function TelaConta({ nome, papel, conexoes = 0, aoAbrirSemanaPadrao, aoAbrirConexoes, aoTrocarSenha, aoSair, envio }: Props) {
+export function TelaConta({ nome, papel, conexoes = 0, aoAbrirResumos, aoAbrirSemanaPadrao, aoAbrirConexoes, aoTrocarSenha, aoSair, envio }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -37,6 +39,7 @@ export function TelaConta({ nome, papel, conexoes = 0, aoAbrirSemanaPadrao, aoAb
           {nome}
         </Text>
         <View style={styles.lista}>
+          {papel === "atleta" && aoAbrirResumos && <Linha id="resumos" icone="article" texto="Resumos" aoPressionar={aoAbrirResumos} styles={styles} tema={tema} />}
           {papel === "atleta" && aoAbrirSemanaPadrao && <Linha id="semana-padrao" icone="event" texto="Semana-padrão" aoPressionar={aoAbrirSemanaPadrao} styles={styles} tema={tema} />}
           {papel === "atleta" && aoAbrirConexoes && (
             <Linha

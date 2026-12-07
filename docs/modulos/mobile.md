@@ -2,8 +2,8 @@
 tipo: modulo
 status: em-uso
 dono: rafa
-atualizado: 2026-11-30
-links: [[design/telas/professor-e-conexoes]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/identidade-visual-v2]], [[design/telas/feedback]], [[decisoes/0013-feedback-automatico]], [[modulos/api]], [[modulos/api-client]], [[produto/roadmap]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/meta-2-como-rodar]], [[decisoes/0006-upload-de-fit]], [[design/guia-visual]], [[design/tokens]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[design/telas/treino]], [[design/telas/semana-padrao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[design/telas/checkin]], [[decisoes/0012-check-in-pos-treino]], [[design/telas/caixa-do-dia]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[design/telas/chat]], [[design/telas/inicio-v5-direcoes]], [[produto/meta-16-como-rodar]]
+atualizado: 2026-12-07
+links: [[design/telas/feedback-professor]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[design/telas/professor-e-conexoes]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/identidade-visual-v2]], [[design/telas/feedback]], [[decisoes/0013-feedback-automatico]], [[modulos/api]], [[modulos/api-client]], [[produto/roadmap]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/meta-2-como-rodar]], [[decisoes/0006-upload-de-fit]], [[design/guia-visual]], [[design/tokens]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[design/telas/treino]], [[design/telas/semana-padrao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[design/telas/checkin]], [[decisoes/0012-check-in-pos-treino]], [[design/telas/caixa-do-dia]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[design/telas/chat]], [[design/telas/inicio-v5-direcoes]], [[produto/meta-16-como-rodar]]
 ---
 # Módulo: mobile
 
@@ -141,6 +141,27 @@ Guia para rodar o fluxo todo (API e telas, e como o Angelo reconecta o vínculo 
 - **Textos fixos por papel:** o que o professor vê não tem segunda pessoa. `CartaoQuinzena`, `CartaoNormal` e `CartaoCargaForma` ganharam a prop `paraProfessor` ("Ainda estamos aprendendo o ritmo do aluno", "Comparado com o normal do aluno", "Dentro/Fora do normal do aluno", "Aprendendo o normal do aluno", "Compara com o histórico do aluno...", "Estimativas a partir dos treinos do aluno..."). A ficha e o treino aberto por ela (`TelaTreino` com `leitura`) a usam; o atleta continua com os textos de sempre. Os textos que vêm da API são da Duda (issue própria). Teste por papel: `textosPorPapel`.
 - **Caixa do dia:** o cabeçalho diz "...diferença da semana-padrão e treino sem check-in." (não há mais prazo, #727).
 - **Treino aberto pelo professor:** mostra "Registrado depois" quando a API manda `CheckinOut.tardio`, igual ao do atleta (`CartaoCheckinLeitura`).
+
+## Feedback do professor, "Gerar feedback da IA" e resumos no app do atleta (#759, Meta 17)
+Spec [[design/telas/feedback-professor]], Parte 2; onde diverge, vale a [[decisoes/0019-feedback-escrito-pelo-professor]]. Feito **contra a API falsa** (`scripts/api-falsa-feedback.mjs`); a ligação na API real depende da #755 e da #756.
+
+- **Treino (`CartaoFeedbackAluno`):** um bloco "Do seu professor" por professor que escreveu (texto, `autor_texto` e `editado_texto` prontos), e embaixo "Gerar feedback da IA". O texto da IA aparece com o selo "Da IA" e o botão some; quando a API deixa de mandar o texto (desatualizado), o botão volta. `feedback_ia: null` (`multiesporte_pai`, `troca`): sem botão. Estados: gerando, indisponível (frase da API), `429` (`espere_texto`, botão desligado), erro e sem internet.
+- **Enquanto a API não manda `feedback_ia` nem `feedback_professor`**, a tela mostra o cartão antigo `CartaoFeedback` (ADR 0013). A visão do professor (`leitura`) não muda aqui.
+- **Início (`CartaoResumoNovo`):** só com `resumo_novo` da API, abaixo do check-in. Sem "Agora não" (não existe na ADR). Some depois que o atleta abre o resumo e volta se a API o mandar de novo (resumo editado).
+- **Resumos:** `/resumos` (Conta → Resumos) e `/resumos/<escopo>/<segunda-feira>` (`TelasResumos`). Abrir um resumo grava a abertura. `feedback_ia: null` no período: "Sem treinos nesta semana" (ou "nesta quinzena").
+- **Privacidade:** o texto só vive em memória; a URL leva apenas o escopo e a data do período.
+- Testes: `feedbackAluno` e `resumosAluno`.
+
+### Contrato suposto (provisório, em `src/resumos/api.ts`; conferir com a #755 e a #756)
+| Rota ou campo | Suposição |
+|---|---|
+| `GET /atletas/{id}/atividades/{id}` | ganha `feedback_professor` (lista de `{texto, autor_texto, enviado_em, editado_texto}`; o app aceita um objeto só) e `feedback_ia` (`{estado: "nao_pedido" \| "pronto" \| "indisponivel", texto, origem_texto: "ia", mensagem}` ou `null` se não elegível) |
+| `POST /atletas/{id}/feedback-ia` | corpo `{escopo: "treino", atividade_id}` ou `{escopo: "semana" \| "quinzena", periodo_inicio}`; devolve o `feedback_ia`; `429` com `espere_texto` |
+| `GET /atletas/{id}/resumos` | `{resumo_novo, itens}`, item `{escopo, periodo_inicio, periodo_texto, do_professor}`, mais recente primeiro |
+| `GET /atletas/{id}/resumos/{escopo}/{periodo_inicio}` | o item mais `feedback_professor` e `feedback_ia` (`null` = sem treino no período) |
+| `PUT .../resumos/{escopo}/{periodo_inicio}/visto` | `204`, grava `resumo_visto` |
+
+Da ADR 0019 vêm só a rota do `POST` (sem o corpo), `origem_texto = "ia"`, `editado_texto`, `enviado_em` e `resumo_visto`; o resto é suposição. **Em aberto:** a marca `origem_texto = "ia"` conflita com o `origem_texto` de hoje (frase pronta, adendo 24 da ADR 0004).
 
 ## Entrar, sair e trocar a senha (#502)
 - Código: `src/sessao/` (`SessaoProvider`, `api`, `armazenamento`, `destino`) e `src/componentes/` (`TelaEntrar`, `TelaTrocarSenha`, `TelaAcesso`, `TelaConta` (antes `BarraConta`, removida na #532), `CampoTexto`, `Faixa`). Testes em `__tests__/` (`TelaEntrar`, `TelaTrocarSenha`, `SessaoProvider`, `BarraConta`, `rotasDeAcesso`, `integracaoSessao`, `sessaoApi`, `sessaoArmazenamento`, `sessaoDestino`).

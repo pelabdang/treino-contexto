@@ -10,6 +10,8 @@ import { conexaoDesfeitaNoTreino } from "../ficha/api";
 import { CartaoCheckinLeitura } from "./CartaoCheckinLeitura";
 import { CartaoEsforcos } from "./CartaoEsforcos";
 import { CartaoFeedback } from "./CartaoFeedback";
+import { CartaoFeedbackAluno } from "./CartaoFeedbackAluno";
+import { gerarFeedbackIa, professoresDe, temLeituraNova, type LeituraFeedback } from "../resumos/api";
 import { CartaoNormal } from "./CartaoNormal";
 import { CartaoTransicao } from "./CartaoTransicao";
 import { CartoesCheckin } from "./CartoesCheckin";
@@ -173,6 +175,8 @@ function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao
   const fb = atividade.feedback ?? null;
   const convite = !!checkin && fb?.estado === "sem_checkin" && fb.checkin_aberto === true;
   const mod = MODALIDADES[atividade.modalidade];
+  // ADR 0019 (#759): só para o atleta e só quando a API já manda os campos novos; senão, o cartão antigo.
+  const novo = !leitura && temLeituraNova(atividade) ? (atividade as Atividade & LeituraFeedback) : null;
   return (
     <View>
       <Text accessibilityRole="header" style={styles.titulo}>
@@ -192,7 +196,15 @@ function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao
 
       <Bloco styles={styles} n={1} titulo="Como foi" />
       <CartaoComoFoi atividade={atividade} />
-      {convite ? (
+      {novo ? (
+        <CartaoFeedbackAluno
+          key={conexao.atividadeId}
+          professores={professoresDe(novo.feedback_professor)}
+          ia={novo.feedback_ia}
+          convite="Peça um feedback da IA sobre este treino."
+          gerar={() => gerarFeedbackIa(conexao.atletaId, { escopo: "treino", atividade_id: conexao.atividadeId }, { baseUrl: conexao.apiUrl, fetch: conexao.fetchFn })}
+        />
+      ) : convite ? (
         <View style={styles.espaco}>
           <FaixaCheckin aoResponder={checkin!.aoFazerCheckin} />
         </View>

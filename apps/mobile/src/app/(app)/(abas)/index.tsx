@@ -26,6 +26,7 @@ export default function Inicio() {
       aoAbrirConversas={() => router.push("/chat/conversas")}
       aoAbrirConexoes={() => router.push("/conexoes")}
       aoDigitarCodigo={() => router.push("/conexoes/codigo")}
+      aoAbrirResumo={(escopo, inicio) => router.push(`/resumos/${escopo}/${inicio}`)}
       aoAbrirDestino={(d) => {
         // `destino` da API: a Evolução (já com a série), a semana-padrão ou um treino.
         if (d.tela === "treino" && d.atividade_id != null) router.push(`/treino/${d.atividade_id}`);
