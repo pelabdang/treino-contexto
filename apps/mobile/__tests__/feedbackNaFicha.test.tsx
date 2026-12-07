@@ -33,7 +33,7 @@ import Ficha from "../src/app/(app)/alunos/[atletaId]/index";
 import TreinoDoAluno from "../src/app/(app)/alunos/[atletaId]/treino/[id]";
 import FeedbackDoTreino from "../src/app/(app)/alunos/[atletaId]/treino/[id]/feedback";
 
-const falsa = require("../scripts/api-falsa-feedback.js");
+const falsa = require("../scripts/api-falsa-feedback-professor.js");
 
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
 const base = atividadesCheckin.comCheckin as Atividade;
@@ -78,6 +78,15 @@ describe("treino do aluno, visto pelo professor", () => {
     const tudo = JSON.stringify(screen.toJSON());
     expect(tudo.indexOf("Texto do professor.")).toBeLessThan(tudo.indexOf("Texto da IA."));
     expect(screen.queryByText(/do seu professor|dos seus dados|seu check-in|o seu normal/i)).toBeNull();
+  });
+
+  it("`feedback_professor` em lista: mostra o do professor; IA ainda não pedida não aparece", async () => {
+    await render(treino({ feedback_professor: [MEU], feedback_ia: { estado: "nao_pedido" } }));
+    expect(await screen.findByText("Texto do professor.")).toBeTruthy();
+    expect(screen.queryByTestId("bloco-da-ia")).toBeNull();
+    await render(treino({ feedback_professor: [], feedback_ia: null }));
+    expect(await screen.findByText("Escrever feedback")).toBeTruthy();
+    expect(screen.queryByTestId("feedback-escrito")).toBeNull();
   });
 
   it("contrato de hoje (sem os campos novos): o cartão Feedback de antes continua, com o botão", async () => {

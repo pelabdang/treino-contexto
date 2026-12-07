@@ -2,7 +2,7 @@
 // sem backend e sem trocar config (#218). Uso: node scripts/api-falsa.mjs [porta]
 // Depois: EXPO_PUBLIC_API_URL=http://localhost:8000 npx expo start --web  (entre com atleta1@exemplo.com ou professor1@exemplo.com, senha senha-sintetica-123)
 import { createServer } from "node:http";
-import feedbackProfessor from "./api-falsa-feedback.js";
+import feedbackProfessor from "./api-falsa-feedback-professor.js";
 
 const porta = Number(process.argv[2] ?? process.env.PORT ?? 8000);
 
@@ -828,7 +828,7 @@ createServer((req, res) => {
   if (dono && ((dono[1] === "atletas") !== (sessaoDe.papel === "atleta") || Number(dono[2]) !== sessaoDe.id)) {
     return falar(404, dono[1] === "professores" ? professorInexistente : { detail: "não encontrado" });
   }
-  // Feedback escrito pelo professor (#758): rotas em scripts/api-falsa-feedback.js.
+  // Feedback escrito pelo professor (#758): rotas em scripts/api-falsa-feedback-professor.js.
   if (feedbackProfessor.atender({ req, pathname, searchParams, falar, lerJson, alunosDe })) return;
   let camposDaFicha = null; // feedback do professor e da IA no treino visto pela ficha
   // Ficha do aluno, leitura do professor (#708, ADR 0018 item 6; contrato assumido até a #704): `/professores/{id}/alunos/{atleta_id}/resumo`, `/treinos`,

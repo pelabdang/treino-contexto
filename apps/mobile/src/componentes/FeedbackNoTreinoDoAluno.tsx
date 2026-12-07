@@ -13,7 +13,8 @@ import { BlocoDaIAParaProfessor } from "./BlocoDaIAParaProfessor";
 import { CartaoFeedback } from "./CartaoFeedback";
 import { Faixa } from "./Faixa";
 
-type ComFeedback = Atividade & { feedback_professor?: FeedbackDoProfessor | null; feedback_ia?: FeedbackDaIA | null };
+// A API devolve ao professor só o dele (ADR 0019); aceita o objeto ou a lista de um item (a leitura do atleta, #759, supõe lista).
+type ComFeedback = Atividade & { feedback_professor?: FeedbackDoProfessor | FeedbackDoProfessor[] | null; feedback_ia?: FeedbackDaIA | null };
 
 const NAO_ELEGIVEIS = ["multiesporte_pai", "troca"];
 
@@ -29,7 +30,7 @@ export function FeedbackNoTreinoDoAluno({ atividade, aviso, aoEscrever, aoAtuali
   const styles = useMemo(() => criarEstilos(tema), [tema]);
   const dados = atividade as ComFeedback;
   const contratoNovo = "feedback_professor" in dados || "feedback_ia" in dados;
-  const meu = dados.feedback_professor;
+  const meu = Array.isArray(dados.feedback_professor) ? dados.feedback_professor[0] : dados.feedback_professor;
   const daIA = dados.feedback_ia?.texto && dados.feedback_ia.origem_texto ? dados.feedback_ia : null;
   const botao = aoEscrever && !NAO_ELEGIVEIS.includes(atividade.subtipo ?? "") ? (
     <Pressable testID="escrever-feedback" accessibilityRole="button" onPress={aoEscrever} style={comFoco(styles.botao, styles.foco)}>
