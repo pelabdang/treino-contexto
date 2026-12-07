@@ -93,7 +93,7 @@ CAUSA = (
 )
 CAUSA_PADROES = (r"resultado d[oae]s?",)  # "resultado do calor", "resultado da carga"
 CONSELHO = (
-    "descanse", "descansar", "procure", "consulte", "evite", "tente", "recomendo", "sugiro", "o ideal", "precisa", "nao esqueca", "cuide",
+    "descanse", "descansar", "treine", "procure", "consulte", "evite", "tente", "recomendo", "sugiro", "o ideal", "precisa", "nao esqueca", "cuide",
     "hidrate", "beba", "medico", "fisioterapeuta", "fique de olho", "vale a pena", "convem", "mantenha", "continue", "aumente", "reduza",
     "diminua", "voce deve",
     "descanso", "recuperacao", "fique atento", "fique atenta", "prefira", "considere", "lembre-se", "priorize",
@@ -127,7 +127,7 @@ TERMOS_DO_ATALHO = {
 SEM_CHECKIN_PROIBIDOS = (
     "esforco", "esforcos", "sensacao", "sensacoes", "sentiu", "sentindo", "se sentir", "disposicao", "pse", "ua", "cansaco", "cansado",
     "cansada", "cansativo", "cansativa", "sono ruim", "calor", "quente", "quentes", "abafado", "abafada", "estresse", "estressado",
-    "estressada", "nada a relatar", "dor", "dores", "doer", "doi", "doloroso", "dolorosa", "dolorido", "dolorida",
+    "estressada", "atalho", "atalhos", "nada a relatar", "dor", "dores", "doer", "doi", "doloroso", "dolorosa", "dolorido", "dolorida",
     "check-in", "checkin", "check in",
 )
 _RELATO_DO_ATLETA = re.compile(r"(?<!\w)voce (nao )?(marcou|registrou|relatou|informou|respondeu|anotou|avaliou)(?!\w)")

@@ -43,8 +43,14 @@ def test_resultado_nunca_repete_o_texto():
 
 
 def test_versao_e_motivos_batem_com_a_adr():
-    assert ck.VERSAO == "checagens_chat@2"
+    assert ck.VERSAO == "checagens_chat@3"
     assert len(set(ck.MOTIVOS)) == len(ck.MOTIVOS)
+
+
+@pytest.mark.parametrize("texto", ["Treine mais leve.", "Treine solto."])
+def test_treine_continua_sendo_prescricao_depois_de_entrar_na_lista_do_feedback(texto):
+    assert "prescricao" in ck.checar_texto([], texto).motivos
+    assert ck.PRESCRICAO.count("treine") == 1  # vem so de `checagens.CONSELHO`
 
 
 # ---------- nome proprio no papel professor (#740) ----------
@@ -84,7 +90,7 @@ def test_o_mesmo_texto_com_nome_reprova_igual_no_papel_atleta():
 def test_limite_conhecido_nome_no_comeco_da_frase_ou_em_minuscula_nao_e_pego_pela_forma():
     """A regra de nome proprio ignora o inicio da frase (onde toda palavra e maiuscula) e nao conhece nomes em minuscula. Por isso o prompt manda
     escrever "o aluno" e a rodada real no Groq (#712) mede com modelo de verdade. Fechar a lacuna (lista com o nome do aluno e os nomes da
-    pergunta) e mudanca de regra: `checagens_chat@3`, decisao do Caio."""
+    pergunta) e mudanca de regra (sobe a versao), decisao do Caio."""
     ferramentas, texto = _texto_do_professor()
     assert ck.checar_texto(ferramentas, "Marcos " + texto[0].lower() + texto[1:], "professor").aprovado  # no comeco do texto
     assert ck.checar_texto(ferramentas, texto.replace("o aluno fez", "o aluno marcos fez", 1), "professor").aprovado  # em minuscula

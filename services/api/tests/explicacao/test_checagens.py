@@ -419,3 +419,24 @@ def test_numero_repetido_nao_pega_numeros_diferentes_nem_pedaco_de_outro():
     for ok in ("esforço 6 (7)", "esforço 16 (6)", "5:44 (4)", "esforço 6 (66)"):
         assert not ck._NUMERO_REPETIDO.search(ok), ok
     assert ck._NUMERO_REPETIDO.search("esforço 6 (6)")
+
+
+# ---------- "treine" no conselho e "atalho" sem check-in (#755) ----------
+
+@pytest.mark.parametrize("texto", ["Treine mais leve.", "treine solto amanhã"])
+def test_treine_e_conselho(texto):
+    """ADR 0019, item 7: "descanse", "treine" e "o ideal e" sao os exemplos de conselho."""
+    assert "linguagem_conselho" in ck.checar_texto(O.PACOTES["F01"], texto).motivos
+
+
+@pytest.mark.parametrize("texto", ["Foi um treino leve.", "Você treinou 47 min."])
+def test_treino_e_treinou_nao_sao_conselho(texto):
+    assert "linguagem_conselho" not in ck.checar_texto(O.PACOTES["F01"], texto).motivos
+
+
+@pytest.mark.parametrize("texto", ["Nenhum atalho foi marcado.", "Não há atalhos neste treino.", "Sem check-in neste treino.\nSem atalho."])
+def test_sem_checkin_nao_se_fala_de_atalho(texto):
+    pacote = {**O.PACOTES["F01"], "checkin": {"estado": "sem_checkin"}, "carga_pse": {"estado": "sem_checkin"}}
+    assert "checkin_inexistente_citado" in ck.checar_texto(pacote, texto).motivos
+    assert ck.checkin_inexistente_citado(pacote, texto) == {"checkin_inexistente_citado"}
+    assert ck.checkin_inexistente_citado(O.PACOTES["F01"], texto) == set()  # com check-in a regra nao vale
