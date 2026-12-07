@@ -2,8 +2,8 @@
 tipo: modulo
 status: em-uso
 dono: theo
-atualizado: 2026-11-30
-links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]], [[produto/meta-16-como-rodar]]
+atualizado: 2026-12-07
+links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]], [[produto/meta-16-como-rodar]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-rascunho]]
 ---
 # Módulo: api
 
@@ -366,6 +366,22 @@ O prazo de 7 dias para criar o check-in acabou (decisão do Angelo, 30/11): `PUT
 O guia [[produto/meta-16-como-rodar]] rodou a ficha, os textos neutros, o `404` único, o chat do professor e o check-in antigo sobre um Postgres próprio e o provedor falso (30/11, `main` em `4854dfc`). Dois pontos que o guia mostrou e que ficam aqui:
 - **Logs sem par (#725):** o aceite do convite, o desfazer (pelos dois lados) e o consentimento logam só `conta=<id>` (ex.: "aluno desfeito pelo professor: conta=1"); nenhuma linha traz `professor=` e `atleta=` juntos. O log INFO não sai com o `uvicorn` padrão; o teste `tests/rotas/test_logs_sem_par.py` cobre.
 - **Dois `404` de professor:** o aluno que não é dele (inexistente, de outro, sem consentimento ou desfeito) dá `atleta_nao_encontrado`; o `professor_id` da URL diferente do da sessão dá `professor_inexistente`. A cota do chat do professor (20 por hora) é da **conta**, vale para todos os alunos dele e não gasta a do atleta.
+
+## Feedback do professor por treino e rascunho da IA (#754, [[decisoes/0019-feedback-escrito-pelo-professor]], adendo 25 da [[decisoes/0004-contrato-tela-evolucao]])
+Código em `app/rotas/feedback_professor.py`, `app/servicos/feedback_professor.py`, `app/servicos/rascunho.py` e `app/servicos/limite_ia.py`; testes em `tests/rotas/test_feedback_professor.py` e `tests/servicos/test_rascunho_pedido.py` (este liga a montagem do pedido ao oráculo, [[metricas/feedback-professor-oraculo]]). Rotas sob `/professores/{professor_id}/alunos/{atleta_id}/feedbacks`, com o professor da sessão e o aluno pelo `atleta_visivel` (o `404` uniforme); treino de outro aluno dá `404` "atividade não encontrada". Todas respondem `Cache-Control: no-store`.
+
+| Rota | `operationId` | O que faz |
+|---|---|---|
+| `GET ?escopo=treino&atividade_id=` | `feedbackDoAluno` | a tela de escrever: `alvo_texto`, `aviso_nomes`, `limite_caracteres` (700), `rascunho_disponivel`, `sem_exemplos_texto` e o `feedback_professor` (lista, 0 ou 1) |
+| `PUT` (corpo: alvo e `texto`) | `enviarFeedbackDoAluno` | envia ou edita; apara as pontas, quebra de linha conta 1. Mesmo texto não muda `editado_em`; `enviado_em` nunca muda. `422` `texto_vazio` ou `texto_longo` |
+| `DELETE ?escopo=treino&atividade_id=` | `apagarFeedbackDoAluno` | `204`, também sem texto |
+| `POST /rascunho` (corpo: alvo) | `gerarRascunhoDoAluno` | `{texto, mensagem, motivo, sem_exemplos_texto}`; `429` na 11ª vez em uma hora |
+
+- **`multiesporte_pai` e `troca`:** escreve, edita e apaga; `rascunho_disponivel = false` e o rascunho dá `422 atividade_sem_rascunho`.
+- **Semana e quinzena ainda não:** `422 alvo_invalido` até a #756 (`periodos`, `periodos_enviados` e `resumo_periodo` já vêm vazios no treino).
+- **`feedback_ia` nessa tela vem sempre `null`** até a #755 gravar o toque do aluno (`exibido_em`). O `GET` da atividade, a ficha e a caixa do dia **ainda não** trazem `feedback_professor` nem `feedback_ia`: entram juntos na #755.
+- **Rascunho:** [[modulos/camada-llm]] (pedido e tetos) e [[metricas/checagens-rascunho]] (o que reprova). Nada é gravado além de uma linha em `uso_ia` (um uso por toque que chama o provedor). Se a conexão acaba durante a chamada, a resposta é descartada (`404`). Exemplos e acesso são conferidos de novo antes da segunda tentativa.
+- **Logs:** só `conta`, código do motivo, número de chamadas e de exemplos e a duração; nunca professor e aluno juntos, nem texto.
 
 ## Contrato da tela de evolução (Meta 2)
 O contrato que o app consome está em [[decisoes/0004-contrato-tela-evolucao]], com a lista "antes e depois".

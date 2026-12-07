@@ -208,8 +208,9 @@ def test_nao_ha_rota_de_evolucao_nem_de_conversas_do_atleta_para_o_professor(cli
     for suf in ("evolucao/series", "evolucao/tiros-1km"):
         assert client.get(_url(ANA, suf), headers=h).status_code == 404, suf
     # o chat do professor (#706) e outro modulo (`chat_professor`, so as conversas DELE, `dono_papel = 'professor'`); a ficha nao tem rota de conversa
+    # idem o feedback escrito pelo professor (#754, `feedback_professor`): grava o texto DELE, por contrato (ADR 0004, adendo 25)
     caminhos = [p for p in criar_app().openapi()["paths"] if p.startswith("/professores/{professor_id}/alunos/{atleta_id}/")
-                and "conversas" not in p and "/chat/" not in p]  # a ficha (o DELETE do desfazer e outra rota)
+                and "conversas" not in p and "/chat/" not in p and "/feedbacks" not in p]  # a ficha (o DELETE do desfazer e outra rota)
     assert caminhos and not [p for p in caminhos if "evolucao" in p]
     assert all(m == "get" for p in caminhos for m in criar_app().openapi()["paths"][p])
 

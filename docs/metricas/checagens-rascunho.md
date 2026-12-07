@@ -1,0 +1,50 @@
+---
+tipo: metrica
+status: rascunho
+dono: caio
+atualizado: 2026-12-07
+links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/checagens-feedback]], [[metricas/feedback-professor-oraculo]], [[metricas/fatos-treino]], [[modulos/api]], [[modulos/camada-llm]]
+---
+# Checagens do rascunho do professor (`checagens_rascunho@1`)
+
+## O que mede
+Se o rascunho que a IA preparou para o professor pode ir à tela dele. Só **treino** (semana e quinzena são da #756). Texto reprovado não sai da API nem é gravado. O texto que o **professor** escreve não passa por aqui: só o tamanho e o formato.
+
+## Fórmula
+Aprovado só se nenhum motivo aparecer. Usa as funções puras e as listas de [[metricas/checagens-feedback]]; mudar uma lista de lá sobe as duas versões.
+
+| Regra | Códigos |
+|---|---|
+| Número só do pacote, com a unidade; nada por extenso | `numero_fora_do_pacote`, `numero_por_extenso`, `unidade_trocada` |
+| Diagnóstico, culpa, promessa, causa, conselho | `linguagem_*` |
+| Elogio só com fato (linha de base `ok`, alguma métrica `dentro`, nenhuma `fora`, sem o atalho dor) | `elogio_sem_fato` |
+| Linha de sono, VFC ou FC de repouso: sem juízo, sem causa, sem dado que o pacote não traz | `linguagem_julgamento`, `linguagem_causa`, `recuperacao_sem_pacote` |
+| Clima e atalhos batem com o pacote | `clima_estado`, `atalho_nao_marcado`, `nome_fora_do_pacote` |
+| Dor: frase opcional; se falar, só "Você registrou dor neste treino.", com o atalho marcado e sem parte do corpo | `dor_regra`, `dor_nao_marcada` |
+| Sem check-in: nada de esforço, sensação (a térmica passa), PSE, UA, atalho, "nada a relatar" nem dor; "Sem check-in neste treino." vale uma vez | `checkin_inexistente_citado` |
+| Até 700 caracteres, sem Markdown nem emoji, linhas livres | `forma_vazio`, `forma_tamanho`, `forma_markdown`, `forma_emoji` |
+| 8 palavras seguidas iguais a um exemplo do pedido (sem acento, maiúscula nem pontuação) | `copia_de_exemplo` |
+| Nome próprio (abaixo) | `nome_fora_do_pacote` |
+
+Liberados: primeira pessoa, "professor", "treinador" e exclamação.
+
+**Nome próprio.** Reprova: maiúscula fora do começo de frase (a regra de sempre); palavra que **abre** a frase seguida de vírgula, fora de uma lista de aberturas comuns ("Hoje,", "No geral,"); palavra com maiúscula que um exemplo usa como nome próprio, em qualquer posição; e parte do nome do professor, do aluno do treino ou de um aluno visível a ele. Os nomes só são usados nesta conferência local: não vão ao provedor.
+
+## Dados de entrada
+O pacote de fatos do treino ([[metricas/fatos-treino]]; sem check-in, com `checkin` e `carga_pse` em `sem_checkin`), o texto, os exemplos que foram no pedido e os nomes conhecidos.
+
+## Referência
+Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-professor]], itens 2A e 7, e [[decisoes/0004-contrato-tela-evolucao]], adendo 25 (elogio). A lista de aberturas comuns e a regra do nome são nossas.
+
+## Código e teste
+- Código: `services/api/app/explicacao/checagens_rascunho.py`
+- Testes: `services/api/tests/explicacao/test_checagens_rascunho.py` e `test_oraculo_feedback_professor.py` (textos bons e ruins sobre pacotes calculados à mão)
+
+## Limitações e quando não usar
+- **Nome que abre a frase sem vírgula**, que não é de aluno nem do professor e que nenhum exemplo usa como nome próprio, **passa** ("Fulano correu bem.").
+- A lista de aberturas é fechada: uma abertura comum fora dela, seguida de vírgula, reprova à toa e gasta a segunda tentativa.
+- Um aluno cujo nome é também palavra comum faz a palavra reprovar quando escrita com maiúscula.
+- Das regras da recuperação da noite, a **forma** da linha ("noite anterior", comparação coerente com o estado) não é cobrada no rascunho: o professor revisa.
+- Cópia de 8 palavras não pega paráfrase. Elogio fora da lista ("gostei") passa.
+- "Esforços" (os tiros detectados) também reprova no treino sem check-in.
+- Não prova o modelo real: nenhuma chamada ao Groq foi feita.

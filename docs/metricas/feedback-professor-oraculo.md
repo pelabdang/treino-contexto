@@ -10,7 +10,7 @@ links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0013-feedba
 ## O que mede
 Se o que a API da Meta 17 fizer bate com a [[decisoes/0019-feedback-escrito-pelo-professor]]: o que vai ao provedor, o que é reprovado e o que cada resumo soma. Tudo **sintético** (o "agora" das fixtures é 2030), com provedor falso e sem rede. Issue #757.
 
-**Ainda não existe a implementação** (#754, #755 e #756). Hoje o oráculo roda contra o código que já há (filtro `atletas_do_professor`, desfazer, exclusão da conta, `Redator`, prompt do botão, funções puras e listas da [[metricas/checagens-feedback]]) e contra uma **referência de teste**, que não é código do produto.
+**A implementação chega aos poucos.** Da #754 (feedback por treino): a montagem do pedido passa pelo oráculo (`services/api/tests/servicos/test_rascunho_pedido.py`), a `checagens_rascunho@1` ([[metricas/checagens-rascunho]]) roda os textos e os `caminhos` do rascunho rodam na API (`tests/rotas/test_feedback_professor.py`). #755 e #756 faltam. O oráculo roda também contra o código que já há (filtro `atletas_do_professor`, desfazer, exclusão da conta, `Redator`, prompt do botão, funções puras e listas da [[metricas/checagens-feedback]]) e contra uma **referência de teste**, que não é código do produto.
 
 ## Fórmula
 - **Exemplos** (ADR 0019, itens 3 e 5): `elegíveis = enviados do professor, de aluno visível agora, com enviado_em >= consentimento_em do vínculo vivo`; vão os **10** mais novos, o mais novo por último, cada um cortado em **500** caracteres no fim da última frase inteira (sem frase, na última palavra).
@@ -45,8 +45,8 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 
 ## Limitações e quando não usar
 - **Não prova a API nem o modelo real.** Nenhuma chamada ao Groq foi feita; o ensaio curto da #757 pede o sim do Angelo na hora e fica para quando houver o pedido de verdade (#754 e #755).
-- **Nome no começo da frase:** a heurística atual de `nome_fora_do_pacote` não pega ("Zefirina, vi o seu..."). A fixture marca `lacuna_de_hoje`; a `checagens_rascunho@1` precisa pegar.
+- **Nome no começo da frase:** a heurística da `checagens_feedback` não pega ("Zefirina, vi o seu..."), e a fixture marca `lacuna_de_hoje` para ela. A `checagens_rascunho@1` pega, com as limitações de [[metricas/checagens-rascunho]].
 - **Siglas CTL, ATL e TSB:** a mesma heurística as trata como nome próprio. Os textos bons de período não as usam; a #756 decide se entram nas siglas permitidas.
-- **"Julgamento" no rascunho:** a ADR não diz se inclui elogio. As fixtures não cobram nenhum dos dois lados.
+- **"Julgamento" no rascunho:** inclui o elogio sem fato (adendo 25 da ADR 0004); as fixtures não o cobram, quem cobra é `test_checagens_rascunho.py`.
 - **Frase da dor no período com 1 treino:** a ADR só dá o plural; as fixtures usam 2.
-- O teto de 14.000 caracteres do pedido e o corte dos exemplos mais antigos dependem do prompt real (#754); aqui não há teste.
+- O teto de 14.000 caracteres do pedido e o corte dos exemplos mais antigos estão em `tests/servicos/test_rascunho_pedido.py`.

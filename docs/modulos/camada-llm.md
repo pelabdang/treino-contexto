@@ -2,8 +2,8 @@
 tipo: modulo
 status: em-uso
 dono: duda
-atualizado: 2026-11-28
-links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]]
+atualizado: 2026-12-07
+links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-rascunho]]
 ---
 # Módulo: camada de LLM
 
@@ -104,6 +104,15 @@ Mesmo formato, camada do `main`, pacotes sintéticos (fixtures da meta 9 com as 
 Camada do `main`, 65 s entre as chamadas, pacotes sintéticos (F01, F09 e F10 da meta 9 com um estado de clima de cada vez e noites do oráculo). 6 chamadas: **4 aprovadas e 2 reprovadas** (`forma_sem_verbo`, uma linha do check-in sem "Você marcou"; `forma_tamanho_linha`, as três medidas da recuperação numa linha). **Nenhuma por `clima_estado`.**
 - `indoor` (2 chamadas): as duas disseram "O treino foi indoor, sem dados de clima." (a segunda reprovou por tamanho da linha da recuperação, não pelo clima). `pendente`: "O clima ainda está pendente." `ok`: sem frase de clima, o texto cortou o clima para caber em 5 linhas.
 - `sem_posicao` e `falha`: o modelo **omitiu o clima** nos dois (para caber em 5 linhas com a recuperação), então a frase pronta desses dois estados não foi exercitada pelo provedor; só pelas fixtures. Fica sem verificar.
+
+## Rascunho do professor: `rascunho_prompt@1` (#754, [[decisoes/0019-feedback-escrito-pelo-professor]] itens 3 a 5)
+Prompt fixo em `app/llm/prompt_rascunho.py` (regras e tom, nenhum dado; teto de 4.000 caracteres). A montagem está em `app/servicos/rascunho.py` e os tetos em `app/llm/limites_feedback.py`.
+- **Vai:** o prompt, o pacote de fatos do treino (com ou sem check-in; nunca a observação, nome, id ou data) e até 10 exemplos, o mais novo por último, cada um só com `escopo`, `modalidade` e `tipo` (no treino) e o texto cortado em 500 caracteres no fim de uma frase.
+- **Quais exemplos:** os últimos enviados pelo professor da sessão, de aluno visível agora e enviados desde o consentimento vivo.
+- **Tetos:** pacote acima de 3.500 caracteres não vai (`pedido_grande_demais`, nunca cortado); pedido acima de 14.000 perde os exemplos mais antigos, um a um.
+- **Reprovou:** uma nova chamada, só com os códigos em `reprovado_antes_por`; de novo, sem texto (`texto_reprovado`). Falha do provedor não repete.
+- **Sem check-in:** até o `fatos_treino@3` da #755 aceitar `None`, `pacote_do_rascunho` monta com um check-in neutro e troca os blocos `checkin` e `carga_pse` por `sem_checkin`.
+- Não houve chamada ao provedor de verdade: tamanhos em tokens e a qualidade do texto ficam para o ensaio, com o "sim" do Angelo.
 
 ## Limitações
 - `groq`, `openai` e `anthropic` são os provedores aceitos hoje; outro exige uma linha em `CHAVES`.
