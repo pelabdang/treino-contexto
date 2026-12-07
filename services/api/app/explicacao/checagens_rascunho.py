@@ -15,6 +15,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from app.explicacao import checagens as fb
+from app.llm import prompt_rascunho
 
 VERSAO = "checagens_rascunho@1"
 
@@ -26,9 +27,13 @@ MOTIVOS = (
     "numero_fora_do_pacote", "numero_por_extenso", "unidade_trocada",
     "linguagem_diagnostico", "linguagem_culpa", "linguagem_promessa", "linguagem_causa", "linguagem_conselho", "linguagem_julgamento",
     "elogio_sem_fato", "forma_vazio", "forma_tamanho", "forma_markdown", "forma_emoji", "copia_de_exemplo",
-    "dor_regra", "dor_nao_marcada", "atalho_nao_marcado", "nome_fora_do_pacote", "recuperacao_sem_pacote", "clima_estado",
+    "dor_regra", "dor_nao_marcada", "atalho_nao_marcado", "nome_fora_do_pacote",
+    "recuperacao_mistura", "recuperacao_forma", "recuperacao_outro_dia", "recuperacao_sem_pacote", "clima_estado",
     "checkin_inexistente_citado",
 )
+
+# Prescricao que a ADR 0019 (item 7) cita e a lista da `checagens_feedback` nao tem.
+CONSELHO_DO_RASCUNHO = ("treine", "treinem")
 
 _DOR = r"(?<!\w)(dor|dores|doer|doi|doloroso|dolorosa|dolorido|dolorida)(?!\w)"
 # Sem check-in: o que so existiria no check-in. "sensacao termica" e do clima e passa.
@@ -42,8 +47,23 @@ _ABERTURAS = frozenset("""
 a o as os um uma hoje ontem agora alem assim ainda alias entao enfim depois antes aqui ali sobre quanto olhando resumindo bom boa bem
 sim nao por de em no na nos nas neste nesta nesse nessa com sem porem mas primeiro segundo tambem ja so obrigado obrigada valeu oi ola
 beleza certo ok geral corrida natacao ciclismo pedal treino leve moderado longo longao intervalado fartlek semana quinzena sobretudo
-inclusive portanto logo finalmente resumo parabens otimo otima excelente
+inclusive portanto logo finalmente resumo parabens otimo otima excelente contudo entretanto todavia novamente legal comparando
+ademais felizmente curiosamente basicamente inicialmente atualmente enquanto quando como apesar embora ate durante desta deste dessa desse
 """.split())
+
+# Palavras comuns que abrem frase de professor antes de um verbo ("Treino saiu firme"): nao sao nome. Sem acento, minusculas.
+_COMUNS = _ABERTURAS | frozenset("""
+voce voces ele ela tudo nada isso isto esse essa este esta aquele aquela seu sua seus suas meu minha que quem cada todo toda todos todas
+dois duas tres treinos corridas pedais nado giro bike piscina sessao prova rodagem tiro tiros ritmo pace volume percurso parte bloco
+serie series distancia tempo frequencia esforco sensacao carga check checkin temperatura clima umidade vento calor dia noite sono final fim
+comeco inicio meio metade aquecimento desaquecimento subida descida ultimo ultima primeira segunda constancia execucao regularidade
+consistencia cadencia velocidade respiracao tecnica postura foco trabalho proposta plano objetivo meta resultado numero media mediana
+normal semanas intervalados longos pessoal atleta aluno aluna professor treinador show bora top massa feito atencao obs observacao
+""".split())
+
+# O que costuma vir depois de um nome que abre a frase ("Fulano mandou", "Fulano esta"), alem do passado em -ou, -eu, -iu e plurais.
+_VERBOS_DE_NOME = frozenset("fez foi esta vai tem teve veio vem deu viu quis pode anda segue continua estava ficou".split())
+_ENTRE_NOME_E_VERBO = frozenset("tambem ja hoje ontem nao so ainda".split())
 
 _MAIUSCULA = re.compile(r"[A-ZÀ-Ý][\wÀ-ÿ-]*")
 
@@ -78,13 +98,29 @@ def _vocativos(texto: str) -> set[str]:
     return achados
 
 
-def _proprios_dos_exemplos(exemplos: Iterable[str]) -> set[str]:
-    """Os nomes proprios que os exemplos mostram: maiuscula no meio da frase, ou vocativo na abertura."""
+def _parece_sujeito(depois: str) -> bool:
+    """O que vem logo apos a palavra que abre a frase e o que se escreve apos um nome: "!", ":", travessao ou um verbo."""
+    if re.match(r"\s*[!:—–]|\s+-\s", depois):
+        return True
+    m = re.match(r"\s+([\wÀ-ÿ]+)(?:\s+([\wÀ-ÿ]+))?", depois)
+    if m is None:
+        return False
+    primeira, segunda = (fb._plano(x or "") for x in m.groups())
+    verbo = segunda if primeira in _ENTRE_NOME_E_VERBO else primeira
+    return verbo in _VERBOS_DE_NOME or fb._PRETERITO.match(verbo) is not None
+
+
+def _proprios_dos_exemplos(exemplos: Sequence[str]) -> set[str]:
+    """Os nomes proprios que os exemplos mostram: maiuscula no meio da frase, vocativo na abertura, ou palavra que abre a frase como
+    sujeito ("Fulano mandou bem") e nao e palavra comum nem aparece em minuscula nos exemplos ou no prompt."""
+    minusculas = {fb._plano(p) for texto in (*exemplos, prompt_rascunho.TEXTO) for p in re.findall(r"(?<![\wÀ-ÿ-])[a-zà-ÿ]+", texto)}
     achados: set[str] = set()
     for exemplo in exemplos:
         achados |= _vocativos(exemplo)
         for m in _MAIUSCULA.finditer(exemplo):
             if not _inicio_de_frase(exemplo, m.start()):
+                achados.add(m.group(0))
+            elif fb._plano(m.group(0)) not in _COMUNS | minusculas and _parece_sujeito(exemplo[m.end() :]):
                 achados.add(m.group(0))
     return {fb._plano(x) for x in achados if x not in fb.SIGLAS_PERMITIDAS} - _ABERTURAS
 
@@ -108,6 +144,8 @@ def _linguagem(plano: str, pacote: Mapping[str, Any]) -> set[str]:
                           ("linguagem_causa", fb.CAUSA), ("linguagem_conselho", fb.CONSELHO)):
         if fb._tem_termo(m, lista):
             motivos.add(codigo)
+    if fb._tem_termo(m, CONSELHO_DO_RASCUNHO):
+        motivos.add("linguagem_conselho")
     if any(re.search(p, m) for p in fb.CAUSA_PADROES):
         motivos.add("linguagem_causa")
     if fb._tem_termo(m, fb.ELOGIO) and not fb._elogio_sustentado(pacote):
@@ -116,8 +154,13 @@ def _linguagem(plano: str, pacote: Mapping[str, Any]) -> set[str]:
 
 
 def _recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
-    """Das regras da recuperacao da `checagens_feedback`, o julgamento, a causa e o dado que o pacote nao traz; a forma da linha e do professor."""
-    return fb._recuperacao(linhas, pacote) & {"linguagem_julgamento", "linguagem_causa", "recuperacao_sem_pacote"}
+    """As regras da recuperacao da `checagens_feedback` (a IA nao pode inverter nem inventar a comparacao, citar medida sem dado ou outros
+    dias, nem ligar a noite a outra medida), SEM exigir a expressao "noite anterior" nem a frase do `aprendendo`."""
+    achados = fb._recuperacao(linhas, pacote)
+    ha_linha = any(fb._e_linha_rec(x, pacote) for x in linhas)
+    if ha_linha and (pacote.get("recuperacao") or {}).get("estado") == "ok":
+        achados = fb._recuperacao([*linhas, "noite anterior"], pacote)  # so a expressao deixa de ser exigida
+    return achados - {"recuperacao_sem_aprendendo"}
 
 
 def _dor_e_atalhos(plano: str, pacote: Mapping[str, Any]) -> set[str]:

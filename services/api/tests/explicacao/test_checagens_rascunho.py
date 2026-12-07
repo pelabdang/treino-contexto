@@ -84,3 +84,69 @@ def test_sem_checkin_a_frase_neutra_vale_uma_vez():
 def test_o_resultado_so_traz_codigos():
     r = cr.checar_texto(_p(), "Quiteria, descanse.", EXEMPLOS)
     assert not r.aprovado and set(r.motivos) <= set(cr.MOTIVOS)
+
+
+RECUPERACAO = {"estado": "ok", "medidas": [
+    {"chave": "sono", "estado": "abaixo", "valor_texto": "5 h 45 min"},
+    {"chave": "vfc", "estado": "aprendendo", "valor_texto": "41 ms"},
+    {"chave": "fc_repouso", "estado": "sem_dado", "valor_texto": None}]}
+
+
+@pytest.mark.parametrize("texto,motivo", [
+    ("Na noite anterior você dormiu 5 h 45 min, acima do seu normal.", "recuperacao_forma"),  # invertida
+    ("Na noite anterior a VFC ficou em 41 ms, abaixo do seu normal.", "recuperacao_forma"),  # aprendendo
+    ("Na noite anterior a FC de repouso ficou acima do seu normal.", "recuperacao_forma"),  # sem dado
+    ("Seu sono ficou acima do seu normal a semana toda.", "recuperacao_outro_dia"),
+    ("Com o sono abaixo do seu normal, o pace ficou em 5:44/km.", "recuperacao_mistura"),
+])
+def test_recuperacao_nao_se_inverte_nem_se_inventa(texto, motivo):
+    assert motivo in _motivos(texto, _p(recuperacao=RECUPERACAO))
+
+
+@pytest.mark.parametrize("texto", [
+    "O seu sono foi de 5 h 45 min, abaixo do seu normal.",
+    "Na noite anterior a VFC ficou em 41 ms.",  # aprendendo, sem a frase que explica
+    "Vi o seu leve de 8,20 km.\nO sono foi de 5 h 45 min.",
+])
+def test_recuperacao_correta_passa_sem_a_expressao_noite_anterior(texto):
+    assert _motivos(texto, _p(recuperacao=RECUPERACAO)) == set()
+
+
+def test_a_frase_pronta_de_sem_noite_continua_valendo():
+    p = _p(recuperacao={"estado": "sem_dado", "motivo": "sem_noite"})
+    assert _motivos("Sem dado de sono, VFC e FC de repouso da noite anterior.", p) == set()
+    assert "recuperacao_sem_pacote" in _motivos("O seu sono foi anotado.", p)
+
+
+@pytest.mark.parametrize("texto", ["Treine mais leve.", "Amanhã, treinem soltos."])
+def test_treine_e_conselho(texto):
+    assert "linguagem_conselho" in _motivos(texto)
+
+
+@pytest.mark.parametrize("exemplo", [
+    "Zefa mandou bem no longo.", "Zefa também correu solta.", "Zefa está firme.", "Zefa! Longo anotado.", "Zefa: longo anotado.",
+    "Zefa — longo anotado.", "Zefa, longo anotado.",
+])
+def test_nome_que_abre_a_frase_no_exemplo_nao_volta_no_rascunho(exemplo):
+    assert "nome_fora_do_pacote" in _motivos("Zefa correu 8,20 km.", exemplos=[exemplo])
+
+
+@pytest.mark.parametrize("abertura", ["Contudo", "Entretanto", "Novamente", "Legal", "Comparando"])
+def test_aberturas_comuns_nao_sao_nome(abertura):
+    assert _motivos(f"{abertura}, foram 8,20 km.") == set()
+
+
+# Exemplos e rascunhos plausiveis de professor, para a regra do nome do exemplo nao reprovar texto bom.
+ESTILO = [
+    "Treino saiu redondo.", "Ritmo ficou constante.", "Você mandou bem.", "Rodagem foi tranquila.", "Tudo saiu como combinado.",
+    "Semana fechou completa.", "Vi o registro com calma.", "Anotei o seu longo.", "Gostei de ver a regularidade.", "Final saiu firme.",
+    "Pace ficou estável.", "Hoje você segurou o começo.", "Seguimos na próxima.", "Intervalado foi feito por inteiro.",
+]
+
+
+@pytest.mark.parametrize("texto", [
+    "Treino de 8,20 km anotado.", "Ritmo de 5:44/km no seu leve.", "Você fez 8,20 km em 47 min.", "Rodagem de 8,20 km registrada.",
+    "Tudo anotado: 8,20 km em 47 min.", "Vi o seu leve.", "Anotei os 47 min.", "Pace médio de 5:44/km.", "Final com 47 min no total.",
+])
+def test_estilo_do_professor_nao_vira_nome(texto):
+    assert "nome_fora_do_pacote" not in _motivos(texto, exemplos=ESTILO)
