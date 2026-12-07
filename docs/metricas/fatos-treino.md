@@ -3,7 +3,7 @@ tipo: metrica
 status: em-uso
 dono: caio
 atualizado: 2026-12-07
-links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/fatos-treino-oraculo]], [[metricas/linha-base]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/esforcos]], [[modulos/api]], [[produto/roadmap]], [[glossario]]
+links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/fatos-treino-oraculo]], [[metricas/linha-base]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/esforcos]], [[modulos/api]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]]
 ---
 # Pacote de fatos `fatos_treino@3`
 
@@ -66,10 +66,10 @@ o resultado da `linha_base@2`, o clima (`ClimaFatos`), a `carga@2` (`CargaFatos`
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). As fontes das métricas de dentro estão nas suas notas: [[metricas/linha-base]], [[metricas/carga-pse]], [[metricas/carga-treino]], [[metricas/esforcos]].
 
 ## Código e teste
-- Código: `services/api/app/explicacao/fatos_treino.py` (`VERSAO = "fatos_treino@2"`; sobe quando mudar um campo, uma unidade, um estado, a lista de métricas ou o que fica de fora).
+- Código: `services/api/app/explicacao/fatos_treino.py` (`VERSAO = "fatos_treino@3"`; sobe quando mudar um campo, uma unidade, um estado, a lista de métricas ou o que fica de fora).
 - Teste do bloco da recuperação: `services/api/tests/explicacao/test_fatos_treino_recuperacao.py` (oráculo `tests/fixtures/meta10/oraculo_fatos_recuperacao.py`).
 - Teste: `services/api/tests/explicacao/test_fatos_treino.py`. Valor esperado calculado à mão no oráculo da #323 ([[metricas/fatos-treino-oraculo]], `tests/fixtures/meta9/oraculo.py`):
-  o pacote é **igual ao oráculo** nos 8 casos com pacote (F01 a F06, F09 e F10); F07 (sem check-in) e F08 (pai do multiesporte) dão `None`.
+  o pacote é **igual ao oráculo** nos 8 casos com pacote (F01 a F06, F09 e F10); F08 (pai do multiesporte) dá `None`; desde a `@3` o F07 (sem check-in) é igual ao `PACOTE_F07_SEM_CHECKIN` do mesmo oráculo.
   Confere também: o texto livre não entra (nem com um `CheckinTreino` de verdade); nenhum identificador, data ou posição de uma `Atividade` de verdade entra; nenhuma chave nem texto de causa;
   nenhum número além dos do oráculo; os argumentos não são alterados e o resultado se repete; o módulo não importa rede, LLM nem banco; clima fora de `ok` sem valores; carga pela PSE sem duração e com casa decimal (272,5 UA).
 

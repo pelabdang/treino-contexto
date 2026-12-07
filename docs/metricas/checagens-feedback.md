@@ -3,7 +3,7 @@ tipo: metrica
 status: em-uso
 dono: caio
 atualizado: 2026-12-07
-links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]]
+links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-chat]]
 ---
 # Checagens do texto do feedback (`checagens_feedback@7`) e lista de linguagem proibida
 
@@ -11,7 +11,7 @@ links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria
 Se um texto escrito pela camada de LLM pode chegar ao atleta (ADR 0013, item 4). Não é uma métrica de treino: é a **guarda em código** entre o texto e o app. Função pura
 `checar_texto(pacote, texto)` em `services/api/app/explicacao/checagens.py`: sem banco, sem rede, sem IA, sem log. Devolve `Resultado(aprovado, motivos)`, com os **códigos** dos motivos
 (nunca o texto nem o termo que reprovou, para nada de dado de saúde ir parar em log). **Qualquer reprovação descarta o texto** (decisão 8): ele não é gravado, não chega ao app, e o feedback do
-treino fica `sem_feedback` com `motivo = texto_reprovado`; a nova tentativa é a do próximo `worker.gerar_feedback`. Não há texto de reserva escrito por regra.
+treino fica `sem_feedback` com `motivo = texto_reprovado`; a nova tentativa é um novo toque no botão "Gerar feedback da IA" (#755) ou uma execução do operador. Não há texto de reserva escrito por regra.
 
 ## Versão `@7` (07/12, #755): o treino sem check-in
 [[decisoes/0019-feedback-escrito-pelo-professor]], item 2A. Vale só quando o pacote traz `checkin.estado = sem_checkin`; com check-in nada muda. Regra própria do produto, sem artigo.
