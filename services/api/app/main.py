@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.autenticacao import atleta_da_sessao
 from app.config import lista_origens, settings
+from app.rotas import feedback_ia
 from app.rotas import alunos, ficha, atividades, caixa_do_dia, carga, chat, chat_professor, checkin, conexoes, consentimento, convites, evolucao, feedback_professor, inicio, lista_atividades, professor, semana_padrao, sessao, transicao
 
 
@@ -25,6 +26,7 @@ def criar_app(cors_origens: str | None = None) -> FastAPI:
     app.include_router(chat.router, dependencies=[Depends(atleta_da_sessao)])
     app.include_router(chat.router_chat, dependencies=[Depends(atleta_da_sessao)])
     app.include_router(chat_professor.router)
+    app.include_router(feedback_ia.router, dependencies=[Depends(atleta_da_sessao)])
     app.include_router(checkin.router, dependencies=[Depends(atleta_da_sessao)])
     app.include_router(checkin.router_pendentes, dependencies=[Depends(atleta_da_sessao)])
     app.include_router(semana_padrao.router, dependencies=[Depends(atleta_da_sessao)])

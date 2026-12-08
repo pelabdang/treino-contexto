@@ -42,7 +42,7 @@ class ListaAtividadesItemOut(BaseModel):
     distancia: str | None  # "10,00 km"; natacao em metros
     destaque: str | None  # frase curta pronta: "Pace médio 5:21 /km" (corrida) ou "Velocidade média 24,5 km/h" (ciclismo)
     checkin_estado: Literal["feito", "pendente", "vencido", "nao_se_aplica"]  # `vencido` nao sai mais (#727: o prazo acabou); fica no tipo por compatibilidade
-    feedback_estado: Literal["pronto", "sem_checkin", "pendente", "desatualizado", "indisponivel"] | None  # null em multiesporte_pai e troca
+    feedback_estado: Literal["pronto", "sem_checkin", "pendente", "desatualizado", "indisponivel"] | None  # sempre null desde a #755
     normal_estado: Literal["fora", "dentro", "aprendendo"] | None  # selo "normal" do treino (`normal_treino@1`, da `linha_base@3`); null sem linha de base ou sem valor
 
 
@@ -70,7 +70,7 @@ def _item(a: Atividade, normal: str | None) -> ListaAtividadesItemOut:
         atividade_id=a.id, inicio=a.inicio, data_local=local.date().isoformat(), hora_local=local.strftime("%H:%M"),
         modalidade=a.modalidade, subtipo=a.subtipo, tipo_treino=a.tipo_treino, duracao_s=a.duracao_s, duracao=_duracao_hms(a.duracao_s),
         distancia_m=a.distancia_m, distancia=distancia_da_atividade(a.modalidade, a.distancia_m), destaque=_destaque(a),
-        checkin_estado=svc.checkin_estado(a), feedback_estado=svc.feedback_estado(a), normal_estado=normal,
+        checkin_estado=svc.checkin_estado(a), feedback_estado=None, normal_estado=normal,  # adendo 25: sem geracao automatica, sem estado
     )
 
 

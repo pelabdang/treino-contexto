@@ -1,6 +1,10 @@
-"""Gera o feedback automatico dos treinos de um atleta (issue #327, ADR 0013 itens 2 a 4).
+"""Regera o feedback da IA dos treinos de um atleta, A MAO, so para o operador (issues #327 e #755; ADR 0013 e ADR 0019, item 2).
 
-    uv run python -m worker.gerar_feedback --atleta "<nome>" [--limite N] [--refazer]
+    uv run python -m worker.gerar_feedback --atleta "<nome>" --operador [--limite N] [--refazer]
+
+**Nada chama este comando sozinho** (ADR 0019: o worker para de gerar; quem pede o texto e o atleta, no botao). Sem `--operador` ele nao
+abre o banco, nao chama o provedor e nao grava: um agendamento antigo que tenha sobrado na maquina deixa de gerar. O texto que ele grava
+fica com `exibido_em` nulo: o atleta so o ve quando tocar no botao.
 
 Para cada check-in sem feedback, com feedback `sem_feedback` ou desatualizado (o check-in foi editado, a `fatos_treino` mudou ou a noite da recuperacao chegou/mudou, ADR 0014):
 monta o pacote de fatos, pede o texto a camada de LLM (`app.llm`), passa pelas checagens e grava em `feedback_treino`. Texto
@@ -8,7 +12,7 @@ reprovado NUNCA e gravado (so o motivo `texto_reprovado`). No maximo N chamadas 
 `LLM_LIMITE_CHAMADAS`, padrao 20); as que sobram entram na proxima execucao. Idempotente: sem mudanca nova, nenhuma chamada.
 `--refazer` refaz tambem o que esta pronto e em dia (ainda dentro do limite).
 
-Esta e a UNICA execucao que chama o provedor. Com `LLM_PROVIDER=groq` o pacote (dado de saude) sai da maquina: so no computador
+Com `LLM_PROVIDER=groq` o pacote (dado de saude) sai da maquina: so no computador
 do proprio atleta, com o "sim" dele (ADR 0013, decisao 9). Saida: so contagens e codigos de motivo, nunca texto nem pacote.
 
 Codigos de saida: 0 ok; 1 atleta inexistente ou pacote e checagens (#324 e #325) indisponiveis.
@@ -40,11 +44,15 @@ def _padroes():
 def main(argv: list[str] | None = None, redator: Redator | None = None, montar_pacote=None, checar=None,
          versoes: Versoes | None = None, session_factory=None) -> int:
     p = argparse.ArgumentParser(prog="python -m worker.gerar_feedback",
-                                description="Gera o feedback automatico dos treinos de um atleta.")
+                                description="Regera o feedback da IA dos treinos de um atleta (so o operador, a mao).")
     p.add_argument("--atleta", required=True, help="nome do atleta")
     p.add_argument("--limite", type=int, help="maximo de chamadas ao provedor nesta execucao (padrao: LLM_LIMITE_CHAMADAS)")
     p.add_argument("--refazer", action="store_true", help="refaz tambem o feedback pronto e em dia")
+    p.add_argument("--operador", action="store_true", help="confirma que e o operador rodando a mao; sem isto nada e gerado")
     args = p.parse_args(argv)
+    if not args.operador:
+        print("feedback: nada gerado. A geracao automatica acabou (ADR 0019); o atleta pede no app. Operador: use --operador.")
+        return 0
     if args.limite is not None and args.limite < 0:
         print("erro: --limite nao pode ser negativo", file=sys.stderr)
         return 1

@@ -409,6 +409,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/atletas/{atleta_id}/feedback-ia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gerar Feedback Ia
+         * @description Mostra o texto guardado em dia (sem chamar o provedor) ou gera agora. `pronto` ou `indisponivel`.
+         */
+        post: operations["gerarFeedbackIa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/atletas/{atleta_id}/inicio/cartoes": {
         parameters: {
             query?: never;
@@ -1058,6 +1078,9 @@ export interface components {
             /** Fc Media */
             fc_media: number | null;
             feedback?: components["schemas"]["FeedbackOut"] | null;
+            feedback_ia?: components["schemas"]["FeedbackIaOut"] | null;
+            /** Feedback Professor */
+            feedback_professor?: components["schemas"]["FeedbackProfessorOut"][];
             forma_do_dia?: components["schemas"]["FormaDoDiaOut"] | null;
             /** Hora Local */
             hora_local: string;
@@ -1544,6 +1567,9 @@ export interface components {
         DetalheOut: {
             checkin: components["schemas"]["CheckinDetalheOut"] | null;
             feedback: components["schemas"]["FeedbackOut"] | null;
+            feedback_ia?: components["schemas"]["FeedbackIaOut"] | null;
+            /** Feedback Professor */
+            feedback_professor?: components["schemas"]["FeedbackProfessorOut"][];
             /** Tipo Confirmado */
             tipo_confirmado: boolean;
             /** Tipo Origem Texto */
@@ -1789,10 +1815,8 @@ export interface components {
         };
         /**
          * FeedbackOut
-         * @description Feedback automatico do treino (ADR 0013, item 2): cinco estados e a `mensagem` pronta, que o app mostra como veio.
-         *
-         *     Dado de saude (derivado do check-in): so no `GET` da atividade do proprio atleta, nunca em lista. Nunca traz o texto de um
-         *     feedback desatualizado, o texto reprovado, o provedor, o modelo nem a versao dos fatos.
+         * @description O antigo feedback automatico (ADR 0013). **Nao sai mais:** o campo `feedback` e sempre `null` (ADR 0019; adendo 25 da ADR 0004).
+         *     O tipo fica no contrato ate as telas deixarem de o ler.
          */
         FeedbackOut: {
             /** Checkin Aberto */
@@ -2216,6 +2240,15 @@ export interface components {
             /** Espere Texto */
             espere_texto: string;
         };
+        /** MuitosPedidosOut */
+        MuitosPedidosOut: {
+            /** Detail */
+            detail: string;
+            /** Espere S */
+            espere_s: number;
+            /** Espere Texto */
+            espere_texto: string;
+        };
         /** MuitosPorHora */
         MuitosPorHora: {
             /** Detail */
@@ -2310,6 +2343,21 @@ export interface components {
             ritmo_unidade: ("s/km" | "s/100m" | "km/h") | null;
             /** Ritmo Valor */
             ritmo_valor: number | null;
+        };
+        /**
+         * PedidoFeedbackIaIn
+         * @description O alvo do botao (adendo 25). So treino nesta versao.
+         */
+        PedidoFeedbackIaIn: {
+            /** Atividade Id */
+            atividade_id?: number | null;
+            /**
+             * Escopo
+             * @constant
+             */
+            escopo: "treino";
+            /** Periodo Inicio */
+            periodo_inicio?: string | null;
         };
         /**
          * PendenteOut
@@ -4058,6 +4106,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gerarFeedbackIa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                atleta_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoFeedbackIaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackIaOut"];
+                };
+            };
+            /** @description Atleta ou treino não encontrados (treino de outro atleta também) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description `alvo_invalido` ou `atividade_sem_feedback_ia` (multiesporte_pai e troca). Nunca repete o enviado */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 10 pedidos à IA na última hora; vem com `Retry-After` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MuitosPedidosOut"];
                 };
             };
         };

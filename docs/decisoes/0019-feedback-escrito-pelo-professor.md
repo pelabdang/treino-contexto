@@ -13,6 +13,7 @@ links: [[decisoes/0013-feedback-automatico]], [[decisoes/0017-chat-do-atleta]], 
 > **Substitui** da [[decisoes/0013-feedback-automatico]] o **item 2, "Quando é gerado"** (só o worker gera, depois do check-in). O resto da 0013 (pacote de
 > fatos, checagens, tom, camada de LLM, o que vai ao provedor) **segue valendo** para o feedback da IA; o adendo 6 da 0013 aponta para cá.
 > Dá base para a migração `0023` e as issues P2 a P5 da Meta 17. O modelo de dados (item 8) é **proposta para o Theo aprovar**, com a Duda.
+> **Ordem das entregas (07/12, decisão do Angelo, item 14 de "PRECISA DO ANGELO" no [[produto/roadmap]]):** a parte de período (item 6, resumos semanal e quinzenal, `fatos_periodo@1` e `checagens_periodo@1`; a #756) sai na **Meta 18**, não na 17. O texto desta ADR não muda e continua sendo o contrato; onde ele diz "Meta 17" para os resumos, leia-se Meta 18. **O `termo@2` não muda por isso** (resposta (a) do Angelo ao item 16, 07/12): sai na Meta 17 já com o item 3 de "Consequências" (resumos), com um aceite só e sem `termo@3`; o texto diz que os resumos ainda vão chegar, para não prometer o que ainda não existe.
 
 ## Contexto
 Até a Meta 15 o feedback de cada treino é **automático**: depois do check-in, o `worker.gerar_feedback` pede o texto à IA e o atleta o lê num cartão. A Meta 16

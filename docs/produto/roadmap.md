@@ -3,7 +3,7 @@ tipo: roteiro
 status: em-uso
 dono: paulo
 atualizado: 2026-12-07
-links: [[produto/roadmap-arquivo]], [[produto/plano-mvp-execucao]], [[produto/metas/meta-16-leitura-do-professor]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[design/telas/feedback-professor]], [[00-inicio]]
+links: [[produto/roadmap-arquivo]], [[produto/plano-mvp-execucao]], [[produto/metas/meta-16-leitura-do-professor]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[design/telas/feedback-professor]], [[00-inicio]]
 ---
 # Roteiro de metas
 
@@ -14,16 +14,23 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 | Meta | Tema | Situação |
 |---|---|---|
 | 0 a 16 | Fundação, tiros, upload FIT, clima, esforços, carga, linha de base, check-in, feedback, recuperação, caixa do dia, treino inteiro, chat, conexões, leitura do professor | feitas, fechadas ou pausadas. Tabela e detalhes em [[produto/roadmap-arquivo]]; a Meta 16 fechou em 04/12 ([[produto/metas/meta-16-leitura-do-professor]]) |
-| **17** | **Feedback escrito pelo professor com rascunho da IA, semanal e quinzenal** | **atual desde 04/12** (aprovada em 29/11, resposta 1A; revisada na #713 com as respostas de 30/11; P1 a P13 na seção "Meta 17"; **issues #752 a #764**, abertas em 07/12) |
+| **17** | **Feedback escrito pelo professor por treino, com rascunho e botão da IA** | **atual desde 04/12** (aprovada em 29/11, resposta 1A; revisada na #713 com as respostas de 30/11; **issues #752 a #764**, abertas em 07/12; semanal e quinzenal **saíram para a Meta 18 em 07/12**, decisão do Angelo, item 14 de "PRECISA DO ANGELO") |
+| 18 | Resumos semanal e quinzenal | **próxima** (decisão do Angelo de 07/12; #756, #773 e #774 já abertas; as outras na largada) |
 
 ---
 
-### Meta 17: feedback escrito pelo professor, rascunho da IA, semanal e quinzenal (atual desde 04/12, issues abertas em 07/12)
+### Meta 17: feedback escrito pelo professor por treino, rascunho e botão da IA (atual desde 04/12, issues abertas em 07/12)
 > **Aprovada pelo Angelo em 29/11** (resposta 1A no PR #699); **meta atual desde o fechamento da Meta 16 (04/12)**. Revisada pelo Paulo na
-> #713 com o resultado da Meta 16 ([[produto/metas/meta-16-leitura-do-professor]]) e as respostas do Angelo de 30/11. A ADR 0019 já está
-> **aceita** (Theo, 30/11) e a spec [[design/telas/feedback-professor]] tem design-ok (PRs #717 e #728): a meta abre sem espera. **Issues
-> #752 a #764**, abertas em 07/12 com o sim do Angelo. Toca **dados de alunos** e o que vai à IA: segue só com dado sintético e o do Angelo, sem
-> aluno real; o `termo@2` fica provisório e marcado até a consulta de LGPD.
+> #713 com o resultado da Meta 16 ([[produto/metas/meta-16-leitura-do-professor]]) e as respostas do Angelo de 30/11. A ADR 0019 está
+> **aceita** (Theo, 30/11) e o contrato fino é o **adendo 25 da ADR 0004** (aceito em 07/12, PR #770). A spec
+> [[design/telas/feedback-professor]] foi **reescrita em 07/12** (PR #765, alinhada à ADR 0019, `em-uso`); o design-ok dos PRs #717 e
+> #728 era da versão anterior, e a Lia confere a versão nova na tela rodando (#758, #759 e QA). **Issues #752 a #764**, abertas em 07/12
+> com o sim do Angelo. Toca **dados de alunos** e o que vai à IA: segue só com dado sintético e o do Angelo, sem aluno real; o `termo@2`
+> fica provisório e marcado até a consulta de LGPD.
+>
+> **Mudança de 07/12** (decisão do Angelo, "sim" à recomendação do item 14 de "PRECISA DO ANGELO", registrada pelo Theo): os **resumos
+> semanal e quinzenal saem desta meta e vão para a Meta 18** (#756 e as partes de período da #758 e da #759, que viraram #773 e #774). A
+> Meta 17 fecha com o feedback do professor por treino, o rascunho da IA, o botão da IA e o `termo@2`. O contrato não muda.
 
 - **Decisões do Angelo que valem aqui** (detalhe na seção "Meta 16" do [[produto/roadmap-arquivo]] e na
   [[decisoes/0019-feedback-escrito-pelo-professor]]):
@@ -32,24 +39,26 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
     filtro de nomes**, com o aviso "O seu texto vai à IA como exemplo; evite nomes"; o rascunho da IA só sai **revisado e enviado pelo
     professor**, no nome dele; o aluno vê o do professor **em cima** e o da IA só ao tocar **"Gerar feedback da IA"**, marcado "da IA";
     o feedback automático por check-in **acaba** (os já gerados ficam e só aparecem no toque, sem nova chamada; o worker para; o atleta
-    sem professor também ganha o botão); semanal e quinzenal com a mesma regra, semana fechada de segunda a domingo, quinzena = duas
-    semanas fechadas; o mensal fica fora; uma rodada no Groq só com fixtures, com o sim na hora (5A).
-  - **30/11 (PR #719 e #728):** semanal e quinzenal num **cartão no Início** quando há resumo novo, e a lista em Conta → Resumos; o
-    professor **edita sempre**, e o aluno vê "editado em dd/mm"; o professor vê na ficha o feedback da IA que o aluno gerou, marcado "da
-    IA"; o botão da IA do atleta **não usa o estilo do professor**; o botão e o rascunho existem também em **treino sem check-in**; depois
-    de desconectar, o feedback do professor segue visível ao aluno até a exclusão da conta; **`termo@2` com novo aceite nesta meta**.
-- **Por que esta e não outra.** É a segunda metade da área do professor (resposta 1A). A ficha da Meta 16 é de onde o professor escreve, e
-  a ADR 0019 e a spec já estão prontas.
-- **Objetivo:** o professor escreve, de dentro da ficha, o feedback de cada treino e os resumos **semanal e quinzenal**, podendo começar
-  de um **rascunho da IA** que usa os 10 últimos feedbacks dele como exemplos; o aluno vê o do professor em cima e o da IA só ao tocar
-  "Gerar feedback da IA", marcado "da IA". O feedback automático por check-in acaba.
-- **Entrega visível:** no app do professor, a tela de **escrever feedback** (treino, semana, quinzena) com "Usar rascunho da IA", o aviso
-  de nomes e a edição depois de enviar; na ficha, o feedback da IA que o aluno gerou, marcado "da IA". No app do atleta, o **feedback do
-  professor** no treino (com "editado em dd/mm"), o botão **"Gerar feedback da IA"** em todo treino, até sem check-in e sem professor, e o
-  **cartão do resumo** no Início, com a lista em Conta → Resumos. O **`termo@2`** com novo aceite. As rotas novas no OpenAPI; o guia
-  `meta-17-como-rodar`.
+    sem professor também ganha o botão); uma rodada no Groq só com fixtures, com o sim na hora (5A). Semanal e quinzenal com a mesma
+    regra: **na Meta 18** (07/12).
+  - **30/11 (PR #719 e #728):** o professor **edita sempre**, e o aluno vê "editado em dd/mm"; o professor vê na ficha o feedback da IA
+    que o aluno gerou, marcado "da IA"; o botão da IA do atleta **não usa o estilo do professor**; o botão e o rascunho existem também em
+    **treino sem check-in**; depois de desconectar, o feedback do professor segue visível ao aluno até a exclusão da conta; **`termo@2`
+    com novo aceite nesta meta**. O cartão do resumo no Início e Conta → Resumos vão para a Meta 18.
+  - **07/12 (adendo 25 da ADR 0004):** escrita à mão em `multiesporte_pai` e `troca`, sem rascunho; a caixa do dia do professor e o
+    cartão do último treino do atleta mostram o feedback (com os dois, só o do professor); a aba Alunos basta como "menu de atletas";
+    depois de reconectar, o professor volta a ver e editar o que escreveu.
+- **Por que esta e não outra.** É a segunda metade da área do professor (resposta 1A). A ficha da Meta 16 é de onde o professor escreve.
+- **Objetivo:** o professor escreve, de dentro da ficha, o **feedback de cada treino**, podendo começar de um **rascunho da IA** que usa
+  os 10 últimos feedbacks dele como exemplos; o aluno vê o do professor em cima e o da IA só ao tocar "Gerar feedback da IA", marcado
+  "da IA". O feedback automático por check-in acaba. O `termo@2` pede o novo aceite.
+- **Entrega visível:** no app do professor, a tela de **escrever o feedback de um treino** com "Usar rascunho da IA", o aviso de nomes,
+  a edição e o apagar depois de enviar; na ficha e na caixa do dia, o feedback da IA que o aluno gerou, marcado "da IA". No app do
+  atleta, o **feedback do professor** no treino (com "editado em dd/mm") e o botão **"Gerar feedback da IA"** em todo treino elegível,
+  até sem check-in e sem professor. O **`termo@2`** com novo aceite. As rotas novas de treino no OpenAPI; o guia `meta-17-como-rodar`.
+  **Sem** entradas de semana ou quinzena no app.
 - **Critério de pronto:**
-  - migração `0023` com os itens 11 e 12 de "A confirmar" da ADR 0019 resolvidos (Duda e Theo) e aprovada pelo Theo;
+  - migração `0023` com os itens 11 e 12 de "A confirmar" da ADR 0019 resolvidos e aprovada pelo Theo (**feito**, PR #769);
   - **condição 1 do Caio:** o feedback do professor para aluno desconectado **sai do conjunto de exemplos**, **com teste** (oráculo que
     reprova se o texto chegar ao `completar`); os exemplos são os 10 últimos do professor, de qualquer tipo, de todos os alunos conectados;
   - **condição 2 do Caio:** a tela de escrever mostra o aviso de nomes (teste por estado e design-ok da Lia);
@@ -57,49 +66,95 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
     IA"; o worker **não gera mais sozinho**; os automáticos já gerados aparecem só no toque, **sem nova chamada ao provedor** (teste);
   - o botão da IA do atleta não leva texto do professor ao provedor (teste com o oráculo); o feedback do professor de aluno desconectado
     continua visível ao aluno e some com a exclusão da conta;
-  - semanal e quinzenal pelo período fechado (segunda a domingo; quinzena = duas semanas fechadas), com a semana-padrão, o normal, a carga
-    e a forma, sem datas, sem a observação e sem sono no que vai ao provedor;
-  - rascunho, feedback da IA e resumos passam pelas checagens da ADR 0019 (`checagens_feedback@7`, `checagens_rascunho@1`,
-    `checagens_periodo@1`); texto reprovado não chega ao app nem ao banco; nada do texto do professor, dos exemplos ou da resposta em log;
-    os tetos da ADR 0019 (500 caracteres por exemplo, 3.500 no pacote, 14.000 no pedido) com teste;
+  - rascunho e feedback da IA passam pelas checagens da ADR 0019 (`checagens_feedback@7`, `checagens_rascunho@1`); texto reprovado não
+    chega ao app nem ao banco; nada do texto do professor, dos exemplos ou da resposta em log; os tetos da ADR 0019 (500 caracteres por
+    exemplo, 3.500 no pacote, 14.000 no pedido) com teste;
   - **`termo@2`** no código e no texto, na mesma constante, com o `escopo` novo; vínculos na `@1` caem para "sem consentimento" até o
     novo aceite (como na Meta 15); provisório e marcado até a consulta de LGPD; a Nina e o Caio conferem o texto contra o código no fim;
-  - **teste por papel no app** (aprendizado da Meta 16): nenhuma tela do professor com segunda pessoa nos textos fixos; toda frase pronta
-    nova com tamanho máximo na spec e teste de comprimento;
+    o `@2` **já fala dos resumos** (item 3 de "Consequências" da ADR 0019; resposta (a) do Angelo ao item 16, 07/12), um aceite só, e
+    diz que eles ainda vão chegar (proposta do Theo para a Nina);
+  - **com a API real, nenhuma entrada de semana ou quinzena aparece** no app do professor nem no do atleta (teste; o código de período
+    dos PRs #766 e #767 fica escondido ou sai do PR, escolha do Rafa com o Theo);
+  - **teste por papel no app** (aprendizado da Meta 16): nenhuma tela do professor com segunda pessoa nos textos fixos; toda frase pronta nova com tamanho máximo na spec e teste de comprimento;
   - **e2e sem data fixa** (aprendizado da Meta 16): datas relativas ao dia do treino ou da carga;
   - telas com teste por estado e design-ok da Lia na tela rodando; QA num clone limpo seguindo só o guia, provedor falso, sem rede;
-  - **uma rodada no Groq só com fixtures** do rascunho e do botão da IA, com o sim do Angelo na hora (5A), **planejada para o meio da
-    meta** e com uma rodada curta de ensaio das fixtures antes (aprendizado da Meta 16).
-- **Issues** (cada uma até 1 dia; abertas em 07/12, #752 a #764; o critério curto de cada uma está na própria issue):
+  - **uma rodada no Groq só com fixtures** do rascunho de treino e do botão da IA, com o sim do Angelo na hora (5A), assim que a P3 e a
+    P4 entrarem, com uma rodada curta de ensaio das fixtures antes (aprendizado da Meta 16).
+- **Issues** (cada uma até 1 dia; abertas em 07/12, #752 a #764; o critério curto de cada uma está na própria issue; escopo revisto
+  em 07/12 com um comentário em cada):
 
   | Proposta | Issue | Título | Dono | Depende de |
   |---|---|---|---|---|
-  | P1 | #752 | Roteiro da Meta 17 com os números das issues; spec [[design/telas/feedback-professor]] de "rascunho" para "em-uso", apontando para a ADR 0019 aceita | paulo-planejador com lia-design | PR da #713 |
-  | P2 | #753 | Migração `0023`: feedback do professor por treino e por período, `editado_em`, `resumo_visto`, feedback sem check-in (itens 11 e 12 da ADR 0019); apagado com a conta; fora dos exemplos ao desconectar | duda-dados (aprovação do Theo) | nenhuma (ADR 0019 aceita) |
-  | P3 | #754 | API: feedback do professor por treino (escrever, editar, enviar, "editado em") e o rascunho sob pedido do professor com os 10 exemplos (sem aluno desconectado, com teste; tetos da ADR) | caio-ciencia com duda-dados | P2 |
-  | P4 | #755 | API: "Gerar feedback da IA" sob pedido do atleta (sem o estilo do professor, também sem check-in e sem professor), os antigos só no toque sem chamada; o worker para de gerar sozinho; o professor vê o da IA na ficha | duda-dados com caio-ciencia | P2 |
-  | P5 | #756 | API: resumos semanal e quinzenal (período fechado; semana-padrão, normal, carga e forma), escritos pelo professor ou rascunhados, e o `resumo_novo` para o cartão do Início | caio-ciencia com duda-dados | P3 |
-  | P6 | #757 | Fixtures sintéticas e oráculo do rascunho, do botão da IA e dos resumos, com nome sintético num exemplo de aluno desconectado e **todas as ferramentas e caminhos plausíveis** (lição da L01 e da #750); ensaio curto no Groq antes da P12 | caio-ciencia | nenhuma (ADR 0019) |
-  | P7 | #758 | App do professor: escrever feedback (treino, semana, quinzena), "Usar rascunho da IA", aviso de nomes, editar depois de enviar, o da IA na ficha | rafa-app (revisão da Lia) | spec; contra a API falsa; liga na real com a P3 e a P5 |
-  | P8 | #759 | App do atleta: feedback do professor em cima com "editado em", "Gerar feedback da IA" em todo treino, marca "da IA", cartão do resumo no Início e Conta → Resumos | rafa-app (revisão da Lia) | spec; contra a API falsa; liga na real com a P4 e a P5 |
-  | P9 | #760 | `termo@2`: texto (Nina), revisão do que vai à IA (Caio), constante e `escopo` no código, vínculos na `@1` sem consentimento até o novo aceite | nina-docs com caio-ciencia e duda-dados | P3, P4 |
-  | P10 | #761 | Documentação: `meta-17-como-rodar`, módulos, glossário, diário | nina-docs | P5, P7, P8 |
-  | P11 | #762 | QA de ponta a ponta: escrever, editar e enviar, rascunho, exemplos sem desconectado, aviso, botão da IA com e sem professor e sem check-in, antigos só no toque, semanal e quinzenal, `termo@2`; tela viva e design-ok | bia-qa com lia-design | P9, P10 |
-  | P12 | #763 | Rodada no Groq só com fixtures do rascunho, do botão e dos resumos, com o sim do Angelo na hora | Theo | P3, P4, P6 |
-  | P13 | #764 | Resultado da meta e roteiro | paulo-planejador | P11, P12 |
+  | P1 | #752 | Roteiro da Meta 17 com os números das issues; spec de "rascunho" para "em-uso" (**fechada**, PR #765) | paulo-planejador com lia-design | PR da #713 |
+  | P2 | #753 | Migração `0023` (**fechada**, PR #769) | duda-dados (aprovação do Theo) | nenhuma |
+  | P3 | #754 | API: feedback do professor por treino (escrever, editar, apagar, "editado em") e o rascunho de treino com os 10 exemplos (sem aluno desconectado, com teste; tetos da ADR); em revisão no PR #771 | caio-ciencia com duda-dados | P2 |
+  | P4 | #755 | API: "Gerar feedback da IA" de treino sob pedido do atleta (sem o estilo do professor, também sem check-in e sem professor), os antigos só no toque sem chamada; o worker para de gerar sozinho; o professor vê o da IA na ficha e na caixa do dia; em revisão no PR #772 | duda-dados com caio-ciencia | P2 |
+  | ~~P5~~ | #756 | **Foi para a Meta 18** (P1 de lá): API dos resumos semanal e quinzenal | caio-ciencia com duda-dados | P3, P4 |
+  | P6 | #757 | Fixtures sintéticas e oráculo do rascunho e do botão da IA (no `main`, PR #768; as de período ficam lá para a Meta 18); falta o ensaio curto no Groq só com as de treino, antes da P12 | caio-ciencia | nenhuma |
+  | P7 | #758 | App do professor: escrever o feedback de treino, "Usar rascunho da IA", aviso de nomes, editar e apagar, o da IA na ficha; sem entrada de período (a parte de período é a #773) | rafa-app (revisão da Lia) | spec; contra a API falsa (PR #767); liga na real com a P3 e a P4 |
+  | P8 | #759 | App do atleta: feedback do professor em cima com "editado em", "Gerar feedback da IA" em todo treino, marca "da IA"; sem cartão do resumo nem Conta → Resumos (são a #774) | rafa-app (revisão da Lia) | spec; contra a API falsa (PR #766); liga na real com a P4 |
+  | P9 | #760 | `termo@2`: texto (Nina), revisão do que vai à IA (Caio), constante e `escopo` no código, vínculos na `@1` sem consentimento até o novo aceite; já fala dos resumos, que ainda vão chegar (item 16, resposta (a)) | nina-docs com caio-ciencia e duda-dados | P3, P4 |
+  | P10 | #761 | Documentação: `meta-17-como-rodar` (sem resumos), módulos, glossário, diário | nina-docs | P3, P4, P7, P8 |
+  | P11 | #762 | QA de ponta a ponta: escrever, editar e enviar, rascunho, exemplos sem desconectado, aviso, botão da IA com e sem professor e sem check-in, antigos só no toque, nenhuma entrada de período, `termo@2`; tela viva e design-ok | bia-qa com lia-design | P9, P10 |
+  | P12 | #763 | Rodada no Groq só com fixtures do rascunho de treino e do botão da IA, com o sim do Angelo na hora | Theo | P3, P4, P6 |
+  | P13 | #764 | Resultado da meta e roteiro; Meta 18 passa a atual | paulo-planejador | P11, P12 |
 
-  **Ordem:** na largada, em paralelo: P1, P2, P6 e as telas P7 e P8 contra a API falsa. Com a `0023`: P3 e P4 juntas; depois P5 e P9. A
-  P12 roda assim que a P3 e a P4 entram, sem esperar a QA. **Caminho crítico:** P2 → P3 → P5 → P8 → P10 → P11 → P13.
-  **Risco:** o Caio está em P3, P5, P6 e P9, mais a #745 e a #750; a P4 passou para a Duda por isso. **Risco 2:** acabar com o
-  automático mexe no worker, no treino e no Início do atleta (P4). **Risco 3:** as respostas de 30/11 aumentaram a meta (edição, cartão no
-  Início, sem check-in, `termo@2`). Se a semana apertar, a proposta é levar o **semanal e o quinzenal** (P5 e a parte da P8) para uma
-  Meta 18; isso muda o que foi prometido em 29/11 e **volta ao Angelo antes** (item 14 de "PRECISA DO ANGELO").
+  **Ordem:** feitos P1, P2 e as fixtures da P6; P7 e P8 contra a API falsa (PRs #767 e #766) e P3 e P4 (PRs #771 e #772) em revisão.
+  Agora: P3 e P4 entram; P7 e P8 ligam na API real e escondem o período; P9 começa; o ensaio da P6 e a P12 rodam assim que a P3 e a P4
+  entram, sem esperar a QA. **Caminho crítico:** P3 e P4 → P7 e P8 na API real → P10 → P11 → P13; a P9 corre ao lado e também trava a
+  P11. **Risco 1:** o fim do automático mexe no worker, no treino, na caixa do dia e no Início do atleta (P4). **Risco 2:** o código de
+  período já escrito nos PRs #766 e #767 pode aparecer no app sem a API de período; o critério pede o teste. **Risco 3:** o `termo@2`
+  descreve os resumos antes de eles existirem (resposta (a) do item 16); o texto precisa dizer que eles ainda vão chegar. **Risco 4:** a P3 e a P4 mexem nos mesmos arquivos (`rotas/feedback_objetos.py`, `main.py` e três notas) e o cliente precisa ser
+  regerado por quem entrar por último (PR #771 e #772).
 - **Paralelas (fora do critério):** #750 (fixtures SC06 e NM01, Caio; entra junto da P6), #745 (decidir a `checagens_chat@3`, Caio),
   #725 (fechar, Theo), #680 e #687 (eslint e `tsc` no CI).
-- **Quem:** caio-ciencia, duda-dados, lia-design, rafa-app, nina-docs, bia-qa, Theo (migração, aceites, rodada no Groq), Angelo (sim da
-  rodada no Groq; aceitar o `termo@2` no vínculo de teste dele, localmente).
-- **Fora:** o feedback mensal; filtro de nomes; comparação com um **plano por data** (hoje o planejado é só a semana-padrão); aviso por
-  push; aluno real e a revisão jurídica do termo; servidor e deploy (Meta 13 pausada).
+- **Quem:** caio-ciencia, duda-dados, lia-design, rafa-app, nina-docs, bia-qa, Theo (aceites, rodada no Groq), Angelo (sim da rodada no
+  Groq; aceitar o `termo@2` no vínculo de teste dele, localmente).
+- **Fora:** os **resumos semanal e quinzenal** (Meta 18); o feedback mensal; filtro de nomes; comparação com um **plano por data** (hoje o
+  planejado é só a semana-padrão); aviso por push; aluno real e a revisão jurídica do termo; servidor e deploy (Meta 13 pausada).
+
+### Meta 18: resumos semanal e quinzenal (próxima; decisão do Angelo de 07/12)
+> Nasce do "sim" do Angelo (07/12) ao item 14 de "PRECISA DO ANGELO": o que saiu da Meta 17. O contrato já está pronto e **não muda**: a
+> [[decisoes/0019-feedback-escrito-pelo-professor]] (item 6, `fatos_periodo@1`, `checagens_periodo@1`) e o adendo 25 da ADR 0004 (rotas
+> de período, resumos do atleta, regras da ciência, ordem das entregas). As fixtures de período já estão no `main` (PR #768). Começa
+> quando a Meta 17 fechar (#764), sem esperar o Angelo. O termo não muda nesta meta: o `termo@2` da Meta 17 já fala dos resumos
+> (item 16, resposta (a)). Só dado sintético e o do Angelo.
+
+- **Objetivo:** o professor escreve, de dentro da ficha, os resumos **semanal e quinzenal** do aluno, podendo começar de um rascunho da
+  IA; o aluno vê o do professor em cima e o da IA só ao tocar "Gerar feedback da IA", marcado "da IA", num **cartão no Início** quando há
+  resumo novo e na lista em **Conta → Resumos**.
+- **Entrega visível:** no app do professor, semana e quinzena na tela de escrever (escolha do período, textos antigos, as frases do
+  período, rascunho, limite de 1.000); no app do atleta, o cartão do resumo no Início, Conta → Resumos e a tela de um resumo com o botão
+  da IA. As rotas de período no OpenAPI; o guia `meta-18-como-rodar`.
+- **Critério de pronto:**
+  - período fechado (segunda a domingo; quinzena = duas semanas fechadas) com a semana-padrão, o normal, a carga e a forma, **sem datas,
+    sem a observação e sem sono** no que vai ao provedor (teste com o oráculo); os casos do item 6 da ADR 0019 (semana com buraco, sem
+    semana-padrão, mudança de vigência, quinzena que cruza mês e ano, horário de verão, semana em curso) com valores calculados à mão;
+  - `checagens_periodo@1` e rascunho de período com as regras do adendo 25 (sem elogio; a frase de dor; CTL, ATL e TSB só com a forma
+    `ok`); texto reprovado não chega ao app nem ao banco; nada em log; tetos (1.000 na escrita, 3.500 no pacote) com teste;
+  - **condição 1 do Caio** também no rascunho de período (aluno desconectado fora dos exemplos, com o oráculo);
+  - `resumo_novo`, o "visto" (com a exceção do cartão com botão) e o pedido que falhou registrado, com teste;
+  - telas com teste por estado e por papel, frases prontas com tamanho máximo e teste de comprimento, design-ok da Lia na tela rodando;
+    e2e sem data fixa; QA num clone limpo seguindo só o guia, provedor falso, sem rede;
+  - uma rodada no Groq só com fixtures de período, com o sim do Angelo na hora;
+  - sem termo novo: o que os resumos levam à IA bate com o que o `termo@2` já diz (a Nina e o Caio conferem na QA).
+- **Issues** (propostas; #756, #773 e #774 abertas; as outras abertas pelo Paulo na largada, na #764):
+
+  | Proposta | Issue | Título | Dono | Depende de |
+  |---|---|---|---|---|
+  | P1 | #756 | API dos resumos: `fatos_periodo@1`, `checagens_periodo@1`, rascunho de período, rotas de período do professor e do atleta, `resumo_novo`, ajustes 1 a 4 nas fixtures. **Passa de 1 dia:** dividir na largada (pacote e checagens; rotas do professor; rotas do atleta) | caio-ciencia com duda-dados | #754, #755 |
+  | P2 | #773 | App do professor: escrever o feedback de semana e quinzena, na API real | rafa-app (revisão da Lia) | P1, #758 |
+  | P3 | #774 | App do atleta: cartão do resumo no Início, Conta → Resumos e a tela de um resumo, na API real | rafa-app (revisão da Lia) | P1, #759 |
+  | P4 | (na largada) | Documentação: `meta-18-como-rodar`, módulos, glossário, diário | nina-docs | P1, P2, P3 |
+  | P5 | (na largada) | QA de ponta a ponta dos resumos (com o `termo@2` conferido contra o que vai à IA); tela viva e design-ok | bia-qa com lia-design | P4 |
+  | P6 | (na largada) | Rodada no Groq só com fixtures de período, com o sim do Angelo na hora | Theo | P1 |
+  | P7 | (na largada) | Resultado da meta e roteiro | paulo-planejador | P5, P6 |
+
+  **Ordem:** P1 primeiro (pacote e checagens, depois as rotas); P2 e P3 ligam na API real quando as rotas entram (o código contra a API
+  falsa já existe nos PRs #766 e #767); P6 assim que a P1 entra. **Caminho crítico:** P1 → P2 e P3 → P4 → P5 → P7. **Risco:** a P1 era o
+  maior item da Meta 17 e é do Caio; sem a divisão, não cabe em 1 dia.
+- **Quem:** caio-ciencia, duda-dados, rafa-app, lia-design, nina-docs, bia-qa, Theo (rodada no Groq), Angelo (sim da rodada).
+- **Fora:** o feedback mensal; plano por data; aviso por push; recuperação (sono, VFC) no pacote de período; aluno real.
 
 ### Candidatas sem número
 - **Tela dos esforços e dos treinos de transição no app** (rafa-app, com a Lia): na Meta 12 (#467). A Meta 5 entregou só a API. A tela de
@@ -141,7 +196,7 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   da ADR 0013).
 - **Checagem de forma menos heurística** (caio-ciencia): a regra do verbo da `checagens_feedback@2` reprova verbo fora da lista e não
   pega a mesma conclusão com outras palavras.
-- **Resumo mensal** (plano, seção 4.6): o semanal e o quinzenal estão na Meta 17; o mensal fica aqui (decisão de 29/11).
+- **Resumo mensal** (plano, seção 4.6): o semanal e o quinzenal estão na Meta 18 (saíram da Meta 17 em 07/12); o mensal fica aqui (decisão de 29/11).
 - **Login, contas e deploy** (duda-dados, com o Theo): virou a Meta 13 (decisão 5 da Meta 12).
 - **`carga_pse@2` pelo tempo total** (caio-ciencia, com a Duda): a `carga_pse@1` usa o cronômetro; pediria gravar o tempo
   corrido na importação.
@@ -402,10 +457,16 @@ Pendentes com o Angelo (o time segue em volta delas):
 13. **Meta 17, `termo@2` com novo aceite (decidido em 30/11):** quando a P9 entrar, o vínculo de teste dele cai para "sem consentimento"
     até ele aceitar o `@2` localmente (junto do passo 10 da Meta 15, ainda pendente, itens 10 e 11). Para aluno real, segue a consulta de
     LGPD (item 6), agora sobre o `@2`.
-14. **Meta 17, só se a semana apertar (pergunta, sem decisão ainda):** levar o semanal e o quinzenal (P5 e a parte da P8) para uma Meta 18
-    e fechar a Meta 17 com o feedback por treino, o rascunho, o botão da IA e o `termo@2`. *Recomendação:* decidir no meio da meta, pelo
-    andamento da P3 e da P4; até lá o time segue com a meta inteira.
-15. **Meta 17, rodada no Groq (resposta 5A):** o sim na hora, de novo só com fixtures, assim que a P3 e a P4 entrarem.
+14. ~~Meta 17, só se a semana apertar: levar o semanal e o quinzenal para uma Meta 18.~~ **Respondida em 07/12 ("sim" à recomendação,
+    registrada pelo Theo):** os resumos semanal e quinzenal saem da Meta 17 e vão para a **Meta 18** (#756, #773 e #774); a Meta 17 fecha
+    com o feedback do professor por treino, o rascunho da IA, o botão da IA e o `termo@2`. O contrato (ADR 0019 e adendo 25 da ADR 0004)
+    não muda.
+15. **Meta 17, rodada no Groq (resposta 5A):** o sim na hora, de novo só com fixtures (agora só as do rascunho de treino e do botão da
+    IA), assim que a P3 e a P4 entrarem. Os resumos ganham a sua rodada na Meta 18, com outro sim na hora.
+16. ~~Meta 17, o `termo@2` e os resumos.~~ **Respondida em 07/12 (resposta (a), registrada pelo Theo):** o `termo@2` **já fala dos
+    resumos** semanal e quinzenal (item 3 de "Consequências" da ADR 0019), com **um aceite só**, sem `termo@3`. A pergunta era: com os
+    resumos na Meta 18, (a) o `@2` já descreve os resumos, ou (b) sai sem eles e a Meta 18 traz um `termo@3` com mais um aceite.
+    **Proposta do Theo para a Nina** (na #760): o texto diz que os resumos **ainda vão chegar**, para não prometer o que ainda não existe.
 
 Em aberto:
 1. **Próximas metas, sem pressa:** CNPJ e pedido da API da Garmin; pedido da API do TrainingPeaks com a assessoria;

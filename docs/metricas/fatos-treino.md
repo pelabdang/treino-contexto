@@ -2,10 +2,10 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-11-15
-links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/fatos-treino-oraculo]], [[metricas/linha-base]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/esforcos]], [[modulos/api]], [[produto/roadmap]], [[glossario]]
+atualizado: 2026-12-07
+links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/fatos-treino-oraculo]], [[metricas/linha-base]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/esforcos]], [[modulos/api]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]]
 ---
-# Pacote de fatos `fatos_treino@2`
+# Pacote de fatos `fatos_treino@3`
 
 ## O que mede
 Não é uma métrica nova: é o **pacote de fatos** que o provedor de LLM recebe sobre um treino (ADR 0013, item 1). Reúne, lado a lado, o que o código **já calcula**
@@ -16,13 +16,19 @@ Não é uma métrica nova: é o **pacote de fatos** que o provedor de LLM recebe
 Nenhuma. Função pura `fatos_treino(atividade, checkin, linha_base, motivos_sem_valor, clima, carga, esforcos, parte_de_transicao=False, recuperacao=None)` em
 `services/api/app/explicacao/fatos_treino.py`: sem banco, sem rede, sem IA, sem log. Devolve um dicionário ou `None`.
 
-- **`None`** (sem pacote): atividade **sem check-in** (o feedback só nasce depois dele) ou **não elegível** (`multiesporte_pai` e `troca`, ADR 0012 item 4).
+- **`None`** (sem pacote): atividade **não elegível** (`multiesporte_pai` e `troca`, ADR 0012 item 4). Sem check-in **há** pacote desde a `@3`.
 - **Chaves sempre presentes**, na ordem da ADR: `versao`, `treino`, `linha_base`, `esforcos`, `clima`, `recuperacao`, `carga`, `carga_pse`, `checkin`. O que falta vem `null`, nunca omitido
   (`esforcos` e `clima` são `null` na natação; o clima fora de `ok` traz só o estado).
 - **Textos prontos** (`*_texto`) com as funções que a API já usa: `_texto_valor` e `_diferenca` da linha de base, `duracao_pt` e `numero_pt` da carga pela PSE, `distancia_da_atividade`,
   as âncoras da PSE e os textos da sensação. A `carga@2` sai com 1 casa e vírgula ("38,5 pontos").
 - **Atalhos do check-in**: só as chaves marcadas, **em ordem alfabética** (a ordem não depende de quem chama).
 - **`linha_base.metricas[]`**: `sem_valor` traz `motivo` (do `valores_e_motivos`) e nenhum texto; `aprendendo` traz só `valor_texto`; `dentro` traz também a mediana; `fora`, também `diferenca_texto`.
+
+## O que mudou na `@3` (#755, [[decisoes/0019-feedback-escrito-pelo-professor]], item 2A)
+- **Treino sem check-in tem pacote:** `checkin` e `carga_pse` saem `{"estado": "sem_checkin"}`, e nada mais nesses dois blocos. Todo o resto é igual. Regra própria do produto, sem artigo.
+- **Com check-in o pacote é o mesmo da `@2`** (só muda o rótulo da versão). Por isso a linha guardada com `@2` **e** check-in continua em dia (`_IGUAIS_COM_CHECKIN` em
+  `app/servicos/feedback.py`): o texto antigo aparece no toque do aluno sem nova chamada ao provedor (decisão do Angelo de 29/11, item 8 da ADR 0019). Uma versão futura volta a desatualizar.
+- Valor à mão conferido no teste (F07 do oráculo, corrida de 7,50 km em 2700 s sem histórico): pace 2700 / 7,5 = "6:00/km"; carga 30,0 / 0,75 h = "40,0 pontos/h"; as três métricas `aprendendo` com n = 0.
 
 ## O que mudou na `@2` (ADR 0014, issue #374)
 - **Bloco `recuperacao`**, depois de `clima`: a noite anterior ao treino comparada com o normal do atleta (`recuperacao@1`, [[metricas/recuperacao]]). Com `estado = ok`:
@@ -60,10 +66,10 @@ o resultado da `linha_base@2`, o clima (`ClimaFatos`), a `carga@2` (`CargaFatos`
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). As fontes das métricas de dentro estão nas suas notas: [[metricas/linha-base]], [[metricas/carga-pse]], [[metricas/carga-treino]], [[metricas/esforcos]].
 
 ## Código e teste
-- Código: `services/api/app/explicacao/fatos_treino.py` (`VERSAO = "fatos_treino@2"`; sobe quando mudar um campo, uma unidade, um estado, a lista de métricas ou o que fica de fora).
+- Código: `services/api/app/explicacao/fatos_treino.py` (`VERSAO = "fatos_treino@3"`; sobe quando mudar um campo, uma unidade, um estado, a lista de métricas ou o que fica de fora).
 - Teste do bloco da recuperação: `services/api/tests/explicacao/test_fatos_treino_recuperacao.py` (oráculo `tests/fixtures/meta10/oraculo_fatos_recuperacao.py`).
 - Teste: `services/api/tests/explicacao/test_fatos_treino.py`. Valor esperado calculado à mão no oráculo da #323 ([[metricas/fatos-treino-oraculo]], `tests/fixtures/meta9/oraculo.py`):
-  o pacote é **igual ao oráculo** nos 8 casos com pacote (F01 a F06, F09 e F10); F07 (sem check-in) e F08 (pai do multiesporte) dão `None`.
+  o pacote é **igual ao oráculo** nos 8 casos com pacote (F01 a F06, F09 e F10); F08 (pai do multiesporte) dá `None`; desde a `@3` o F07 (sem check-in) é igual ao `PACOTE_F07_SEM_CHECKIN` do mesmo oráculo.
   Confere também: o texto livre não entra (nem com um `CheckinTreino` de verdade); nenhum identificador, data ou posição de uma `Atividade` de verdade entra; nenhuma chave nem texto de causa;
   nenhum número além dos do oráculo; os argumentos não são alterados e o resultado se repete; o módulo não importa rede, LLM nem banco; clima fora de `ok` sem valores; carga pela PSE sem duração e com casa decimal (272,5 UA).
 
