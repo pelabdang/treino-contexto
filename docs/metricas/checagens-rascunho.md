@@ -52,4 +52,10 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 - "Esforços" (os tiros detectados) também reprova no treino sem check-in.
 - Comparação com a linha de base não é conferida: "Seu pace ficou fora do seu normal." passa mesmo com tudo `dentro` (a [[metricas/checagens-feedback]] também não confere).
 - Promessa fora da lista fechada passa ("Na próxima você vai voar.").
+
+**Outras frases que ainda passam** (revisão do Caio no #771). Pelas regras compartilhadas, valem também para o feedback da IA ([[metricas/checagens-feedback]]); o Caio trata à parte.
+- **Recuperação, com o sono `abaixo`:** a inversão na linha seguinte ("Você dormiu 5 h 45 min." e, abaixo, "Isso ficou acima do seu normal."); "Você dormiu mais do que o habitual."; "Seu sono foi curto.".
+- **Sem check-in, relato atribuído ao aluno:** "Você disse que foi tranquilo.", "Você achou o treino puxado.", "Você classificou como leve.", "Pelo seu relato, foi fácil.".
+- **Conselho fora da lista:** "Corra mais leve amanhã.", "Faça um leve amanhã.", "Seria bom treinar leve.".
+
 - Não prova o modelo real: nenhuma chamada ao Groq foi feita.

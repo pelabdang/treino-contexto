@@ -389,6 +389,7 @@ Código em `app/rotas/feedback_professor.py`, `app/servicos/feedback_professor.p
 | `DELETE ?escopo=treino&atividade_id=` | `apagarFeedbackDoAluno` | `204`, também sem texto |
 | `POST /rascunho` (corpo: alvo) | `gerarRascunhoDoAluno` | `{texto, mensagem, motivo, sem_exemplos_texto}`; `429` na 11ª vez em uma hora |
 
+- **Rascunho sem texto:** responde `200` com `texto` nulo, uma frase pronta em `mensagem` e o código em `motivo` (`texto_reprovado`, `pedido_grande_demais`, `limite_de_chamadas`, `provedor_erro`, `provedor_tempo_limite` ou `provedor_nao_configurado`).
 - **`multiesporte_pai` e `troca`:** escreve, edita e apaga; `rascunho_disponivel = false` e o rascunho dá `422 atividade_sem_rascunho`.
 - **Semana e quinzena ainda não:** `422 alvo_invalido` até a #756 (`periodos`, `periodos_enviados` e `resumo_periodo` já vêm vazios no treino).
 - **`feedback_ia` nessa tela:** só o que o aluno já pediu e continua `pronto` e em dia, com o rodapé do professor; senão `null` (a mesma regra da ficha e da caixa do dia, na seção do feedback da IA).

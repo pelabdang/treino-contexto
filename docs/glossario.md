@@ -2,7 +2,7 @@
 tipo: glossario
 status: em-uso
 dono: nina
-atualizado: 2026-12-07
+atualizado: 2026-12-08
 ---
 # Glossário
 
@@ -64,6 +64,7 @@ atualizado: 2026-12-07
 - **sRPE (session RPE)**: método de Foster et al. (2001): esforço percebido da sessão multiplicado pela duração. Base da carga pela PSE. Ver [[metricas/carga-pse]].
 - **`checkin_aberto`**: campo do `GET` da atividade que diz se a tela oferece "Fazer check-in". É falso em `multiesporte_pai` e `troca` e depois do prazo de 7 dias sem check-in; verdadeiro se já existe check-in (editar não tem prazo). O app não calcula prazo. Ver [[decisoes/0012-check-in-pos-treino]] e [[modulos/api]].
 - **`pse_sugerida`**: campo do `GET` da atividade: a PSE marcada na parte anterior de um multiesporte, oferecida como ponto de partida ("Usar N"). Nunca vem marcada sozinha. Ver [[decisoes/0012-check-in-pos-treino]] e [[design/telas/checkin]].
+- **Rascunho do professor (`rascunho_prompt@1`, `checagens_rascunho@1`)**: texto que a IA prepara, a pedido do professor, sobre um treino de um aluno, com até 10 feedbacks antigos dele como exemplo de estilo. Não é gravado nem enviado: o professor revisa e envia no nome dele. Reprovado nas checagens, não aparece. Ver [[metricas/checagens-rascunho]], [[modulos/camada-llm]] e [[decisoes/0019-feedback-escrito-pelo-professor]].
 - **Feedback da IA (de treino)**: texto de 3 a 5 linhas (mínimo de 2 sem check-in) sobre como o treino foi em relação ao normal do atleta, com o que o check-in e o contexto dizem. Desde a #755 só é gerado quando o atleta toca em "Gerar feedback da IA"; o automático da Meta 9 acabou e o `worker.gerar_feedback` ficou só para o operador (`--operador`). Ver [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0013-feedback-automatico]] e [[design/telas/feedback-professor]].
 - **Pacote de fatos (`fatos_treino@3`)**: o que o provedor de LLM recebe sobre um treino: números, unidades, estados e textos prontos que o código já calculou, mais PSE, sensação e atalhos marcados e, desde a `@2`, o bloco `recuperacao` (só o valor, o normal e o estado da noite anterior; nunca a série diária). Nunca leva o texto livre da observação, nome, data, posição nem identificador. Desde a `@3` há pacote também sem check-in. Ver [[metricas/fatos-treino]].
 - **Checagens do texto (`checagens_feedback@7`)**: a guarda em código entre o texto do provedor e o atleta: todo número tem de estar no pacote, o texto respeita a forma pedida pelo Angelo (3 a 5 linhas, ou de 2 a 5 sem check-in, cada uma uma frase completa com verbo) e não usa linguagem proibida. Qualquer reprovação descarta o texto. Ver [[metricas/checagens-feedback]].
