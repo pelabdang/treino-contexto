@@ -1,7 +1,7 @@
 """Limite por hora das chamadas à IA a pedido de uma conta (`uso_ia`; ADR 0019, itens 8 e 9; adendo 25 da ADR 0004).
 
 Conta um uso por toque que vai chamar o provedor, sem texto nem pacote, e sem contador em memória (vale com várias instâncias). Serve ao
-"Gerar feedback da IA" (`feedback_ia`, por atleta) e ao rascunho do professor (`rascunho`). Os 10 por hora são número nosso, sem fonte.
+"Gerar feedback da IA" (`feedback_ia`, por atleta) e ao rascunho do professor (`rascunho`). O teto por hora fica em `llm/limites_feedback.py`.
 """
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Conta, UsoIa
+from app.llm.limites_feedback import USOS_POR_HORA
 
-USOS_POR_HORA = 10
 JANELA = timedelta(hours=1)
 
 

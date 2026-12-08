@@ -150,3 +150,20 @@ ESTILO = [
 ])
 def test_estilo_do_professor_nao_vira_nome(texto):
     assert "nome_fora_do_pacote" not in _motivos(texto, exemplos=ESTILO)
+
+
+SEM = {"estado": "sem_checkin"}
+
+
+@pytest.mark.parametrize("texto", [  # as frases da revisao do Caio no #771: a regra do feedback da IA, somada
+    "Você marcou que o treino foi tranquilo.", "Você informou que estava disposto.", "Você respondeu que foi fácil.",
+    "Você avaliou o treino como fácil.", "O treino parece ter sido cansativo.",
+])
+def test_sem_checkin_vale_tambem_a_regra_do_feedback_da_ia(texto):
+    assert "checkin_inexistente_citado" in _motivos(texto, _p(checkin=SEM, carga_pse=SEM))
+    assert "checkin_inexistente_citado" not in _motivos(texto)  # com check-in a regra nao se aplica
+
+
+@pytest.mark.parametrize("texto", ["Nenhum atalho foi anotado.", "Sem atalhos hoje."])
+def test_sem_checkin_a_lista_do_rascunho_continua_valendo(texto):
+    assert "checkin_inexistente_citado" in _motivos(texto, _p(checkin=SEM, carga_pse=SEM))

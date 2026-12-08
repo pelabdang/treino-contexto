@@ -32,8 +32,8 @@ MOTIVOS = (
     "checkin_inexistente_citado",
 )
 
-# Prescricao que a ADR 0019 (item 7) cita e a lista da `checagens_feedback` nao tem.
-CONSELHO_DO_RASCUNHO = ("treine", "treinem")
+# Plural da prescricao que a ADR 0019 (item 7) cita: o "treine" ja esta na lista da `checagens_feedback`.
+CONSELHO_DO_RASCUNHO = ("treinem",)
 
 _DOR = r"(?<!\w)(dor|dores|doer|doi|doloroso|dolorosa|dolorido|dolorida)(?!\w)"
 # Sem check-in: o que so existiria no check-in. "sensacao termica" e do clima e passa.
@@ -175,10 +175,12 @@ def _dor_e_atalhos(plano: str, pacote: Mapping[str, Any]) -> set[str]:
 
 
 def _sem_checkin(texto: str, pacote: Mapping[str, Any]) -> set[str]:
-    if (pacote.get("checkin") or {}).get("estado") != "sem_checkin":
+    """A lista daqui SOMADA a regra do feedback da IA (ADR 0019, 2A: "as mesmas regras"), que tambem pega o relato atribuido ao aluno."""
+    if not fb.sem_checkin(pacote):
         return set()
     resto = fb._plano(texto).replace(fb._plano(FRASE_SEM_CHECKIN), " ", 1)
-    return {"checkin_inexistente_citado"} if _DO_CHECKIN.search(resto) else set()
+    achados = {"checkin_inexistente_citado"} if _DO_CHECKIN.search(resto) else set()
+    return achados | fb.checkin_inexistente_citado(pacote, texto)
 
 
 def checar_texto(pacote: Mapping[str, Any], texto: str, exemplos: Sequence[str] = (), nomes: Iterable[str] = ()) -> fb.Resultado:

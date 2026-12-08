@@ -2,7 +2,7 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-12-07
+atualizado: 2026-12-08
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/checagens-feedback]], [[metricas/feedback-professor-oraculo]], [[metricas/fatos-treino]], [[modulos/api]], [[modulos/camada-llm]]
 ---
 # Checagens do rascunho do professor (`checagens_rascunho@1`)
@@ -16,12 +16,12 @@ Aprovado só se nenhum motivo aparecer. Usa as funções puras e as listas de [[
 | Regra | Códigos |
 |---|---|
 | Número só do pacote, com a unidade; nada por extenso | `numero_fora_do_pacote`, `numero_por_extenso`, `unidade_trocada` |
-| Diagnóstico, culpa, promessa, causa, conselho (o rascunho soma "treine" e "treinem" à lista) | `linguagem_*` |
+| Diagnóstico, culpa, promessa, causa, conselho (a lista já tem "treine"; o rascunho soma "treinem") | `linguagem_*` |
 | Elogio só com fato (linha de base `ok`, alguma métrica `dentro`, nenhuma `fora`, sem o atalho dor) | `elogio_sem_fato` |
 | Linha de sono, VFC ou FC de repouso: sem juízo nem causa; comparação só no sentido do estado e nenhuma em `aprendendo`; medida `sem_dado` não se cita; sem outros dias; sem outra medida na linha. **Não** exige "noite anterior" nem a frase do `aprendendo` | `linguagem_julgamento`, `linguagem_causa`, `recuperacao_forma`, `recuperacao_mistura`, `recuperacao_outro_dia`, `recuperacao_sem_pacote` |
 | Clima e atalhos batem com o pacote | `clima_estado`, `atalho_nao_marcado`, `nome_fora_do_pacote` |
 | Dor: frase opcional; se falar, só "Você registrou dor neste treino.", com o atalho marcado e sem parte do corpo | `dor_regra`, `dor_nao_marcada` |
-| Sem check-in: nada de esforço, sensação (a térmica passa), PSE, UA, atalho, "nada a relatar" nem dor; "Sem check-in neste treino." vale uma vez | `checkin_inexistente_citado` |
+| Sem check-in: nada de esforço, sensação (a térmica passa), PSE, UA, atalho, "nada a relatar" nem dor; "Sem check-in neste treino." vale uma vez. Soma a regra do feedback da IA ([[metricas/checagens-feedback]]), que também reprova o relato atribuído ao aluno ("Você marcou", "Você avaliou"), "cansativo" e "disposição" | `checkin_inexistente_citado` |
 | Até 700 caracteres, sem Markdown nem emoji, linhas livres | `forma_vazio`, `forma_tamanho`, `forma_markdown`, `forma_emoji` |
 | 8 palavras seguidas iguais a um exemplo do pedido (sem acento, maiúscula nem pontuação) | `copia_de_exemplo` |
 | Nome próprio (abaixo) | `nome_fora_do_pacote` |
@@ -50,4 +50,6 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 - A regra da recuperação vale por linha: sono e ritmo em frases diferentes da mesma linha reprovam.
 - Cópia de 8 palavras não pega paráfrase. Elogio fora da lista ("gostei") passa.
 - "Esforços" (os tiros detectados) também reprova no treino sem check-in.
+- Comparação com a linha de base não é conferida: "Seu pace ficou fora do seu normal." passa mesmo com tudo `dentro` (a [[metricas/checagens-feedback]] também não confere).
+- Promessa fora da lista fechada passa ("Na próxima você vai voar.").
 - Não prova o modelo real: nenhuma chamada ao Groq foi feita.

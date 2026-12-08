@@ -2,24 +2,31 @@
 
 import json
 import logging
+import os
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
-from app.db.models import (Assessoria, Atividade, Atleta, CheckinTreino, FeedbackProfessor, FeedbackTreino, Professor, UsoIa,
+from app.db.models import (Assessoria, Atividade, Atleta, CheckinTreino, Conta, FeedbackProfessor, FeedbackTreino, Professor, UsoIa,
                            VinculoProfessorAtleta)
 from app.db.session import get_session
 from app.llm.camada import ErroProvedor, LimiteDoProvedor, ProvedorFalso, Redator, TempoLimite
 from app.main import criar_app
 from app.rotas.chat import get_redator
+from app.rotas.feedback_ia import get_redator as get_redator_do_botao
 from app.servicos import conta as svc
-from app.servicos import rascunho
+from app.servicos import rascunho, uso_ia
 from app.servicos.consentimento import TERMO_VIGENTE
 from app.servicos.professor import agora_utc
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import event, select
+from sqlalchemy.orm import Session
 
 SENHA = "senha-de-teste-123"
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "sqlite://")  # o mesmo do conftest
 AGORA = datetime.now(timezone.utc)
 NEUTRO_404 = {"detail": [{"loc": ["path", "atleta_id"], "msg": "atleta não encontrado", "type": "atleta_nao_encontrado"}]}
 BOA = "Vi o seu leve de 8,20 km em 47 min."
@@ -431,3 +438,71 @@ def test_erro_inesperado_nao_repete_nada(client, m, caplog, monkeypatch):
     r = _rascunho(client, m, _h(client, "carlos"))
     assert r.status_code == 500 and r.headers["cache-control"] == "no-store"
     assert "MARCADOR-EXCECAO-754" not in r.text + caplog.text
+
+
+# ------------------------------------------------------------------ limite por hora (`uso_ia.reservar`)
+def _usos(session, conta_id, quando, n):
+    session.add_all([UsoIa(conta_id=conta_id, tipo="rascunho", ocorrida_em=quando) for _ in range(n)])
+    session.commit()
+
+
+def _conta_do_carlos(session, m):
+    return session.scalar(select(Conta.id).where(Conta.professor_id == m["carlos"]))
+
+
+def test_429_do_rascunho_tem_o_corpo_do_adendo_25(client, session, m, prov, relogio):
+    h = _h(client, "carlos")
+    relogio["agora"] = agora = datetime.now(timezone.utc).replace(microsecond=0)
+    _usos(session, _conta_do_carlos(session, m), agora - timedelta(minutes=48, seconds=30), 10)
+    r = _rascunho(client, m, h)
+    # 60 min - 48 min 30 s = 690 s -> 11,5 min -> para cima, 12
+    assert r.status_code == 429 and r.headers["retry-after"] == "690" and r.headers["cache-control"] == "no-store"
+    assert r.json() == {"detail": "Você pediu 10 rascunhos na última hora.", "espere_s": 690,
+                        "espere_texto": "Tente de novo em 12 minutos."}
+    assert prov["falso"].pedidos == [] and len(session.scalars(select(UsoIa)).all()) == 10
+
+
+def test_o_uso_e_reservado_antes_da_chamada_ao_provedor(client, session, m, prov, engine):
+    vistos = []
+
+    def contar():
+        with Session(engine) as outra:  # o que outro pedido enxergaria durante a chamada
+            vistos.append(len(outra.scalars(select(UsoIa)).all()))
+
+    prov["falso"].antes = contar
+    assert _rascunho(client, m, _h(client, "carlos")).status_code == 200
+    assert vistos == [1]
+
+
+@pytest.mark.skipif(not TEST_DATABASE_URL.startswith("postgresql"), reason="a trava da linha da conta so existe no Postgres")
+def test_pedidos_simultaneos_da_mesma_conta_nao_passam_do_limite(session, m, engine):
+    conta_id, agora = _conta_do_carlos(session, m), datetime.now(timezone.utc)
+    _usos(session, conta_id, agora - timedelta(minutes=1), 9)  # cabe mais um
+    largada = threading.Barrier(10)
+
+    def pedir(_):
+        with Session(engine) as s:
+            # alarga a janela entre contar e gravar: sem a trava, todos contariam 9 e passariam
+            event.listen(s, "before_flush", lambda *_: time.sleep(0.3))
+            largada.wait(timeout=30)
+            try:
+                uso_ia.reservar(s, conta_id, "rascunho", agora)
+            except uso_ia.LimiteDeUso:
+                return False
+            return True
+
+    with ThreadPoolExecutor(max_workers=10) as fios:
+        assert sorted(fios.map(pedir, range(10))) == [False] * 9 + [True]
+    session.expire_all()
+    assert len(session.scalars(select(UsoIa)).all()) == 10
+
+
+# ------------------------------------------------------------------ o "da IA" na tela do professor
+def test_tela_mostra_o_feedback_da_ia_so_depois_que_o_aluno_pede(client, m):
+    client.app.dependency_overrides[get_redator_do_botao] = lambda: Redator(ProvedorFalso(), "falso", "falso-1")
+    prof = _h(client, "carlos")
+    assert client.get(_url(m), params=_alvo(m), headers=prof).json()["feedback_ia"] is None
+    pedido = client.post(f"/atletas/{m['ana']}/feedback-ia", json=_alvo(m), headers=_h(client, "ana"))
+    assert pedido.status_code == 200 and pedido.json()["estado"] == "pronto", pedido.text
+    lido = client.get(_url(m), params=_alvo(m), headers=prof).json()["feedback_ia"]
+    assert lido["estado"] == "pronto" and lido["origem_texto"] == "ia" and lido["texto"] == pedido.json()["texto"]

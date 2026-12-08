@@ -27,10 +27,11 @@ from app.db.session import get_session
 from app.llm.camada import Redator
 from app.rotas.chat import Muitas, get_redator
 from app.rotas.evolucao import Erro
+from app.rotas.feedback_leituras import ia_out
 from app.rotas.feedback_objetos import FeedbackIaOut, FeedbackProfessorOut, item_do_professor
 from app.rotas.professor import RotaProfessor
+from app.servicos import feedback_ia, rascunho, uso_ia
 from app.servicos import feedback_professor as svc
-from app.servicos import limite_ia, rascunho
 from app.servicos.checkin import elegivel
 from app.servicos.conexoes_vivas import DIAS_CURTOS
 from app.servicos.fuso import data_local
@@ -41,7 +42,7 @@ log = logging.getLogger(__name__)
 AVISO_NOMES = "O seu texto vai à IA como exemplo; evite nomes."  # ADR 0019, item 7: o texto exato
 SEM_EXEMPLOS_TEXTO = "Você ainda não tem feedbacks enviados; o rascunho vem sem o seu estilo."
 RASCUNHO_FALHOU_TEXTO = "Não foi possível gerar o rascunho agora. Escreva o seu texto."
-FRASE_LIMITE = "Você pediu 10 rascunhos na última hora."
+FRASE_LIMITE = f"Você pediu {uso_ia.USOS_POR_HORA} rascunhos na última hora."
 MODALIDADE_TEXTO = {"corrida": "Corrida", "natacao": "Natação", "ciclismo": "Ciclismo", "outra": "Treino"}
 
 Escopo = Literal["treino", "semana", "quinzena"]
@@ -148,12 +149,6 @@ def _item(session: Session, professor_id: int, f, atleta_id: int) -> FeedbackPro
     return item_do_professor(f, nome, fuso_min, para_o_autor=True)
 
 
-def _feedback_ia(session: Session, atividade: Atividade) -> FeedbackIaOut | None:
-    """O "da IA" que o aluno ja pediu, so `pronto` e em dia (ADR 0004, adendo 25). O toque (`exibido_em`) e a regra de "em dia" sao da
-    #755: ate la nenhum texto foi pedido, e a resposta e `null`."""
-    return None
-
-
 @router.get("", response_model=TelaFeedbackOut, operation_id="feedbackDoAluno", responses={**_404, **_422})
 def tela(atleta_id: int, alvo: AlvoIn = Depends(_alvo_da_consulta), professor_id: int = Depends(professor_da_rota),
          session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> TelaFeedbackOut:
@@ -167,7 +162,7 @@ def tela(atleta_id: int, alvo: AlvoIn = Depends(_alvo_da_consulta), professor_id
         alvo_texto=f"{MODALIDADE_TEXTO.get(a.modalidade, 'Treino')} · {DIAS_CURTOS[dia.weekday()]}, {dia:%d/%m}",
         periodos=[], aviso_nomes=AVISO_NOMES, limite_caracteres=FEEDBACK_PROFESSOR_TREINO_MAX, periodos_enviados=[],
         rascunho_disponivel=elegivel(a), sem_exemplos_texto=_sem_exemplos_texto(session, professor_id, agora), resumo_periodo=None,
-        feedback_professor=[] if f is None else [_item(session, professor_id, f, atleta_id)], feedback_ia=_feedback_ia(session, a))
+        feedback_professor=[] if f is None else [_item(session, professor_id, f, atleta_id)], feedback_ia=ia_out(feedback_ia.do_professor(session, a)))  # so o que o aluno ja pediu, em dia
 
 
 @router.put("", response_model=FeedbackProfessorOut, operation_id="enviarFeedbackDoAluno", responses={**_404, **_422})
@@ -206,19 +201,20 @@ def gerar_rascunho(atleta_id: int, corpo: AlvoIn, professor_id: int = Depends(pr
     a = _atividade_do_alvo(session, atleta_id, corpo, "body")
     if not elegivel(a):
         raise _422_("atividade_sem_rascunho", "este treino não tem rascunho", "atividade_id")
-    if (espera := limite_ia.espera_s(session, conta.conta_id, "rascunho", agora)) is not None:
-        return JSONResponse(status_code=429, headers={"Retry-After": str(espera)},
-                            content={"detail": FRASE_LIMITE, "espere_s": espera, "espere_texto": limite_ia.espere_texto(espera)})
     inicio = time.monotonic()
     primeiro = [agora]  # a primeira volta usa o instante do pedido; as seguintes, o relogio de agora
 
     def momento() -> datetime:
         return primeiro.pop() if primeiro else datetime.now(timezone.utc)
 
-    r = rascunho.gerar_rascunho(
-        session, professor_id, a, redator, momento,
-        conferir_acesso=lambda: atleta_visivel(session, professor_id, atleta_id, datetime.now(timezone.utc)),
-        ao_chamar=lambda: limite_ia.registrar(session, conta.conta_id, "rascunho", agora))
+    try:
+        r = rascunho.gerar_rascunho(
+            session, professor_id, a, redator, momento,
+            conferir_acesso=lambda: atleta_visivel(session, professor_id, atleta_id, datetime.now(timezone.utc)),
+            ao_chamar=lambda: uso_ia.reservar(session, conta.conta_id, "rascunho", agora))
+    except uso_ia.LimiteDeUso as e:  # antes da primeira chamada: nada foi ao provedor
+        return JSONResponse(status_code=429, headers={"Retry-After": str(e.espere_s)},
+                            content={"detail": FRASE_LIMITE, "espere_s": e.espere_s, "espere_texto": uso_ia.espere_texto(e.espere_s)})
     log.info("rascunho: conta=%s motivo=%s chamadas=%s exemplos=%s duracao_ms=%s", conta.conta_id, r.motivo, r.chamadas, r.exemplos,
              int((time.monotonic() - inicio) * 1000))
     return RascunhoOut(texto=r.texto, mensagem=None if r.texto is not None else RASCUNHO_FALHOU_TEXTO, motivo=r.motivo,

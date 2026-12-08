@@ -2,7 +2,7 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-12-07
+atualizado: 2026-12-08
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0003-fuso-da-atividade]], [[metricas/checagens-feedback]], [[metricas/fatos-treino-oraculo]], [[metricas/chat-professor-oraculo]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
 # Feedback do professor: oráculo do rascunho, do botão da IA e dos resumos

@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: theo
-atualizado: 2026-12-07
+atualizado: 2026-12-08
 links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0017-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[metricas/frase-forma]], [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/serie-carga]], [[decisoes/0010-carga-de-treino]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/tiros-1km]], [[modulos/grafico-tiros]], [[modulos/banco]], [[modulos/worker]], [[modulos/infra]], [[modulos/api-client]], [[decisoes/0006-upload-de-fit]], [[produto/meta-2-como-rodar]], [[decisoes/0007-clima-da-atividade]], [[modulos/clima]], [[produto/meta-4-como-rodar]], [[decisoes/0008-deteccao-de-esforcos]], [[metricas/esforcos]], [[decisoes/0009-treino-de-transicao]], [[produto/meta-16-como-rodar]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-rascunho]]
 ---
 # Módulo: api
@@ -312,7 +312,7 @@ modelos Pydantic em `app/rotas/atividades.py`. **Calculada na leitura, nada é g
 ## Feedback da IA sob pedido e as chaves `feedback_professor` e `feedback_ia` (#755, [[decisoes/0019-feedback-escrito-pelo-professor]], adendo 25 da [[decisoes/0004-contrato-tela-evolucao]])
 - **`POST /atletas/{atleta_id}/feedback-ia`** (`app/rotas/feedback_ia.py`, serviço `app/servicos/feedback_ia.py`), corpo `{"escopo": "treino", "atividade_id": n}`. Só o próprio atleta, com ou sem professor
   e com ou sem check-in. Guardado em dia: devolve sem chamar o provedor. Senão, **uma** chamada, checagens `@7`, teto de 700 caracteres. Período é da #756.
-- **Limite:** 10 pedidos que chegam ao provedor por hora e por conta (`uso_ia`, `app/servicos/uso_ia.py`); o guardado em dia e o app sem provedor não contam. 429 com `espere_s`, `espere_texto` e `Retry-After`.
+- **Limite:** 10 pedidos que chegam ao provedor por hora e por conta (`uso_ia`, `app/servicos/uso_ia.py`; o teto vem de `llm/limites_feedback.py`); o guardado em dia e o app sem provedor não contam. 429 com `espere_s`, `espere_texto` e `Retry-After`.
 - **Leituras:** `feedback_professor` (lista) e `feedback_ia` no `GET` da atividade, no treino da ficha e no `detalhe` da caixa do dia (modelos em `app/rotas/feedback_objetos.py`, composição em `app/rotas/feedback_leituras.py`). O professor vê só o próprio texto e,
   da IA, só o `pronto`, em dia e já mostrado ao aluno. `feedback`, `detalhe.feedback` e o `feedback_estado` da lista chegam sempre `null`. `Cache-Control: no-store`. Nada de texto em log.
 - **`exibido_em` (decisão da #755):** quer dizer "o aluno recebeu **este** texto". O botão preenche na entrega e não move em novos toques. Todo texto novo zera o campo, inclusive o do operador. Regeração que
@@ -380,7 +380,7 @@ O guia [[produto/meta-16-como-rodar]] rodou a ficha, os textos neutros, o `404` 
 - **Dois `404` de professor:** o aluno que não é dele (inexistente, de outro, sem consentimento ou desfeito) dá `atleta_nao_encontrado`; o `professor_id` da URL diferente do da sessão dá `professor_inexistente`. A cota do chat do professor (20 por hora) é da **conta**, vale para todos os alunos dele e não gasta a do atleta.
 
 ## Feedback do professor por treino e rascunho da IA (#754, [[decisoes/0019-feedback-escrito-pelo-professor]], adendo 25 da [[decisoes/0004-contrato-tela-evolucao]])
-Código em `app/rotas/feedback_professor.py`, `app/servicos/feedback_professor.py`, `app/servicos/rascunho.py` e `app/servicos/limite_ia.py`; testes em `tests/rotas/test_feedback_professor.py` e `tests/servicos/test_rascunho_pedido.py` (este liga a montagem do pedido ao oráculo, [[metricas/feedback-professor-oraculo]]). Rotas sob `/professores/{professor_id}/alunos/{atleta_id}/feedbacks`, com o professor da sessão e o aluno pelo `atleta_visivel` (o `404` uniforme); treino de outro aluno dá `404` "atividade não encontrada". Todas respondem `Cache-Control: no-store`.
+Código em `app/rotas/feedback_professor.py`, `app/servicos/feedback_professor.py`, `app/servicos/rascunho.py` e `app/servicos/uso_ia.py`; testes em `tests/rotas/test_feedback_professor.py` e `tests/servicos/test_rascunho_pedido.py` (este liga a montagem do pedido ao oráculo, [[metricas/feedback-professor-oraculo]]). Rotas sob `/professores/{professor_id}/alunos/{atleta_id}/feedbacks`, com o professor da sessão e o aluno pelo `atleta_visivel` (o `404` uniforme); treino de outro aluno dá `404` "atividade não encontrada". Todas respondem `Cache-Control: no-store`.
 
 | Rota | `operationId` | O que faz |
 |---|---|---|
@@ -391,7 +391,8 @@ Código em `app/rotas/feedback_professor.py`, `app/servicos/feedback_professor.p
 
 - **`multiesporte_pai` e `troca`:** escreve, edita e apaga; `rascunho_disponivel = false` e o rascunho dá `422 atividade_sem_rascunho`.
 - **Semana e quinzena ainda não:** `422 alvo_invalido` até a #756 (`periodos`, `periodos_enviados` e `resumo_periodo` já vêm vazios no treino).
-- **`feedback_ia` nessa tela vem sempre `null`** até a #755 gravar o toque do aluno (`exibido_em`). O `GET` da atividade, a ficha e a caixa do dia **ainda não** trazem `feedback_professor` nem `feedback_ia`: entram juntos na #755.
+- **`feedback_ia` nessa tela:** só o que o aluno já pediu e continua `pronto` e em dia, com o rodapé do professor; senão `null` (a mesma regra da ficha e da caixa do dia, na seção do feedback da IA).
+- **Limite:** 10 por hora por conta do professor, por `uso_ia.reservar` (o mesmo do botão da IA, que trava a linha da conta no Postgres para pedidos simultâneos não passarem). A reserva vem antes da primeira chamada; `429` com `detail`, `espere_s`, `espere_texto` e `Retry-After`. Sem provedor ou com `pedido_grande_demais` nada chama o provedor: não conta e não dá `429`.
 - **Rascunho:** [[modulos/camada-llm]] (pedido e tetos) e [[metricas/checagens-rascunho]] (o que reprova). Nada é gravado além de uma linha em `uso_ia` (um uso por toque que chama o provedor). Se a conexão acaba durante a chamada, a resposta é descartada (`404`). Exemplos e acesso são conferidos de novo antes da segunda tentativa.
 - **Logs:** só `conta`, código do motivo, número de chamadas e de exemplos e a duração; nunca professor e aluno juntos, nem texto.
 

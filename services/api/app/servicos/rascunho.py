@@ -13,7 +13,6 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from types import SimpleNamespace
 from typing import Any
 
 from sqlalchemy import select
@@ -31,7 +30,6 @@ from app.servicos.professor import atletas_do_professor
 MOTIVO_REPROVADO = "texto_reprovado"
 MOTIVO_PEDIDO_GRANDE = "pedido_grande_demais"
 TENTATIVAS = 2  # reprovou: uma nova, so com os codigos
-_SEM_CHECKIN = {"estado": "sem_checkin"}
 
 
 @dataclass(frozen=True)
@@ -96,16 +94,7 @@ def pacote_do_rascunho(session: Session, atividade: Atividade) -> dict[str, Any]
     """O pacote de fatos do treino, com ou sem check-in (ADR 0019, item 2A); `None` em treino nao elegivel."""
     if not elegivel(atividade):
         return None
-    checkin = atividade.checkin
-    pacote = fatos_da_atividade(session, atividade, checkin)
-    if pacote is None and checkin is None:
-        # Ate o `fatos_treino@3` (#755) aceitar `None`: monta com um check-in neutro e troca os dois blocos que viriam dele.
-        # Nada do neutro sobra no pacote. Quando a #755 entrar, este ramo deixa de ser usado e sai.
-        neutro = SimpleNamespace(pse=0, sensacao=3, nada_a_relatar=True, atalhos=[])
-        pacote = fatos_da_atividade(session, atividade, neutro)  # type: ignore[arg-type]
-        if pacote is not None:
-            pacote |= {"versao": "fatos_treino@3", "checkin": dict(_SEM_CHECKIN), "carga_pse": dict(_SEM_CHECKIN)}
-    return pacote
+    return fatos_da_atividade(session, atividade, atividade.checkin)
 
 
 def montar_pedido(pacote: dict[str, Any], exemplos: list[Exemplo], motivos: tuple[str, ...] = ()) -> Pedido | None:
@@ -139,7 +128,7 @@ def _nomes_conhecidos(session: Session, professor_id: int, atleta_id: int, agora
 def gerar_rascunho(session: Session, professor_id: int, atividade: Atividade, redator: Redator, agora: Callable[[], datetime],
                    conferir_acesso: Callable[[], None], ao_chamar: Callable[[], None]) -> Rascunho:
     """Uma chamada, mais uma se as checagens reprovarem. `conferir_acesso` roda antes de cada chamada e depois da ultima (levanta
-    se a conexao acabou); `ao_chamar` roda uma vez, antes da primeira chamada que vai de fato ao provedor (limite por hora)."""
+    se a conexao acabou); `ao_chamar` roda uma vez, antes da primeira chamada que vai de fato ao provedor (reserva do limite por hora; pode levantar)."""
     atleta_id = atividade.atleta_id
     pacote = pacote_do_rascunho(session, atividade)
     if pacote is None:  # quem chama ja recusou o nao elegivel

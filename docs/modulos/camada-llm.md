@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: duda
-atualizado: 2026-12-07
+atualizado: 2026-12-08
 links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-rascunho]]
 ---
 # Módulo: camada de LLM
@@ -115,7 +115,8 @@ Prompt fixo em `app/llm/prompt_rascunho.py` (regras e tom, nenhum dado; teto de 
 - **Quais exemplos:** os últimos enviados pelo professor da sessão, de aluno visível agora e enviados desde o consentimento vivo.
 - **Tetos:** pacote acima de 3.500 caracteres não vai (`pedido_grande_demais`, nunca cortado); pedido acima de 14.000 perde os exemplos mais antigos, um a um.
 - **Reprovou:** uma nova chamada, só com os códigos em `reprovado_antes_por`; de novo, sem texto (`texto_reprovado`). Falha do provedor não repete.
-- **Sem check-in:** até o `fatos_treino@3` da #755 aceitar `None`, `pacote_do_rascunho` monta com um check-in neutro e troca os blocos `checkin` e `carga_pse` por `sem_checkin`.
+- **Sem check-in:** o pacote é o `fatos_treino@3`, com `checkin` e `carga_pse` em `sem_checkin` (o mesmo do botão da IA).
+- **Limite por hora:** `app/servicos/uso_ia.py`, com o teto `USOS_POR_HORA` de `app/llm/limites_feedback.py`.
 - Não houve chamada ao provedor de verdade: tamanhos em tokens e a qualidade do texto ficam para o ensaio, com o "sim" do Angelo.
 
 ## Limitações
