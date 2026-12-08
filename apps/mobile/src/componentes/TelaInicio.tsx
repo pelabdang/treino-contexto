@@ -19,8 +19,10 @@ import { buscarConexoes, type Conexoes } from "../conexoes/lista";
 import { buscarCheckinsPendentes } from "../checkin/api";
 import { comFoco } from "../tema/foco";
 import { buscarTreinos, type ItemTreino } from "../treinos/api";
+import { buscarResumos, type Escopo, type Resumos } from "../resumos/api";
 import { BotaoEnviarFit } from "./BotaoEnviarFit";
 import { CartaoQuinzena } from "./CartaoQuinzena";
+import { CartaoResumoNovo } from "./CartaoResumoNovo";
 import { CartaoTreino } from "./CartaoTreino";
 import { BlocoSemana } from "./BlocoSemana";
 import { CartaoCheckinGrande } from "./CartaoCheckinGrande";
@@ -51,6 +53,8 @@ type Props = {
   /** "Seu professor" (#665, Meta 15): a linha vem pronta da API (`seu_professor`). Com conexão, `aoAbrirConexoes` abre Conta, Conexões; sem conexão, `aoDigitarCodigo` abre o campo do código. Sem `aoAbrirConexoes` a linha não aparece nem busca. */
   aoAbrirConexoes?: () => void;
   aoDigitarCodigo?: () => void;
+  /** Cartão do resumo novo (#759, ADR 0019). Sem a função, não busca nem mostra. */
+  aoAbrirResumo?: (escopo: Escopo, periodoInicio: string) => void;
   /** Muda quando a aba volta ao foco: tudo é buscado de novo. */
   atualizar?: number;
   fetchFn?: typeof fetch;
@@ -90,7 +94,7 @@ function useBusca<T>(buscar: () => Promise<Resultado<T>>, entidade: string, refr
 
 const IDS_NO_TOPO = ["esta_semana", "hoje_na_semana"];
 
-export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderCheckin, aoVerTodos, aoVerPendentes, aoAbrirDestino, aoAbrirChat, aoPerguntar, aoAbrirConversas, aoAbrirConexoes, aoDigitarCodigo, atualizar = 0, fetchFn, agora = () => new Date() }: Props) {
+export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderCheckin, aoVerTodos, aoVerPendentes, aoAbrirDestino, aoAbrirChat, aoPerguntar, aoAbrirConversas, aoAbrirConexoes, aoDigitarCodigo, aoAbrirResumo, atualizar = 0, fetchFn, agora = () => new Date() }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -111,7 +115,15 @@ export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderC
   );
   const seuProfessor = aoAbrirConexoes && conexoes.tipo === "ok" ? conexoes.dados.seu_professor : null;
 
-  const todosCartoes = aoAbrirDestino && numeros.tipo === "ok" && Array.isArray(numeros.dados.cartoes) ? numeros.dados.cartoes : [];
+  // Resumo novo: extra, some em silêncio se a busca falhar. Quem decide o que é "novo" (inclusive o editado) é a API.
+  const [resumos] = useBusca<Resumos>(
+    () => (aoAbrirResumo ? buscarResumos(atletaId, opcoes) : Promise.resolve({ ok: false, erro: { tipo: "http", status: 0 } } as Resultado<Resumos>)),
+    `resumos-${atletaId}-${opcoes.baseUrl}-${aoAbrirResumo ? "sim" : "nao"}`,
+    atualizar,
+  );
+  const resumoNovo = aoAbrirResumo && resumos.tipo === "ok" ? resumos.dados.resumo_novo : null;
+
+  const todosCartoes =aoAbrirDestino && numeros.tipo === "ok" && Array.isArray(numeros.dados.cartoes) ? numeros.dados.cartoes : [];
   const semana = todosCartoes.find((c) => c.id === "esta_semana");
   const hoje = todosCartoes.find((c) => c.id === "hoje_na_semana");
   const cartoes = todosCartoes.filter((c) => !IDS_NO_TOPO.includes(c.id));
@@ -172,6 +184,8 @@ export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderC
         {pendente && (
           <CartaoCheckinGrande treino={pendente} outros={pendentesLista.length - 1} aoResponder={() => aoResponderCheckin(pendente.atividade_id)} aoVerOutros={aoVerPendentes ?? aoVerTodos} />
         )}
+
+        {resumoNovo && aoAbrirResumo && <CartaoResumoNovo resumo={resumoNovo} aoLer={() => aoAbrirResumo(resumoNovo.escopo, resumoNovo.periodo_inicio)} />}
 
         {semana && aoAbrirDestino && <BlocoSemana cartao={semana} heroi={emDia} aoAbrir={aoAbrirDestino} />}
 

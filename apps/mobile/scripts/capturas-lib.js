@@ -61,6 +61,17 @@ const ENTRAR_ANA = [["campo-email", "atleta1@exemplo.com"], ["campo-senha", SENH
 const TROCAR_OK = [["campo-senha-atual", SENHA_SINTETICA], ["campo-senha-nova", "outra-senha-sintetica"], ["campo-senha-repetida", "outra-senha-sintetica"]];
 const ROTAS = [
   { nome: "treino-pronto", caminho: "/treino/107" }, // check-in feito, feedback pronto, carga pela PSE
+  // Atleta na ADR 0019 (#759; ids em scripts/api-falsa-feedback.mjs).
+  { nome: "atleta-feedback-ia-gerado", caminho: "/treino/107", clicar: ["?gerar-feedback-ia"] }, // "?": a API falsa lembra o pedido
+  { nome: "atleta-feedback-editado", caminho: "/treino/111" },
+  { nome: "atleta-feedback-dois-professores", caminho: "/treino/113" },
+  { nome: "atleta-feedback-sem-professor", caminho: "/treino/101" },
+  { nome: "atleta-feedback-indisponivel", caminho: "/treino/114", clicar: ["gerar-feedback-ia"] },
+  { nome: "atleta-feedback-limite", caminho: "/treino/115", clicar: ["gerar-feedback-ia"] },
+  { nome: "atleta-resumo-inicio", caminho: "/" },
+  { nome: "atleta-resumos", caminho: "/resumos" },
+  { nome: "atleta-resumo", caminho: "/resumos/semana/2025-03-10", clicar: ["?gerar-feedback-ia"] },
+  { nome: "atleta-resumo-sem-treino", caminho: "/resumos/semana/2025-02-24" },
   { nome: "treino-pronto-clima", caminho: "/treino/107", rolarAoFim: true }, // rola até o fim: o cartão Clima (último) aparece inteiro
   { nome: "treino-feedback-pendente", caminho: "/treino/112" },
   { nome: "treino-feedback-desatualizado", caminho: "/treino/113" },

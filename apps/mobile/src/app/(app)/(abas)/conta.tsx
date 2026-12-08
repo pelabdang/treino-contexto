@@ -18,6 +18,7 @@ export default function Conta() {
       conexoes={conexoes}
       aoAbrirSemanaPadrao={() => router.push("/semana-padrao")}
       aoAbrirConexoes={() => router.push("/conexoes")}
+      aoAbrirResumos={() => router.push("/resumos")}
       aoTrocarSenha={() => router.push("/trocar-senha")}
       aoSair={sair}
       envio={{ apiUrl, atletaId, fetchFn, aoEnviar: () => router.navigate("/") }}
