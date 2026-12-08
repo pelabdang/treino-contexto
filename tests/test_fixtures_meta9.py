@@ -68,7 +68,7 @@ def test_estrutura_do_pacote(i):
     _chaves_ok("carga", p["carga"])
     _chaves_ok("carga_pse", p["carga_pse"])
     _chaves_ok("checkin", p["checkin"])
-    assert p["versao"] == "fatos_treino@2"
+    assert p["versao"] == "fatos_treino@3"
     assert p["linha_base"]["versao"] == lb.VERSAO and p["carga_pse"]["versao"] == cp.VERSAO
 
 

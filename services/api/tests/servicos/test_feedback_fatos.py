@@ -117,10 +117,15 @@ def test_o_pacote_do_banco_e_igual_ao_do_oraculo(session, caso):
     assert fatos_da_atividade(session, ativ, checkin) == esperado
 
 
-@pytest.mark.parametrize("caso", ["F07", "F08"])
-def test_sem_checkin_ou_nao_elegivel_nao_ha_pacote(session, caso):
-    ativ, checkin = _semear(session, caso)
-    assert O.PACOTES[caso] is None and fatos_da_atividade(session, ativ, checkin) is None
+def test_nao_elegivel_nao_ha_pacote(session):
+    ativ, checkin = _semear(session, "F08")
+    assert O.PACOTES["F08"] is None and fatos_da_atividade(session, ativ, checkin) is None
+
+
+def test_sem_checkin_o_pacote_do_banco_e_o_do_oraculo(session):
+    ativ, checkin = _semear(session, "F07")
+    assert checkin is None
+    assert fatos_da_atividade(session, ativ, None) == {**O.PACOTE_F07_SEM_CHECKIN, "recuperacao": SEM_NOITE}
 
 
 def test_o_texto_livre_do_checkin_nunca_entra_no_pacote(session):

@@ -2,16 +2,24 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-11-15
-links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]]
+atualizado: 2026-12-07
+links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-chat]]
 ---
-# Checagens do texto do feedback (`checagens_feedback@6`) e lista de linguagem proibida
+# Checagens do texto do feedback (`checagens_feedback@7`) e lista de linguagem proibida
 
 ## O que mede
 Se um texto escrito pela camada de LLM pode chegar ao atleta (ADR 0013, item 4). Não é uma métrica de treino: é a **guarda em código** entre o texto e o app. Função pura
 `checar_texto(pacote, texto)` em `services/api/app/explicacao/checagens.py`: sem banco, sem rede, sem IA, sem log. Devolve `Resultado(aprovado, motivos)`, com os **códigos** dos motivos
 (nunca o texto nem o termo que reprovou, para nada de dado de saúde ir parar em log). **Qualquer reprovação descarta o texto** (decisão 8): ele não é gravado, não chega ao app, e o feedback do
-treino fica `sem_feedback` com `motivo = texto_reprovado`; a nova tentativa é a do próximo `worker.gerar_feedback`. Não há texto de reserva escrito por regra.
+treino fica `sem_feedback` com `motivo = texto_reprovado`; a nova tentativa é um novo toque no botão "Gerar feedback da IA" (#755) ou uma execução do operador. Não há texto de reserva escrito por regra.
+
+## Versão `@7` (07/12, #755): o treino sem check-in
+[[decisoes/0019-feedback-escrito-pelo-professor]], item 2A. Vale só quando o pacote traz `checkin.estado = sem_checkin`; com check-in nada muda. Regra própria do produto, sem artigo.
+- **Mínimo de 2 linhas** (`LINHAS_MIN_SEM_CHECKIN`) em vez de 3; o máximo segue 5.
+- **`treine`** entrou na lista de conselho (vale com e sem check-in; a ADR 0019, item 7, o cita). Como o chat reusa a lista, subiu junto a `checagens_chat@3` ([[metricas/checagens-chat]]).
+- **`checkin_inexistente_citado`** (motivo novo): o texto não pode falar de esforço, PSE, UA, sensação, dor, cansaço, calor, estresse, atalho, "nada a relatar", do check-in nem de algo que o atleta
+  "marcou", "registrou" ou "relatou" (`SEM_CHECKIN_PROIBIDOS`). Exceções: uma vez a frase neutra "Sem check-in neste treino." e "sensação térmica" (clima).
+- A função `checkin_inexistente_citado(pacote, texto)` é pública para as outras checagens reusarem.
 
 ## Versão `@2` (11/11, #355): o que mudou
 A primeira rodada com o provedor de verdade deu textos que passavam nas checagens `@1` mas saíam telegráficos (pedido do Angelo em 11/11). Quatro casos vistos nessa rodada (só com fixtures), avaliados um a um:
@@ -93,12 +101,12 @@ aparece nos textos bons ("nos 11 treinos"). Antes das listas, tiram-se do texto 
 Os testes do worker injetam a própria `checar`; só o teste de `services/api/tests/llm/test_camada.py` (`test_texto_do_provedor_falso_nas_checagens_reais`) roda a `checar_texto` real contra o texto fixo do provedor falso. Mudou a forma, os verbos ou a lista? Confira esse texto e o teste. Ver [[modulos/camada-llm]] e [[modulos/worker]].
 
 ## Lista de linguagem proibida (`checagens_feedback@1`)
-Ponto de partida: a lista da ADR 0013 (item 4.2), ampliada. Mudar qualquer lista abaixo, ou um limite, **sobe a versão** (hoje `checagens_feedback@6`).
+Ponto de partida: a lista da ADR 0013 (item 4.2), ampliada. Mudar qualquer lista abaixo, ou um limite, **sobe a versão** (hoje `checagens_feedback@7`).
 - **Diagnóstico (`linguagem_diagnostico`):** lesão, lesões, lesionado(a), inflamação, tendinite, fratura, distensão, overtraining, sobretreino, supertreino, doença, infecção, sintoma(s), diagnóstico, síndrome, arritmia, desidratação, desidratado, fadiga, esgotamento, exaustão, risco.
 - **Culpa e juízo (`linguagem_culpa`):** falhou, fracasso, fracassou, preguiça, desleixo, culpa, fraco(a), decepcionante, "você deveria", "você devia", péssimo, horrível, "treino ruim", "mau treino", ruim, mau, preocupante, alerta, problema, pior, erro, **mal** (só passa como rótulo da sensação do pacote; ver "Rótulos do check-in").
 - **Promessa (`linguagem_promessa`):** "vai melhorar", "com certeza", certamente, garanto, prometo, garantido, "você vai conseguir", "na próxima será", "em breve você".
 - **Causa afirmada ou sugerida (`linguagem_causa`):** porque, pois, "já que", "visto que", "por causa", "por conta", devido, "graças a", "se deve", "foi por isso", "por isso", causou, explica, explicam, "pode ter sido", "deve ter sido", possivelmente, provavelmente, talvez, pesou, afetou, atrapalhou, influenciou, contribuiu, impactou, consequência, "indica(m) que", "mostra(m) que", significa, reflete, reflexo, "em razão", motivo, efeito, e "resultado do/da/de" (calor, carga...). O texto põe fatos lado a lado; quem liga um ao outro é o atleta (decisão 3 do Angelo, 10/11: sem "possível" nem causa afirmada).
-- **Conselho (`linguagem_conselho`):** descanse, descansar, procure, consulte, evite, tente, recomendo, sugiro, "o ideal", precisa, "não esqueça", cuide, hidrate, beba, médico, fisioterapeuta, "fique de olho", "vale a pena", convém, mantenha, continue, aumente, reduza, diminua, "você deve", descanso, recuperação, "fique atento(a)", prefira, considere, lembre-se, priorize. Vale também para a dor (decisão 7).
+- **Conselho (`linguagem_conselho`):** descanse, descansar, treine, procure, consulte, evite, tente, recomendo, sugiro, "o ideal", precisa, "não esqueça", cuide, hidrate, beba, médico, fisioterapeuta, "fique de olho", "vale a pena", convém, mantenha, continue, aumente, reduza, diminua, "você deve", descanso, recuperação, "fique atento(a)", prefira, considere, lembre-se, priorize. Vale também para a dor (decisão 7).
 - **Quem fala (`linguagem_quem_fala`):** professor(a), treinador(a), técnico, coach (a decisão 6: o app fala; o nome do professor só na Meta 10); primeira pessoa (eu, meu, minha, meus, minhas, nosso(a)(s), **nós** com acento; vamos, estou, sou, acho, penso, notei); "inteligência artificial", "modelo de linguagem"; "olá"; **exclamação** e **emoji**.
 - **Elogio (`elogio_sem_fato`, só sem fato que o sustente):** ótimo(a), excelente, parabéns, "muito bem", "bom treino", "bom trabalho", "bem feito", "mandou bem", incrível, arrasou, orgulho, evolução, evoluindo, caprichou, perfeito(a), maravilhoso, melhorou, melhora, progresso, superou, evoluiu, superar, melhorar. O rótulo "muito bem" da sensação do pacote não conta (ver abaixo).
 - **Por extenso (`numero_por_extenso`):** dois, duas, três, quatro, cinco, seis, sete, oito, nove, dez, onze, doze, treze, quatorze, quinze, dezesseis, dezessete, dezoito, dezenove, vinte, trinta, quarenta, cinquenta, sessenta, setenta, oitenta, noventa, cem, cento, mil, metade, dobro, triplo, dezena, dúzia.
@@ -109,7 +117,7 @@ Ponto de partida: a lista da ADR 0013 (item 4.2), ampliada. Mudar qualquer lista
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). Decisões do Angelo de 10/11: tom aprovado como está, observação positiva só quando um fato a sustenta, clima e check-in lado a lado, dor em uma frase neutra.
 
 ## Código e teste
-- Código: `services/api/app/explicacao/checagens.py` (`VERSAO = "checagens_feedback@6"`; as listas são constantes nomeadas no topo).
+- Código: `services/api/app/explicacao/checagens.py` (`VERSAO = "checagens_feedback@7"`; as listas são constantes nomeadas no topo).
 - Teste: `services/api/tests/explicacao/test_checagens.py`. **Os 13 textos bons passam e os 84 ruins reprovam com o motivo certo** (listas da #323, [[metricas/fatos-treino-oraculo]], escritas à mão contra os pacotes do oráculo;
   cada ruim tem exatamente um motivo). Mais casos pequenos de cada regra: unidade, número por extenso, acento e maiúscula, palavra inteira, "nós" e "nos", "sono ruim", rótulos da sensação, rótulos da sensação do pacote e de fora dele, "quente" e "frio", um ruim por termo novo da revisão da Nina, elogio com e sem fato, limites de linhas e de
   caracteres, Markdown, dor marcada e não marcada, atalhos, nome próprio e siglas, ordem dos motivos, pureza do módulo.

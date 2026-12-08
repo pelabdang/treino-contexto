@@ -1,4 +1,4 @@
-"""Checagens do texto final do chat (issue #595, ADR 0017, item 4): `checagens_chat@2`.
+"""Checagens do texto final do chat (issue #595, ADR 0017, item 4): `checagens_chat@3`.
 
 Função pura: sem banco, sem rede, sem IA, sem log. Confere o texto contra os **resultados das ferramentas daquela pergunta** (lista de
 `{nome, argumentos, resultado}`) e devolve se foi aprovado e, se não, só os **códigos** dos motivos: nunca o texto nem o termo que reprovou
@@ -8,11 +8,14 @@ A recusa (`fora_do_tema`) e o encaminhamento ao professor (`pedido_de_mudanca`) 
 modelo chama `recusar`; um texto do modelo numa pergunta que ele mesmo classificou como recusável reprova (`fora_do_escopo_respondido`).
 
 Fonte: regra própria do projeto, sem artigo (ADR 0017, decisões do Angelo de 10/11 e 28/11). Reusa as funções puras e as listas da
-`checagens_feedback@6` (conferência de números, linguagem proibida, nome próprio). Mudar uma lista de lá obriga a rever esta e a subir as duas
+`checagens_feedback@7` (conferência de números, linguagem proibida, nome próprio). Mudar uma lista de lá obriga a rever esta e a subir as duas
 versões. Qualquer mudança de regra ou de limite sobe ``VERSAO`` (gravada em `mensagem.versao_checagens`).
 
 @2 (#706, adendo 1 da ADR 0017): o texto e as frases fixas têm **papel** (`atleta` ou `professor`). A frase de dor é por papel ("Você registrou
 dor neste treino." / "O aluno registrou dor neste treino."): a do outro papel reprova (`dor_regra`). Para o atleta nada muda.
+
+@3 (#755): "treine" passou a `checagens.CONSELHO`, lista reusada aqui, e a ADR 0017 manda subir as duas versões. O que o chat reprova não
+muda: "treine" já estava na lista própria de prescrição, de onde saiu para não ficar repetido.
 """
 
 from __future__ import annotations
@@ -23,7 +26,7 @@ from typing import Any
 
 from app.explicacao import checagens as fb
 
-VERSAO = "checagens_chat@2"
+VERSAO = "checagens_chat@3"
 PAPEIS = ("atleta", "professor")
 Resultado = fb.Resultado
 
@@ -63,7 +66,7 @@ COMPARACAO = tuple(sorted(_VERBOS_DE_COMPARACAO)) + (
     "maior que", "menor que", "melhor que", "muito melhor", "mais alto", "mais alta", "mais baixo", "mais baixa", "mais que", "menos que", "bem mais", "bem menos",
 )
 PRESCRICAO = tuple(t for t in fb.CONSELHO if t not in ("recuperacao", "descanso")) + (
-    "faca", "faca mais", "treine", "troque", "siga", "deveria", "monte", "pegue leve", "reduzir", "aumentar", "repetir", "plano de",
+    "faca", "faca mais", "troque", "siga", "deveria", "monte", "pegue leve", "reduzir", "aumentar", "repetir", "plano de",
     "o melhor e",
 )
 SIGLAS = fb.SIGLAS_PERMITIDAS | {"CTL", "ATL", "TSB", "VFC"}

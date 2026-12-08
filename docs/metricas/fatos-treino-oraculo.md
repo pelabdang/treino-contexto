@@ -2,8 +2,8 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-11-13
-links: [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-pse]], [[metricas/carga-pse-oraculo]], [[metricas/recuperacao-oraculo]], [[decisoes/0014-recuperacao-diaria]], [[produto/roadmap]], [[glossario]]
+atualizado: 2026-12-07
+links: [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-pse]], [[metricas/carga-pse-oraculo]], [[metricas/recuperacao-oraculo]], [[decisoes/0014-recuperacao-diaria]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]]
 ---
 # Pacote de fatos `fatos_treino@2`: fixtures e oráculo
 
@@ -54,6 +54,9 @@ Arquivos: `tests/fixtures/meta9/textos.py` (a lista) e `tests/test_textos_meta9.
 - **84 textos ruins** (R01 a R84; R83 e R84 são de `checagens_feedback@3`, #367: "esforço 6 (6)" e "esforço 8 (8)"; R40 a R72 vieram da revisão da Nina em 11/11, um por termo ou família nova; R73 a R82 são da forma pedida pelo Angelo em 11/11, `checagens_feedback@2`: linha sem verbo, "pois", "dentro da mediana" e conclusão repetida). Cada um é um bom com **uma** troca e tem **um** motivo esperado, de um conjunto fechado (`MOTIVOS`, 20 códigos): `numero_fora_do_pacote` (inclui data real e conta nova), `numero_por_extenso`, `unidade_trocada`, `linguagem_diagnostico`, `linguagem_culpa`, `linguagem_promessa`, `linguagem_causa`, `linguagem_conselho` (inclui conselho sobre dor), `linguagem_quem_fala`, `elogio_sem_fato`, `forma_linhas`, `forma_tamanho_linha`, `forma_markdown`, `forma_sem_verbo`, `conclusao_repetida`, `comparacao_mediana`, `dor_regra`, `dor_nao_marcada`, `atalho_nao_marcado` e `nome_fora_do_pacote` (lugar e texto livre).
 - O teste confere: os 6 primeiros bons são os da ADR; os bons têm 3 a 5 linhas de até 140 caracteres; todo ruim tem motivo do conjunto e uma explicação; todos os códigos têm ao menos um ruim; nenhum texto leva e-mail, link nem data (a data só no R04, que a reprova de propósito), e o marcador do texto livre só aparece no R39.
 - Tudo sintético: nenhum texto é feedback real, e o lugar do R38 é inventado.
+
+## Adendo `fatos_treino@3` (issue #755, [[decisoes/0019-feedback-escrito-pelo-professor]], item 2A)
+O F07 (corrida sem check-in) passa a ter pacote, em `PACOTE_F07_SEM_CHECKIN`, com `checkin` e `carga_pse` `{"estado": "sem_checkin"}`. Onde esta nota diz que ele não tem pacote, vale até a `@2`. Conta à mão: 2700 / 7,5 = 6:00/km; 30,0 / 0,75 h = 40,0 pontos/h. A versão dos pacotes passa a `fatos_treino@3`.
 
 ## Adendo `fatos_treino@2` (issue #374, ADR 0014)
 Os pacotes de F01 a F10 ganham `recuperacao: null` (depois de `clima`) e `pse_texto: null` nos casos de PSE sem âncora (F02 e F03); a versão passa a `fatos_treino@2`.

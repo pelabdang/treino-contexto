@@ -15,7 +15,7 @@ DOR_PROFESSOR = "O aluno registrou dor neste treino.\nFoi em 05/03."
 
 
 def test_versao_e_assinaturas_para_as_fixtures_do_caio():
-    assert ck.VERSAO == "checagens_chat@2"
+    assert ck.VERSAO == "checagens_chat@3"
     assert "papel" in inspect.signature(ck.checar_texto).parameters and "papel" in inspect.signature(ck.texto_da_recusa).parameters
     assert prompt.VERSAO == "prompt_chat@4" and prompt.versao("professor") == "prompt_chat_professor@1" and prompt.versao("atleta") == "prompt_chat@4"
 

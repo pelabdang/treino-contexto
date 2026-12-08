@@ -1,10 +1,12 @@
-"""`feedback` no GET da atividade (issue #328, ADR 0013 item 2): os cinco estados, a `mensagem` pronta e o que nunca sai.
+"""A leitura de cinco estados da linha de um check-in (issue #328, ADR 0013 item 2) e o que o GET deixou de mostrar (#755, adendo 25).
 
-O texto do feedback pronto e o G01 das fixtures da #323 (exemplo 1 da ADR). Tudo sintetico.
+Desde a #755 o `feedback` do GET e sempre `null`: os estados sao conferidos na leitura (`feedback_leitura.feedback_lido`) e o GET so
+prova que nada sai. O texto do feedback pronto e o G01 das fixtures da #323 (exemplo 1 da ADR). Tudo sintetico.
 """
 
 import importlib.util
 import sys
+from dataclasses import asdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -16,6 +18,7 @@ from tests.acesso_de_teste import sem_login
 from app.servicos import checkin as svc
 from app.servicos import feedback_leitura as fl
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import object_session
 
 PASTA = Path(__file__).parents[4] / "tests" / "fixtures" / "meta9"
 _spec = importlib.util.spec_from_file_location("textos_meta9_api", PASTA / "textos.py")
@@ -26,7 +29,7 @@ TEXTO = T.BONS["G01"][1]
 
 HOJE = date(2026, 11, 10)
 AGORA = datetime(2026, 11, 10, 12, 0, tzinfo=timezone.utc)
-V = "fatos_treino@2"
+V = "fatos_treino@3"
 FRASES = {
     "sem_checkin": "Faça o check-in para ver o feedback.",
     "prazo": "O prazo do check-in deste treino acabou, então ele fica sem feedback.",
@@ -87,15 +90,22 @@ def _feedback(session, c, **kw):
 
 
 def _get(client, atleta, a):
+    """O corpo do GET, com o `feedback` (que a API manda `null`) trocado pelo que a leitura diz da linha guardada."""
     r = client.get(f"/atletas/{atleta.id}/atividades/{a.id}")
     assert r.status_code == 200
-    return r.json()
+    j = r.json()
+    assert j["feedback"] is None and TEXTO.split("\n")[0] not in r.text
+    session = object_session(a)
+    session.expire_all()
+    lido = fl.feedback_lido(session, a)
+    j["feedback"] = None if lido is None else asdict(lido)
+    return j
 
 
 def test_sem_checkin_com_prazo_aberto(session, client, atleta):
     j = _get(client, atleta, _atividade(session, atleta))
     assert j["feedback"] == {"estado": "sem_checkin", "texto": None, "origem": None, "mensagem": FRASES["sem_checkin"],
-                             "checkin_aberto": True, "motivo": None, "origem_texto": None}
+                             "checkin_aberto": True, "motivo": None}
 
 
 def test_sem_checkin_de_30_dias_atras_continua_aberto_e_traz_a_linha_de_apoio(session, client, atleta):
@@ -147,9 +157,16 @@ def test_check_in_editado_deixa_desatualizado_e_nao_devolve_o_texto_antigo(sessi
 def test_versao_nova_dos_fatos_deixa_desatualizado(session, client, atleta):
     a = _atividade(session, atleta)
     _feedback(session, _checkin(session, a))
-    f = fl.feedback_da_atividade(a, a.checkin, True, versao_fatos="fatos_treino@3")
+    f = fl.feedback_da_atividade(a, a.checkin, True, versao_fatos="fatos_treino@4")
     assert f.estado == "desatualizado" and f.texto is None
     assert f.mensagem == FRASES["desatualizado_versao"]  # #402: ninguem editou o check-in
+
+
+def test_o_texto_do_fatos_2_com_checkin_continua_em_dia_no_fatos_3(session, atleta):
+    """#755: o `@3` so acrescentou o caso sem check-in; o antigo aparece no toque sem nova chamada (decisao do Angelo, 29/11)."""
+    a = _atividade(session, atleta)
+    _feedback(session, _checkin(session, a), versao_fatos="fatos_treino@2")
+    assert fl.feedback_da_atividade(a, a.checkin, True, versao_fatos="fatos_treino@3").estado == "pronto"
 
 
 @pytest.mark.parametrize("motivo,frase", [
@@ -248,7 +265,7 @@ def test_check_in_editado_e_noite_nova_juntos_usam_a_frase_do_check_in(session, 
 def test_versao_dos_fatos_e_noite_nova_juntas_usam_a_frase_da_noite(session, atleta):
     a = _atividade(session, atleta)
     _feedback(session, _checkin(session, a))
-    f = fl.feedback_da_atividade(a, a.checkin, True, versao_fatos="fatos_treino@3", recuperacao_hoje=AGORA)
+    f = fl.feedback_da_atividade(a, a.checkin, True, versao_fatos="fatos_treino@4", recuperacao_hoje=AGORA)
     assert f.mensagem == FRASES["desatualizado_noite"]
 
 
@@ -258,7 +275,7 @@ def test_versao_dos_fatos_e_check_in_editado_juntos_usam_a_frase_do_check_in(ses
     _feedback(session, c)
     c.atualizado_em = AGORA + timedelta(minutes=5)
     session.commit()
-    f = fl.feedback_da_atividade(a, a.checkin, True, versao_fatos="fatos_treino@3")
+    f = fl.feedback_da_atividade(a, a.checkin, True, versao_fatos="fatos_treino@4")
     assert f.mensagem == FRASES["desatualizado"]
 
 
@@ -331,15 +348,3 @@ def test_check_in_editado_e_clima_juntos_usam_a_frase_do_check_in(session, clien
     c.atualizado_em = AGORA + timedelta(minutes=5)
     _linha_clima(session, a)
     assert _get(client, atleta, a)["feedback"]["mensagem"] == FRASES["desatualizado"]
-
-
-def test_pronto_traz_a_frase_de_origem_pronta_e_so_nele(session, client, atleta):
-    """#740: a frase sob o texto vem da API (o app a tinha numa constante, com "do seu check-in" tambem para o professor)."""
-    a = _atividade(session, atleta)
-    _feedback(session, _checkin(session, a))
-    f = _get(client, atleta, a)["feedback"]
-    assert f["origem_texto"] == "Gerado automaticamente a partir dos dados deste treino e do seu check-in."
-    b = _atividade(session, atleta, dias_atras=3, fid="2")
-    _feedback(session, _checkin(session, b), provedor="falso", modelo="falso")
-    assert _get(client, atleta, b)["feedback"]["origem_texto"] == "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade."
-    assert _get(client, atleta, _atividade(session, atleta, dias_atras=4, fid="3"))["feedback"]["origem_texto"] is None  # sem_checkin: sem frase

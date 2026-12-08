@@ -92,7 +92,7 @@ def test_gerar_com_checkin_reaproveita_a_linha_feita_sem_ele(session, atleta):
     antigo = _feedback(session, at, exibido_em=AGORA)
     c = _checkin(session, at)
     session.commit()
-    _gravar(session, c, c.atualizado_em, estado="pronto", motivo=None, texto="Texto novo.", provedor="falso", modelo="falso",
+    _gravar(session, at.id, c.id, c.atualizado_em, estado="pronto", motivo=None, texto="Texto novo.", provedor="falso", modelo="falso",
             versoes=Versoes("fatos_treino@3", "p", "c"), agora=AGORA)
     session.expire_all()
     (fb,) = session.scalars(select(FeedbackTreino)).all()

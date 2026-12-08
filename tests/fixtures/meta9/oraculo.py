@@ -119,7 +119,7 @@ ENTRADAS = {
             "atividade": {"modalidade": "natacao", "subtipo": None, "tipo_treino": None, "duracao_s": 2400, "distancia_m": 1600, "fc_media": 128},
             "historico": {}, "carga": None, "clima": None,
             "checkin": {"pse": 5, "sensacao": 4, "nada_a_relatar": True, "atalhos": [], "texto": None}},
-    "F07": {"descricao": "corrida sem check-in: não há pacote (o feedback só nasce depois do check-in)",
+    "F07": {"descricao": "corrida sem check-in: o pacote do `@3` está em PACOTE_F07_SEM_CHECKIN (ADR 0019, item 2A)",
             "atividade": {"modalidade": "corrida", "subtipo": None, "tipo_treino": "leve", "duracao_s": 2700, "distancia_m": 7500, "fc_media": 140},
             "historico": {}, "carga": 30.0, "clima": (20, 20, 60, 5), "checkin": None},
     "F08": {"descricao": "pai de treino multiesporte: não elegível, sem pacote",
@@ -178,7 +178,7 @@ LINHA_BASE_ESPERADA = {
     ("F09", "carga_hora"): ("dentro", 9, 40.5, 2.025, -0.247),
 }
 
-_V = "fatos_treino@2"
+_V = "fatos_treino@3"
 
 # --- PACOTES ESPERADOS ------------------------------------------------------------------------------------------------------
 PACOTES = {
@@ -252,3 +252,15 @@ def _com_recuperacao(pacote):
 
 
 PACOTES = {i: (None if p is None else _com_recuperacao(p)) for i, p in PACOTES.items()}
+
+# `fatos_treino@3` (ADR 0019, item 2A): o F07, sem check-in, passa a ter pacote. Fica fora de PACOTES (os blocos do check-in têm outra forma).
+# À mão: 2700 s = 45 min; pace 2700 / 7,5 = 360 s/km = 6:00/km; carga/h 30,0 / 0,75 h = 40,0; sem histórico, as três métricas ficam
+# `aprendendo` com n = 0.
+PACOTE_F07_SEM_CHECKIN = _com_recuperacao({
+    "versao": _V,
+    "treino": _treino("corrida", "leve", 2700, "45 min", 7500, "7,50 km", 140),
+    "linha_base": _lb([_m("pace_medio", "aprendendo", "6:00/km", None, 0),
+                       _m("fc_media", "aprendendo", "140 bpm", None, 0),
+                       _m("carga_hora", "aprendendo", "40,0 pontos/h", None, 0)]),
+    "esforcos": _esf(), "clima": _clima(20, 20, 60, 5), "carga": _carga(30.0, "30,0 pontos", "rtss"),
+    "carga_pse": {"estado": "sem_checkin"}, "checkin": {"estado": "sem_checkin"}})

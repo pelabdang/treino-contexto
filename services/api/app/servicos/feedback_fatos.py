@@ -17,6 +17,7 @@ from app.db.models import Atividade, CheckinTreino
 from app.explicacao import fatos_treino as ft
 from app.explicacao.fatos_treino import CargaFatos, ClimaFatos, EsforcosFatos
 from app.servicos.carga_leitura import carga_da_atividade
+from app.servicos.checkin import elegivel
 from app.servicos.clima import clima_da_atividade
 from app.servicos.esforcos_leitura import esforcos_da_atividade
 from app.servicos.linha_base_leitura import linha_base_resultado, valores_e_motivos
@@ -63,11 +64,11 @@ def _esforcos(session: Session, a: Atividade) -> EsforcosFatos | None:
 
 def fatos_da_atividade(session: Session, atividade: Atividade, checkin: CheckinTreino | None,
                        recuperacao: RecuperacaoDoAtleta | None = None) -> dict[str, Any] | None:
-    """O pacote `fatos_treino@2` da atividade com o check-in, ou `None` (sem check-in ou atividade não elegível).
+    """O pacote `fatos_treino@3` da atividade, com ou sem check-in (`checkin=None`), ou `None` (atividade não elegível).
 
     `recuperacao`: as noites do atleta já lidas (o worker lê uma vez por atleta); omitida, lê a janela deste treino.
     """
-    if checkin is None:
+    if not elegivel(atividade):
         return None
     if recuperacao is None:
         recuperacao = carregar_da_atividade(session, atividade)

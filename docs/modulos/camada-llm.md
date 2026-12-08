@@ -2,13 +2,13 @@
 tipo: modulo
 status: em-uso
 dono: duda
-atualizado: 2026-11-28
-links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]]
+atualizado: 2026-12-07
+links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]]
 ---
 # Módulo: camada de LLM
 
 ## Para que serve
-A única porta do produto para um modelo de linguagem (regra do `AGENTS.md`: IA sempre por uma camada trocável, nunca provedor direto no código). Meta 9, issue #326; quem usa é o `worker.gerar_feedback` (#327, [[modulos/worker]]; o prompt fixo `feedback_prompt@3` está em `app/llm/prompt_feedback.py`). Código em `services/api/app/llm/camada.py`. A [[decisoes/0013-feedback-automatico]] (`aceita` em 10/11) decide o uso; esta nota descreve o que o módulo faz.
+A única porta do produto para um modelo de linguagem (regra do `AGENTS.md`: IA sempre por uma camada trocável, nunca provedor direto no código). Meta 9, issue #326; quem usa é o botão "Gerar feedback da IA" (#755, [[modulos/api]]) e, só à mão, o `worker.gerar_feedback --operador` (#327, [[modulos/worker]]); o chat também passa por ela ([[modulos/chat]]). O prompt do feedback está em `app/llm/prompt_feedback.py`. Código em `services/api/app/llm/camada.py`. A [[decisoes/0013-feedback-automatico]] (`aceita` em 10/11) decide o uso; esta nota descreve o que o módulo faz.
 
 ## Entradas e saídas
 - `criar_redator()` monta o `Redator` do `.env`; `Redator.redigir(sistema, pacote)` recebe o prompt fixo e o pacote (dicionário, vira JSON) e **nunca levanta**; o texto que volta já vem limpo (`limpar_texto`: sem espaços no fim de cada linha nem nas pontas, #367, porque o provedor de verdade devolveu dois espaços no fim de cada linha e o texto era gravado assim): devolve `ResultadoLLM(texto, motivo, provedor, modelo)`. Ou há `texto`, ou há um `motivo`:
@@ -20,12 +20,12 @@ A única porta do produto para um modelo de linguagem (regra do `AGENTS.md`: IA 
 | `provedor_erro` | qualquer outra falha (rede, limite do plano gratuito, 429, resposta vazia) |
 | `limite_de_chamadas` | a execução já fez `LLM_LIMITE_CHAMADAS` (padrão 20) chamadas; a chamada acima do limite nem vai ao provedor |
 
-São os mesmos códigos do `CHECK` previsto para `feedback_treino` ([[decisoes/0013-feedback-automatico]]). `texto_reprovado` não é daqui: é do worker, depois das checagens.
-- **Provedor falso** (`LLM_PROVIDER=falso`): sem rede e sem chave, obrigatório em testes e CI. Devolve um texto fixo de 3 linhas que **passa na `checar_texto` real** (`checagens_feedback@6`) com um pacote comum: cada linha tem verbo da lista (com acento: "é", "foi"), sem número; com o atalho `dor` reprova por `dor_regra`, porque não traz a frase da dor (#361; teste em `test_camada.py` com as checagens reais, sem `checar` injetada). Quem mudar as checagens confere esse texto; `ProvedorFalso(modo="ruim")` devolve um texto de propósito reprovável, e os modos `erro`, `tempo` e `vazio` simulam falhas. O resultado leva `provedor = "falso"`.
+São os mesmos códigos do `CHECK` previsto para `feedback_treino` ([[decisoes/0013-feedback-automatico]]). `texto_reprovado` não é daqui: é de quem chama (botão ou worker), depois das checagens.
+- **Provedor falso** (`LLM_PROVIDER=falso`): sem rede e sem chave, obrigatório em testes e CI. Devolve um texto fixo de 3 linhas que **passa na `checar_texto` real** (`checagens_feedback@7`) com um pacote comum: cada linha tem verbo da lista (com acento: "é", "foi"), sem número; com o atalho `dor` reprova por `dor_regra`, porque não traz a frase da dor (#361; teste em `test_camada.py` com as checagens reais, sem `checar` injetada). Quem mudar as checagens confere esse texto; `ProvedorFalso(modo="ruim")` devolve um texto de propósito reprovável, e os modos `erro`, `tempo` e `vazio` simulam falhas. O resultado leva `provedor = "falso"`.
 
 ## Regras
 - **Troca só pelo `.env`:** `LLM_PROVIDER` (`groq`, `openai`, `anthropic` ou `falso`), `LLM_MODEL` e a chave (`GROQ_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`). O LiteLLM recebe `<provedor>/<modelo>` e a chave explícita. Padrão: `groq`. `.env.example` só com os nomes.
-- **Sem nova tentativa dentro da chamada** (`num_retries=0`): a próxima execução do worker é a nova tentativa.
+- **Sem nova tentativa dentro da chamada** (`num_retries=0`): a nova tentativa é um novo toque do aluno (ou nova execução do operador).
 - **Nada do conteúdo em log, saída ou exceção** (o pacote e o texto são dado de saúde): o erro vira `motivo` pela **classe** da exceção e a mensagem é descartada. O LiteLLM é configurado para não registrar conteúdo: `litellm.turn_off_message_logging = True`, `litellm.redact_messages_in_exceptions = True`, `litellm.suppress_debug_info`, listas de *callbacks* vazias e os loggers `LiteLLM` e `httpx` em CRITICAL (o padrão do LiteLLM é DEBUG). Teste com um marcador sintético no prompt, no pacote e na resposta ou erro, em sucesso e em cada falha.
 - **Dois cuidados com a importação do LiteLLM** (conferidos no código da 1.108.4, e por isso a camada define as variáveis **antes** de importar): `LITELLM_LOCAL_MODEL_COST_MAP=True` (sem isso a importação baixa a tabela de preços da internet; o teste de rede falhou até isso entrar) e `LITELLM_MODE=PRODUCTION` (no modo padrão a importação carrega o `.env` mais próximo para dentro de `os.environ`, o que misturaria credenciais de outros módulos e sobreporia a configuração). Importe o LiteLLM só pela camada.
 - A chave é `SecretStr` em `app/config.py` (não aparece em `repr`).
@@ -33,12 +33,16 @@ São os mesmos códigos do `CHECK` previsto para `feedback_treino` ([[decisoes/0
 
 ## Quem usa: `app/servicos/feedback.py` e `worker.gerar_feedback` (#327)
 `gerar(session, atleta_id, redator, montar_pacote, checar, versoes, prompt, refazer)` (em `app/servicos/feedback.py`) recebe o pacote e as checagens por **injeção**:
-- `montar_pacote(session, atividade, checkin) -> dict | None` (o pacote `fatos_treino@2`; `None` se não há check-in ou a atividade não é elegível);
+- `montar_pacote(session, atividade, checkin) -> dict | None` (o pacote `fatos_treino@3`; `None` se a atividade não é elegível; o worker só enfileira treinos com check-in);
 - `checar(pacote, texto) -> str | None` (`None` se o texto passa; senão o **primeiro** código de motivo; a linha guarda só `texto_reprovado`, nunca o texto nem o código do termo).
 
 Na linha de comando, os padrões são os reais: `app.servicos.feedback_fatos.fatos_da_atividade` (o **adaptador** que lê o banco e chama a função pura `app.explicacao.fatos_treino.fatos_treino`, #324), `app.explicacao.checagens.checar` (#325) e as `VERSAO` dos dois módulos. O adaptador usa os serviços de leitura que a API já tem (`linha_base_resultado`, `clima_da_atividade`, `carga_da_atividade`, `esforcos_da_atividade`, rótulo de transição) e não recalcula nada; natação fica sem bloco de clima. Desde a #374 ele também passa a recuperação (`app/servicos/recuperacao_pacote.py`, ver [[metricas/fatos-treino]]). Teste: o pacote que sai do banco semeado com as fixtures da meta 9 é igual ao do oráculo, com `recuperacao = sem_noite` (`services/api/tests/servicos/test_feedback_fatos.py`).
 
-## Prompt `feedback_prompt@9` (`app/llm/prompt_feedback.py`)
+## Prompt `feedback_prompt@10` (`app/llm/prompt_feedback.py`)
+**`@10` (07/12, #755):** `prompt_feedback.para(pacote)` acrescenta o bloco `SEM_CHECKIN` (2 a 5 linhas, nada sobre o que o check-in diria) **só** quando o pacote não tem check-in; com check-in o
+texto de sistema é o mesmo do `@9`. Nenhuma chamada ao provedor real foi feita com o `@10`. Quem pede o texto agora é o botão do aluno (`app/servicos/feedback_ia.py`, [[modulos/api]]), com
+`criar_redator(sem_pausa=True)`; o `worker.gerar_feedback` fica só para o operador. O pedido leva o texto de sistema e o pacote de fatos: **nenhum texto de professor** (teste com o oráculo).
+
 Regras de forma, tom e do que falta no pacote, mais os **6 exemplos aprovados** (G01 a G06, pacote reduzido sem campos nulos e texto da ADR 0013). Os exemplos têm **fonte única** em `app/llm/exemplos_feedback.py`; um teste confere o texto contra `tests/fixtures/meta9/textos.py`, o pacote contra o oráculo e que cada texto passa nas checagens. Estimativa da época do `@1`: uns 2,5 mil tokens. Medido na rodada da #376 com o `@5`: cerca de 4.300 tokens (ver a seção da rodada e o teste de tamanho, abaixo). Se o texto mudar de forma relevante, a `VERSAO` sobe.
 
 **`@9` (17/11, #462):** só os números dos exemplos G02 e G04 (mediana e diferença), por causa da `linha_base@3` (piso de dispersão por métrica); regras, tom e estrutura iguais à `@8`.

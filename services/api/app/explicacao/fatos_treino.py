@@ -1,4 +1,4 @@
-"""Pacote de fatos `fatos_treino@2` (issues #324 e #374, ADR 0013 item 1 e ADR 0014 item 4): a única coisa que o provedor de LLM recebe sobre o treino.
+"""Pacote de fatos `fatos_treino@3` (issues #324, #374 e #755; ADR 0013 item 1, ADR 0014 item 4 e ADR 0019 item 2A): a única coisa que o provedor de LLM recebe sobre o treino.
 
 Função pura: sem banco, sem rede, sem IA. Recebe o que o código **já calculou** (a atividade, o resultado da `linha_base@3` com os valores da
 sessão, o clima, a `carga@2`, os esforços e o check-in) e devolve um dicionário com os fatos lado a lado e os textos prontos (`*_texto`),
@@ -8,6 +8,9 @@ como dois fatos separados (a temperatura medida e o atalho "calor"), sem ligaç�
 **Nunca entra no pacote:** o texto livre da observação do check-in (nem o fato de existir), nome, `atleta_id`, `atividade_id` ou qualquer
 identificador, data ou hora real (só durações), posição (`inicio_lat`, `inicio_lon`), nome de arquivo, nome do professor. Por construção: a função
 lê da atividade e do check-in só os atributos listados em ``_campos_*`` abaixo; o resto do objeto (ORM ou não) é ignorado.
+
+**Sem check-in** (`@3`, ADR 0019, item 2A): o pacote existe, com `checkin` e `carga_pse` iguais a ``{"estado": "sem_checkin"}`` e **nada mais**
+nesses dois blocos. Com check-in, os campos são os mesmos do `@2`.
 
 Fonte: regra própria do projeto, sem artigo (ADR 0013, "Fontes"). Qualquer mudança de campo, de unidade, de estado, da lista de métricas ou do
 que fica de fora exige subir ``VERSAO``. Campos, ordem das chaves e exemplos em docs/metricas/fatos-treino.md.
@@ -35,7 +38,8 @@ from app.servicos.linha_base_leitura import (
     _texto_valor,
 )
 
-VERSAO = "fatos_treino@2"
+VERSAO = "fatos_treino@3"
+SEM_CHECKIN = "sem_checkin"  # o estado dos blocos `checkin` e `carga_pse` de um treino sem check-in
 
 # Atalhos do check-in (ADR 0012, item 2). Só as chaves vão ao pacote, ordenadas por nome: a ordem não depende de quem chama.
 _ATALHOS = ("dor", "cansaco", "sono_ruim", "calor", "trabalho_estresse")
@@ -204,8 +208,8 @@ def fatos_treino(
     parte_de_transicao: bool = False,
     recuperacao: rc.Recuperacao | None = None,
 ) -> dict[str, Any] | None:
-    """O pacote `fatos_treino@2`, ou ``None`` quando não há feedback possível: **sem check-in** ou atividade **não elegível**
-    (`multiesporte_pai` e `troca`, ADR 0012 item 4).
+    """O pacote `fatos_treino@3`, ou ``None`` quando não há feedback possível: atividade **não elegível** (`multiesporte_pai` e `troca`,
+    ADR 0012 item 4). Sem check-in o pacote existe, com os blocos `checkin` e `carga_pse` só com ``estado = sem_checkin``.
 
     - ``atividade``: lê só `modalidade`, `subtipo`, `tipo_treino`, `duracao_s`, `distancia_m` e `fc_media`.
     - ``checkin``: lê só `pse`, `sensacao`, `nada_a_relatar` e os atalhos (`atalhos` ou as colunas `dor`, `cansaco`...). **Nunca** o texto livre.
@@ -214,9 +218,7 @@ def fatos_treino(
     - ``clima``, ``carga`` e ``esforcos``: o que a API já lê; ``None`` em clima e esforços onde não se aplica (natação).
     Chaves sempre presentes, na ordem da ADR; ausente é ``None``. Nada é alterado nos argumentos.
     """
-    if checkin is None:
-        return None
-    r_pse = cp.carga_pse(checkin.pse, atividade.duracao_s, atividade.subtipo)
+    r_pse = cp.carga_pse(None if checkin is None else checkin.pse, atividade.duracao_s, atividade.subtipo)
     if r_pse is None:  # não elegível
         return None
     return {
@@ -227,6 +229,6 @@ def fatos_treino(
         "clima": _clima(clima),
         "recuperacao": _recuperacao(recuperacao),
         "carga": _carga(carga),
-        "carga_pse": _carga_pse(r_pse),
-        "checkin": _checkin(checkin),
+        "carga_pse": {"estado": SEM_CHECKIN} if checkin is None else _carga_pse(r_pse),
+        "checkin": {"estado": SEM_CHECKIN} if checkin is None else _checkin(checkin),
     }

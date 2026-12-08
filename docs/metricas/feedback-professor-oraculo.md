@@ -10,7 +10,7 @@ links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0013-feedba
 ## O que mede
 Se o que a API da Meta 17 fizer bate com a [[decisoes/0019-feedback-escrito-pelo-professor]]: o que vai ao provedor, o que é reprovado e o que cada resumo soma. Tudo **sintético** (o "agora" das fixtures é 2030), com provedor falso e sem rede. Issue #757.
 
-**Ainda não existe a implementação** (#754, #755 e #756). Hoje o oráculo roda contra o código que já há (filtro `atletas_do_professor`, desfazer, exclusão da conta, `Redator`, prompt do botão, funções puras e listas da [[metricas/checagens-feedback]]) e contra uma **referência de teste**, que não é código do produto.
+**#755 (07/12):** o botão da IA, `checagens_feedback@7` e `fatos_treino@3` já existem, e o pedido real do botão está ligado ao oráculo em `services/api/tests/rotas/test_feedback_ia.py`. **Faltam** #754 e #756. Hoje o oráculo roda contra o código que já há (filtro `atletas_do_professor`, desfazer, exclusão da conta, `Redator`, prompt do botão, funções puras e listas da [[metricas/checagens-feedback]]) e contra uma **referência de teste**, que não é código do produto.
 
 ## Fórmula
 - **Exemplos** (ADR 0019, itens 3 e 5): `elegíveis = enviados do professor, de aluno visível agora, com enviado_em >= consentimento_em do vínculo vivo`; vão os **10** mais novos, o mais novo por último, cada um cortado em **500** caracteres no fim da última frase inteira (sem frase, na última palavra).

@@ -87,7 +87,8 @@ def test_o_atleta_le_segunda_pessoa_e_o_professor_le_o_texto_neutro_com_os_mesmo
         do_atleta = atleta.get(f"/atletas/{atleta_id}/atividades/{i}").json()
         do_professor = prof.get(f"/professores/{prof_id}/alunos/{atleta_id}/treinos/{i}").json()
         achou_segunda_pessoa += sum(1 for c, t in _textos(do_atleta) if SEGUNDA_PESSOA.search(t) and not _do_aluno(c))
-        sem_acao = {**do_atleta, "checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None}  # o professor nao responde check-in (#727)
+        sem_acao = {**do_atleta, "checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None,  # o professor nao responde check-in (#727)
+                    "feedback_ia": None}  # #755: nada pedido, o professor nao recebe o objeto
         assert do_professor == neutralizar(sem_acao), i  # so os textos mudam; numeros, campos e ids iguais
         assert not [t for c, t in _textos(do_professor) if SEGUNDA_PESSOA.search(t) and not _do_aluno(c)], i
     assert achou_segunda_pessoa >= 3  # o oraculo traz textos em segunda pessoa; sem eles o teste nao provaria nada
@@ -111,8 +112,8 @@ def test_a_lista_de_treinos_e_a_semana_tambem_sao_neutras(session, mundo, client
     assert not [t for c, t in _textos(semana) if SEGUNDA_PESSOA.search(t)]
 
 
-def test_a_frase_de_origem_do_feedback_sai_neutra_para_o_professor_e_o_texto_do_feedback_como_foi_escrito(session, mundo, clientes):
-    """#740: "do seu check-in" aparecia ao professor. O texto do feedback (escrito por alguem) nao e reescrito (decisao do Theo, #724)."""
+def test_o_rodape_da_ia_sai_neutro_para_o_professor_e_o_texto_como_foi_escrito(session, mundo, clientes):
+    """#740 e #755: o professor nao le "seus dados" na frase da API; o texto (escrito por alguem) nao e reescrito (decisao do Theo, #724)."""
     atleta_id, prof_id = mundo
     prof, atleta = clientes
     a = session.scalars(select(Atividade).order_by(Atividade.inicio)).first()
@@ -122,10 +123,10 @@ def test_a_frase_de_origem_do_feedback_sai_neutra_para_o_professor_e_o_texto_do_
     texto = "Você correu leve e seu pace ficou estável."
     session.add(FeedbackTreino(atividade_id=c.atividade_id, checkin_id=c.id, estado="pronto", motivo=None, texto=texto, versao_fatos="fatos_treino@2", versao_prompt="feedback_prompt@1",
                                versao_checagens="checagens_feedback@1", provedor="groq", modelo="modelo-x", tentativas=1,
-                               checkin_atualizado_em=c.atualizado_em, tentado_em=AGORA))
+                               checkin_atualizado_em=c.atualizado_em, tentado_em=AGORA, exibido_em=AGORA))
     session.commit()
-    do_atleta = atleta.get(f"/atletas/{atleta_id}/atividades/{a.id}").json()["feedback"]
-    do_prof = prof.get(f"/professores/{prof_id}/alunos/{atleta_id}/treinos/{a.id}").json()["feedback"]
-    assert do_atleta["origem_texto"] == "Gerado automaticamente a partir dos dados deste treino e do seu check-in."
-    assert do_prof["origem_texto"] == "Gerado automaticamente a partir dos dados deste treino e do check-in do aluno."
+    do_atleta = atleta.get(f"/atletas/{atleta_id}/atividades/{a.id}").json()["feedback_ia"]
+    do_prof = prof.get(f"/professores/{prof_id}/alunos/{atleta_id}/treinos/{a.id}").json()["feedback_ia"]
+    assert do_atleta["rodape_texto"] == "Gerado pela IA a partir dos seus dados. Não é uma recomendação."
+    assert do_prof["rodape_texto"] == "Gerado pela IA a partir dos dados do aluno. Não é uma recomendação."
     assert do_atleta["texto"] == do_prof["texto"] == texto  # o feedback sai como foi escrito para os dois

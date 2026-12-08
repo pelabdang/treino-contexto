@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: nina
-atualizado: 2026-11-30
+atualizado: 2026-12-07
 links: [[decisoes/0017-chat-do-atleta]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0016-login-e-deploy-do-piloto]], [[modulos/api]], [[modulos/banco]], [[modulos/camada-llm]], [[modulos/mobile]], [[metricas/checagens-chat]], [[metricas/ferramentas-chat]], [[metricas/chat-oraculo]], [[produto/meta-14-como-rodar]], [[design/telas/chat]], [[produto/roadmap]], [[glossario]], [[produto/meta-16-como-rodar]]
 ---
 # Módulo: chat do atleta
@@ -36,6 +36,6 @@ O provedor de LLM pela camada trocável (Groq por padrão; nada de pergunta, res
 - Chat do professor (Meta 16): código no `main` e verificado em 30/11 com o provedor falso ([[produto/meta-16-como-rodar]]); falta a rodada no Groq só com fixtures (#712) e a QA (#711). O provedor falso do `.env` responde ao professor em segunda pessoa ("Seu treino mais recente...") e não faz recusa nem frase de dor: para isso, o roteiro do guia.
 
 ## Chat do professor (Meta 16, #706)
-O professor pergunta sobre **um aluno por conversa**, no mesmo laço e com as mesmas ferramentas do atleta, no papel `professor` (adendo 1 da [[decisoes/0017-chat-do-atleta]]). Rotas em `/professores/{id}/alunos/{atleta_id}/conversas` e `.../chat/perguntas-prontas` ([[modulos/api]]). `prompt_chat_professor@1` fala do "aluno" sem nome; `checagens_chat@2` traz a frase de dor por papel ("O aluno registrou dor neste treino.") e os textos fixos do professor, com o motivo `evolucao_do_aluno` (a tela de Evolução não é do professor) só nesse papel. Sem `ler_serie` e `comparar_periodos`; `ler_recuperacao` aberta. O aluno vem sempre do filtro `atleta_visivel`, nunca do modelo. A conversa é do professor (`dono_papel = 'professor'`, índice da migração 0022, [[modulos/banco]]) e some ao desfazer a conexão. O dado vai ao provedor sob o `termo@1`; o log leva só o `conta_id`.
+O professor pergunta sobre **um aluno por conversa**, no mesmo laço e com as mesmas ferramentas do atleta, no papel `professor` (adendo 1 da [[decisoes/0017-chat-do-atleta]]). Rotas em `/professores/{id}/alunos/{atleta_id}/conversas` e `.../chat/perguntas-prontas` ([[modulos/api]]). `prompt_chat_professor@1` fala do "aluno" sem nome; `checagens_chat@3` traz a frase de dor por papel ("O aluno registrou dor neste treino.") e os textos fixos do professor, com o motivo `evolucao_do_aluno` (a tela de Evolução não é do professor) só nesse papel. Sem `ler_serie` e `comparar_periodos`; `ler_recuperacao` aberta. O aluno vem sempre do filtro `atleta_visivel`, nunca do modelo. A conversa é do professor (`dono_papel = 'professor'`, índice da migração 0022, [[modulos/banco]]) e some ao desfazer a conexão. O dado vai ao provedor sob o `termo@1`; o log leva só o `conta_id`.
 
 **Verificado (#710, 30/11):** sobre o banco do guia, com roteiro: pergunta com ferramenta `respondida`; `recusar` com `evolucao_do_aluno` `recusada` com o texto fixo do professor; `ler_serie` e `atleta_id` no argumento sem efeito (`ferramenta_nao_permitida` e `argumento_invalido` gravados); a frase "Você registrou dor neste treino." `reprovada` (`dor_regra`) no professor e `respondida` no atleta, e a do aluno ("O aluno registrou...") `respondida` no professor; `429` no pico de 20 por hora, só na conta do professor; conversas do professor apagadas ao desfazer (20 para 0) com as 3 do atleta preservadas.
