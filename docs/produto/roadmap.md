@@ -196,11 +196,11 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   | P6 | (na largada) | Rodada no Groq só com fixtures de período, com o sim do Angelo na hora | Theo | P1 |
   | P7 | (na largada) | Resultado da meta e roteiro | paulo-planejador | P5, P6 |
 
-  **Ordem:** P0 na largada (o Caio pode adiantá-la no fim da Meta 17, se a P3 e a P6 deixarem); P1 depois (pacote e checagens, depois as
+  **Ordem:** P0 na largada (o Caio pode adiantá-la no fim da Meta 17, se a P3 e a P6 de lá deixarem); P1 depois (pacote e checagens, depois as
   rotas); P2 e P3 ligam na API real quando as rotas entram (o código contra a API falsa já existe nos PRs #766 e #767); P6 assim que a
   P1 entra. **Caminho crítico:** P0 → P1 → P2 e P3 → P4 → P5 → P7. **Risco:** a P1 era o maior item da Meta 17 e é do Caio; sem a
-  divisão, não cabe em 1 dia. **Risco 2:** a P0 é do Caio e vem antes da P1; se ela atrasar, a P1 começa como a ADR 0019 está (sem
-  recuperação), e a P0 vale para uma versão seguinte do pacote. **Plano em volta da resposta do Angelo (item 18):** sem resposta até a
+  divisão, não cabe em 1 dia. **Risco 2:** a P0 é do Caio e vem antes da P1; se ela atrasar, a P1 espera a P0 fechar (a ordem "antes da
+  #756" é decisão do Angelo, item 18). A P0 não depende da resposta dele sobre incluir. **Plano em volta da resposta do Angelo (item 18):** sem resposta até a
   P1 começar, a P1 segue sem recuperação; **se ele decidir incluir**, a implementação **não** entra nesta meta (mexe no
   `fatos_periodo`, nas checagens, nas fixtures e no termo, o que passa de 1 semana): vira uma meta seguinte, com a P1 já desenhada para
   receber o campo sem refazer. **Risco 3 (termo):** incluir a recuperação depois de o `termo@2` fechar com "sem sono" pede um `termo@3`
