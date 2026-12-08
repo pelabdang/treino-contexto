@@ -1,0 +1,103 @@
+// Feedback escrito pelo professor (#758, ADR 0019). A API real ainda não existe (P3 e P5): as rotas `PUT`, `DELETE` e `POST .../rascunho` são as da ADR
+// (item 8); o `GET` da tela e os NOMES DOS CAMPOS são SUPOSIÇÃO do app (ver docs/modulos/mobile.md). Os tipos vivem aqui até o cliente gerado os trazer.
+// Privacidade: o texto do professor, o rascunho e o texto da IA NUNCA vão para log, console, endereço, armazenamento nem mensagem de erro.
+import type { OpcoesCliente } from "@treino/api-client";
+
+export type EscopoFeedback = "treino" | "semana" | "quinzena";
+/** O alvo do feedback: um treino, ou um período pela segunda-feira da primeira semana (sem ela, a API escolhe o último fechado). */
+export type AlvoFeedback = { escopo: "treino"; atividadeId: number } | { escopo: "semana" | "quinzena"; periodoInicio?: string | null };
+
+/** O que o professor enviou. `enviado_texto` e `editado_texto` são frases prontas. */
+export type FeedbackDoProfessor = { texto: string; enviado_texto?: string | null; editado_texto?: string | null };
+/** O que o aluno gerou no toque. Sem a marca (`origem_texto`) o texto não é mostrado (ADR 0019, item 7). */
+export type FeedbackDaIA = { texto: string; origem_texto?: string | null };
+export type PeriodoFechado = { periodo_inicio: string; periodo_texto: string };
+
+export type DadosTelaFeedback = {
+  aluno_nome?: string | null;
+  /** "Corrida · ter, 25/11" ou "Semana de 17/11 a 23/11". */
+  alvo_texto?: string | null;
+  periodo_inicio?: string | null;
+  /** Semanas ou quinzenas fechadas das últimas 12, a mais recente primeiro. */
+  periodos?: PeriodoFechado[] | null;
+  aviso_nomes?: string | null;
+  limite_caracteres?: number | null;
+  rascunho_disponivel?: boolean | null;
+  sem_exemplos_texto?: string | null;
+  resumo_periodo?: { frases: string[]; sem_treinos_texto?: string | null } | null;
+  feedback_professor?: FeedbackDoProfessor | null;
+  feedback_ia?: FeedbackDaIA | null;
+};
+
+export type Rascunho = { texto?: string | null; sem_exemplos_texto?: string | null };
+
+export type FalhaFeedback =
+  | { tipo: "rede" }
+  | { tipo: "desfeita" }
+  | { tipo: "nao_encontrado" }
+  | { tipo: "limite_uso"; espere?: string }
+  | { tipo: "validacao" }
+  | { tipo: "servidor" };
+export type RetornoFeedback<T> = { ok: true; dados: T } | { ok: false; erro: FalhaFeedback };
+
+/** Tetos da ADR 0019, item 5: reserva para quando a API não manda `limite_caracteres`. */
+export const LIMITE_ADR: Record<EscopoFeedback, number> = { treino: 700, semana: 1000, quinzena: 1000 };
+
+/** Conta como o servidor (caracteres, não unidades UTF-16). */
+export const contarCaracteres = (texto: string): number => Array.from(texto).length;
+
+const base = (professorId: number, atletaId: number) =>
+  `/professores/${encodeURIComponent(String(professorId))}/alunos/${encodeURIComponent(String(atletaId))}/feedbacks`;
+
+const alvoDe = (alvo: AlvoFeedback): Record<string, string | number> =>
+  alvo.escopo === "treino"
+    ? { escopo: alvo.escopo, atividade_id: alvo.atividadeId }
+    : { escopo: alvo.escopo, ...(alvo.periodoInicio ? { periodo_inicio: alvo.periodoInicio } : {}) };
+
+const consulta = (alvo: AlvoFeedback) => new URLSearchParams(Object.entries(alvoDe(alvo)).map(([k, v]) => [k, String(v)])).toString();
+
+async function pedir<T>(caminho: string, metodo: string, corpo: unknown, opcoes: OpcoesCliente): Promise<RetornoFeedback<T>> {
+  const raiz = (opcoes.baseUrl ?? "http://localhost:8000").replace(/\/+$/, "");
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (corpo !== undefined) headers["Content-Type"] = "application/json";
+  let r: Response;
+  try {
+    r = await (opcoes.fetch ?? fetch)(`${raiz}${caminho}`, { method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+  } catch {
+    return { ok: false, erro: { tipo: "rede" } };
+  }
+  if (r.status === 204) return { ok: true, dados: null as T };
+  let json: unknown = null;
+  try {
+    json = await r.json();
+  } catch {
+    // corpo vazio ou que não é JSON
+  }
+  if (r.ok) return json === null ? { ok: false, erro: { tipo: "servidor" } } : { ok: true, dados: json as T };
+  return { ok: false, erro: classificar(r.status, json) };
+}
+
+function classificar(status: number, corpo: unknown): FalhaFeedback {
+  const c = (corpo && typeof corpo === "object" ? corpo : {}) as { detail?: unknown; espere_texto?: unknown };
+  // O 404 uniforme da ADR 0018 é o do aluno; outro 404 (treino que não existe, rota que a API ainda não tem) não é conexão desfeita.
+  if (status === 404) return JSON.stringify(c.detail ?? "").includes("atleta_nao_encontrado") ? { tipo: "desfeita" } : { tipo: "nao_encontrado" };
+  if (status === 429) return { tipo: "limite_uso", espere: typeof c.espere_texto === "string" && c.espere_texto.trim() ? c.espere_texto : undefined };
+  if (status === 422) return { tipo: "validacao" };
+  return { tipo: "servidor" };
+}
+
+/** SUPOSIÇÃO: `GET .../feedbacks?escopo=...` devolve tudo o que a tela de escrever mostra. */
+export const buscarTelaFeedback = (professorId: number, atletaId: number, alvo: AlvoFeedback, opcoes: OpcoesCliente = {}) =>
+  pedir<DadosTelaFeedback>(`${base(professorId, atletaId)}?${consulta(alvo)}`, "GET", undefined, opcoes);
+
+/** `PUT .../feedbacks`: envia ou substitui. O texto vai só no corpo. */
+export const enviarFeedback = (professorId: number, atletaId: number, alvo: AlvoFeedback, texto: string, opcoes: OpcoesCliente = {}) =>
+  pedir<unknown>(base(professorId, atletaId), "PUT", { ...alvoDe(alvo), texto }, opcoes);
+
+/** `DELETE .../feedbacks`: retira o feedback do aluno. SUPOSIÇÃO: o alvo vai na consulta. */
+export const apagarFeedback = (professorId: number, atletaId: number, alvo: AlvoFeedback, opcoes: OpcoesCliente = {}) =>
+  pedir<null>(`${base(professorId, atletaId)}?${consulta(alvo)}`, "DELETE", undefined, opcoes);
+
+/** `POST .../feedbacks/rascunho`: só no toque; nada é gravado. SUPOSIÇÃO: `texto` nulo é rascunho recusado pela checagem. */
+export const pedirRascunho = (professorId: number, atletaId: number, alvo: AlvoFeedback, opcoes: OpcoesCliente = {}) =>
+  pedir<Rascunho>(`${base(professorId, atletaId)}/rascunho`, "POST", alvoDe(alvo), opcoes);
