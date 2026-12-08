@@ -25,7 +25,6 @@ from app.db.models import FEEDBACK_TEXTO_MAX, Atividade, CheckinTreino, ClimaAti
 from app.explicacao import checagens
 from app.explicacao.fatos_treino import VERSAO as VERSAO_FATOS
 from app.llm.camada import PROVEDOR_FALSO, Redator
-from app.servicos import uso_ia
 from app.servicos.checkin import checkin_da_atividade, elegivel
 from app.servicos.clima import assinatura_clima
 from app.servicos.feedback import Versoes, _gravar, desatualizado, linha_da_atividade, tipo_atual, transicao_atual
@@ -117,6 +116,8 @@ def pedir(session: Session, a: Atividade, conta_id: int, redator: Redator, agora
                  tipo_visto=tipo_atual(a), transicao_visto=transicao_atual(a))
     sistema, pacote = montar_pedido(session, a)
     if redator.configurado:
+        from app.servicos import uso_ia  # traz os tetos de `app.llm`: as leituras (e a caixa do dia) nao carregam
+
         uso_ia.reservar(session, conta_id, "feedback_ia", agora())  # antes da chamada; o commit solta a transação
     res = redator.redigir(sistema, pacote)  # uma chamada, sem nova tentativa (ADR 0013)
 
