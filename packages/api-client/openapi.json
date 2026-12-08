@@ -134,6 +134,48 @@
         "title": "AlunoOut",
         "type": "object"
       },
+      "AlvoIn": {
+        "description": "O alvo do feedback. Nesta versao so `treino` com `atividade_id` (semana e quinzena: #756).",
+        "properties": {
+          "atividade_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atividade Id"
+          },
+          "escopo": {
+            "enum": [
+              "treino",
+              "semana",
+              "quinzena"
+            ],
+            "title": "Escopo",
+            "type": "string"
+          },
+          "periodo_inicio": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo Inicio"
+          }
+        },
+        "required": [
+          "escopo"
+        ],
+        "title": "AlvoIn",
+        "type": "object"
+      },
       "AtalhoOut": {
         "properties": {
           "chave": {
@@ -2383,6 +2425,52 @@
         "title": "EntrarOut",
         "type": "object"
       },
+      "EnvioIn": {
+        "properties": {
+          "atividade_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atividade Id"
+          },
+          "escopo": {
+            "enum": [
+              "treino",
+              "semana",
+              "quinzena"
+            ],
+            "title": "Escopo",
+            "type": "string"
+          },
+          "periodo_inicio": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo Inicio"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "escopo",
+          "texto"
+        ],
+        "title": "EnvioIn",
+        "type": "object"
+      },
       "Erro": {
         "properties": {
           "detail": {
@@ -4434,6 +4522,25 @@
         "title": "Periodo",
         "type": "object"
       },
+      "PeriodoOut": {
+        "properties": {
+          "periodo_inicio": {
+            "format": "date",
+            "title": "Periodo Inicio",
+            "type": "string"
+          },
+          "periodo_texto": {
+            "title": "Periodo Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periodo_inicio",
+          "periodo_texto"
+        ],
+        "title": "PeriodoOut",
+        "type": "object"
+      },
       "PontoSerieOut": {
         "properties": {
           "aprendendo": {
@@ -4633,6 +4740,62 @@
         "title": "QuemSouOut",
         "type": "object"
       },
+      "RascunhoOut": {
+        "properties": {
+          "mensagem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensagem"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "sem_exemplos_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sem Exemplos Texto"
+          },
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto"
+          }
+        },
+        "required": [
+          "texto",
+          "mensagem",
+          "motivo",
+          "sem_exemplos_texto"
+        ],
+        "title": "RascunhoOut",
+        "type": "object"
+      },
       "RecuperacaoResumoOut": {
         "properties": {
           "estado": {
@@ -4766,6 +4929,33 @@
           "checkins_recentes"
         ],
         "title": "ResumoOut",
+        "type": "object"
+      },
+      "ResumoPeriodoOut": {
+        "properties": {
+          "frases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frases",
+            "type": "array"
+          },
+          "sem_treinos_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sem Treinos Texto"
+          }
+        },
+        "required": [
+          "frases"
+        ],
+        "title": "ResumoPeriodoOut",
         "type": "object"
       },
       "SemanaPadraoFichaOut": {
@@ -5268,6 +5458,132 @@
           "acao"
         ],
         "title": "SeuProfessorOut",
+        "type": "object"
+      },
+      "TelaFeedbackOut": {
+        "properties": {
+          "aluno_nome": {
+            "title": "Aluno Nome",
+            "type": "string"
+          },
+          "alvo_texto": {
+            "title": "Alvo Texto",
+            "type": "string"
+          },
+          "atividade_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atividade Id"
+          },
+          "aviso_nomes": {
+            "title": "Aviso Nomes",
+            "type": "string"
+          },
+          "escopo": {
+            "enum": [
+              "treino",
+              "semana",
+              "quinzena"
+            ],
+            "title": "Escopo",
+            "type": "string"
+          },
+          "feedback_ia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackIaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feedback_professor": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackProfessorOut"
+            },
+            "title": "Feedback Professor",
+            "type": "array"
+          },
+          "limite_caracteres": {
+            "title": "Limite Caracteres",
+            "type": "integer"
+          },
+          "periodo_inicio": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo Inicio"
+          },
+          "periodos": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodoOut"
+            },
+            "title": "Periodos",
+            "type": "array"
+          },
+          "periodos_enviados": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodoOut"
+            },
+            "title": "Periodos Enviados",
+            "type": "array"
+          },
+          "rascunho_disponivel": {
+            "title": "Rascunho Disponivel",
+            "type": "boolean"
+          },
+          "resumo_periodo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoPeriodoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sem_exemplos_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sem Exemplos Texto"
+          }
+        },
+        "required": [
+          "escopo",
+          "atividade_id",
+          "periodo_inicio",
+          "aluno_nome",
+          "alvo_texto",
+          "periodos",
+          "aviso_nomes",
+          "limite_caracteres",
+          "periodos_enviados",
+          "rascunho_disponivel",
+          "sem_exemplos_texto",
+          "resumo_periodo",
+          "feedback_professor",
+          "feedback_ia"
+        ],
+        "title": "TelaFeedbackOut",
         "type": "object"
       },
       "TermoOut": {
@@ -9063,6 +9379,359 @@
         "summary": "Enviar Mensagem",
         "tags": [
           "chat do professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/feedbacks": {
+      "delete": {
+        "description": "Apaga o feedback do professor sobre o treino (o aluno deixa de ver). `204` tambem quando ja nao havia.",
+        "operationId": "apagarFeedbackDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "escopo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "treino",
+                "semana",
+                "quinzena"
+              ],
+              "title": "Escopo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "atividade_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Atividade Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "periodo_inicio",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Periodo Inicio"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
+          },
+          "422": {
+            "description": "`alvo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apagar",
+        "tags": [
+          "feedback do professor"
+        ]
+      },
+      "get": {
+        "description": "A tela de escrever sobre um treino: o alvo, o aviso de nomes, o teto, o que o professor ja enviou e se ha rascunho.",
+        "operationId": "feedbackDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "escopo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "treino",
+                "semana",
+                "quinzena"
+              ],
+              "title": "Escopo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "atividade_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Atividade Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "periodo_inicio",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Periodo Inicio"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelaFeedbackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
+          },
+          "422": {
+            "description": "`alvo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tela",
+        "tags": [
+          "feedback do professor"
+        ]
+      },
+      "put": {
+        "description": "Envia o feedback do treino, ou edita o ja enviado (o aluno passa a ver \"editado em dd/mm\"). O mesmo texto nao muda nada.",
+        "operationId": "enviarFeedbackDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnvioIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackProfessorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
+          },
+          "422": {
+            "description": "`alvo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Enviar",
+        "tags": [
+          "feedback do professor"
+        ]
+      }
+    },
+    "/professores/{professor_id}/alunos/{atleta_id}/feedbacks/rascunho": {
+      "post": {
+        "description": "O rascunho da IA, a pedido do professor. Nada e gravado nem enviado: o texto volta so para a tela dele.",
+        "operationId": "gerarRascunhoDoAluno",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "professor_id",
+            "required": true,
+            "schema": {
+              "title": "Professor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlvoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RascunhoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
+          },
+          "422": {
+            "description": "`alvo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__rotas__chat__Muitas"
+                }
+              }
+            },
+            "description": "10 rascunhos por hora por professor; `espere_texto`, `espere_s` e `Retry-After`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gerar Rascunho",
+        "tags": [
+          "feedback do professor"
         ]
       }
     },
