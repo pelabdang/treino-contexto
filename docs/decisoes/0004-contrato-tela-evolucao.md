@@ -557,6 +557,7 @@ Na `checagens_periodo@1`, atalhos e dor se leem de `checkins.atalhos`.
 - O que é de período entra com a **#756**: as frases (`resumo_periodo`) e os rascunhos de período. A #756 também escreve a **regra de CTL, ATL e TSB**, inclusive a que vale para o rascunho de período.
 - O `PUT`, o `DELETE` e a leitura **de período**, e `periodos_enviados`, acompanham a #756; a escrita por treino sai na #754 (escopo **confirmado pelo Theo**, 07/12).
 - Uso novo das colunas da `0023`, **aceito pelo Theo**: a linha `sem_feedback` com `tentativas = 0` no `429`.
+- **Período na Meta 18 (Angelo, 07/12, item 14 de "PRECISA DO ANGELO"):** a #756 e as partes de período das telas (#773, professor, e #774, atleta) saem na Meta 18. Na Meta 17 entram só treino, o botão da IA de treino e o `termo@2`. O contrato de período deste adendo continua valendo sem mudança.
 
 ### Pendências de design (Lia; não bloqueiam o aceite)
 - O formato do ano no `periodo_texto` antigo.
