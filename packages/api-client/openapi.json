@@ -417,6 +417,16 @@
             ],
             "title": "Subtipo"
           },
+          "sugestao_garmin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SugestaoGarminOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tipo_confirmado": {
             "default": false,
             "title": "Tipo Confirmado",
@@ -5458,6 +5468,64 @@
           "acao"
         ],
         "title": "SeuProfessorOut",
+        "type": "object"
+      },
+      "SugestaoGarminOut": {
+        "description": "PSE e sensação que o Garmin gravou, para a tela do check-in abrir pré-preenchida (ADR 0012, adendo 2, item 6.5).\n\nDado de saúde, só do próprio atleta e só enquanto não há check-in. Nunca um valor sem o seu texto: `pse` vem com `pse_texto`\ne `sensacao` com `sensacao_texto` (os do check-in, a PSE 6, 8 e 9 só com o número); `texto` (\"do Garmin\") vem sempre. Ao\nmenos um dos dois valores existe. Limites: `texto` 24 caracteres, `pse_texto` 16, `sensacao_texto` 10; sem emoji, quebra de\nlinha nem ponto final (spec de `design/telas/checkin`).",
+        "properties": {
+          "pse": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pse"
+          },
+          "pse_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pse Texto"
+          },
+          "sensacao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sensacao"
+          },
+          "sensacao_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sensacao Texto"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto"
+        ],
+        "title": "SugestaoGarminOut",
         "type": "object"
       },
       "TelaFeedbackOut": {

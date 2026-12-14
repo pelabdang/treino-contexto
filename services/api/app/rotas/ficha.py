@@ -162,6 +162,7 @@ def treinos(
 
 
 @router.get("/treinos/{atividade_id}", response_model=r_atividades.AtividadeOut, operation_id="treinoDoAluno",
+            response_model_exclude={"sugestao_garmin"},  # a sugestao do Garmin e so do atleta (adendo 2 da ADR 0012, item 6.5): a chave nem sai
             dependencies=[Depends(r_atividades._sem_cache)],
             responses={404: {"model": Erro, "description": "Aluno uniforme (`atleta_nao_encontrado`) ou treino que nao e dele (`atividade não encontrada`)"}})
 def treino(atleta_id: int, atividade_id: int, professor_id: int = Depends(professor_da_rota), session: Session = Depends(get_session),
@@ -170,7 +171,7 @@ def treino(atleta_id: int, atividade_id: int, professor_id: int = Depends(profes
     _visivel(session, professor_id, atleta_id, agora)
     # O professor nao responde check-in: os campos de acao do atleta (e a linha de apoio "Responda pelo que voce lembra") nao se aplicam (#727).
     t = r_atividades.buscar_atividade(atleta_id=atleta_id, atividade_id=atividade_id, session=session)
-    t = _neutro(t.model_copy(update={"checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None}))
+    t = _neutro(t.model_copy(update={"checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None, "sugestao_garmin": None}))
     # Depois da neutralizacao: o texto do professor e o da IA nao se reescrevem, e o professor so le o dele (adendo 25).
     return t.model_copy(update=feedback_leituras.do_professor(session, session.get(Atividade, atividade_id), professor_id))
 

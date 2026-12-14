@@ -206,6 +206,21 @@ def pse_sugerida(session: Session, a: Atividade) -> int | None:
     return None
 
 
+def e_parte_de_multiesporte(session: Session, a: Atividade) -> bool:
+    """A atividade comeca dentro do intervalo de um `multiesporte_pai` do atleta (a mesma regra de `pse_sugerida`)."""
+    pais = session.scalars(select(Atividade).where(
+        Atividade.atleta_id == a.atleta_id, Atividade.id != a.id, Atividade.subtipo == "multiesporte_pai", Atividade.inicio <= a.inicio))
+    return any(_utc(a.inicio) <= _utc(p.inicio) + timedelta(seconds=p.duracao_s) for p in pais)
+
+
+def sugestao_garmin(session: Session, a: Atividade, tem_checkin: bool) -> CheckinSugestaoGarmin | None:
+    """A sugestao do Garmin gravada (ADR 0012, adendo 2, itens 6.2 e 6.5), so enquanto nao ha check-in e a atividade e elegivel
+    (fora de multiesporte pai, troca e parte). Com check-in, inelegivel ou sem linha: `None`. Dado de saude: so do proprio atleta."""
+    if tem_checkin or not elegivel(a) or e_parte_de_multiesporte(session, a):
+        return None
+    return session.scalar(select(CheckinSugestaoGarmin).where(CheckinSugestaoGarmin.atividade_id == a.id))
+
+
 TITULO_MODALIDADE = {"corrida": "Corrida", "natacao": "Natação", "ciclismo": "Ciclismo", "outra": "Treino"}
 
 

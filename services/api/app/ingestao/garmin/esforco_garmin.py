@@ -25,7 +25,10 @@ def _numero(valor) -> float | None:
         return None
     if isinstance(valor, float) and not math.isfinite(valor):
         return None
-    return float(valor)
+    try:
+        return float(valor)
+    except OverflowError:  # inteiro com mais de 308 digitos: nunca erro por formato
+        return None
 
 
 def converter_esforco(valor) -> tuple[int | None, Estado]:
