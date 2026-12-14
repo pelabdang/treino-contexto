@@ -146,6 +146,13 @@ async function principal() {
         return r.fulfill({ status: sim.status, json: sim.corpo, headers: { "access-control-allow-origin": "*" } });
       });
     }
+    if (sim?.feedbackGet) {
+      await pagina.route(/\/professores\/\d+\/alunos\/\d+\/feedbacks\?/, async (r) => {
+        if (r.request().method() !== "GET") return r.fallback();
+        if (sim.feedbackGet.pendurar) return; // nunca responde
+        return r.fulfill({ status: sim.feedbackGet.status, json: sim.feedbackGet.corpo, headers: { "access-control-allow-origin": "*" } });
+      });
+    }
     if (sim?.depois) {
       let leituras = 0;
       await pagina.route("**/professores/*/caixa-do-dia", async (r) => {
@@ -181,7 +188,8 @@ async function principal() {
     // Uma chamada pendurada de propósito na abertura (acesso-verificando) nunca deixa a rede ociosa: espera só o carregamento.
     await pagina.goto(base + rota.caminho, { waitUntil: rota.soCarregar || (sim?.sessao?.pendurar && sim.sessao.metodo === "GET") ? "load" : "networkidle" });
     await pagina.evaluate(() => document.fonts.ready);
-    for (const [id, texto] of rota.preencher ?? []) await pagina.getByTestId(id).fill(texto);
+    if (rota.esperarPor) await pagina.getByTestId(rota.esperarPor).waitFor();
+    for (const [id, texto] of rota.preencher ?? []) await pagina.getByTestId(id).fill(rota.textoUnico ? `${texto} (${tema}, ${tamanho.nome})` : texto);
     // "?id" é clique opcional: só se o elemento existe (ex.: o seletor em folha não existe nos 1280, onde as séries ficam numa coluna).
     for (const id of rota.clicar ?? []) {
       if (id.startsWith("?")) {
@@ -189,6 +197,7 @@ async function principal() {
         if (await alvo.count()) await alvo.click();
       } else await pagina.getByTestId(id).click();
     }
+    if (rota.esperarTexto) await pagina.getByText(rota.esperarTexto).first().waitFor(); // depois dos cliques: ex. a tela de volta já com o texto novo
     if (rota.avancarMs) await pagina.clock.fastForward(rota.avancarMs);
     if (rota.rolarAoFim) {
       // A rolagem é de um elemento da tela, não da página: leva o que mais rola até o fim.

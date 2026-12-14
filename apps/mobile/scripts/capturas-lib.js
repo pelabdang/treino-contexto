@@ -57,6 +57,7 @@ const ACESSOS = {
   atleta39: "token-sintetico-atleta-39",
   atleta40: "token-sintetico-atleta-40",
 };
+const TEXTO_720 = "a".repeat(720); // acima do limite de 700 da API falsa
 const ENTRAR_ANA = [["campo-email", "atleta1@exemplo.com"], ["campo-senha", SENHA_SINTETICA]];
 const TROCAR_OK = [["campo-senha-atual", SENHA_SINTETICA], ["campo-senha-nova", "outra-senha-sintetica"], ["campo-senha-repetida", "outra-senha-sintetica"]];
 const ROTAS = [
@@ -217,6 +218,21 @@ const ROTAS = [
   { nome: "feedback-professor-treino", caminho: "/alunos/101/treino/107/feedback", acesso: "professor" },
   { nome: "feedback-professor-rascunho", caminho: "/alunos/101/treino/107/feedback", acesso: "professor", clicar: ["usar-rascunho"] },
   { nome: "feedback-professor-enviado-antes", caminho: "/alunos/101/treino/111/feedback", acesso: "professor" },
+  // Estados do escrever feedback sem imagem até a #804 (ids da API falsa: scripts/api-falsa-feedback-professor.js). Carregando e erro: o navegador pendura ou derruba o GET.
+  { nome: "feedback-professor-carregando", caminho: "/alunos/101/treino/107/feedback", acesso: "professor", simular: "feedback-carregando", soCarregar: true, esperarPor: "estado-carregando" },
+  { nome: "feedback-professor-erro", caminho: "/alunos/101/treino/107/feedback", acesso: "professor", simular: "feedback-erro" },
+  { nome: "feedback-professor-excedeu", caminho: "/alunos/101/treino/107/feedback", acesso: "professor", preencher: [["campo-feedback", TEXTO_720]] }, // 720/700
+  { nome: "feedback-professor-rascunho-429", caminho: "/alunos/104/treino/107/feedback", acesso: "professor", clicar: ["usar-rascunho"] },
+  { nome: "feedback-professor-rascunho-recusado", caminho: "/alunos/101/treino/112/feedback", acesso: "professor", clicar: ["usar-rascunho"] },
+  { nome: "feedback-professor-sem-exemplos", caminho: "/alunos/102/treino/107/feedback", acesso: "professor" },
+  { nome: "feedback-professor-conexao-desfeita", caminho: "/alunos/103/treino/107/feedback", acesso: "professor" },
+  { nome: "feedback-professor-dialogo-sair", caminho: "/alunos/101/treino/107/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo ainda não enviado."]], clicar: ["voltar"] },
+  { nome: "feedback-professor-dialogo-apagar", caminho: "/alunos/101/treino/111/feedback", acesso: "professor", clicar: ["apagar-feedback"] },
+  { nome: "feedback-professor-dialogo-substituir", caminho: "/alunos/101/treino/107/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo do professor."]], clicar: ["usar-rascunho"] },
+  { nome: "feedback-professor-erro-ao-enviar", caminho: "/alunos/101/treino/113/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo do professor."]], clicar: ["enviar"] }, // o PUT do treino 113 dá 500
+  // `textoUnico`: a captura acrescenta o tema e o tamanho ao texto, porque a API falsa guarda o envio e Enviar fica desligado para o mesmo texto.
+  // Deve ficar depois das rotas do treino 111 do professor: o envio grava na memória da API falsa e o treino passa a mostrar "editado em 26/11".
+  { nome: "treino-do-aluno-feedback-editado", caminho: "/alunos/101/treino/111/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo editado pelo professor."]], textoUnico: true, clicar: ["enviar"], esperarTexto: "editado em 26/11" },
   { nome: "caixa-v3-sem-alunos", caminho: "/caixa-do-dia", acesso: "professor2" },
   { nome: "alunos-cancelar-convite", caminho: "/alunos", acesso: "professor", clicar: ["cancelar-convite-901"] },
   { nome: "alunos-desfazer", caminho: "/alunos", acesso: "professor", clicar: ["desfazer-101"] },
@@ -280,6 +296,9 @@ const SIMULACOES = {
   // Termo (#503): `termo` altera ou derruba a resposta de `GET /termo-de-consentimento` no navegador.
   "termo-definitivo": { termo: { alterar: (t) => ({ ...t, provisorio: false }) } },
   "termo-erro": { termo: { status: 500, corpo: { detail: "erro sintético" } } },
+  // Escrever feedback (#804): `feedbackGet` pendura ou troca a resposta do GET da tela (os outros métodos e o preflight seguem para a API falsa).
+  "feedback-carregando": { feedbackGet: { pendurar: true } },
+  "feedback-erro": { feedbackGet: { status: 500, corpo: { detail: "erro sintético" } } },
   "404": { status: 404, corpo: { detail: [{ loc: ["path", "professor_id"], msg: "professor inexistente", type: "professor_inexistente" }] } },
 };
 const TAMANHOS = [

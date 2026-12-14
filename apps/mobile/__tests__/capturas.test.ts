@@ -246,3 +246,37 @@ describe("rotas do check-in sem prazo (#727)", () => {
     for (const n of ["sem-prazo-aba-treinos", "sem-prazo-lista", "sem-prazo-lista-mais", "sem-prazo-lista-vazia", "sem-prazo-treino-antigo", "sem-prazo-pergunta1"]) expect(nomes).toContain(n);
   });
 });
+
+describe("rotas do escrever feedback do professor (#804)", () => {
+  const fb = ROTAS.filter((r: any) => r.nome.startsWith("feedback-professor") || r.nome === "treino-do-aluno-feedback-editado");
+  const nomes = fb.map((r: any) => r.nome);
+  it("cobre os estados que faltavam", () => {
+    for (const n of ["carregando", "erro", "excedeu", "rascunho-429", "rascunho-recusado", "sem-exemplos", "conexao-desfeita", "dialogo-sair", "dialogo-apagar", "dialogo-substituir", "erro-ao-enviar"]) {
+      expect(nomes).toContain(`feedback-professor-${n}`);
+    }
+    expect(nomes).toContain("treino-do-aluno-feedback-editado");
+  });
+  it("usa os alunos e treinos da API falsa e só dado sintético", () => {
+    const por = (n: string) => fb.find((r: any) => r.nome === n);
+    expect(por("feedback-professor-sem-exemplos").caminho).toMatch(/^\/alunos\/102\//);
+    expect(por("feedback-professor-conexao-desfeita").caminho).toMatch(/^\/alunos\/103\//);
+    expect(por("feedback-professor-rascunho-429").caminho).toMatch(/^\/alunos\/104\//);
+    expect(por("feedback-professor-rascunho-recusado").caminho).toContain("/treino/112/");
+    expect(por("feedback-professor-erro-ao-enviar").caminho).toContain("/treino/113/");
+    expect(por("feedback-professor-excedeu").preencher[0][1]).toHaveLength(720);
+    for (const r of fb) {
+      expect(r.acesso).toBe("professor");
+      if (r.simular) expect(SIMULACOES[r.simular]).toBeDefined();
+    }
+  });
+  it("o carregando espera o esqueleto aparecer e o envio de \"editado\" muda o texto a cada captura", () => {
+    expect(fb.find((r: any) => r.nome === "feedback-professor-carregando").esperarPor).toBe("estado-carregando");
+    expect(fb.find((r: any) => r.nome === "treino-do-aluno-feedback-editado").textoUnico).toBe(true);
+    expect(fb.find((r: any) => r.nome === "treino-do-aluno-feedback-editado").esperarTexto).toBe("editado em 26/11");
+  });
+  it("o carregando não espera a rede ociosa e a rota que grava vem depois das que leem o treino 111", () => {
+    expect(fb.find((r: any) => r.nome === "feedback-professor-carregando").soCarregar).toBe(true);
+    const i = nomes.indexOf("treino-do-aluno-feedback-editado");
+    for (const n of ["feedback-professor-enviado-antes", "feedback-professor-dialogo-apagar"]) expect(nomes.indexOf(n)).toBeLessThan(i);
+  });
+});
