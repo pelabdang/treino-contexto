@@ -52,6 +52,12 @@ export type Checkin = components["schemas"]["CheckinOut"];
 export type CargaPse = components["schemas"]["CargaPseOut"];
 export type FeedbackTreino = components["schemas"]["FeedbackOut"]; // ADR 0013 (#328)
 export type EstadoFeedback = FeedbackTreino["estado"];
+// ADR 0019, adendo 25 da ADR 0004 (#755): o texto do professor e o da IA sob pedido; `FeedbackTreino` chega sempre `null`.
+export type FeedbackProfessor = components["schemas"]["FeedbackProfessorOut"];
+export type FeedbackIa = components["schemas"]["FeedbackIaOut"];
+export type EstadoFeedbackIa = FeedbackIa["estado"];
+export type PedidoFeedbackIa = components["schemas"]["PedidoFeedbackIaIn"];
+export type MuitosPedidosIa = components["schemas"]["MuitosPedidosOut"];
 export type CheckinEnvio = components["schemas"]["CheckinIn"];
 export type CheckinsPendentes = components["schemas"]["PendentesOut"];
 export type CheckinPendente = components["schemas"]["PendenteOut"];

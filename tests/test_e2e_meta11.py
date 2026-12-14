@@ -24,6 +24,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -525,7 +526,7 @@ def test_12_a_observacao_nunca_vai_ao_log_nem_ao_prompt_do_provedor(mundo, caplo
     redator = Redator(Espia(), "falso", "falso", timeout_s=5, limite_chamadas=20)
     from sqlalchemy.orm import sessionmaker
 
-    main(["--atleta", "Atleta Fixture Ana"], redator=redator, session_factory=sessionmaker(mundo.eng))
+    main(["--atleta", "Atleta Fixture Ana", "--operador"], redator=redator, session_factory=sessionmaker(mundo.eng))
     assert prompts, "o provedor falso precisa ter sido chamado para a prova valer"
     assert not [p for p in prompts if OBS in p]
     assert OBS not in caplog.text
@@ -749,11 +750,16 @@ def test_24_corrigir_o_tipo_desatualiza_o_feedback_pelo_motivo_tipo_e_o_worker_r
 
     def gerar(*args):
         redator = Redator(ProvedorFalso(), "falso", "falso", timeout_s=5, limite_chamadas=20)
-        assert main(["--atleta", "Atleta Fixture Bruno", *args], redator=redator, session_factory=fab) == 0
+        assert main(["--atleta", "Atleta Fixture Bruno", "--operador", *args], redator=redator, session_factory=fab) == 0
         return redator
 
     def fb():
-        return mundo.client.get("/atletas/4/atividades/2").json()["feedback"]
+        from app.db.models import Atividade
+        from app.servicos.feedback_leitura import feedback_lido
+
+        assert mundo.client.get("/atletas/4/atividades/2").json()["feedback"] is None  # #755
+        with fab() as s:
+            return asdict(feedback_lido(s, s.get(Atividade, 2)))
 
     gerar()
     pronto = fb()

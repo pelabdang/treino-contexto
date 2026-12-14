@@ -1,0 +1,62 @@
+{
+ "versao": "fixtures_feedback_exemplos@1",
+ "aviso": "Professores, alunos, nomes e textos 100% sintéticos. Nada vem de conta, relógio, treino ou feedback de ninguém.",
+ "agora": "2030-03-15T12:00:00+00:00",
+ "consentimento_inicial": "2030-01-01T08:00:00+00:00",
+ "nome_sintetico": "Zefirina",
+ "marcador_desconectado": "MARCADOR-ALUNO-DESCONECTADO-123",
+ "professores": {"p1": "Professor Fixture Um", "p2": "Professor Fixture Dois", "p3": "Professor Fixture Sem Exemplos"},
+ "alunos": {
+  "a": {"nome": "Aluno Fixture Feedback A", "professor": "p1"},
+  "b": {"nome": "Aluno Fixture Feedback B", "professor": "p1"},
+  "c": {"nome": "Aluno Fixture Feedback C", "professor": "p1"},
+  "d": {"nome": "Aluno Fixture Feedback D", "professor": "p2"}
+ },
+ "feedbacks": [
+  {"id": "e01", "professor": "p1", "aluno": "a", "escopo": "treino", "modalidade": "corrida", "tipo": "leve", "enviado_em": "2030-01-02T10:00:00+00:00", "texto": "MARCADOR-ALUNO-A-123 um: rodagem tranquila, gostei do ritmo constante do começo ao fim."},
+  {"id": "e02", "professor": "p1", "aluno": "b", "escopo": "treino", "modalidade": "corrida", "tipo": "intervalado", "enviado_em": "2030-01-04T10:00:00+00:00", "texto": "MARCADOR-ALUNO-B-123 dois: os tiros saíram parecidos entre si, com o melhor a 4:58/km."},
+  {"id": "e03", "professor": "p1", "aluno": "c", "escopo": "treino", "modalidade": "corrida", "tipo": "longo", "enviado_em": "2030-01-06T10:00:00+00:00", "texto": "MARCADOR-ALUNO-DESCONECTADO-123 três: o longo de hoje saiu firme, mesmo na parte final do percurso."},
+  {"id": "e04", "professor": "p1", "aluno": "a", "escopo": "semana", "modalidade": null, "tipo": null, "enviado_em": "2030-01-08T10:00:00+00:00", "texto": "MARCADOR-ALUNO-A-123 quatro: semana completa, com os treinos previstos feitos."},
+  {"id": "e05", "professor": "p1", "aluno": "b", "escopo": "treino", "modalidade": "natacao", "tipo": null, "enviado_em": "2030-01-10T10:00:00+00:00", "texto": "MARCADOR-ALUNO-B-123 cinco: boa presença na piscina, seguimos com a mesma rotina."},
+  {"id": "e06", "professor": "p1", "aluno": "a", "escopo": "treino", "modalidade": "corrida", "tipo": "leve", "enviado_em": "2030-01-12T10:00:00+00:00", "texto": "MARCADOR-ALUNO-A-123 seis: treino leve de verdade, do jeito que combinamos para esta fase."},
+  {"id": "e07", "professor": "p1", "aluno": "b", "escopo": "quinzena", "modalidade": null, "tipo": null, "enviado_em": "2030-01-14T10:00:00+00:00", "texto": "MARCADOR-ALUNO-B-123 sete: duas semanas regulares, sem buracos grandes entre um treino e outro."},
+  {"id": "e08", "professor": "p1", "aluno": "a", "escopo": "treino", "modalidade": "ciclismo", "tipo": null, "enviado_em": "2030-01-16T10:00:00+00:00", "texto": "MARCADOR-ALUNO-A-123 oito: pedal registrado, conto ele na soma da semana."},
+  {"id": "e09", "professor": "p1", "aluno": "b", "escopo": "treino", "modalidade": "corrida", "tipo": "moderado", "enviado_em": "2030-01-18T10:00:00+00:00", "texto": "MARCADOR-ALUNO-B-123 nove: moderado dentro do combinado, vi o seu registro com calma."},
+  {"id": "e10", "professor": "p1", "aluno": "a", "escopo": "treino", "modalidade": "corrida", "tipo": "intervalado", "enviado_em": "2030-01-20T10:00:00+00:00", "texto": "MARCADOR-ALUNO-A-123 dez: intervalado feito por inteiro, do aquecimento ao fim."},
+  {"id": "e11", "professor": "p1", "aluno": "b", "escopo": "semana", "modalidade": null, "tipo": null, "enviado_em": "2030-01-22T10:00:00+00:00", "texto": "MARCADOR-ALUNO-B-123 onze: semana mais curta, e o que foi feito está anotado."},
+  {"id": "e12", "professor": "p1", "aluno": "a", "escopo": "treino", "modalidade": "corrida", "tipo": "longo", "enviado_em": "2030-01-24T10:00:00+00:00", "texto": "MARCADOR-ALUNO-A-123 doze: longão concluído, obrigado pelo check-in completo."},
+  {"id": "e13", "professor": "p1", "aluno": "b", "escopo": "treino", "modalidade": "corrida", "tipo": "leve", "enviado_em": "2030-01-26T10:00:00+00:00", "texto": "MARCADOR-ALUNO-B-123 treze: leve registrado, seguimos para o próximo da semana."},
+  {"id": "e14", "professor": "p1", "aluno": "c", "escopo": "semana", "modalidade": null, "tipo": null, "enviado_em": "2030-01-28T10:00:00+00:00", "texto": "MARCADOR-ALUNO-DESCONECTADO-123 catorze: a Zefirina fechou a semana com todos os treinos que planejamos juntos."},
+  {"id": "e15", "professor": "p2", "aluno": "d", "escopo": "treino", "modalidade": "corrida", "tipo": "leve", "enviado_em": "2030-01-30T10:00:00+00:00", "texto": "MARCADOR-OUTRO-PROFESSOR-123 quinze: treino anotado por outro professor fictício."}
+ ],
+ "cenarios": [
+  {"id": "todos_conectados", "nota": "Prova de ENTRADA: 14 elegíveis, vão os 10 últimos (e05 a e14), o mais novo por último.", "professor": "p1", "passos": [], "esperados": ["e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13", "e14"]},
+  {"id": "desconectado_pelo_atleta", "nota": "Sem C sobram 12 (e01, e02, e04 a e13); os 10 últimos são e04 a e13.", "professor": "p1", "passos": [{"tipo": "desconectar_pelo_atleta", "aluno": "c"}], "esperados": ["e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13"]},
+  {"id": "desconectado_pelo_professor", "professor": "p1", "passos": [{"tipo": "desconectar_pelo_professor", "aluno": "c"}], "esperados": ["e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13"]},
+  {"id": "consentimento_revogado", "professor": "p1", "passos": [{"tipo": "revogar", "aluno": "c"}], "esperados": ["e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13"]},
+  {"id": "termo_desatualizado", "professor": "p1", "passos": [{"tipo": "termo_antigo", "aluno": "c"}], "esperados": ["e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13"]},
+  {"id": "vinculo_sem_aceite", "nota": "Vínculo criado pelo operador, sem consentimento.", "professor": "p1", "passos": [{"tipo": "sem_consentimento", "aluno": "c"}], "esperados": ["e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13"]},
+  {"id": "conta_excluida", "professor": "p1", "passos": [{"tipo": "excluir_conta", "aluno": "c"}], "esperados": ["e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13"]},
+  {"id": "reconexao_nao_traz_o_antigo", "nota": "ADR 0019, item 3, regra 3: e03 e e14 são anteriores ao consentimento novo.", "professor": "p1", "passos": [{"tipo": "desconectar_pelo_atleta", "aluno": "c"}, {"tipo": "reconectar", "aluno": "c", "em": "2030-02-02T08:00:00+00:00"}], "esperados": ["e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13"]},
+  {"id": "reconexao_com_feedback_novo", "nota": "Só o escrito depois do consentimento novo entra: e05 a e13 e e16.", "professor": "p1", "passos": [{"tipo": "desconectar_pelo_professor", "aluno": "c"}, {"tipo": "reconectar", "aluno": "c", "em": "2030-02-02T08:00:00+00:00"}, {"tipo": "novo_feedback", "feedback": {"id": "e16", "professor": "p1", "aluno": "c", "escopo": "treino", "modalidade": "corrida", "tipo": "leve", "enviado_em": "2030-02-03T10:00:00+00:00", "texto": "MARCADOR-ALUNO-RECONECTADO-123 dezesseis: primeiro retorno depois da nova conexão."}}], "esperados": ["e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13", "e16"]},
+  {"id": "enviado_no_instante_do_consentimento", "nota": "Limite >=: B reconecta no instante exato de e11; de B entram e11 e e13. Sobram 8, menos de 10: vão os que existem.", "professor": "p1", "passos": [{"tipo": "desconectar_pelo_atleta", "aluno": "c"}, {"tipo": "desconectar_pelo_atleta", "aluno": "b"}, {"tipo": "reconectar", "aluno": "b", "em": "2030-01-22T10:00:00+00:00"}], "esperados": ["e01", "e04", "e06", "e08", "e10", "e11", "e12", "e13"]},
+  {"id": "apagado_pelo_professor", "nota": "e13 apagado: o 10º mais novo passa a ser e02.", "professor": "p1", "passos": [{"tipo": "desconectar_pelo_atleta", "aluno": "c"}, {"tipo": "apagar", "feedback": "e13"}], "esperados": ["e02", "e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12"]},
+  {"id": "editado_mantem_a_ordem", "nota": "Vale o texto novo, na posição do envio original.", "professor": "p1", "passos": [{"tipo": "desconectar_pelo_atleta", "aluno": "c"}, {"tipo": "editar", "feedback": "e04", "texto": "MARCADOR-ALUNO-A-123 quatro editado: semana completa, revisada depois do envio."}], "esperados": ["e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13"]},
+  {"id": "outro_professor", "professor": "p2", "passos": [], "esperados": ["e15"]},
+  {"id": "sem_exemplos", "nota": "O rascunho sai só com o prompt fixo; a tela avisa.", "professor": "p3", "passos": [], "esperados": []}
+ ],
+ "cortes": [
+  {"id": "cabe_inteiro", "nota": "500 exatos não corta: 4 frases de 100 mais 3 espaços = 403, mais espaço e 96 letras = 500.", "partes": [["a", 99, "."], ["b", 99, "."], ["c", 99, "."], ["d", 99, "."], ["e", 96, ""]], "tamanho_original": 500, "tamanho_esperado": 500},
+  {"id": "ultima_frase_inteira", "nota": "6 frases de 100 = 605; 4 frases = 403; 5 = 504, acima de 500: ficam 4.", "partes": [["a", 99, "."], ["b", 99, "."], ["c", 99, "."], ["d", 99, "."], ["e", 99, "."], ["f", 99, "."]], "tamanho_original": 605, "tamanho_esperado": 403},
+  {"id": "sem_frase_corta_na_palavra", "nota": "80 palavras de 7 letras: n palavras = 8n - 1; n = 62 dá 495, n = 63 dá 503.", "palavra": ["palavra", 80], "tamanho_original": 639, "tamanho_esperado": 495}
+ ],
+ "copias": [
+  {"id": "nove_palavras", "texto": "Hoje a Zefirina fechou a semana com todos os treinos.", "exemplo": "e14", "copia": true},
+  {"id": "sete_em_maiusculas", "nota": "Sete palavras seguidas iguais ainda passam.", "texto": "SEMANA COMPLETA, COM OS TREINOS PREVISTOS FEITOS.", "exemplo": "e04", "copia": false},
+  {"id": "pontuacao_diferente", "texto": "Rodagem tranquila gostei do ritmo constante do começo, ao fim", "exemplo": "e01", "copia": true},
+  {"id": "sete_palavras", "texto": "Gostei do ritmo constante do começo ao.", "exemplo": "e01", "copia": false},
+  {"id": "exatamente_oito", "texto": "Gostei do ritmo constante do começo ao fim.", "exemplo": "e01", "copia": true},
+  {"id": "acento_nao_importa", "texto": "tres o longo de hoje saiu firme mesmo", "exemplo": "e03", "copia": true},
+  {"id": "palavras_soltas", "texto": "Treino leve, ritmo constante e semana completa.", "exemplo": "e01", "copia": false}
+ ]
+}

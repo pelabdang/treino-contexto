@@ -99,12 +99,12 @@ def apagar_recuperacao_do_atleta(session: Session, atleta_id: int) -> tuple[int,
     `recuperacao_importada_em IS NULL` (pacote sem noite) ficam. Atleta, atividades e check-ins ficam. Devolve so as
     contagens `(noites, feedbacks)`. Idempotente. Faz `commit`.
     """
-    from app.db.models import Atividade, CheckinTreino
+    from app.db.models import Atividade
 
-    checkins = select(CheckinTreino.id).where(
-        CheckinTreino.atividade_id.in_(select(Atividade.id).where(Atividade.atleta_id == atleta_id)))
+    # pela atividade, nao pelo check-in: o feedback sem check-in (ADR 0019) tambem usa a noite
+    atividades = select(Atividade.id).where(Atividade.atleta_id == atleta_id)
     feedbacks = session.execute(
-        delete(FeedbackTreino).where(FeedbackTreino.checkin_id.in_(checkins),
+        delete(FeedbackTreino).where(FeedbackTreino.atividade_id.in_(atividades),
                                      FeedbackTreino.recuperacao_importada_em.is_not(None))
         .execution_options(synchronize_session=False)).rowcount
     noites = session.execute(

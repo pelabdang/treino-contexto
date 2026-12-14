@@ -66,6 +66,14 @@ FEEDBACK_ESTADOS = ("pronto", "sem_feedback")
 FEEDBACK_MOTIVOS = ("texto_reprovado", "provedor_erro", "provedor_tempo_limite", "provedor_nao_configurado",
                     "limite_de_chamadas")
 
+# ADR 0019, itens 5, 7 e 8
+PERIODOS_FEEDBACK = ("semana", "quinzena")
+ESCOPOS_FEEDBACK = ("treino",) + PERIODOS_FEEDBACK
+FEEDBACK_PROFESSOR_TREINO_MAX, FEEDBACK_PROFESSOR_PERIODO_MAX = 700, 1000
+FEEDBACK_PERIODO_TEXTO_MAX = 900  # o da IA, semana e quinzena (`checagens_periodo@1`)
+FEEDBACK_PERIODO_MOTIVOS = FEEDBACK_MOTIVOS + ("pedido_grande_demais",)
+USOS_IA = ("rascunho", "feedback_ia")
+
 CHAT_DONOS = ("atleta", "professor")  # ADR 0017, item 7; so `atleta` na Meta 14
 CHAT_ESTADOS = ("respondida", "recusada", "reprovada", "erro")
 CHAT_PERGUNTA_MAX, CHAT_RESPOSTA_MAX, CHAT_TITULO_MAX = 1000, 900, 80
@@ -617,13 +625,18 @@ class CheckinTreino(Base):
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     atividade: Mapped[Atividade] = relationship(back_populates="checkin")
+    # a cascata e do ORM (codigo): a FK do banco nao apaga nem anula (ADR 0019, item 8; migracao 0023)
     feedback: Mapped["FeedbackTreino | None"] = relationship(
         back_populates="checkin", cascade="all, delete-orphan", uselist=False
     )
 
 
 class FeedbackTreino(Base):
-    """Feedback automatico do treino (ADR 0013, item 2): um por check-in (`UNIQUE`), apagado com ele (`ON DELETE CASCADE`).
+    """Feedback da IA de um treino (ADR 0013, item 2; ADR 0019, item 8): um por atividade (`UNIQUE`), com ou sem check-in.
+
+    `checkin_id` e `checkin_atualizado_em` sao nulos (os dois) quando o texto saiu sem check-in. Apagar o check-in apaga o feedback
+    gerado a partir dele PELO CODIGO (a FK nao tem `ON DELETE`): quem apaga check-in em lote apaga o feedback antes. Apagar a atividade
+    apaga o feedback (`ON DELETE CASCADE`). `exibido_em` nulo = o atleta ainda nao tocou em "Gerar feedback da IA".
 
     Dado de saude (derivado do check-in): so no banco local, nunca em log nem em mensagem de erro, devolvido so ao proprio
     atleta. `estado = pronto` guarda o texto aprovado; `sem_feedback` guarda so o `motivo` (codigo), NUNCA o texto reprovado
@@ -645,10 +658,12 @@ class FeedbackTreino(Base):
             "(estado = 'sem_feedback' AND texto IS NULL AND motivo IS NOT NULL)",
             name="estado_campos",
         ),
+        CheckConstraint("(checkin_id IS NULL) = (checkin_atualizado_em IS NULL)", name="checkin_par"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    checkin_id: Mapped[int] = mapped_column(ForeignKey("checkin_treino.id", ondelete="CASCADE"), unique=True)
+    atividade_id: Mapped[int] = mapped_column(ForeignKey("atividade.id", ondelete="CASCADE"), unique=True)
+    checkin_id: Mapped[int | None] = mapped_column(ForeignKey("checkin_treino.id"), index=True)
     estado: Mapped[str] = mapped_column(String(20))
     motivo: Mapped[str | None] = mapped_column(String(30))
     texto: Mapped[str | None] = mapped_column(String)
@@ -658,7 +673,8 @@ class FeedbackTreino(Base):
     provedor: Mapped[str | None] = mapped_column(String(40))
     modelo: Mapped[str | None] = mapped_column(String(80))
     tentativas: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
-    checkin_atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    checkin_atualizado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    exibido_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # ADR 0019, item 2
     # ADR 0014, item 1: copia do `importado_em` da noite usada no pacote; NULL = o pacote saiu sem noite
     recuperacao_importada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # #409 (adendo 4 da ADR 0013): impressao (SHA-256) do clima que o pacote viu; NULL = linha anterior a migracao 0015 (nao compara)
@@ -669,7 +685,116 @@ class FeedbackTreino(Base):
     transicao_visto: Mapped[bool | None] = mapped_column(Boolean)
     tentado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
-    checkin: Mapped[CheckinTreino] = relationship(back_populates="feedback")
+    checkin: Mapped[CheckinTreino | None] = relationship(back_populates="feedback")
+
+
+class FeedbackProfessor(Base):
+    """Feedback ESCRITO pelo professor e ENVIADO (ADR 0019, item 8): de um treino, uma semana ou uma quinzena. Nao ha rascunho.
+
+    Um por alvo e professor (editar substitui). `editado_em` so quando o texto muda depois de enviado; `enviado_em` nao muda (ordem dos
+    exemplos). Desconectar NAO apaga: sai dos exemplos pelo filtro da leitura. Apagado com a conta do aluno ou do professor. Dado de
+    saude do aluno: nunca em log nem em mensagem de erro. Datas definidas pela aplicacao.
+    """
+
+    __tablename__ = "feedback_professor"
+    __table_args__ = (
+        CheckConstraint(_in("escopo", ESCOPOS_FEEDBACK), name="escopo"),
+        CheckConstraint(
+            "(escopo = 'treino' AND atividade_id IS NOT NULL AND periodo_inicio IS NULL) OR "
+            "(escopo <> 'treino' AND atividade_id IS NULL AND periodo_inicio IS NOT NULL)",
+            name="alvo",
+        ),
+        CheckConstraint(
+            f"length(texto) BETWEEN 1 AND {FEEDBACK_PROFESSOR_PERIODO_MAX} AND "
+            f"(escopo <> 'treino' OR length(texto) <= {FEEDBACK_PROFESSOR_TREINO_MAX})",
+            name="texto_tamanho",
+        ),
+        # dois UNIQUE, um por tipo de alvo: NULL nao colide, entao cada um so vale para as linhas do seu tipo (CHECK `alvo`)
+        UniqueConstraint("professor_id", "atleta_id", "atividade_id", name="uq_feedback_professor_treino"),
+        UniqueConstraint("professor_id", "atleta_id", "escopo", "periodo_inicio", name="uq_feedback_professor_periodo"),
+        Index("ix_feedback_professor_professor_id_enviado_em", "professor_id", "enviado_em"),  # os 10 ultimos
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    professor_id: Mapped[int] = mapped_column(ForeignKey("professor.id", ondelete="CASCADE"))
+    atleta_id: Mapped[int] = mapped_column(ForeignKey("atleta.id", ondelete="CASCADE"), index=True)
+    escopo: Mapped[str] = mapped_column(String(10))
+    atividade_id: Mapped[int | None] = mapped_column(ForeignKey("atividade.id", ondelete="CASCADE"), index=True)
+    periodo_inicio: Mapped[date | None] = mapped_column(Date)  # segunda-feira da primeira semana (conferida pela aplicacao)
+    texto: Mapped[str] = mapped_column(String)
+    enviado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    editado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class FeedbackIaPeriodo(Base):
+    """Feedback da IA de uma semana ou quinzena (ADR 0019, itens 6 e 8): um por atleta, escopo e periodo. Dado de saude.
+
+    Sem `checkin_atualizado_em`: fica desatualizado quando `pacote_visto` (SHA-256 do pacote de fatos) muda. O pacote nao e gravado.
+    `sem_feedback` guarda so o codigo do motivo, nunca o texto reprovado.
+    """
+
+    __tablename__ = "feedback_ia_periodo"
+    __table_args__ = (
+        CheckConstraint(_in("escopo", PERIODOS_FEEDBACK), name="escopo"),
+        CheckConstraint(_in("estado", FEEDBACK_ESTADOS), name="estado"),
+        CheckConstraint(f"motivo IS NULL OR {_in('motivo', FEEDBACK_PERIODO_MOTIVOS)}", name="motivo"),
+        CheckConstraint(f"texto IS NULL OR length(texto) BETWEEN 1 AND {FEEDBACK_PERIODO_TEXTO_MAX}", name="texto_tamanho"),
+        CheckConstraint(
+            "(estado = 'pronto' AND texto IS NOT NULL AND motivo IS NULL AND provedor IS NOT NULL AND modelo IS NOT NULL) OR "
+            "(estado = 'sem_feedback' AND texto IS NULL AND motivo IS NOT NULL)",
+            name="estado_campos",
+        ),
+        UniqueConstraint("atleta_id", "escopo", "periodo_inicio", name="uq_feedback_ia_periodo_alvo"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    atleta_id: Mapped[int] = mapped_column(ForeignKey("atleta.id", ondelete="CASCADE"))
+    escopo: Mapped[str] = mapped_column(String(10))
+    periodo_inicio: Mapped[date] = mapped_column(Date)
+    estado: Mapped[str] = mapped_column(String(20))
+    motivo: Mapped[str | None] = mapped_column(String(30))
+    texto: Mapped[str | None] = mapped_column(String)
+    versao_fatos: Mapped[str] = mapped_column(String(20))
+    versao_prompt: Mapped[str] = mapped_column(String(40))
+    versao_checagens: Mapped[str] = mapped_column(String(40))
+    provedor: Mapped[str | None] = mapped_column(String(40))
+    modelo: Mapped[str | None] = mapped_column(String(80))
+    tentativas: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    pacote_visto: Mapped[str] = mapped_column(String(64))
+    exibido_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    tentado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ResumoVisto(Base):
+    """O atleta abriu o cartao do Inicio daquele periodo (ADR 0019, itens 6 e 8). So isso."""
+
+    __tablename__ = "resumo_visto"
+    __table_args__ = (
+        CheckConstraint(_in("escopo", PERIODOS_FEEDBACK), name="escopo"),
+        UniqueConstraint("atleta_id", "escopo", "periodo_inicio", name="uq_resumo_visto_alvo"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    atleta_id: Mapped[int] = mapped_column(ForeignKey("atleta.id", ondelete="CASCADE"))
+    escopo: Mapped[str] = mapped_column(String(10))
+    periodo_inicio: Mapped[date] = mapped_column(Date)
+    visto_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class UsoIa(Base):
+    """Uma chamada a IA a pedido de uma conta, para o limite por hora (ADR 0019, itens 8 e 9). Sem texto nem pacote."""
+
+    __tablename__ = "uso_ia"
+    __table_args__ = (
+        CheckConstraint(_in("tipo", USOS_IA), name="tipo"),
+        Index("ix_uso_ia_conta_id_ocorrida_em", "conta_id", "ocorrida_em"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conta_id: Mapped[int] = mapped_column(ForeignKey("conta.id", ondelete="CASCADE"))
+    tipo: Mapped[str] = mapped_column(String(20))
+    ocorrida_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class RecuperacaoDia(Base):

@@ -9,10 +9,9 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from app.db.models import Atividade, Atleta, CheckinTreino, ClimaAtividade
+from app.db.models import Atividade, Atleta
 from app.db.session import get_session
 from app.ingestao.fit_guardado import AtletaInexistente
 from app.ingestao.importacao import (
@@ -26,18 +25,18 @@ from app.metricas import esforcos as ef
 from app.metricas.tiros_1km import formatar_pace
 from app.rotas.checkin import CheckinOut, checkin_out
 from app.rotas.evolucao import Erro
+from app.rotas import feedback_leituras
+from app.rotas.feedback_objetos import FeedbackIaOut, FeedbackProfessorOut
 from app.rotas.transicao import TransicaoOut, transicao_da_atividade
 from app.servicos import checkin as checkin_svc
 from app.metricas import carga as cg
 from app.servicos import carga_textos as ct
 from app.servicos.carga_leitura import CargaLida, carga_da_atividade, serie_do_atleta
 from app.servicos.carga_pse_leitura import CargaPseLida, carga_pse_da_atividade
-from app.servicos.clima import ClimaDaAtividade, EstadoClima, assinatura_clima, clima_da_atividade, fim_recente, inteiro_texto
+from app.servicos.clima import ClimaDaAtividade, EstadoClima, clima_da_atividade, fim_recente, inteiro_texto
 from app.servicos.distancia_texto import distancia_da_atividade
 from app.servicos.esforcos_leitura import esforcos_da_atividade
-from app.servicos.feedback import tipo_atual, transicao_atual
-from app.servicos.feedback_leitura import FeedbackLido, feedback_da_atividade
-from app.servicos.recuperacao_pacote import carregar_da_atividade, importado_em_de_hoje
+
 from app.servicos.fuso import inicio_local
 from app.servicos.linha_base_leitura import linha_base_da_atividade, texto_divergencia
 
@@ -186,11 +185,8 @@ class CargaPseOut(BaseModel):
 
 
 class FeedbackOut(BaseModel):
-    """Feedback automatico do treino (ADR 0013, item 2): cinco estados e a `mensagem` pronta, que o app mostra como veio.
-
-    Dado de saude (derivado do check-in): so no `GET` da atividade do proprio atleta, nunca em lista. Nunca traz o texto de um
-    feedback desatualizado, o texto reprovado, o provedor, o modelo nem a versao dos fatos.
-    """
+    """O antigo feedback automatico (ADR 0013). **Nao sai mais:** o campo `feedback` e sempre `null` (ADR 0019; adendo 25 da ADR 0004).
+    O tipo fica no contrato ate as telas deixarem de o ler."""
 
     estado: Literal["pronto", "sem_checkin", "pendente", "desatualizado", "indisponivel"]
     texto: str | None = None  # so em `pronto` (3 a 5 linhas)
@@ -229,7 +225,9 @@ class AtividadeOut(BaseModel):
     checkin_tardio_texto: str | None = None  # "Este treino foi em 12/10. Responda pelo que você lembra." (so com `checkin_tardio`)
     pse_sugerida: int | None = None  # numa parte de multiesporte: a PSE do check-in da parte anterior, se houver
     carga_pse: CargaPseOut | None = None  # null so em multiesporte_pai e troca; sem check-in vem `sem_checkin`
-    feedback: FeedbackOut | None = None  # ADR 0013, #328; null em multiesporte_pai e troca (o cartao nao aparece)
+    feedback: FeedbackOut | None = None  # sempre null desde a #755 (adendo 25): o app usa os dois campos abaixo
+    feedback_professor: list[FeedbackProfessorOut] = Field(default_factory=list)  # [] sem texto
+    feedback_ia: FeedbackIaOut | None = None  # null = sem botao (multiesporte_pai e troca)
     # Campos prontos para a tela (#158): a API formata, o app mostra (ADR 0004, adendo 2).
     data_local: str  # AAAA-MM-DD, pelo fuso da atividade (ADR 0003)
     hora_local: str  # HH:MM, pelo fuso da atividade
@@ -326,28 +324,8 @@ def _carga_pse_out(c: CargaPseLida | None) -> CargaPseOut | None:
     return None if c is None else CargaPseOut.model_validate(asdict(c))
 
 
-def _feedback(session: Session, a: Atividade, hoje: date | None = None) -> FeedbackLido | None:
-    """O cartao do feedback; a noite do treino so e lida quando ja ha feedback gravado (ADR 0014, item 4b).
-    `hoje`: a data local (America/Sao_Paulo) do prazo do check-in; omitida, e a do relogio. A caixa do dia passa a dela (#458)."""
-    aberto = checkin_svc.checkin_aberto(a, a.checkin is not None, hoje)
-    if a.checkin is None or a.checkin.feedback is None:
-        return feedback_da_atividade(a, a.checkin, aberto)
-    hoje = importado_em_de_hoje(carregar_da_atividade(session, a), a)
-    linha = session.scalars(select(ClimaAtividade).where(ClimaAtividade.atividade_id == a.id)).first()
-    return feedback_da_atividade(a, a.checkin, aberto, recuperacao_hoje=hoje, clima_hoje=assinatura_clima(a, linha), tipo_hoje=tipo_atual(a),
-                                transicao_hoje=transicao_atual(a))
-
-
-# As frases sob o texto do feedback (o app as mostrava de uma constante propria: "do seu check-in" aparecia ao professor; #740). Na ficha do
-# professor a neutralizacao (`texto_professor`) as troca por "do check-in do aluno".
-ORIGEM_TEXTO = {
-    "automatico": "Gerado automaticamente a partir dos dados deste treino e do seu check-in.",
-    "teste": "Texto de teste, gerado sem o provedor de verdade. Não é um feedback de verdade.",
-}
-
-
-def _feedback_out(f: FeedbackLido | None) -> FeedbackOut | None:
-    return None if f is None else FeedbackOut(**asdict(f), origem_texto=ORIGEM_TEXTO.get(f.origem) if f.estado == "pronto" else None)
+def _sem_cache(response: Response) -> None:
+    response.headers["Cache-Control"] = "no-store"  # check-in e feedback sao dado de saude (adendo 25)
 
 
 def _carga_out(c: CargaLida) -> CargaAtividadeOut:
@@ -428,6 +406,7 @@ def enviar_atividade_fit(
     "/{atividade_id}",
     response_model=AtividadeOut,
     operation_id="buscarAtividade",
+    dependencies=[Depends(_sem_cache)],
     responses={404: {"model": Erro, "description": "Atleta ou atividade não encontrados (atividade de outro atleta também)"}},
 )
 def buscar_atividade(
@@ -438,7 +417,7 @@ def buscar_atividade(
     """A atividade com o `clima` (ADR 0007). `indoor`, `sem_posicao`, `pendente` e `falha` dizem por que não há valores."""
     if session.get(Atleta, atleta_id) is None:
         raise HTTPException(status_code=404, detail="atleta não encontrado")
-    a = session.get(Atividade, atividade_id, options=[joinedload(Atividade.checkin).joinedload(CheckinTreino.feedback)])  # LEFT JOIN: sem consulta extra
+    a = session.get(Atividade, atividade_id, options=[joinedload(Atividade.checkin)])  # LEFT JOIN: sem consulta extra
     if a is None or a.atleta_id != atleta_id:
         raise HTTPException(status_code=404, detail="atividade não encontrada")
     clima = clima_da_atividade(session, atividade_id)
@@ -467,7 +446,8 @@ def buscar_atividade(
         checkin_aberto=checkin_svc.checkin_aberto(a, a.checkin is not None),
         checkin_tardio=checkin_svc.checkin_tardio(a, a.checkin is not None),
         checkin_tardio_texto=checkin_svc.checkin_tardio_texto(a) if checkin_svc.checkin_tardio(a, a.checkin is not None) else None,
-        feedback=_feedback_out(_feedback(session, a)),
+        feedback=None,  # o texto da IA so sai em `feedback_ia`, depois do toque (ADR 0019, itens 1 e 2)
+        **feedback_leituras.do_atleta(session, a),
         pse_sugerida=checkin_svc.pse_sugerida(session, a),
         carga_pse=_carga_pse_out(carga_pse_da_atividade(a, a.checkin)),
         data_local=local.date().isoformat(),

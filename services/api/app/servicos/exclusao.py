@@ -2,7 +2,8 @@
 
 `excluir_atleta` apaga, na ordem das chaves estrangeiras (sem depender de `ON DELETE CASCADE`, que o SQLite dos testes nao aplica):
 conta e sessoes, tentativas de login do e-mail da conta, atividades e tudo que pende delas (segmentos, blocos, carga, clima, rotulo de
-transicao, check-in e feedback), carga e recuperacao do atleta, limiares e zonas, recordes, semana-padrao, conversas e mensagens do chat (ADR 0017), vinculos, a trilha de
+transicao, check-in e feedback da IA, com ou sem check-in), o feedback que o professor escreveu para ele, o feedback da IA por
+periodo, os resumos vistos e o uso da IA (ADR 0019), carga e recuperacao do atleta, limiares e zonas, recordes, semana-padrao, conversas e mensagens do chat (ADR 0017), vinculos, a trilha de
 consentimento (`consentimento_evento`, padrao da ADR: apagada junto) e o proprio atleta. Os FIT guardados em disco saem depois do commit.
 O professor e a assessoria NAO sao do atleta e ficam; o `tipo_confirmado_por` some junto com a atividade.
 
@@ -26,15 +27,16 @@ from sqlalchemy.orm import Session
 
 from app.db.models import (
     Atividade, Atleta, BlocoAtividade, CargaAtividade, CargaGarminDia, CheckinTreino, ClimaAtividade, Conta, ConsentimentoEvento,
-    Convite, Conversa, FeedbackTreino, LimiarAtleta, Mensagem, RecordePessoal, RecuperacaoDia, RotuloTransicao, Segmento, SemanaPadrao, SemanaPadraoItem, Sessao,
-    TentativaConvite, TentativaLogin, VinculoProfessorAtleta, ZonaFcAtleta,
+    Convite, Conversa, FeedbackIaPeriodo, FeedbackProfessor, FeedbackTreino, LimiarAtleta, Mensagem, RecordePessoal, RecuperacaoDia,
+    ResumoVisto, RotuloTransicao, Segmento, SemanaPadrao, SemanaPadraoItem, Sessao, TentativaConvite, TentativaLogin, UsoIa,
+    VinculoProfessorAtleta, ZonaFcAtleta,
 )
 from app.ingestao.fit_guardado import pasta_fit
 from app.servicos.conta import hash_do_email
 
 # Ordem de apagar (filhos antes dos pais). Cada nome e o `__tablename__`.
 TABELAS_APAGADAS = (
-    "feedback_treino", "checkin_treino", "segmento", "bloco_atividade", "carga_atividade", "clima_atividade", "rotulo_transicao",
+    "feedback_professor", "feedback_ia_periodo", "resumo_visto", "uso_ia", "feedback_treino", "checkin_treino", "segmento", "bloco_atividade", "carga_atividade", "clima_atividade", "rotulo_transicao",
     "atividade", "carga_garmin_dia", "limiar_atleta", "recorde_pessoal", "recuperacao_dia", "zona_fc_atleta", "semana_padrao_item",
     "semana_padrao", "mensagem", "conversa", "consentimento_evento", "vinculo_professor_atleta", "convite", "sessao", "tentativa_convite", "tentativa_login", "conta", "atleta",
 )
@@ -58,10 +60,6 @@ class ResultadoExclusao:
 
 def _ids_atividade(atleta_id: int):
     return select(Atividade.id).where(Atividade.atleta_id == atleta_id)
-
-
-def _ids_checkin(atleta_id: int):
-    return select(CheckinTreino.id).where(CheckinTreino.atividade_id.in_(_ids_atividade(atleta_id)))
 
 
 def _apagar(session: Session, resultado: ResultadoExclusao, modelo, condicao) -> None:
@@ -96,8 +94,12 @@ def excluir_atleta(session: Session, atleta_id: int, fit_dir: Path | None = None
     contas = select(Conta.id).where(Conta.atleta_id == atleta_id)
     emails = session.scalars(select(Conta.email).where(Conta.atleta_id == atleta_id)).all()
     atividades = _ids_atividade(atleta_id)
-    # filhos das atividades
-    _apagar(session, r, FeedbackTreino, FeedbackTreino.checkin_id.in_(_ids_checkin(atleta_id)))
+    # feedback do professor e da IA por periodo, resumos vistos e uso da IA (ADR 0019, item 8)
+    for modelo in (FeedbackProfessor, FeedbackIaPeriodo, ResumoVisto):
+        _apagar(session, r, modelo, modelo.atleta_id == atleta_id)
+    _apagar(session, r, UsoIa, UsoIa.conta_id.in_(contas))
+    # filhos das atividades (o feedback pela atividade: pode nao ter check-in)
+    _apagar(session, r, FeedbackTreino, FeedbackTreino.atividade_id.in_(atividades))
     _apagar(session, r, CheckinTreino, CheckinTreino.atividade_id.in_(atividades))
     _apagar(session, r, Segmento, Segmento.atividade_id.in_(atividades))
     _apagar(session, r, BlocoAtividade, BlocoAtividade.atividade_id.in_(atividades))

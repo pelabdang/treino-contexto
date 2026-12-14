@@ -2,10 +2,13 @@
 tipo: guia
 status: em-uso
 dono: nina
-atualizado: 2026-11-16
+atualizado: 2026-12-07
 links: [[produto/meta-9-como-rodar]], [[produto/meta-8-como-rodar]], [[produto/roadmap]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0013-feedback-automatico]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[metricas/checagens-feedback]], [[modulos/banco]], [[modulos/worker]], [[modulos/api]], [[modulos/camada-llm]], [[modulos/ingestao-garmin]], [[diario/2026-11-13]], [[glossario]]
 ---
 # Meta 10: como rodar a recuperação da noite no feedback
+
+> **Desde a #755 (Meta 17):** a geração automática acabou. Onde este guia roda `worker.gerar_feedback`, acrescente `--operador`; o `GET` da atividade manda `feedback`
+> `null` e o texto só aparece em `feedback_ia` depois do toque do aluno ([[modulos/api]]).
 
 Passo a passo da Meta 10 com as fixtures: Postgres próprio, migrações até a 0014, as 18 atividades sintéticas da Meta 8 com check-in,
 as noites sintéticas de recuperação (`recuperacao_dia`), o pacote `fatos_treino@2` com o bloco `recuperacao`, o `worker.gerar_feedback`

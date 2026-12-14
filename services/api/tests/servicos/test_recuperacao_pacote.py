@@ -102,7 +102,7 @@ def test_atividade_sem_recuperacao_gera_o_pacote(session):
 # ---------- "desatualizado" (ADR 0014, item 4b) ----------
 
 def _feedback(session, checkin, em):
-    fb = FeedbackTreino(checkin_id=checkin.id, estado="pronto", texto="x", versao_fatos=VERSAO, versao_prompt="p", versao_checagens="c", provedor="falso", modelo="falso",
+    fb = FeedbackTreino(atividade_id=checkin.atividade_id, checkin_id=checkin.id, estado="pronto", texto="x", versao_fatos=VERSAO, versao_prompt="p", versao_checagens="c", provedor="falso", modelo="falso",
                         checkin_atualizado_em=checkin.atualizado_em, recuperacao_importada_em=em, tentado_em=GRAVADO)
     session.add(fb)
     session.commit()

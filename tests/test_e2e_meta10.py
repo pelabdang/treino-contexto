@@ -22,6 +22,7 @@ import re
 import socket
 import subprocess
 import sys
+from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -235,9 +236,16 @@ def _ids(ctx):
 
 
 def _fb(ctx, f):
+    """O estado do feedback guardado. Desde a #755 (ADR 0019) o GET manda `feedback` sempre `null`."""
+    from app.db.models import Atividade
+    from app.servicos.feedback_leitura import feedback_lido
+
     r = ctx["client"].get(f"/atletas/1/atividades/{_ids(ctx)[f]}")
     assert r.status_code == 200, (f, r.text[:200])
-    return r.json()["feedback"]
+    assert r.json()["feedback"] is None
+    with ctx["fabrica"]() as s:
+        lido = feedback_lido(s, s.get(Atividade, _ids(ctx)[f]))
+    return None if lido is None else asdict(lido)
 
 
 def _put(ctx, f, corpo):
@@ -284,7 +292,7 @@ def _gerar(ctx, *args, provedor=None):
 
     falso = provedor or ProvedorFalso(texto=TEXTO_OK)
     redator = Redator(falso, "falso", "falso", timeout_s=5, limite_chamadas=20)
-    codigo = main(["--atleta", ATLETA, *args], redator=redator, session_factory=ctx["fabrica"])
+    codigo = main(["--atleta", ATLETA, "--operador", *args], redator=redator, session_factory=ctx["fabrica"])
     return codigo, redator, falso
 
 
@@ -345,7 +353,7 @@ def test_02_carga_das_18_atividades_e_dos_checkins(ctx):
 def test_03_sem_nenhuma_noite_o_pacote_diz_sem_dado_e_o_feedback_nao_quebra(ctx, capsys):
     """Item: a falta de dado de sono nunca vira número inventado; atleta sem noite não quebra o feedback."""
     p = _pacote(ctx, T18)
-    assert p["versao"] == "fatos_treino@2"
+    assert p["versao"] == "fatos_treino@3"
     assert p["recuperacao"] == {"versao": "recuperacao@1", "estado": "sem_dado", "motivo": "sem_noite"}
     _gerar(ctx)
     out = _saida(capsys)
@@ -432,13 +440,13 @@ def test_08_a_noite_que_chega_desatualiza_so_quem_tem_noite_na_janela(ctx):
 
 def test_09_gerar_refaz_o_desatualizado_soma_tentativa_e_e_idempotente(ctx, capsys):
     """Item: sem mudança nova, nenhuma chamada; noite nova soma 1 em `tentativas` e não barra o treino."""
-    antes = dict(_sql(ctx, "select atividade_id, tentativas from feedback_treino f join checkin_treino c on c.id = f.checkin_id"))
+    antes = dict(_sql(ctx, "select c.atividade_id, tentativas from feedback_treino f join checkin_treino c on c.id = f.checkin_id"))
     _, _, f1 = _gerar(ctx)
     out = _saida(capsys)
     assert re.search(r"gerados=7 sem_feedback=1 ignorados=1 adiados=0 erros=0", out), out
     _, _, f2 = _gerar(ctx)
     assert "gerados=0 sem_feedback=1 ignorados=8 adiados=0 erros=0" in _saida(capsys) and f2.chamadas == 1
-    depois = dict(_sql(ctx, "select atividade_id, tentativas from feedback_treino f join checkin_treino c on c.id = f.checkin_id"))
+    depois = dict(_sql(ctx, "select c.atividade_id, tentativas from feedback_treino f join checkin_treino c on c.id = f.checkin_id"))
     assert depois[18] == antes[18] + 1
     assert _sql(ctx, "select count(*) from feedback_treino where recuperacao_importada_em is not null") == [(8,)]  # os 7 prontos e o reprovado tentado de novo
     assert _fb(ctx, T18)["estado"] == "pronto"
@@ -467,7 +475,7 @@ def test_11_ao_provedor_vai_so_a_comparacao_da_noite_nunca_a_serie_nem_datas(ctx
     assert com_noite, "o prompt do treino 18 devia levar o bloco da recuperacao"
     for p in ctx["prompts"]:
         assert not re.search(r"\d{4}-\d{2}-\d{2}", p)  # nenhuma data
-        assert "fatos_treino@2" in p and ATLETA not in p
+        assert "fatos_treino@3" in p and ATLETA not in p
         assert "sono_s" not in p and "vfc_ms" not in p and "importado_em" not in p
     assert '"normal_texto": "7 h 15 min"' in com_noite[0] or "7 h 15 min" in com_noite[0]
     assert not any(str(v) in com_noite[0] for v in (400 * 60, 410 * 60, 22200))  # nenhum valor da serie das 14 noites

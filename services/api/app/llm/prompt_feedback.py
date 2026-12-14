@@ -1,15 +1,18 @@
-"""Prompt fixo do feedback (`feedback_prompt@9`, ADR 0013 itens 3 e 5 e ADR 0014 item 6). Regras, guia de tom e os 6 exemplos aprovados: nenhum dado real.
+"""Prompt fixo do feedback (`feedback_prompt@10`, ADR 0013 itens 3 e 5, ADR 0014 item 6 e ADR 0019 item 2A). Regras, guia de tom e os 6 exemplos aprovados: nenhum dado real.
 
 A mensagem do usuário é o pacote de fatos em JSON. Os exemplos vêm de `app.llm.exemplos_feedback` (fonte única, conferida por teste contra as
-fixtures da meta 9). As checagens em código (`checagens_feedback@6`) continuam sendo quem decide se o texto chega ao atleta; o prompt só orienta.
+fixtures da meta 9). As checagens em código (`checagens_feedback@7`) continuam sendo quem decide se o texto chega ao atleta; o prompt só orienta.
 Subir `VERSAO` quando o texto mudar de forma relevante.
+
+`para(pacote)` é o que se envia: `TEXTO` e, só no treino sem check-in, o bloco `SEM_CHECKIN` no fim (com check-in, o pedido é o mesmo do `@9`).
+Nenhum texto de professor entra aqui (ADR 0019, item 3, regra 6).
 """
 
 import json
 
 from app.llm.exemplos_feedback import EXEMPLOS
 
-VERSAO = "feedback_prompt@9"
+VERSAO = "feedback_prompt@10"
 
 _REGRAS = """Você escreve um feedback curto, em português do Brasil, sobre um treino de um atleta, a partir de um pacote de fatos em JSON.
 
@@ -58,3 +61,15 @@ def _exemplos() -> str:
 
 
 TEXTO = _REGRAS + "\n\n" + _exemplos()
+
+SEM_CHECKIN = """Atenção: ESTE treino não tem check-in (`checkin.estado = "sem_checkin"`). Aqui valem estas regras no lugar das anteriores:
+- Escreva de 2 a 5 linhas.
+- Não fale de esforço, sensação do atleta, PSE, UA, carga pela PSE, atalhos (cansaço, sono ruim, calor, estresse), "nada a relatar" nem dor, e não escreva "você marcou" ou "você registrou". Os tiros são "tiros", nunca "esforços".
+- Do clima, diga a temperatura; não use "calor" nem "quente". A "sensação térmica" pode.
+- Se quiser, UMA linha exatamente assim: "Sem check-in neste treino." Não peça o check-in, não lembre e não diga que o atleta esqueceu."""
+
+
+def para(pacote: dict) -> str:
+    """O texto de sistema para este pacote."""
+    sem = (pacote.get("checkin") or {}).get("estado") == "sem_checkin"
+    return TEXTO + "\n\n" + SEM_CHECKIN if sem else TEXTO

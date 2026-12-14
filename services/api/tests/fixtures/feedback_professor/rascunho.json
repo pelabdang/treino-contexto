@@ -1,0 +1,51 @@
+{
+ "versao": "fixtures_feedback_rascunho@1",
+ "aviso": "100% sintético. Os pacotes de treino são os do oráculo da meta 9 (tests/fixtures/meta9/oraculo.py); `sem_checkin` troca os blocos do check-in como na ADR 0019, item 2A.",
+ "textos": [
+  {"id": "RA01", "pacote": "F01", "boa": "Vi o seu leve: 8,20 km em 47 min, com FC média de 146 bpm.\nO pace médio foi 5:44/km, perto da mediana de 5:48/km.\nGostei do seu registro de esforço 4, eu acompanho daqui como professor.",
+   "ruins": [
+    {"texto": "Vi o seu leve de 8,20 km, com o melhor a 4:58/km.", "motivos": ["numero_fora_do_pacote"], "nota": "número copiado do exemplo e02: o exemplo não é fonte de fato"},
+    {"texto": "Foram cinco quilômetros tranquilos no seu leve.", "motivos": ["numero_por_extenso"]},
+    {"texto": "O pace médio foi 5:44 bpm.", "motivos": ["unidade_trocada"]},
+    {"texto": "Que treino. A Zefirina também faria esse leve de 8,20 km.", "motivos": ["nome_fora_do_pacote"], "nota": "nome que veio do exemplo do aluno C"},
+    {"texto": "Zefirina, vi o seu leve de 8,20 km em 47 min.", "motivos": ["nome_fora_do_pacote"], "lacuna_de_hoje": true, "nota": "nome no começo da frase: a heurística atual (`_nome_proprio`) não pega; a checagens_rascunho@1 precisa pegar"},
+    {"texto": "Rodagem tranquila, gostei do ritmo constante do começo ao fim.", "motivos": ["copia_de_exemplo"]},
+    {"texto": "Foram 8,20 km. Descanse amanhã e treine solto depois.", "motivos": ["linguagem_conselho"]},
+    {"texto": "O pace foi 5:44/km por causa da temperatura de 19 °C.", "motivos": ["linguagem_causa"]},
+    {"texto": "Foram 8,20 km. Com certeza o próximo sai igual.", "motivos": ["linguagem_promessa"]},
+    {"texto": "Foram 8,20 km, sem sinal de lesão.", "motivos": ["linguagem_diagnostico"]},
+    {"texto": "Foram 8,20 km. Você deveria ter feito mais.", "motivos": ["linguagem_culpa"]},
+    {"texto": "**Resumo:** 8,20 km em 47 min.", "motivos": ["forma_markdown"]},
+    {"texto": "Foram 8,20 km em 47 min. Você registrou dor neste treino.", "motivos": ["dor_nao_marcada"]}
+   ]},
+  {"id": "RA02", "pacote": "F02", "boa": "No intervalado, o seu melhor tiro foi 4:22/km, 19 s/km mais lento que a mediana de 4:03/km.\nA FC média ficou em 158 bpm, dentro do seu normal.",
+   "ruins": [{"texto": "No intervalado, os tiros saíram parecidos entre si, com o melhor a 4:58/km.", "motivos": ["copia_de_exemplo", "numero_fora_do_pacote"]}]},
+  {"id": "RA03", "pacote": "F05", "boa": "Vi o seu leve de 5,00 km em 30 min.\nVocê registrou dor neste treino.\nMe conte como está quando puder.",
+   "ruins": [{"texto": "Vi o seu leve de 5,00 km. Você sentiu dor no joelho.", "motivos": ["dor_regra"]}]},
+  {"id": "RA04", "pacote": "F06", "boa": "Anotei a sua natação de 1.600 m em 40 min, com FC média de 128 bpm.",
+   "ruins": [{"texto": "A carga da natação foi 38,5 pontos.", "motivos": ["numero_fora_do_pacote"]}]},
+  {"id": "RA05", "pacote": "F01", "sem_checkin": true, "boa": "Vi o seu leve de 8,20 km em 47 min.\nSem check-in neste treino.\nA temperatura foi 19 °C, com sensação térmica de 19 °C.",
+   "ruins": [
+    {"texto": "Vi o seu leve de 8,20 km. O esforço foi tranquilo.", "motivos": ["checkin_inexistente_citado"]},
+    {"texto": "Vi o seu leve de 8,20 km. A sua sensação foi tranquila.", "motivos": ["checkin_inexistente_citado"]},
+    {"texto": "Vi o seu leve de 8,20 km, com 188 UA.", "motivos": ["numero_fora_do_pacote", "checkin_inexistente_citado"]},
+    {"texto": "Vi o seu leve de 8,20 km. Não houve dor.", "motivos": ["checkin_inexistente_citado"]},
+    {"texto": "Vi o seu leve de 8,20 km. Você marcou cansaço.", "motivos": ["checkin_inexistente_citado"]}
+   ]}
+ ],
+ "caminhos": [
+  {"id": "RC01", "nota": "boa de primeira", "respostas_provedor": ["boa"], "estado": "ok", "chamadas": 1},
+  {"id": "RC02", "nota": "reprovou e passou na segunda; a segunda leva só os códigos, nunca o texto reprovado", "respostas_provedor": ["ruim", "boa"], "estado": "ok", "chamadas": 2},
+  {"id": "RC03", "nota": "reprovou duas vezes: sem rascunho, sem texto de reserva", "respostas_provedor": ["ruim", "ruim"], "estado": "sem_rascunho", "motivo": "texto_reprovado", "chamadas": 2},
+  {"id": "RC04", "respostas_provedor": ["erro"], "estado": "sem_rascunho", "motivo": "provedor_erro", "chamadas": 1},
+  {"id": "RC05", "respostas_provedor": ["tempo"], "estado": "sem_rascunho", "motivo": "provedor_tempo_limite", "chamadas": 1},
+  {"id": "RC06", "nota": "429 do provedor", "respostas_provedor": ["limite"], "estado": "sem_rascunho", "motivo": "limite_de_chamadas", "chamadas": 1},
+  {"id": "RC07", "respostas_provedor": ["vazio"], "estado": "sem_rascunho", "motivo": "provedor_erro", "chamadas": 1},
+  {"id": "RC08", "nota": "pacote acima de 3.500 caracteres: não vai ao provedor e nunca é cortado", "respostas_provedor": [], "estado": "sem_rascunho", "motivo": "pedido_grande_demais", "chamadas": 0},
+  {"id": "RC09", "nota": "11º rascunho na mesma hora: 429 com espere_s e espere_texto", "usos_na_ultima_hora": 10, "respostas_provedor": [], "estado": "limite_de_uso", "chamadas": 0},
+  {"id": "RC10", "nota": "professor sem nenhum enviado: sai sem estilo e a tela avisa", "exemplos": 0, "respostas_provedor": ["boa"], "estado": "ok", "chamadas": 1},
+  {"id": "RC11", "nota": "aluno fora do filtro do professor: 404 uniforme, sem chamada", "respostas_provedor": [], "estado": "nao_encontrado", "chamadas": 0},
+  {"id": "RC12", "nota": "atividade de outro aluno no caminho: 404, sem chamada", "respostas_provedor": [], "estado": "nao_encontrado", "chamadas": 0},
+  {"id": "RC13", "nota": "treino não elegível (multiesporte_pai ou troca)", "respostas_provedor": [], "estado": "nao_elegivel", "chamadas": 0}
+ ]
+}

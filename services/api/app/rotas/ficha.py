@@ -25,6 +25,7 @@ from app.db.session import get_session
 from app.explicacao import ferramentas_chat as fc
 from app.rotas import atividades as r_atividades
 from app.rotas import carga as r_carga
+from app.rotas import feedback_leituras
 from app.rotas import lista_atividades as r_lista
 from app.rotas import semana_padrao as r_semana
 from app.rotas.checkin import AtalhoOut
@@ -161,6 +162,7 @@ def treinos(
 
 
 @router.get("/treinos/{atividade_id}", response_model=r_atividades.AtividadeOut, operation_id="treinoDoAluno",
+            dependencies=[Depends(r_atividades._sem_cache)],
             responses={404: {"model": Erro, "description": "Aluno uniforme (`atleta_nao_encontrado`) ou treino que nao e dele (`atividade não encontrada`)"}})
 def treino(atleta_id: int, atividade_id: int, professor_id: int = Depends(professor_da_rota), session: Session = Depends(get_session),
            agora: datetime = Depends(agora_utc)) -> r_atividades.AtividadeOut:
@@ -168,7 +170,9 @@ def treino(atleta_id: int, atividade_id: int, professor_id: int = Depends(profes
     _visivel(session, professor_id, atleta_id, agora)
     # O professor nao responde check-in: os campos de acao do atleta (e a linha de apoio "Responda pelo que voce lembra") nao se aplicam (#727).
     t = r_atividades.buscar_atividade(atleta_id=atleta_id, atividade_id=atividade_id, session=session)
-    return _neutro(t.model_copy(update={"checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None}))
+    t = _neutro(t.model_copy(update={"checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None}))
+    # Depois da neutralizacao: o texto do professor e o da IA nao se reescrevem, e o professor so le o dele (adendo 25).
+    return t.model_copy(update=feedback_leituras.do_professor(session, session.get(Atividade, atividade_id), professor_id))
 
 
 @router.get("/semana-padrao", response_model=SemanaPadraoFichaOut, operation_id="semanaPadraoDoAluno", responses={404: _404})

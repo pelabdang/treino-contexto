@@ -157,13 +157,14 @@
     "valor_texto": null,
     "texto": "Sem check-in: a carga pela PSE precisa da PSE do treino."
   },
-  "feedback": {
-    "estado": "sem_checkin",
+  "feedback": null,
+  "feedback_professor": [],
+  "feedback_ia": {
+    "estado": "nao_pedido",
     "texto": null,
-    "origem": null,
     "origem_texto": null,
-    "mensagem": "Faça o check-in para ver o feedback.",
-    "checkin_aberto": true,
+    "rodape_texto": null,
+    "mensagem": null,
     "motivo": null
   },
   "data_local": "2025-05-07",

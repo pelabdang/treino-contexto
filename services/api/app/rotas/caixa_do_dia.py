@@ -18,14 +18,16 @@ from datetime import date, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.db.models import Atividade, Atleta, CheckinTreino
+from app.db.models import Atividade, Atleta
 from app.db.session import get_session
 from app.metricas import atencao as at
-from app.rotas.atividades import FeedbackOut, _feedback, _feedback_out
+from app.rotas import feedback_leituras
+from app.rotas.atividades import FeedbackOut
+from app.rotas.feedback_objetos import FeedbackIaOut, FeedbackProfessorOut
 from app.rotas.checkin import AtalhoOut, checkin_out
 from app.rotas.professor import RotaProfessor
 from app.rotas.evolucao import Erro
@@ -67,7 +69,9 @@ class DetalheOut(BaseModel):
     tipo_origem_texto: str | None
     tipo_confirmado: bool
     checkin: CheckinDetalheOut | None  # null: sem check-in
-    feedback: FeedbackOut | None  # null em multiesporte_pai e troca
+    feedback: FeedbackOut | None  # sempre null desde a #755 (adendo 25)
+    feedback_professor: list[FeedbackProfessorOut] = Field(default_factory=list)  # so o do professor da sessao
+    feedback_ia: FeedbackIaOut | None = None  # so o que o aluno ja pediu, em dia
 
 
 class TreinoBase(BaseModel):
@@ -108,7 +112,7 @@ class CaixaDoDiaOut(BaseModel):
     novos: list[NovoOut]  # mais recente primeiro
 
 
-def _detalhe(session: Session, a: Atividade, hoje: date) -> DetalheOut:
+def _detalhe(session: Session, a: Atividade, professor_id: int) -> DetalheOut:
     c = a.checkin
     checkin = None
     if c is not None:
@@ -120,14 +124,15 @@ def _detalhe(session: Session, a: Atividade, hoje: date) -> DetalheOut:
         tipo_origem_texto=ORIGEM_TEXTO.get(a.tipo_origem) if a.tipo_treino and a.tipo_origem else None,
         tipo_confirmado=bool(a.tipo_confirmado),
         checkin=checkin,
-        feedback=_feedback_out(_feedback(session, a, hoje)),
+        feedback=None,
+        **feedback_leituras.do_professor(session, a, professor_id),
     )
 
 
-def _campos(session: Session, a: Atividade, hoje: date) -> dict:
+def _campos(session: Session, a: Atividade, professor_id: int) -> dict:
     local = inicio_local(a.inicio, a.fuso_min)
     return dict(atividade_id=a.id, modalidade=a.modalidade, data_local=local.date().isoformat(), hora_local=local.strftime("%H:%M"),
-                duracao_texto=duracao_pt(a.duracao_s / 60), detalhe=_detalhe(session, a, hoje))
+                duracao_texto=duracao_pt(a.duracao_s / 60), detalhe=_detalhe(session, a, professor_id))
 
 
 def _treino_atencao(session: Session, a: Atividade, dia: date, hoje: date) -> at.TreinoAtencao:
@@ -151,7 +156,7 @@ def montar_caixa(session: Session, professor_id: int, agora: datetime) -> CaixaD
     ativs = session.scalars(
         select(Atividade)
         .where(Atividade.atleta_id.in_(visiveis), Atividade.inicio >= datetime(corte.year, corte.month, corte.day, tzinfo=agora.tzinfo))
-        .options(joinedload(Atividade.checkin).joinedload(CheckinTreino.feedback), selectinload(Atividade.blocos),
+        .options(joinedload(Atividade.checkin), selectinload(Atividade.blocos),
                  selectinload(Atividade.carga), selectinload(Atividade.rotulo_transicao))
     ).unique().all()
 
@@ -168,7 +173,7 @@ def montar_caixa(session: Session, professor_id: int, agora: datetime) -> CaixaD
 
     alunos: list[AlunoOut] = []
     for item in resultado.com_atencao:
-        treinos = [TreinoComMotivoOut(**_campos(session, por_id[t.id], hoje), motivos=[MotivoOut(codigo=m.codigo, texto=m.texto) for m in t.motivos])
+        treinos = [TreinoComMotivoOut(**_campos(session, por_id[t.id], professor_id), motivos=[MotivoOut(codigo=m.codigo, texto=m.texto) for m in t.motivos])
                    for t in item.treinos]
         alunos.append(AlunoOut(atleta_id=item.atleta, nome=nomes[item.atleta], sem_motivo=False, texto_sem_motivo=None, treinos=treinos))
     for aid in resultado.sem_atencao:
@@ -179,7 +184,7 @@ def montar_caixa(session: Session, professor_id: int, agora: datetime) -> CaixaD
     novos = []
     for tid in at.treinos_novos(todos, hoje):
         a = por_id[tid]
-        novos.append(NovoOut(**_campos(session, a, hoje), atleta_id=a.atleta_id, atleta_nome=nomes[a.atleta_id], tipo_sugerido=a.tipo_treino,
+        novos.append(NovoOut(**_campos(session, a, professor_id), atleta_id=a.atleta_id, atleta_nome=nomes[a.atleta_id], tipo_sugerido=a.tipo_treino,
                              tipo_sugerido_texto=TIPO_TEXTO[a.tipo_treino], origem_texto=ORIGEM_TEXTO[a.tipo_origem]))
     log.info("caixa-do-dia: professor=%s alunos=%s com_motivo=%s novos=%s", professor_id, len(alunos), len(resultado.com_atencao), len(novos))
     return CaixaDoDiaOut(versao=resultado.versao, hoje=hoje.isoformat(), janela_atencao_dias=at.JANELA_DIAS,
