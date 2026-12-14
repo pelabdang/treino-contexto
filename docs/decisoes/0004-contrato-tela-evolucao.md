@@ -567,3 +567,26 @@ Na `checagens_periodo@1`, atalhos e dor se leem de `checkins.atalhos`.
 - A exceção do "visto" no caminho do cartão com botão.
 
 **Item F** (teste de comprimento por frase) não muda o contrato: os limites da spec viram teste na API em cada issue.
+
+## Adendo 26 (2026-12-14): `sugestao_garmin` no `GET` da atividade (#793, [[decisoes/0012-check-in-pos-treino]], adendo 2, itens 6.2 e 6.5)
+> **Contrato aceito pelo Theo em 14/12** (adendo 2 da ADR 0012). Muda só o `GET /atletas/{atleta_id}/atividades/{atividade_id}`; nenhuma rota nova, nenhuma tabela nova além da `0024` (#791), nenhum campo no `PUT`.
+
+`AtividadeOut` ganha `sugestao_garmin`: `SugestaoGarminOut` ou `null`. A API lê a tabela `checkin_sugestao_garmin` (gravada pela #792) e formata; o app só mostra (adendo 2 do contrato).
+
+| campo | tipo | observação |
+|---|---|---|
+| `pse` | inteiro 0 a 10, ou `null` | o número já convertido (`esforco_garmin@1`); só um dos dois valores pode vir |
+| `pse_texto` | texto, ou `null` | o do check-in: âncora (repouso, muito leve, leve, moderado, um pouco difícil, difícil, muito difícil, máximo); em 6, 8 e 9 só o número ("6"). `null` só quando `pse` é `null` |
+| `sensacao` | inteiro 1 a 5, ou `null` | |
+| `sensacao_texto` | texto, ou `null` | o do check-in (muito mal, mal, normal, bem, muito bem), em minúsculas. `null` só quando `sensacao` é `null` |
+| `texto` | texto, **sempre presente** | o rótulo da origem, pronto: "do Garmin" |
+
+**Quando vem preenchido:** só enquanto a atividade **não tem check-in** e é elegível (fora de `multiesporte_pai`, `troca` e de parte de multiesporte) e há linha gravada. **Vem `null`:** com check-in (a resposta do atleta é a única verdade), sem linha, em pai, troca e parte. Depois de "Apagar check-in" a sugestão volta (a regra é lida a cada `GET`; nada é gravado ao apagar). Ao menos um de `pse` e `sensacao` existe sempre que o campo não é `null`, e a API **nunca manda valor sem o seu texto**: `pse` vem com `pse_texto`, `sensacao` com `sensacao_texto`, e `texto` vem sempre.
+
+**Limites de comprimento** (spec de [[design/telas/checkin]]; o app não corta nem reduz a letra): `texto` até **24** caracteres, `pse_texto` até **16**, `sensacao_texto` até **10**; sem emoji, sem quebra de linha e sem ponto final. Há teste de comprimento para toda combinação de `pse` (0 a 10) e `sensacao` (1 a 5).
+
+**Onde NÃO aparece:** lista de atividades, `checkins/pendentes`, `GET .../treinos/{id}` do professor (a chave nem sai: `response_model_exclude` mais o valor neutralizado), pacote de fatos do feedback, ferramentas do chat e exportação. Só o próprio atleta, na tela do treino. Dado de saúde: nunca em log.
+
+**Exceção no e2e da Meta 6:** `test_17_nenhum_valor_de_saude_na_api` barra chaves com "garmin" (limiar, zona, FC, carga do Garmin). A chave `sugestao_garmin` é a única liberada, de forma explícita e só nas respostas da atividade do atleta dono; `pse`, `sensacao` e os textos dentro dela continuam sob a regex, e os schemas de carga seguem sem campo de saúde.
+
+Testes: `tests/rotas/test_atividade_sugestao_garmin.py` (valores inventados) e `test_treino_do_aluno_nao_traz_sugestao_do_garmin` em `tests/rotas/test_ficha_professor.py`. Cliente regerado (`packages/api-client/openapi.json`, `src/schema.d.ts`, exemplo `atividade-esforcos.json`).

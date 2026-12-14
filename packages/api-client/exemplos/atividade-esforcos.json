@@ -148,6 +148,7 @@
   "checkin_tardio": true,
   "checkin_tardio_texto": "Este treino foi em 07/05. Responda pelo que você lembra.",
   "pse_sugerida": null,
+  "sugestao_garmin": null,
   "carga_pse": {
     "versao": "carga_pse@1",
     "estado": "sem_checkin",

@@ -67,6 +67,21 @@ class ClimaOut(BaseModel):
     atribuicao: str | None = Field(None, exclude_if=lambda v: v is None)  # so em `ok` (ADR 0007, item 4)
 
 
+class SugestaoGarminOut(BaseModel):
+    """PSE e sensação que o Garmin gravou, para a tela do check-in abrir pré-preenchida (ADR 0012, adendo 2, item 6.5).
+
+    Dado de saúde, só do próprio atleta e só enquanto não há check-in. Nunca um valor sem o seu texto: `pse` vem com `pse_texto`
+    e `sensacao` com `sensacao_texto` (os do check-in, a PSE 6, 8 e 9 só com o número); `texto` ("do Garmin") vem sempre. Ao
+    menos um dos dois valores existe. Limites: `texto` 24 caracteres, `pse_texto` 16, `sensacao_texto` 10; sem emoji, quebra de
+    linha nem ponto final (spec de `design/telas/checkin`)."""
+
+    pse: int | None = None
+    pse_texto: str | None = None
+    sensacao: int | None = None
+    sensacao_texto: str | None = None
+    texto: str
+
+
 class BlocoOut(BaseModel):
     """Um bloco do treino (ADR 0008). Textos prontos para a tela; os numeros seguem para quem precisar (1 casa)."""
 
@@ -224,6 +239,7 @@ class AtividadeOut(BaseModel):
     checkin_tardio: bool = False  # sem check-in e fora da janela recente (7 dias): o app mostra a linha de apoio abaixo
     checkin_tardio_texto: str | None = None  # "Este treino foi em 12/10. Responda pelo que você lembra." (so com `checkin_tardio`)
     pse_sugerida: int | None = None  # numa parte de multiesporte: a PSE do check-in da parte anterior, se houver
+    sugestao_garmin: SugestaoGarminOut | None = None  # null com check-in, sem sugestao e em multiesporte (pai, troca, parte); so aqui (nunca em lista)
     carga_pse: CargaPseOut | None = None  # null so em multiesporte_pai e troca; sem check-in vem `sem_checkin`
     feedback: FeedbackOut | None = None  # sempre null desde a #755 (adendo 25): o app usa os dois campos abaixo
     feedback_professor: list[FeedbackProfessorOut] = Field(default_factory=list)  # [] sem texto
@@ -318,6 +334,19 @@ def _clima_out(c: ClimaDaAtividade, a: Atividade) -> ClimaOut:
         vento_texto=inteiro_texto(c.vento_kmh, "km/h"),
         atribuicao=ATRIBUICAO_CLIMA if c.estado == "ok" else None,
     )
+
+
+SUGESTAO_GARMIN_TEXTO = "do Garmin"
+
+
+def _sugestao_garmin_out(session: Session, a: Atividade) -> SugestaoGarminOut | None:
+    s = checkin_svc.sugestao_garmin(session, a, a.checkin is not None)
+    if s is None:
+        return None
+    return SugestaoGarminOut(
+        pse=s.pse, pse_texto=None if s.pse is None else checkin_svc.PSE_ANCORA.get(s.pse, str(s.pse)),
+        sensacao=s.sensacao, sensacao_texto=None if s.sensacao is None else checkin_svc.SENSACAO_TEXTO[s.sensacao],
+        texto=SUGESTAO_GARMIN_TEXTO)
 
 
 def _carga_pse_out(c: CargaPseLida | None) -> CargaPseOut | None:
@@ -449,6 +478,7 @@ def buscar_atividade(
         feedback=None,  # o texto da IA so sai em `feedback_ia`, depois do toque (ADR 0019, itens 1 e 2)
         **feedback_leituras.do_atleta(session, a),
         pse_sugerida=checkin_svc.pse_sugerida(session, a),
+        sugestao_garmin=_sugestao_garmin_out(session, a),
         carga_pse=_carga_pse_out(carga_pse_da_atividade(a, a.checkin)),
         data_local=local.date().isoformat(),
         hora_local=local.strftime("%H:%M"),

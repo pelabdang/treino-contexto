@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import pytest
 from app.ingestao.garmin.esforco_garmin import VERSAO, converter_esforco, converter_sensacao
 from app.ingestao.garmin.fit import ler_fit
+from app.ingestao.garmin.leitor import ler_atividade_fit
 from fit_tool.profile.profile_type import Sport
 from tests.fit_esforco import fit_com_esforco
 
@@ -62,3 +63,15 @@ def test_leitor_um_campo_so():
 def test_valores_nao_aparecem_no_repr():
     lido = ler_fit(fit_com_esforco(INICIO, rpe=70, feel=75))
     assert "workout" not in repr(lido)
+
+
+def test_valores_nao_aparecem_no_repr_da_atividade_importada():
+    ativ = ler_atividade_fit(fit_com_esforco(INICIO, rpe=70, feel=75))
+    assert (ativ.workout_rpe, ativ.workout_feel) == (70, 75)  # o campo existe; so o repr o esconde
+    assert "workout" not in repr(ativ)
+
+
+@pytest.mark.parametrize("valor", [10**400, -(10**400)])
+def test_inteiro_gigante_e_ausente_sem_erro(valor):
+    assert converter_esforco(valor) == (None, "ausente")
+    assert converter_sensacao(valor) == (None, "ausente")

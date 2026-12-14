@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from app.db.models import Assessoria, Atividade, Atleta, CheckinTreino, Professor, VinculoProfessorAtleta
+from app.db.models import Assessoria, Atividade, Atleta, CheckinSugestaoGarmin, CheckinTreino, Professor, VinculoProfessorAtleta
 from app.db.session import get_session
 from app.main import criar_app
 from app.rotas import ficha
@@ -111,7 +111,8 @@ def test_treinos_e_um_treino_tem_o_mesmo_corpo_do_atleta(client, session, com_an
     assert client.get(_url(ANA, "treinos") + "?antes_de=lixo", headers=paulo).status_code == 422
     a = do_professor["itens"][0]["atividade_id"]
     um_prof = client.get(_url(ANA, "treinos/{a}", a=a), headers=paulo)
-    assert um_prof.status_code == 200 and um_prof.json() == {**client.get(f"/atletas/{ANA}/atividades/{a}", headers=ana).json(),
+    do_atleta_um = {k: v for k, v in client.get(f"/atletas/{ANA}/atividades/{a}", headers=ana).json().items() if k != "sugestao_garmin"}  # so do atleta (#793)
+    assert um_prof.status_code == 200 and um_prof.json() == {**do_atleta_um,
                                                              "checkin_aberto": False, "checkin_tardio": False, "checkin_tardio_texto": None,  # o professor nao responde check-in (#727)
                                                              "feedback_ia": None}  # #755: o professor so ve o que o aluno ja pediu
     assert um_prof.json()["checkin"]["texto"] == "Perna pesada na subida"  # a observacao livre
@@ -246,3 +247,16 @@ def test_nada_do_aluno_vai_ao_log(client, session, com_ana, caplog):
     # nem o id do aluno nem o par professor/aluno (diria quem consultou quem): so a conta
     assert "atleta=" not in caplog.text and "professor=" not in caplog.text and f"alunos/{ANA}" not in caplog.text
     assert [r.getMessage() for r in caplog.records if r.name == "app.rotas.ficha"] == [f"ficha: resumo conta={conta_do_paulo}"]
+
+
+def test_treino_do_aluno_nao_traz_sugestao_do_garmin(client, session):
+    """#793: a sugestao do Garmin e so do atleta; para o professor a chave nem sai, mesmo havendo sugestao gravada."""
+    _conectar(client, session, "ana", ANA, PAULO)
+    a = _treino(session, ANA, 2, "sem-checkin")
+    session.add(CheckinSugestaoGarmin(atividade_id=a, pse=7, sensacao=4, origem="fit", versao="esforco_garmin@1", lida_em=AGORA))
+    session.commit()
+    do_atleta = client.get(f"/atletas/{ANA}/atividades/{a}", headers=_h(client, "ana")).json()
+    assert do_atleta["sugestao_garmin"]["pse"] == 7  # o atleta ve (confere o preparo do teste)
+    r = client.get(_url(ANA, "treinos/{a}", a=a), headers=_h(client, "paulo"))
+    assert r.status_code == 200 and "sugestao_garmin" not in r.json()
+    assert "sugestao_garmin" not in client.get(_url(ANA, "treinos"), headers=_h(client, "paulo")).text

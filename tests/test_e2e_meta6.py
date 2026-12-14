@@ -489,8 +489,14 @@ def test_17_nenhum_valor_de_saude_na_api(ctx, orc):
     ids = _ids(ctx)
     atividades = [_atividade(ctx, 1, i) for i in ids.values()]
 
-    def _suspeitas(r):  # "sem_limiar_na_data" e um motivo (chave de `por_motivo`), nao um dado de limiar
-        return [k for k in _chaves(r) if proibidas.search(k) and k not in orc.MOTIVOS]
+    # Excecoes explicitas e estreitas: "sem_limiar_na_data" e um motivo (chave de `por_motivo`), nao um dado de limiar; e
+    # `sugestao_garmin` (#793, adendo 26 da ADR 0004) e a PSE/sensacao que o atleta DONO ve no GET da propria atividade, enquanto nao ha
+    # check-in: o nome carrega "garmin", mas nao e limiar, zona, FC nem carga. So essa chave, so aqui (as respostas abaixo sao do atleta
+    # dono); os campos dentro dela (pse, sensacao, textos) seguem sob a regex.
+    permitidas = set(orc.MOTIVOS) | {"sugestao_garmin"}
+
+    def _suspeitas(r):
+        return [k for k in _chaves(r) if proibidas.search(k) and k not in permitidas]
 
     respostas = [_serie(ctx), _serie(ctx, 2), _serie(ctx, qs="?inicio=2025-03-05"), *atividades]
     for r in respostas:
