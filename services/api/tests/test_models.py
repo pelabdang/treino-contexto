@@ -80,3 +80,34 @@ def test_segmento_intensidade_invalida_e_rejeitada(session):
     session.add(ativ)
     with pytest.raises(IntegrityError):
         session.commit()
+
+
+def test_sugestao_garmin_apagar_a_atividade_pelo_orm_nao_deixa_sobra_e_a_checks_valem(session):
+    """`checkin_sugestao_garmin` (#791): valores inventados; os CHECKs e o UNIQUE tambem valem pelo modelo."""
+    from datetime import datetime, timezone
+
+    from app.db.models import CheckinSugestaoGarmin
+    from sqlalchemy.exc import IntegrityError
+
+    at = Atleta(nome="Ana Ficticia")
+    session.add(at)
+    session.flush()
+    ativ = [Atividade(atleta_id=at.id, fonte="t", fonte_id=str(i), modalidade="corrida", inicio=datetime(2026, 12, 1, tzinfo=timezone.utc),
+                      duracao_s=1800.0) for i in range(4)]
+    session.add_all(ativ)
+    session.flush()
+    agora = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+
+    def nova(i, **kw):
+        base = dict(atividade_id=ativ[i].id, pse=7, sensacao=4, origem="fit", versao="esforco_garmin@1", lida_em=agora)
+        return CheckinSugestaoGarmin(**{**base, **kw})
+
+    session.add(nova(0))
+    session.flush()
+    for ruim in ({"pse": 11}, {"sensacao": 0}, {"origem": "x"}, {"pse": None, "sensacao": None}, {"atividade_id": ativ[0].id}):
+        with pytest.raises(IntegrityError):
+            with session.begin_nested():
+                session.add(nova(1, **ruim))
+                session.flush()
+    session.add(nova(2, pse=None))
+    session.flush()

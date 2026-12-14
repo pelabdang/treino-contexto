@@ -317,13 +317,13 @@ def test_apagar_checkin_do_worker_cobre_o_feedback_e_imprime_so_contagens(fabric
     caplog.set_level("DEBUG")
     assert apagar_checkin.main(["--atleta", "Ana"]) == 0
     saida = capsys.readouterr()
-    assert saida.out == "checkins: apagados=2\nfeedbacks: apagados=2\n"
+    assert saida.out == "checkins: apagados=2\nfeedbacks: apagados=2\nsugestoes: apagadas=0\n"
     assert MARCADOR not in saida.out + saida.err + caplog.text
     assert _linhas(fabrica) == []
     with fabrica() as s:  # fechar a sessao: uma aberta (idle in transaction) trava o DROP TABLE do teardown no Postgres
         assert len(list(s.scalars(select(CheckinTreino)))) == 1
     assert apagar_checkin.main(["--atleta", "Ana"]) == 0
-    assert capsys.readouterr().out == "checkins: apagados=0\nfeedbacks: apagados=0\n"
+    assert capsys.readouterr().out == "checkins: apagados=0\nfeedbacks: apagados=0\nsugestoes: apagadas=0\n"
 
 
 def test_servico_de_apagar_devolve_o_int_de_sempre(fabrica):

@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from app.db.base import Base
-from app.db.models import Assessoria, Atividade, Atleta, Conta, Professor, Sessao, TentativaLogin
+from app.db.models import Assessoria, Atividade, Atleta, CheckinSugestaoGarmin, Conta, Professor, Sessao, TentativaLogin
 from app.servicos import conta as svc_conta
 from app.servicos import exclusao as ex
 from sqlalchemy import Boolean, Date, DateTime, Float, Integer, JSON, String, Text, select, func
@@ -28,6 +28,7 @@ AJUSTES = {
     ("checkin_treino", "nada_a_relatar"): True,
     ("checkin_treino", "pse"): 5,
     ("checkin_treino", "sensacao"): 3,
+    ("checkin_sugestao_garmin", "pse"): 7,  # `valor_presente` exige ao menos um valor
     ("semana_padrao_item", "dia_semana"): 1,
     ("limiar_atleta", "valor"): 100.0,
     ("recuperacao_dia", "sono_s"): 25000,
@@ -207,6 +208,17 @@ def test_excluir_apaga_tudo_do_atleta_e_nada_do_outro(session, dois_atletas):
     assert depois["assessoria"] == antes["assessoria"] and depois["professor"] == antes["professor"]
     assert session.scalars(select(Conta).where(Conta.email == "bia@exemplo.com")).first() is not None
     assert r.total > 0
+
+
+def test_excluir_apaga_a_sugestao_do_garmin_so_do_atleta(session, dois_atletas):
+    a, b, _ = dois_atletas
+    de = lambda atleta: select(func.count()).select_from(CheckinSugestaoGarmin).join(
+        Atividade, Atividade.id == CheckinSugestaoGarmin.atividade_id).where(Atividade.atleta_id == atleta)
+    assert session.scalar(de(a)) == 1 and session.scalar(de(b)) == 1
+    r = ex.excluir_atleta(session, a)
+    assert r.linhas["checkin_sugestao_garmin"] == 1
+    assert session.scalar(select(func.count()).select_from(CheckinSugestaoGarmin)) == 1
+    assert session.scalar(de(b)) == 1
 
 
 def test_excluir_e_idempotente_no_sentido_de_nao_achar_de_novo(session, dois_atletas):
