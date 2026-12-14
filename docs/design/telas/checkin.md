@@ -2,8 +2,8 @@
 tipo: design
 status: rascunho
 dono: lia
-atualizado: 2026-11-30
-links: [[design/guia-visual]], [[design/tokens]], [[design/telas/treino]], [[design/telas/semana-padrao]], [[design/telas/evolucao-tiros]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0010-carga-de-treino]], [[modulos/mobile]], [[glossario]]
+atualizado: 2026-12-14
+links: [[design/guia-visual]], [[design/tokens]], [[design/telas/treino]], [[design/telas/semana-padrao]], [[design/telas/evolucao-tiros]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0010-carga-de-treino]], [[modulos/mobile]], [[glossario]]
 ---
 # Tela: check-in pós-treino e lista de pendentes
 
@@ -11,6 +11,10 @@ Spec da issue #295, antes da implementação (#299, do Rafa). Contrato em [[deci
 (itens 2, 3, 4 e 7; a ADR foi aceita em 10/11, PR #305). Os campos `checkin_aberto` e `pse_sugerida` que esta nota pediu
 já estão na API (#298, PR #311, adendo 9 da ADR). As dúvidas de desenho foram respondidas pelo Theo em 09/11 (seção final).
 Todos os dados são **sintéticos**. Nada em `apps/mobile/` muda nesta nota.
+
+**Atualização de 14/12 (issue #794, P17 da #786):** a seção "Sugestão do Garmin" descreve a tela quando a API traz
+`sugestao_garmin` (adendo 2 da ADR 0012, itens 3 e 6, aceito pelo Theo em 14/12). **Sem sugestão, a tela é a de hoje,
+sem nenhuma mudança** (decisão do Angelo: a sugestão vale só quando o FIT trouxe o valor).
 
 Esboço do tema claro, em celular pequeno (360 por 640): ![[design/telas/checkin-claro.svg]]
 (arquivo `docs/design/telas/checkin-claro.svg`; mostra a pergunta 1 e a pergunta 3, cada uma **sem rolar**). O tema
@@ -59,6 +63,7 @@ Pelo cliente gerado (a ser regerado na #296 e #298):
 | `checkin_aberto` | `true` quando dá para criar (ou já existe check-in, pois editar não tem prazo); `false` em `multiesporte_pai` e `troca`. **Não há mais prazo de criação** (#727, 30/11) | decide se o cartão "Check-in" oferece "Fazer check-in" (ver "Cartões na tela do treino") |
 | `pse_sugerida` | 0 a 10 ou `null`; numa parte de multiesporte, a PSE do check-in da parte anterior | aviso "Na parte anterior você marcou N (âncora)." e botão "Usar N" na pergunta 1 |
 | `pendentes[].titulo`, `data_local`, `hora_local` | texto pronto | linha da lista |
+| `sugestao_garmin` | `{pse, pse_texto, sensacao, sensacao_texto, texto}` ou `null`; `pse` e `sensacao` podem vir `null` (só um dos dois) | tela única "Confirmar check-in" (ver "Sugestão do Garmin"); `texto` é o rótulo "do Garmin", pronto |
 
 O app não calcula carga, não escolhe âncora de PSE fora da escala fixa da ADR e não decide quem é pendente nem se o treino aceita
 check-in (`checkin_aberto` vem pronto; não há mais prazo). Só a data curta `dd/mm/aa` é convertida, como nas outras telas.
@@ -213,6 +218,160 @@ tocável; a sugestão **não vem marcada**, para não virar resposta sem o atlet
   parênteses vem da tabela fixa da escala (acima), a mesma dos botões. Para 6, 8 e 9, que não têm âncora, o aviso é só
   "Na parte anterior você marcou 6.".
 - Leitor de tela: o aviso é lido antes da grade, e o botão como "Usar 5, botão".
+
+## Sugestão do Garmin (#794, P17 da #786)
+Contrato: `sugestao_garmin` no `GET` da atividade ([[decisoes/0012-check-in-pos-treino]], adendo 2, item 6.5; a P16, #793,
+entrega o campo e o adendo à [[decisoes/0004-contrato-tela-evolucao]]). A API só manda o campo quando **não há check-in**, a
+atividade é elegível e **não é multiesporte**; em qualquer outro caso vem `null`. O que a tela faz com o campo:
+
+**Regra de ouro:** a sugestão é só um valor inicial. **Nada é gravado até o atleta tocar "Confirmar check-in"**, e esse toque
+é o `PUT` de hoje, com as três respostas. A observação continua escolha do atleta, "Nada a relatar" inclusive.
+
+### Qual tela abre
+| `sugestao_garmin` | tela |
+|---|---|
+| `null` | **a de hoje**: passo a passo de 3 perguntas, sem nenhuma mudança |
+| com `pse` e `sensacao` | tela única "Confirmar check-in" com os dois valores já preenchidos (abaixo) |
+| só `pse` ou só `sensacao` (o outro `null`) | a mesma tela única; o bloco sem valor abre aberto, para escolher (abaixo) |
+| `checkin` já existe (editar) | a tela "Editar check-in" de hoje; a API manda `null` |
+| multiesporte (parte) | `null`: segue o aviso "Na parte anterior você marcou N" (`pse_sugerida`). Se um dia vierem as duas, o app segue só a `pse_sugerida` (regra do item 2 do adendo) |
+
+O app não cria sugestão, não a converte e não a arredonda: mostra `pse`, `pse_texto`, `sensacao`, `sensacao_texto` e `texto`
+como vieram. Valor `null` é "sem sugestão" para aquele campo.
+
+### Layout: tela única, celular de 360 por 640, margem 16
+Os dois valores sugeridos e a observação na mesma tela, no formato da edição ("Editar check-in"), para o caminho mínimo
+caber em dois toques.
+```
+┌──────────────────────────────────┐
+│ ← Voltar                         │  botão de texto, alvo 44
+│ Confirmar check-in               │  fonte.titulo-tela
+│ (🏃) Corrida, 45 min · 09/11/25  │  chip + fonte.rotulo, cor.texto-2
+│ Confira o que veio do Garmin e   │  fonte.corpo, cor.texto-2 (texto fixo do app)
+│ mude o que quiser. Só vale       │
+│ depois de Confirmar check-in.    │
+│ ┌ Esforço (PSE) ────────────────┐│
+│ │ 7 · muito difícil    [Mudar]  ││  valor: fonte.titulo-secao; PSE e âncora da API
+│ │ (⌚) do Garmin                 ││  marca: ícone watch + texto da API
+│ └───────────────────────────────┘│
+│ ┌ Sensação ─────────────────────┐│
+│ │ (☺) Bem              [Mudar]  ││  ícone sentiment-* + sensacao_texto
+│ │ (⌚) do Garmin                 ││
+│ └───────────────────────────────┘│
+│ ┌ Observação ───────────────────┐│
+│ │ Quer registrar mais alguma    ││  a pergunta 3 de hoje: atalhos, texto,
+│ │ coisa?                        ││  "Nada a relatar" (rádio, não salva sozinho)
+│ │ [Dor] [Cansaço] [Sono ruim]   ││
+│ │ [Calor] [Trabalho ou estresse]││
+│ │ campo de texto (opcional)     ││
+│ │ ( ) Nada a relatar            ││
+│ └───────────────────────────────┘│
+│ Escolha a observação ou Nada a   │  dica, 2 linhas fixas (36), como hoje
+│ relatar para confirmar.          │
+│ [      Confirmar check-in      ] │  primário, 48; desligado até a observação
+└──────────────────────────────────┘
+```
+- A tela rola em 360 por 640 (três blocos mais o botão); "Confirmar check-in" fica visível ao fim da rolagem e, com o teclado
+  aberto, sobe com ele (como a pergunta 3 de hoje).
+- Os blocos "Esforço (PSE)" e "Sensação" são os da edição: valor, `[Mudar]` (alvo 48), que abre a mesma folha de opções
+  (PSE em grade, sensação em lista) com o valor atual marcado. Tocar um valor escolhe e fecha.
+- "Nada a relatar" é rádio marcável e **não salva sozinho** aqui (a diferença para a pergunta 3 de hoje, que salva na hora): o
+  que confirma é só o botão. Marcar limpa atalhos e texto (com o diálogo de descarte se houver conteúdo); marcar um atalho ou
+  digitar desmarca "Nada a relatar" (mesma regra da edição).
+- "Confirmar check-in" fica desligado até haver **um atalho, texto ou "Nada a relatar"** e os dois valores preenchidos. O motivo
+  vem em texto no contêiner fixo de 2 linhas (36): "Escolha a observação ou Nada a relatar para confirmar."; com um valor
+  faltando: "Escolha o esforço e a sensação para confirmar." Com tudo pronto: "Toque em Confirmar check-in para guardar."
+- Tema claro e escuro: mesmo layout, só a coluna "escuro" de [[design/tokens]]. Nenhuma cor nova.
+
+### Como marcar "do Garmin" (ícone e palavra, não só cor)
+- Marca em linha própria, **abaixo do valor**: ícone `watch` de 16 em `cor.texto-2` mais o `texto` da API (hoje "do Garmin"),
+  em `fonte.legenda` (12, peso 600), `cor.texto-2`, sobre o fundo do bloco. Contraste do par `cor.texto-2` sobre `cor.superficie`:
+  7,92 no claro e 8,83 no escuro ([[design/tokens]]). O ícone `watch` entra na lista de ícones do app.
+- O ícone e a palavra andam juntos; a cor é a mesma do texto secundário e **não é a informação**. Sem cor de destaque: o valor
+  sugerido **não** usa o estado "escolhido" (`cor.destaque-suave`, contorno 2 e `check`), porque ainda não foi escolha do atleta.
+- **O app não escreve a frase da marca**: mostra o `texto` como veio. Se vier vazio, nulo ou só espaços, **a marca não
+  aparece** e o valor segue preenchido (o leitor de tela ainda ouve "sugestão", ver acessibilidade).
+- **Quando a marca sai:** assim que o atleta escolhe qualquer valor na folha "Mudar" (inclusive o mesmo número), aquele
+  valor vira escolha dele e a marca some, só daquele bloco. A marca é só da tela: o check-in gravado não guarda a origem e o
+  cartão "Check-in" do treino não mostra a marca.
+
+### Estados
+| estado | o que aparece |
+|---|---|
+| sem sugestão (`null`) | **a tela de hoje**, sem mudança |
+| sugestão de PSE e sensação | tela única acima; os dois blocos com valor e marca; confirmar desligado até a observação |
+| só PSE sugerida | bloco "Esforço" com valor e marca; bloco "Sensação" **aberto**, com as cinco linhas de 56 sem valor marcado; o atleta toca uma e o bloco passa ao resumo com `[Mudar]`, sem marca |
+| só sensação sugerida | bloco "Sensação" com valor e marca; bloco "Esforço" aberto com a grade de PSE sem valor marcado (grade de 2 colunas, 52 de altura; a tela rola) |
+| atleta muda um valor | o bloco mostra o novo valor **sem marca**; o outro bloco mantém a sua; o `PUT` leva o valor mudado e o que ficou sugerido |
+| atleta não muda nada | o `PUT` leva os valores sugeridos, só depois de "Confirmar check-in" |
+| salvando | como hoje: "Salvando..." no botão, tudo desligado, nada se perde |
+| erro ao confirmar | como o "erro ao salvar" de hoje (rede, `422`, `404`, outro, mesmos textos): o aviso aparece acima do botão, **as respostas continuam** (valores sugeridos, valores mudados, marcas, observação) e o botão volta a ligar. A sugestão não some nem é gravada em parte |
+| salvo | como hoje: "Check-in salvo" com o resumo; a API passa a mandar `null` e a sugestão nunca mais aparece |
+| carregando | como hoje ("Carregando o check-in...") |
+
+- Bloco aberto (só uma das sugestões) sem valor: não há valor pré-marcado; o leitor de tela lê "Esforço (PSE), sem resposta".
+  Tocar uma opção **escolhe sem sair do bloco** (não há "pergunta seguinte" nesta tela).
+- Sair sem confirmar: a regra de hoje ("Sair sem salvar?" só com atalho ou texto) vale igual. Valores sugeridos ou mudados
+  sozinhos não pedem confirmação. **Nenhum rascunho**: ao voltar, a sugestão reaparece como veio da API.
+
+### Contagem de toques
+| caso | toques | caminho |
+|---|---|---|
+| sem sugestão, nada a relatar | 3 | PSE, sensação, "Nada a relatar" (salva na hora), como hoje |
+| sem sugestão, com atalho | 4 | PSE, sensação, atalho, "Salvar check-in", como hoje |
+| **sugestão de PSE e sensação, nada a relatar** | **2** | "Nada a relatar" e "Confirmar check-in" |
+| sugestão de PSE e sensação, com um atalho | 2 | o atalho e "Confirmar check-in" (cada atalho a mais é um toque; digitar o texto não conta) |
+| sugestão de PSE e sensação, muda um valor | 4 | "Mudar", o valor novo, "Nada a relatar", "Confirmar check-in" |
+| só uma das duas, nada a relatar | 3 | o valor que falta (a opção já está aberta), "Nada a relatar", "Confirmar check-in" |
+
+O caminho mínimo cai de **três toques** (PSE, sensação, "Nada a relatar") para **dois**: a observação mais a confirmação, como
+diz o item 6.4 do adendo. O ganho é de um toque porque, com a sugestão, o esforço e a sensação não precisam de toque, mas
+"Nada a relatar" deixou de salvar sozinho: confirmar é um toque à parte, de propósito, para a sugestão não virar resposta sem
+o atleta ver. O pior caso com sugestão (um valor mudado) é de 4 toques, o mesmo de hoje com atalho; nunca passa disso.
+
+### Acessibilidade da sugestão
+- O resumo de cada bloco é lido **uma vez só**, como "Esforço (PSE), sugestão do Garmin: 7, muito difícil, botão Mudar" e
+  "Sensação, sugestão do Garmin: bem, botão Mudar". Montagem: rótulo do bloco + "sugestão" + `texto` da API + ":" + valor e
+  texto da API. O ícone `watch` fica fora da leitura (decorativo). O PSE sem âncora (6, 8 e 9) é lido "sugestão do Garmin: 6".
+- Depois de mudar o valor, o resumo é lido sem "sugestão": "Esforço (PSE): 6, botão Mudar", e o app anuncia
+  "Esforço atualizado: 6" (live region polida).
+- **Foco:** ao abrir, o foco vai ao título "Confirmar check-in" e a leitura segue na ordem da tela (voltar, título, treino, apoio,
+  Esforço, Sensação, Observação, dica, Confirmar). Ao fechar a folha "Mudar", o foco volta ao `[Mudar]` do mesmo bloco.
+  Nos blocos abertos (sem valor), as opções são `radiogroup` com `radio` e `checked`, como hoje.
+- **Alvos de toque de 44 ou mais:** `[Mudar]` 48, opção de PSE 52, de sensação 56, chip de atalho 48, rádio "Nada a relatar" 48,
+  "Confirmar check-in" 48. A marca "do Garmin" não é tocável e não precisa de alvo.
+- Web: anel de foco de 2 em `cor.foco`; Tab percorre `[Mudar]`, atalhos, campo, rádio e botão; Enter e espaço ativam; Esc
+  fecha a folha. Fonte grande: a marca quebra em duas linhas sem cortar e a tela rola. Nada abaixo de 12.
+- Cor nunca é a única informação: a origem é ícone e palavra; o botão desligado diz o motivo em texto.
+
+### Comprimento das frases prontas da API (a Duda testa na P16)
+O layout comporta, a 320 de largura e fonte normal, **sem cortar e sem quebrar**:
+| campo | máximo | por quê |
+|---|---|---|
+| `texto` (a marca) | **24 caracteres** | hoje "do Garmin" (9); cabe numa linha ao lado do ícone de 16 em 288 de largura útil |
+| `pse_texto` | **16** | o maior da escala é "um pouco difícil" (16); 6, 8 e 9 podem ser só o número |
+| `sensacao_texto` | **10** | "Muito mal" e "Muito bem" (9); "Mal" e "Bem" são menores |
+
+Sem emoji, sem quebra de linha e sem ponto final nos três. Passou do limite: o app **não corta nem reduz a letra**, deixa a
+linha quebrar e o bloco crescer (a tela rola), mas é falha de contrato a corrigir na API. Fixtures do Rafa: `texto` "do
+Garmin", `pse` 7 com `pse_texto` "muito difícil", `sensacao` 4 com `sensacao_texto` "Bem" (valores inventados), e variações com
+`pse` ou `sensacao` `null` (e o respectivo `*_texto` `null`).
+
+### O que a tela NÃO faz
+- **Não grava sem confirmar:** nenhum `PUT`, rascunho, armazenamento local ou envio ao abrir, ao mudar um valor ou ao sair.
+  Só "Confirmar check-in" grava, e grava o que está na tela.
+- **Não mostra a sugestão depois do check-in:** com check-in a API manda `null`; a tela de editar, o cartão "Check-in" do treino
+  e a lista de pendentes não têm marca nem valor do Garmin.
+- **Não aparece para o professor:** a sugestão é só do atleta; o que o professor vê é o check-in confirmado, como hoje. Nenhuma
+  tela do professor, caixa, chat ou feedback cita a sugestão.
+- Não aparece em lista, em pendentes nem em exportação (item 6.5 do adendo).
+- Não converte nem arredonda valor do Garmin, não inventa a frase da marca e não escolhe sugestão para partes de multiesporte.
+- Não registra a sugestão nem as respostas em log, URL ou rota (a privacidade desta nota vale).
+
+### Dúvidas para a P16 e a P17
+1. **Apagar o check-in:** com a regra do item 6.2 (a API devolve a sugestão enquanto não há check-in), depois de "Apagar check-in" a
+   tela de fazer de novo voltaria a abrir pré-preenchida. O desenho aceita isso; a Duda confirma que é o comportamento da API.
+2. **`texto` vazio com valor presente:** o desenho esconde só a marca (ver acima); a Duda confirma que a API nunca manda valor sem `texto`.
 
 ## Cartões na tela do treino ([[design/telas/treino]])
 **Sem check-in.**
@@ -382,6 +541,7 @@ As capturas ficam em `docs/design/telas/checkin/` (`checkin-<estado>-<tema>.png`
 | a tela do treino não fala de esforço | cartões "Check-in" e "Carga pela PSE" | #299 |
 | sem rota de check-in | `/checkin/<id>` e `/checkins-pendentes` | #299 |
 | evolução sem lembrete | linha "Check-ins pendentes" | #299 |
+| com `sugestao_garmin`, o check-in abre pelo passo a passo vazio | tela única "Confirmar check-in" pré-preenchida, marcada "do Garmin", que só grava ao confirmar (sem sugestão, a tela é a de hoje) | #794 |
 | sem ícones de sensação | cinco ícones `sentiment-*`, `assignment`, `edit` e `check` em [[design/tokens]] | #299 |
 
 ## Dúvidas de desenho
