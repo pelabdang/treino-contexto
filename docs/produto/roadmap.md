@@ -2,7 +2,7 @@
 tipo: roteiro
 status: em-uso
 dono: paulo
-atualizado: 2026-12-08
+atualizado: 2026-12-14
 links: [[produto/roadmap-arquivo]], [[produto/plano-mvp-execucao]], [[produto/metas/meta-16-leitura-do-professor]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[design/telas/feedback-professor]], [[00-inicio]]
 ---
 # Roteiro de metas
@@ -14,7 +14,7 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 | Meta | Tema | Situação |
 |---|---|---|
 | 0 a 16 | Fundação, tiros, upload FIT, clima, esforços, carga, linha de base, check-in, feedback, recuperação, caixa do dia, treino inteiro, chat, conexões, leitura do professor | feitas, fechadas ou pausadas. Tabela e detalhes em [[produto/roadmap-arquivo]]; a Meta 16 fechou em 04/12 ([[produto/metas/meta-16-leitura-do-professor]]) |
-| **17** | **Feedback escrito pelo professor por treino, com rascunho e botão da IA** | **atual desde 04/12** (aprovada em 29/11, resposta 1A; revisada na #713 com as respostas de 30/11; **issues #752 a #764**, abertas em 07/12; semanal e quinzenal **saíram para a Meta 18 em 07/12**, decisão do Angelo, item 14 de "PRECISA DO ANGELO"; **paralela:** busca diária do Garmin, aprovada em 07/12, item 17) |
+| **17** | **Feedback escrito pelo professor por treino, com rascunho e botão da IA** | **atual desde 04/12** (aprovada em 29/11, resposta 1A; revisada na #713 com as respostas de 30/11; **issues #752 a #764**, abertas em 07/12; semanal e quinzenal **saíram para a Meta 18 em 07/12**, decisão do Angelo, item 14 de "PRECISA DO ANGELO"; **paralelas:** busca diária do Garmin, aprovada em 07/12, item 17, feita (#778 e #783); **esforço percebido e sensação do Garmin no check-in (#786)**, decisão do Angelo de 14/12, item 19, P14 a P18 (mais a P15b, condicional), só a P14 (#789, sem código) aberta, decidida e aceita pelo Theo em 14/12 no PR #790; fora do critério e do caminho crítico, não segura o resultado da meta (#764)) |
 | 18 | Resumos semanal e quinzenal | **próxima** (decisão do Angelo de 07/12; #756, #773 e #774 já abertas; as outras na largada; **antes da #756**, a decisão sem código de **como** sono, VFC e FC de repouso entram nos resumos; o "sim" de princípio veio em 08/12, item 18) |
 
 ---
@@ -40,6 +40,12 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 > **08/12** (item 18 (b), registrado pelo Theo na #760): **sim de princípio**, a recuperação entra nos resumos. O `termo@2` já diz isso,
 > em vez de "sem sono", e o Caio ajusta por adendo o que a ADR 0019 diz do período **antes** de a Nina fechar o texto (Risco 5). A busca
 > diária do Garmin tem a G1 aberta como #778.
+>
+> **14/12** (ordem direta do Angelo na sessão de 14/12, resposta ao item 19 de "PRECISA DO ANGELO", encaixada pelo Paulo no PR #788):
+> o **esforço percebido e a sensação do Garmin no check-in (#786)** entram **nesta meta, como paralela**, e não depois da Meta 18. Ficam
+> fora do critério de pronto e do caminho crítico (seção "Esforço percebido e sensação do Garmin no check-in" abaixo, P14 a P18). Com a
+> meta na reta final (P10 a P13, #761 a #764), a #786 **não segura o resultado da meta**: a P13 (#764) pode fechar sem ela, e ela segue
+> como paralela até acabar.
 
 - **Decisões do Angelo que valem aqui** (detalhe na seção "Meta 16" do [[produto/roadmap-arquivo]] e na
   [[decisoes/0019-feedback-escrito-pelo-professor]]):
@@ -123,7 +129,8 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   (sair com "sem sono" traria o `termo@3` que o item 16 quis evitar). O adendo pode ir na própria #760 ou em issue própria, a critério
   do Theo.
 - **Paralelas (fora do critério):** #750 (fixtures SC06 e NM01, Caio; entra junto da P6), #745 (decidir a `checagens_chat@3`, Caio),
-  #725 (fechar, Theo), #680 e #687 (eslint e `tsc` no CI); a **busca diária do Garmin** (abaixo).
+  #725 (fechar, Theo), #680 e #687 (eslint e `tsc` no CI); a **busca diária do Garmin** (abaixo); o **esforço percebido e a sensação
+  do Garmin no check-in** (#786, abaixo).
 - **Busca diária do Garmin (paralela, aprovada pelo Angelo em 07/12, item 17 de "PRECISA DO ANGELO"; fora do critério da Meta 17).**
   - *Por quê:* a busca de treinos (`worker.buscar_garmin`) e a de recuperação (`worker.buscar_recuperacao`) são manuais, e dia esquecido
     vira buraco de treinos e de noites, o que tira dado da carga e da comparação da recuperação. Não toca o feedback nem a API: fica fora
@@ -137,12 +144,12 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
     repetir; o registro guarda só a hora da execução, contagens e códigos, **sem credenciais e sem dado de saúde**; testes com cliente
     falso, sem rede (`pytest` no worker); guia do agendamento e notas [[modulos/ingestao-garmin]] e [[modulos/worker]] atualizadas, com o
     aviso de que a busca de clima envia a posição arredondada ao Open-Meteo (ou o uso de `--sem-clima`). Nada da conta dele no repositório.
-  - *Tarefas* (G1 aberta em 08/12 como **#778**; a G2 segue **sem issue**, abrir quando o Theo disser):
+  - *Tarefas* (G1 aberta em 08/12 como **#778**; G2 aberta como **#783**; as duas **fechadas**, PRs #782 e #784):
 
     | Proposta | Issue | Título | Dono | Depende de |
     |---|---|---|---|---|
-    | G1 | #778 | Busca diária: comando único (treinos e depois recuperação), trava, paradas em MFA, login recusado e 429, códigos de saída, registro sem dado de saúde; testes com cliente falso, sem rede, incluindo rodar duas vezes | duda-dados | começa depois do PR #771 (P3) |
-    | G2 | (sem issue) | Busca diária: guia do Agendador de Tarefas do Windows e notas `ingestao-garmin` e `worker` (aviso do Open-Meteo) | nina-docs com duda-dados | G1 |
+    | G1 | #778 | Busca diária: comando único (treinos e depois recuperação), trava, paradas em MFA, login recusado e 429, códigos de saída, registro sem dado de saúde; testes com cliente falso, sem rede, incluindo rodar duas vezes (**fechada**, PR #782) | duda-dados | começa depois do PR #771 (P3) |
+    | G2 | #783 | Busca diária: guia do Agendador de Tarefas do Windows e notas `ingestao-garmin` e `worker` (aviso do Open-Meteo) (**fechada**, PR #784) | nina-docs com duda-dados | G1 |
 
   - *Ordem:* a Duda pega a G1 depois que o PR #771 (P3) entrar, nas folgas da P9; se a P9 apertar, a G1 espera (não trava nada da meta)
     e pode passar para a Meta 18 como paralela. A G2 sai com a Nina depois da P10, ou junto dela se sobrar espaço.
@@ -150,10 +157,50 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   - *Fora:* API oficial da Garmin (depende do CNPJ, item 1 de "Em aberto"); busca em servidor ou nuvem (Meta 13 pausada); vários
     atletas; gerar feedback na busca; preencher buracos antigos, de antes da janela de 7 dias (se fizer falta, uma busca manual com
     `--desde`, fora das issues).
-- **Quem:** caio-ciencia (também o adendo de período à ADR 0019, Risco 5), duda-dados, lia-design, rafa-app, nina-docs, bia-qa, Theo
-  (aceites, rodada no Groq), Angelo (sim da rodada no Groq; aceitar o `termo@2` no vínculo de teste dele, localmente).
+- **Esforço percebido e sensação do Garmin no check-in (#786) (paralela, decisão do Angelo de 14/12, item 19 de "PRECISA DO ANGELO";
+  fora do critério e do caminho crítico da Meta 17).**
+  - *Por quê:* o atleta que já respondeu esforço e sensação no relógio repete a resposta no check-in. A importação **só pré-preenche**:
+    nada é gravado sem o atleta confirmar, e "Nada a relatar", atalhos e texto continuam sendo resposta dele. Como só parte das
+    atividades traz os dois campos no Garmin, o **check-in manual continua sendo o caminho normal**; a sugestão é um atalho quando existe.
+    Enquanto a busca do Garmin for o piloto local da #335 (biblioteca não oficial, só a conta do Angelo), a sugestão só existe para ele;
+    para alunos, depende da API oficial (item 1 de "Em aberto").
+  - *Objetivo:* a busca do Garmin lê o esforço percebido e a sensação das atividades importadas e o check-in abre com essa sugestão,
+    gravando só quando o atleta confirma.
+  - *Entrega visível:* no app do atleta, o check-in de um treino vindo do Garmin abre com a PSE e a sensação sugeridas, marcadas como
+    "do Garmin", e só grava ao confirmar.
+  - *Critério de pronto (próprio, o da #786; não entra no da Meta 17):* decisão da P14 aceita pelo Theo em `docs/decisoes/`; testes com
+    cliente falso e valores **inventados** (campos presentes, ausentes e fora da escala), sem rede; rodar a busca duas vezes não altera
+    um check-in já respondido; a tela mostra a sugestão marcada "do Garmin" e só grava ao confirmar (teste por estado e design-ok da Lia
+    na tela rodando); contrato por adendo à ADR 0004 e cliente regerado; notas [[modulos/ingestao-garmin]] e [[modulos/checkin]]
+    atualizadas. Sem dado real no repositório.
+  - *Tarefas* (cada uma até 1 dia; numeração na sequência da tabela da Meta 17; **só a P14 aberta**, como **#789**, em 14/12; a P15 a
+    P18 são código e **só abrem depois do aceite do Theo na P14**, dado em 14/12 no PR #790, que fixou a P15b como condicional, regra de modelo de dados do AGENTS.md):
+
+    | Proposta | Issue | Título | Dono | Depende de |
+    |---|---|---|---|---|
+    | P14 (E0) | #789 | Decisão sem código: onde guardar a sugestão (mudança no modelo, aprovação do Theo, adendo à ADR 0012 ou ADR nova); prioridade em relação à `pse_sugerida` do multiesporte (adendo 9 da ADR 0004); conversão das duas escalas conferida com a documentação e amostras **sintéticas**; atividades vindas de upload de FIT (casar com a do Garmin ou ficar sem sugestão); custo de uma chamada a mais por atividade no limite de pedidos; conferência contra o `termo@2` e a exclusão da conta | caio-ciencia com duda-dados (aceite do Theo) | nenhuma; corre já, sem código |
+    | P15 (E1) | (sem issue) | Busca do Garmin lê os dois campos e grava a sugestão (migração, se a P14 pedir); sem tocar check-in já respondido; testes com cliente falso, sem rede | duda-dados | aceite do Theo na P14 (feito em 14/12, adendo 2 da ADR 0012, PR #790); #778 (já no `main`) |
+    | P15b (E1, só se for preciso) | (sem issue) | Complemento por `get_activity`: até 10 pedidos por execução, depois da recuperação, parada no 429, conferência local da escala do servidor (só contagens) | duda-dados | P15; resposta do Angelo (ele marca no relógio ou depois, no Garmin Connect?); **se for no relógio, não abre** |
+    | P16 (E2) | (sem issue) | API: a sugestão no `GET` da atividade (contrato por adendo à ADR 0004) e cliente regerado | duda-dados | P15 |
+    | P17 (E3) | (sem issue) | App do atleta: check-in pré-preenchido, marcado "do Garmin", grava só ao confirmar; spec de [[design/telas/checkin]] atualizada pela Lia antes | rafa-app (revisão da Lia) | P16; P7 e P8 (#758 e #759) fechadas |
+    | P18 (E4) | (sem issue) | Notas `ingestao-garmin`, check-in, glossário e diário | nina-docs | P15, P17; depois da P10 (#761) |
+
+  - *Ordem:* a P14 corre já (Caio e Duda, sem código), sem tirar ninguém do caminho crítico (P10 a P13). Com o aceite do Theo, o Paulo
+    abre a P15 a P18 (e a P15b, só se o Angelo marcar o esforço depois, no Connect) com os números citados aqui. A P15 e a P16 são da Duda, nas folgas; a P17 só depois que o Rafa e a Lia fecharem a
+    P7 e a P8; a P18 depois da P10. **A #786 não segura o resultado da Meta 17 (P13, #764):** a meta pode fechar sem ela, e ela segue
+    como paralela até acabar, também depois que a Meta 18 passar a atual, **sem entrar no critério da Meta 18**.
+  - *Risco:* a P17 disputa o Rafa e a Lia com a #773 e a #774 da Meta 18. **Plano em volta:** a Meta 18 tem prioridade; a P17 entra
+    nas folgas deles e, se não couber, espera sem travar nada. A P14 (PR #790) concluiu que o `termo@2` e a exclusão da conta cobrem esse
+    dado; se isso mudar, a P15 a P18 **não abrem** e o ponto volta ao Angelo ("PRECISA DO ANGELO").
+  - *Quem:* caio-ciencia, duda-dados, rafa-app, lia-design, nina-docs, Theo (aceite da P14).
+  - *Fora:* gravar sem o atleta confirmar; outros campos do Garmin no check-in (dor, sono, observação); vários atletas e a API oficial
+    (item 1 de "Em aberto"); busca em servidor (Meta 13 pausada); dado real no repositório.
+- **Quem:** caio-ciencia (também o adendo de período à ADR 0019, Risco 5, e a P14 da #786), duda-dados (também a P14 a P16 da #786),
+  lia-design, rafa-app (também a P17 da #786, nas folgas), nina-docs (também a P18 da #786), bia-qa, Theo (aceites, rodada no Groq,
+  aceite da P14), Angelo (sim da rodada no Groq; aceitar o `termo@2` no vínculo de teste dele, localmente).
 - **Fora:** os **resumos semanal e quinzenal** (Meta 18); **como** a recuperação entra nos resumos (Meta 18, P0) e a implementação dela
-  (meta depois da 18); o feedback mensal;
+  (meta depois da 18); a **#786 no critério de pronto** (é paralela, com critério próprio; o resultado da meta, #764, fecha sem ela);
+  o feedback mensal;
   filtro de nomes; comparação com um **plano por data** (hoje o planejado é só a semana-padrão); aviso por push; aluno real e a revisão
   jurídica do termo; servidor e deploy (Meta 13 pausada).
 
@@ -544,7 +591,7 @@ Pendentes com o Angelo (o time segue em volta delas):
     (Risco 5 da Meta 17). Continua um aceite só, sem `termo@3`.
 17. ~~Busca diária automática do Garmin.~~ **Respondida em 07/12:** "Sim, aprovo e pode entrar paralelo na meta 17". Aprova a busca
     agendada de treinos e recuperação com a sua conta Garmin (login e token só na sua máquina, fora do git, rodando sem você presente),
-    como **paralela da Meta 17**, fora do critério de pronto (G1 aberta como #778 em 08/12; G2 ainda sem issue). Os limites da #335 continuam:
+    como **paralela da Meta 17**, fora do critério de pronto (G1 #778 e G2 #783, as duas fechadas). Os limites da #335 continuam:
     biblioteca não oficial, só no piloto local e só na sua conta; nada dela no repositório. **Seu passo depois da G2:** cadastrar a tarefa
     no Agendador de Tarefas seguindo o guia.
 18. ~~Sono, VFC e FC de repouso nos resumos semanal e quinzenal (P0 da Meta 18).~~ (a) ~~Aceita a decisão, sem código, antes da
@@ -553,6 +600,15 @@ Pendentes com o Angelo (o time segue em volta delas):
     implementação fica numa meta depois da 18. O `termo@2` (#760) já diz isso, em vez de "sem sono", avisando que os resumos ainda vão
     chegar; antes, o Caio ajusta por adendo o que a ADR 0019 diz do período (Risco 5 da Meta 17). Se a P0 pedir algo que o `@2` não
     cobre, volta para você antes de fechar (seria `termo@3`).
+19. ~~Esforço percebido e sensação do Garmin no check-in (#786): quando entra.~~ **Respondida em 14/12** (ordem direta sua na sessão
+    de 14/12, registrada pelo Paulo no PR #788): **entra na Meta 17, paralela**, sem esperar a Meta 18 (a recomendação era depois da
+    Meta 18). Fica fora do critério de pronto e do caminho crítico da Meta 17, com critério próprio (seção "Meta 17", P14 a P18); o
+    resultado da Meta 17 (#764) fecha sem ela, e ela segue como paralela até acabar, fora do critério da Meta 18. A P14 (decisão sem
+    código, **#789**) foi decidida no adendo 2 da ADR 0012 (PR #790) e aceita pelo Theo em 14/12; a P15 a P18 abrem em seguida (a P15b só se
+    você responder que marca o esforço depois, no Garmin Connect: pergunta não bloqueante). Enquanto a busca for o piloto local da #335
+    (biblioteca não oficial), a sugestão só existe para a sua conta; para alunos, depende da API oficial (item 1 de "Em aberto"). A P14 concluiu que o `termo@2` e a exclusão da conta cobrem esse dado de saúde vindo do Garmin, então **nada mais bloqueia
+    você**; só volta para você se isso mudar, e aí o código não abre antes da sua resposta. O que o time decide sem você: onde guardar (Theo), a conversão das escalas e a
+    prioridade sobre a `pse_sugerida` (Caio, na P14).
 
 Em aberto:
 1. **Próximas metas, sem pressa:** CNPJ e pedido da API da Garmin; pedido da API do TrainingPeaks com a assessoria;
