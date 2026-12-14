@@ -260,10 +260,13 @@ def test_termo_2_texto_e_escopo_dizem_o_que_a_meta_17_faz_e_o_que_ainda_nao_exis
     t = TERMO_TEXTO
     assert t.startswith("Termo de consentimento (provisório).") and t.endswith("você terá de aceitar de novo.")
     assert "hoje ele é gerado sozinho" not in t  # a frase da @1 sai: o da IA so nasce no toque
-    for trecho in ("Gerar feedback da IA", "da IA", "editado em", "sem a parte do check-in",
-                   "quando o professor pede", "ainda não existem e ainda vão chegar", "Enquanto os resumos não existirem, nada disso é enviado",
+    for trecho in ("Gerar feedback da IA", "da IA", "editado em", "sem a parte do check-in", "quando o professor pede",
+                   "Nenhuma rotina do aplicativo gera esse feedback sozinha",
+                   "esses resumos ainda não existem e nada deles é enviado hoje", "Ele pode incluir", "você recebe um novo aviso e precisa aceitar de novo",
+                   "os 10 últimos feedbacks", "500 caracteres", "nunca os de aluno desconectado", "(o do professor e o da IA)",
                    "variabilidade da frequência cardíaca e a frequência cardíaca de repouso"):
-        assert trecho in t
+        assert trecho in t, trecho
+    assert "opções rápidas" in t and "atalhos" not in t and "sem filtro de nomes" not in t
     assert "sem sono" not in t
     assert TERMO_ESCOPO["ve"][2] == "O feedback de cada treino, o escrito por ele e o da IA que você gerou"
     assert (len(TERMO_ESCOPO["ve"]), len(TERMO_ESCOPO["nao_ve"])) == (7, 4)

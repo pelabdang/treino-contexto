@@ -1,11 +1,13 @@
 ---
 tipo: produto
-status: provisorio
+status: substituido
 dono: nina
 atualizado: 2026-11-29
-links: [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0016-login-e-deploy-do-piloto]], [[decisoes/0013-feedback-automatico]], [[design/telas/professor-e-conexoes]], [[design/telas/consentimento]], [[design/telas/chat]], [[produto/roadmap]], [[modulos/api]], [[glossario]]
+links: [[produto/termo-2-texto]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0016-login-e-deploy-do-piloto]], [[decisoes/0013-feedback-automatico]], [[design/telas/professor-e-conexoes]], [[design/telas/consentimento]], [[design/telas/chat]], [[produto/roadmap]], [[modulos/api]], [[glossario]]
 ---
 # Texto do `termo@1` e do escopo (`ve[]` e `nao_ve[]`)
+
+> **Substituído por [[produto/termo-2-texto]]** (Meta 17, #760). Guardado como histórico da Meta 15.
 
 Issue #658, Meta 15. **Só documento.** O código (`TERMO_TEXTO` e `escopo`) é a #662, da Duda. Esta nota é a **fonte**: a Duda copia os blocos 1, 2 e 3 **sem reinterpretar**.
 
