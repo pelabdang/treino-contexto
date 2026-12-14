@@ -1,12 +1,11 @@
 // Feedback escrito pelo professor (#758, ADR 0019). A API real é a do PR #771 (services/api/app/rotas/feedback_professor.py): `GET`, `PUT`, `DELETE`
-// e `POST .../rascunho` em `/professores/{id}/alunos/{atleta_id}/feedbacks`. Hoje ela só aceita `escopo: "treino"`; semana e quinzena entram na #756.
+// e `POST .../rascunho` em `/professores/{id}/alunos/{atleta_id}/feedbacks`. Hoje ela só aceita `escopo: "treino"`; semana e quinzena (#773, depois da #756) estão na branch rafa/773-semana-quinzena-rascunho.
 // Os tipos vivem aqui até o cliente gerado os trazer.
 // Privacidade: o texto do professor, o rascunho e o texto da IA NUNCA vão para log, console, endereço, armazenamento nem mensagem de erro.
 import type { OpcoesCliente } from "@treino/api-client";
 
-export type EscopoFeedback = "treino" | "semana" | "quinzena";
-/** O alvo do feedback: um treino, ou um período pela segunda-feira da primeira semana (sem ela, a API escolhe o último fechado). */
-export type AlvoFeedback = { escopo: "treino"; atividadeId: number } | { escopo: "semana" | "quinzena"; periodoInicio?: string | null };
+/** O alvo do feedback: um treino (a API só aceita este escopo hoje). */
+export type AlvoFeedback = { escopo: "treino"; atividadeId: number };
 
 /** `FeedbackProfessorOut`. `enviado_texto`, `editado_texto` e `autor_texto` são frases prontas; `enviado_em` (UTC) o app não formata nem ordena. */
 export type FeedbackDoProfessor = {
@@ -26,22 +25,15 @@ export type FeedbackDaIA = {
   mensagem?: string | null;
   motivo?: string | null;
 };
-export type PeriodoFechado = { periodo_inicio: string; periodo_texto: string };
 
 export type DadosTelaFeedback = {
   aluno_nome?: string | null;
-  /** "Corrida · ter, 25/11" ou "Semana de 17/11 a 23/11". */
+  /** "Corrida · ter, 25/11". */
   alvo_texto?: string | null;
-  periodo_inicio?: string | null;
-  /** Semanas ou quinzenas fechadas das últimas 12, a mais recente primeiro. */
-  periodos?: PeriodoFechado[] | null;
-  /** Períodos em que o professor já enviou (`[]` no treino). */
-  periodos_enviados?: PeriodoFechado[] | null;
   aviso_nomes?: string | null;
   limite_caracteres?: number | null;
   rascunho_disponivel?: boolean | null;
   sem_exemplos_texto?: string | null;
-  resumo_periodo?: { frases: string[]; sem_treinos_texto?: string | null } | null;
   /** Na API real é uma lista com 0 ou 1 item (o do professor da sessão); o objeto único só vem de dados antigos. */
   feedback_professor?: FeedbackDoProfessor[] | FeedbackDoProfessor | null;
   feedback_ia?: FeedbackDaIA | null;
@@ -63,7 +55,7 @@ export type FalhaFeedback =
 export type RetornoFeedback<T> = { ok: true; dados: T } | { ok: false; erro: FalhaFeedback };
 
 /** Tetos da ADR 0019, item 5: reserva para quando a API não manda `limite_caracteres`. */
-export const LIMITE_ADR: Record<EscopoFeedback, number> = { treino: 700, semana: 1000, quinzena: 1000 };
+export const LIMITE_ADR = { treino: 700 };
 
 /** Conta como o servidor (caracteres, não unidades UTF-16). */
 export const contarCaracteres = (texto: string): number => Array.from(texto).length;
@@ -71,10 +63,7 @@ export const contarCaracteres = (texto: string): number => Array.from(texto).len
 const base = (professorId: number, atletaId: number) =>
   `/professores/${encodeURIComponent(String(professorId))}/alunos/${encodeURIComponent(String(atletaId))}/feedbacks`;
 
-const alvoDe = (alvo: AlvoFeedback): Record<string, string | number> =>
-  alvo.escopo === "treino"
-    ? { escopo: alvo.escopo, atividade_id: alvo.atividadeId }
-    : { escopo: alvo.escopo, ...(alvo.periodoInicio ? { periodo_inicio: alvo.periodoInicio } : {}) };
+const alvoDe = (alvo: AlvoFeedback): Record<string, string | number> => ({ escopo: alvo.escopo, atividade_id: alvo.atividadeId });
 
 const consulta = (alvo: AlvoFeedback) => new URLSearchParams(Object.entries(alvoDe(alvo)).map(([k, v]) => [k, String(v)])).toString();
 

@@ -1,5 +1,5 @@
-// O professor escreve o feedback de um treino, de uma semana ou de uma quinzena (#758, spec docs/design/telas/feedback-professor.md, Parte 1;
-// onde ela diverge da ADR 0019, vale a ADR). Nada sai no nome dele sem o toque em Enviar. O app não calcula período nem resumo: mostra o que a API manda.
+// O professor escreve o feedback de um treino (#758; semana e quinzena são da #773, spec docs/design/telas/feedback-professor.md, Parte 1;
+// onde ela diverge da ADR 0019, vale a ADR). Nada sai no nome dele sem o toque em Enviar. O app mostra o que a API manda.
 // Privacidade: o texto só vive em memória enquanto a tela está aberta (sem log, endereço, armazenamento nem cache).
 import { MaterialIcons } from "@expo/vector-icons";
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -15,7 +15,6 @@ import {
   pedirRascunho,
   type AlvoFeedback,
   type DadosTelaFeedback,
-  type EscopoFeedback,
   type FalhaFeedback,
 } from "../feedbackProfessor/api";
 import { primeiroNome } from "../ficha/api";
@@ -40,11 +39,9 @@ export const TEXTOS = {
   semServidor: "Não foi possível falar com o servidor",
   desfeita: "Esta conexão foi desfeita.",
   apagado: "Feedback apagado.",
-  semTreinosSemana: "Sem treinos nesta semana.",
-  semTreinosQuinzena: "Sem treinos nesta quinzena.",
 };
 
-const TITULOS: Record<EscopoFeedback, string> = { treino: "Feedback do treino", semana: "Feedback da semana", quinzena: "Feedback da quinzena" };
+const TITULO = "Feedback do treino";
 
 type Props = {
   apiUrl: string;
@@ -65,7 +62,7 @@ type Props = {
 };
 
 type Carga = { tipo: "carregando" } | { tipo: "ok"; dados: DadosTelaFeedback } | { tipo: "erro"; erro: FalhaFeedback };
-type Dialogo = { tipo: "sair" } | { tipo: "apagar" } | { tipo: "substituir"; rascunho: string } | { tipo: "periodo"; periodoInicio: string };
+type Dialogo = { tipo: "sair" } | { tipo: "apagar" } | { tipo: "substituir"; rascunho: string };
 type Falha = { tipo: "erro" | "info"; texto: string } | null;
 
 function anunciar(frase: string) {
@@ -82,13 +79,8 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
   const opcoes = useMemo(() => ({ baseUrl: apiUrl, fetch: fetchFn }), [apiUrl, fetchFn]);
 
-  const [periodo, setPeriodo] = useState<string | null>(null);
-  const escopo = alvo.escopo;
-  const atividadeId = alvo.escopo === "treino" ? alvo.atividadeId : 0;
-  const alvoDaBusca = useMemo<AlvoFeedback>(
-    () => (escopo === "treino" ? { escopo, atividadeId } : { escopo, periodoInicio: periodo }),
-    [escopo, atividadeId, periodo],
-  );
+  const atividadeId = alvo.atividadeId;
+  const alvoDaBusca = useMemo<AlvoFeedback>(() => ({ escopo: "treino", atividadeId }), [atividadeId]);
 
   const [carga, setCarga] = useState<Carga>({ tipo: "carregando" });
   const [tentativa, setTentativa] = useState(0);
@@ -102,7 +94,6 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
   const [faixaEnvio, setFaixaEnvio] = useState<string | null>(null);
   const [desfeita, setDesfeita] = useState(false);
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
-  const [escolhendo, setEscolhendo] = useState(false);
   const [emFoco, setEmFoco] = useState(false);
   const textoAtual = useRef("");
   const campo = useRef<ComponentRef<typeof TextInput>>(null);
@@ -139,7 +130,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
   const Nome = nomeCompleto ? nome : "O aluno";
   const existente = feedbackDoProfessor(dados?.feedback_professor);
   const original = existente?.texto ?? "";
-  const limite = dados?.limite_caracteres || LIMITE_ADR[escopo];
+  const limite = dados?.limite_caracteres || LIMITE_ADR.treino;
   const quantos = contarCaracteres(texto);
   const excesso = quantos - limite;
   const mudou = !!dados && texto !== original && !(original === "" && texto.trim() === "");
@@ -183,7 +174,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
     const desta = geracao.current;
     setGerando(true);
     setFaixaRascunho(null);
-    const r = await pedirRascunho(professorId, atletaId, dados?.periodo_inicio && escopo !== "treino" ? { escopo, periodoInicio: dados.periodo_inicio } : alvoDaBusca, opcoes);
+    const r = await pedirRascunho(professorId, atletaId, alvoDaBusca, opcoes);
     setGerando(false);
     if (desta !== geracao.current) return;
     if (!r.ok) {
@@ -202,7 +193,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
     usarRascunho(rascunho);
   };
 
-  const alvoDoEnvio = (): AlvoFeedback => (escopo === "treino" ? alvoDaBusca : { escopo, periodoInicio: dados?.periodo_inicio ?? periodo });
+  const alvoDoEnvio = (): AlvoFeedback => alvoDaBusca;
 
   const concluir = (r: { ok: true } | { ok: false; erro: FalhaFeedback }, aviso: string, falhou: string) => {
     setOcupado(null);
@@ -230,17 +221,6 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
     concluir(await apagarFeedback(professorId, atletaId, alvoDoEnvio(), opcoes), TEXTOS.apagado, TEXTOS.erroApagar);
   };
 
-  const trocarPeriodo = (inicio: string) => {
-    setDialogo(null);
-    setEscolhendo(false);
-    setDoRascunho(false);
-    setFaixaRascunho(null);
-    setFaixaEnvio(null);
-    escrever("");
-    setCarga({ tipo: "carregando" });
-    setPeriodo(inicio);
-  };
-
   if (desfeita) {
     return (
       <ScrollView testID="tela-escrever-feedback" contentContainerStyle={styles.container}>
@@ -257,12 +237,9 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
     );
   }
 
-  const origem = escopo === "treino" ? (nomeCompleto ? `Treino de ${nomeCompleto}` : "Treino do aluno") : nomeCompleto || "Ficha do aluno";
-  const periodos = escopo === "treino" ? [] : (dados?.periodos ?? []);
-  const resumo = escopo === "treino" ? null : (dados?.resumo_periodo ?? null);
+  const origem = nomeCompleto ? `Treino de ${nomeCompleto}` : "Treino do aluno";
   const textoDialogo = {
     sair: { titulo: "Sair sem enviar?", texto: "Seu texto será perdido.", manter: "Continuar escrevendo", confirmar: "Sair" },
-    periodo: { titulo: "Trocar de período sem enviar?", texto: "Seu texto será perdido.", manter: "Continuar escrevendo", confirmar: "Trocar" },
     apagar: { titulo: "Apagar o feedback?", texto: `${Nome} deixa de ver este texto.`, manter: "Manter", confirmar: "Apagar" },
     substituir: { titulo: "Substituir o que você escreveu pelo rascunho da IA?", texto: "O texto atual do campo será trocado.", manter: "Manter o meu", confirmar: "Substituir" },
   }[dialogo?.tipo ?? "sair"];
@@ -275,7 +252,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
           <Text style={styles.voltarTexto}>{origem}</Text>
         </Pressable>
         <Text accessibilityRole="header" style={styles.titulo}>
-          {TITULOS[escopo]}
+          {TITULO}
         </Text>
         {dados?.alvo_texto ? (
           <Text testID="alvo" style={styles.legenda}>
@@ -323,63 +300,6 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
 
         {dados && (
           <>
-            {periodos.length > 1 && (
-              <View style={styles.grupo}>
-                <Pressable
-                  testID="escolher-periodo"
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: escolhendo, disabled: !!ocupado }}
-                  disabled={!!ocupado}
-                  onPress={() => setEscolhendo((v) => !v)}
-                  style={comFoco([styles.botao, styles.secundario], styles.foco)}
-                >
-                  <MaterialIcons name={escolhendo ? "expand-less" : "expand-more"} size={tamanho.iconeMedio} color={tema.cor.texto} accessible={false} />
-                  <Text style={styles.secundarioTexto}>Escolher outro período</Text>
-                </Pressable>
-                {escolhendo && (
-                  <View accessibilityRole="radiogroup" testID="lista-periodos" style={styles.cartao}>
-                    {periodos.map((p) => {
-                      const marcado = p.periodo_inicio === dados.periodo_inicio;
-                      return (
-                        <Pressable
-                          key={p.periodo_inicio}
-                          testID={`periodo-${p.periodo_inicio}`}
-                          accessibilityRole="radio"
-                          accessibilityState={{ checked: marcado }}
-                          onPress={() => {
-                            if (marcado) return setEscolhendo(false);
-                            if (mudou) return setDialogo({ tipo: "periodo", periodoInicio: p.periodo_inicio });
-                            trocarPeriodo(p.periodo_inicio);
-                          }}
-                          style={comFoco(styles.opcao, styles.foco)}
-                        >
-                          <MaterialIcons name={marcado ? "radio-button-checked" : "radio-button-unchecked"} size={tamanho.iconeMedio} color={tema.cor.texto} accessible={false} />
-                          <Text style={styles.texto}>{p.periodo_texto}</Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                )}
-              </View>
-            )}
-
-            {resumo && (
-              <View testID="resumo-periodo" style={styles.cartao}>
-                <Text accessibilityRole="header" style={styles.secao}>
-                  Resumo do período
-                </Text>
-                {resumo.frases.length === 0 ? (
-                  <Text style={styles.texto}>{resumo.sem_treinos_texto || (escopo === "quinzena" ? TEXTOS.semTreinosQuinzena : TEXTOS.semTreinosSemana)}</Text>
-                ) : (
-                  resumo.frases.map((f, i) => (
-                    <Text key={i} style={styles.texto}>
-                      {f}
-                    </Text>
-                  ))
-                )}
-              </View>
-            )}
-
             {existente?.enviado_texto ? (
               <View style={styles.grupo}>
                 <Text testID="enviado-em" style={styles.legenda}>
@@ -461,7 +381,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
                 {ocupado === "enviando" ? "Enviando..." : existente ? "Salvar alterações" : `Enviar para ${nome}`}
               </Text>
             </Pressable>
-            <Text style={styles.legenda}>{`${Nome} lê este texto ${escopo === "treino" ? "no treino" : "no resumo"}.`}</Text>
+            <Text style={styles.legenda}>{`${Nome} lê este texto no treino.`}</Text>
             {existente && (
               <Pressable
                 testID="apagar-feedback"
@@ -491,7 +411,6 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
         aoConfirmar={() => {
           if (!dialogo) return;
           if (dialogo.tipo === "apagar") return void apagar();
-          if (dialogo.tipo === "periodo") return trocarPeriodo(dialogo.periodoInicio);
           setDialogo(null);
           if (dialogo.tipo === "substituir") return usarRascunho(dialogo.rascunho);
           aoMudarPendencia?.(false);
