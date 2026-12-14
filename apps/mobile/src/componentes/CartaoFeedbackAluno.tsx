@@ -1,11 +1,11 @@
 // Cartão "Feedback" do atleta (#759, ADR 0019, spec docs/design/telas/feedback-professor.md, Parte 2): o do professor em cima; embaixo,
 // "Gerar feedback da IA". O texto da IA só aparece depois do toque (ou se a API disser que o atleta já pediu), sempre com o selo "Da IA".
-// Serve ao treino e ao resumo de semana ou quinzena. O app não gera, não corta nem confere texto, e não guarda nada fora da memória.
+// O app não gera, não corta nem confere texto, e não guarda nada fora da memória.
 import { MaterialIcons } from "@expo/vector-icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { textoDaIa, type FeedbackIa, type FeedbackProfessor, type ResultadoIa } from "../resumos/api";
+import { textoDaIa, type FeedbackIa, type FeedbackProfessor, type ResultadoIa } from "../feedbackAluno/api";
 import { comFoco } from "../tema/foco";
 import { borda, espaco, fonte, raio, tamanho, useTema, type Tema } from "../tema";
 import { Faixa } from "./Faixa";

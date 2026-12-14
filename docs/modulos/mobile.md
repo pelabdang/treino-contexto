@@ -142,26 +142,14 @@ Guia para rodar o fluxo todo (API e telas, e como o Angelo reconecta o vínculo 
 - **Caixa do dia:** o cabeçalho diz "...diferença da semana-padrão e treino sem check-in." (não há mais prazo, #727).
 - **Treino aberto pelo professor:** mostra "Registrado depois" quando a API manda `CheckinOut.tardio`, igual ao do atleta (`CartaoCheckinLeitura`).
 
-## Feedback do professor, "Gerar feedback da IA" e resumos no app do atleta (#759, Meta 17)
-Spec [[design/telas/feedback-professor]], Parte 2; onde diverge, vale a [[decisoes/0019-feedback-escrito-pelo-professor]]. Feito **contra a API falsa** (`scripts/api-falsa-feedback.mjs`); a ligação na API real depende da #755 e da #756.
+## Feedback do professor e "Gerar feedback da IA" no treino do atleta (#759, Meta 17)
+Spec [[design/telas/feedback-professor]], Parte 2; onde diverge, vale a [[decisoes/0019-feedback-escrito-pelo-professor]]. Contrato da API real (PR #771 e #772), testado contra a API falsa (`scripts/api-falsa-feedback.mjs`). **Os resumos de semana e quinzena não fazem parte deste PR:** são da Meta 18 (app do atleta na #774, API na #756); o código de rascunho está na branch `rafa/774-resumos-rascunho` (sem PR).
 
-- **Treino (`CartaoFeedbackAluno`):** um bloco "Do seu professor" por professor que escreveu (texto, `autor_texto` e `editado_texto` prontos), e embaixo "Gerar feedback da IA". O texto da IA aparece com o selo "Da IA" e o botão some; quando a API deixa de mandar o texto (desatualizado), o botão volta. `feedback_ia: null` (`multiesporte_pai`, `troca`): sem botão. Estados: gerando, indisponível (frase da API), `429` (`espere_texto`, botão desligado), erro e sem internet.
-- **Enquanto a API não manda `feedback_ia` nem `feedback_professor`**, a tela mostra o cartão antigo `CartaoFeedback` (ADR 0013). A visão do professor (`leitura`) não muda aqui.
-- **Início (`CartaoResumoNovo`):** só com `resumo_novo` da API, abaixo do check-in. Sem "Agora não" (não existe na ADR). Some depois que o atleta abre o resumo e volta se a API o mandar de novo (resumo editado).
-- **Resumos:** `/resumos` (Conta → Resumos) e `/resumos/<escopo>/<segunda-feira>` (`TelasResumos`). Abrir um resumo grava a abertura. `feedback_ia: null` no período: "Sem treinos nesta semana" (ou "nesta quinzena").
-- **Privacidade:** o texto só vive em memória; a URL leva apenas o escopo e a data do período.
-- Testes: `feedbackAluno` e `resumosAluno`.
-
-### Contrato suposto (provisório, em `src/resumos/api.ts`; conferir com a #755 e a #756)
-| Rota ou campo | Suposição |
-|---|---|
-| `GET /atletas/{id}/atividades/{id}` | ganha `feedback_professor` (lista de `{texto, autor_texto, enviado_em, editado_texto}`; o app aceita um objeto só) e `feedback_ia` (`{estado: "nao_pedido" \| "pronto" \| "indisponivel", texto, origem_texto: "ia", mensagem}` ou `null` se não elegível) |
-| `POST /atletas/{id}/feedback-ia` | corpo `{escopo: "treino", atividade_id}` ou `{escopo: "semana" \| "quinzena", periodo_inicio}`; devolve o `feedback_ia`; `429` com `espere_texto` |
-| `GET /atletas/{id}/resumos` | `{resumo_novo, itens}`, item `{escopo, periodo_inicio, periodo_texto, do_professor}`, mais recente primeiro |
-| `GET /atletas/{id}/resumos/{escopo}/{periodo_inicio}` | o item mais `feedback_professor` e `feedback_ia` (`null` = sem treino no período) |
-| `PUT .../resumos/{escopo}/{periodo_inicio}/visto` | `204`, grava `resumo_visto` |
-
-Da ADR 0019 vêm só a rota do `POST` (sem o corpo), `origem_texto = "ia"`, `editado_texto`, `enviado_em` e `resumo_visto`; o resto é suposição. **Em aberto:** a marca `origem_texto = "ia"` conflita com o `origem_texto` de hoje (frase pronta, adendo 24 da ADR 0004).
+- **Treino (`CartaoFeedbackAluno`, `src/feedbackAluno/api.ts`):** um bloco "Do seu professor" por professor que escreveu (`feedback_professor` é lista; texto, `autor_texto` e `editado_texto` prontos), e embaixo "Gerar feedback da IA". O texto da IA só aparece com `estado: "pronto"` e `origem_texto: "ia"`, com o selo "Da IA", e o botão some; em `nao_pedido`, `desatualizado` (sem texto antigo) e `indisponivel` o botão fica (em `indisponivel`, com a `mensagem` da API; o `motivo` não é mostrado). `feedback_ia: null` (`multiesporte_pai`, `troca`): sem botão. Estados: gerando, `429` (`espere_texto`, botão desligado), erro e sem internet.
+- **`POST /atletas/{id}/feedback-ia`:** corpo `{escopo: "treino", atividade_id}`; o `PedidoFeedbackIaIn` real só aceita `treino` nesta versão.
+- **Sem os campos novos** na resposta (cliente ou API antigos), a tela mostra o cartão antigo `CartaoFeedback` (ADR 0013). A visão do professor (`leitura`) não muda aqui.
+- **Privacidade:** o texto só vive em memória; nada vai para log, endereço ou armazenamento.
+- Testes: `feedbackAluno`.
 
 ## Entrar, sair e trocar a senha (#502)
 - Código: `src/sessao/` (`SessaoProvider`, `api`, `armazenamento`, `destino`) e `src/componentes/` (`TelaEntrar`, `TelaTrocarSenha`, `TelaAcesso`, `TelaConta` (antes `BarraConta`, removida na #532), `CampoTexto`, `Faixa`). Testes em `__tests__/` (`TelaEntrar`, `TelaTrocarSenha`, `SessaoProvider`, `BarraConta`, `rotasDeAcesso`, `integracaoSessao`, `sessaoApi`, `sessaoArmazenamento`, `sessaoDestino`).

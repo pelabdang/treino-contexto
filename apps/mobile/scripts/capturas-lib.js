@@ -68,10 +68,6 @@ const ROTAS = [
   { nome: "atleta-feedback-sem-professor", caminho: "/treino/101" },
   { nome: "atleta-feedback-indisponivel", caminho: "/treino/114", clicar: ["gerar-feedback-ia"] },
   { nome: "atleta-feedback-limite", caminho: "/treino/115", clicar: ["gerar-feedback-ia"] },
-  { nome: "atleta-resumo-inicio", caminho: "/" },
-  { nome: "atleta-resumos", caminho: "/resumos" },
-  { nome: "atleta-resumo", caminho: "/resumos/semana/2025-03-10", clicar: ["?gerar-feedback-ia"] },
-  { nome: "atleta-resumo-sem-treino", caminho: "/resumos/semana/2025-02-24" },
   { nome: "treino-pronto-clima", caminho: "/treino/107", rolarAoFim: true }, // rola até o fim: o cartão Clima (último) aparece inteiro
   { nome: "treino-feedback-pendente", caminho: "/treino/112" },
   { nome: "treino-feedback-desatualizado", caminho: "/treino/113" },

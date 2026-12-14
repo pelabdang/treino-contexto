@@ -11,7 +11,7 @@ import {
   TEXTO_SEM_INTERNET,
 } from "../src/componentes/CartaoFeedbackAluno";
 import { TelaTreino } from "../src/componentes/TelaTreino";
-import { gerarFeedbackIa, professoresDe, type FeedbackIa, type ResultadoIa } from "../src/resumos/api";
+import { gerarFeedbackIa, professoresDe, type FeedbackIa, type ResultadoIa } from "../src/feedbackAluno/api";
 import { atividadesCheckin } from "../__fixtures__/checkin";
 
 jest.mock("@expo/vector-icons", () => {
@@ -51,6 +51,13 @@ describe("cartão do atleta, um teste por estado", () => {
     expect(screen.queryByText(CONVITE)).toBeNull();
     expect(screen.queryByText(/editado em/)).toBeNull();
     expect(screen.queryByText("DA IA")).toBeNull();
+  });
+
+  it("IA desatualizada: sem texto antigo, o botão volta", async () => {
+    await render(<CartaoFeedbackAluno professores={[]} ia={{ estado: "desatualizado", texto: "Texto velho.", origem_texto: "ia" }} gerar={ok(PRONTO)} convite={CONVITE} />);
+    expect(screen.queryByText("Texto velho.")).toBeNull();
+    expect(screen.queryByTestId("bloco-ia")).toBeNull();
+    expect(screen.getByText("Gerar feedback da IA")).toBeTruthy();
   });
 
   it("editado: mostra o `editado_texto` pronto da API", async () => {
@@ -182,8 +189,8 @@ describe("gerarFeedbackIa", () => {
   it("rede e erro HTTP nunca lançam", async () => {
     const cai = (async () => Promise.reject(new Error("x"))) as unknown as typeof fetch;
     const erro500 = (async () => resposta({}, 500)) as unknown as typeof fetch;
-    expect(await gerarFeedbackIa(1, { escopo: "semana", periodo_inicio: "2025-03-10" }, { fetch: cai })).toEqual({ ok: false, erro: { tipo: "rede" } });
-    expect(await gerarFeedbackIa(1, { escopo: "semana", periodo_inicio: "2025-03-10" }, { fetch: erro500 })).toEqual({ ok: false, erro: { tipo: "http" } });
+    expect(await gerarFeedbackIa(1, { escopo: "treino", atividade_id: 107 }, { fetch: cai })).toEqual({ ok: false, erro: { tipo: "rede" } });
+    expect(await gerarFeedbackIa(1, { escopo: "treino", atividade_id: 107 }, { fetch: erro500 })).toEqual({ ok: false, erro: { tipo: "http" } });
   });
 });
 

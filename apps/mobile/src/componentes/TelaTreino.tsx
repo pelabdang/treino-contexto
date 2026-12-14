@@ -11,7 +11,7 @@ import { CartaoCheckinLeitura } from "./CartaoCheckinLeitura";
 import { CartaoEsforcos } from "./CartaoEsforcos";
 import { CartaoFeedback } from "./CartaoFeedback";
 import { CartaoFeedbackAluno } from "./CartaoFeedbackAluno";
-import { gerarFeedbackIa, professoresDe, temLeituraNova, type LeituraFeedback } from "../resumos/api";
+import { gerarFeedbackIa, professoresDe, temLeituraNova, type LeituraFeedback } from "../feedbackAluno/api";
 import { CartaoNormal } from "./CartaoNormal";
 import { CartaoTransicao } from "./CartaoTransicao";
 import { CartoesCheckin } from "./CartoesCheckin";
