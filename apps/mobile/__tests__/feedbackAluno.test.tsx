@@ -228,7 +228,8 @@ describe("na tela do treino", () => {
   it("visto pelo professor (leitura): o cartão do atleta e o botão não aparecem", async () => {
     const leitura = async () => ({ ok: true as const, dados: { ...base, feedback: { estado: "pendente" }, feedback_ia: NAO_PEDIDO } as unknown as Atividade });
     await render(<TelaTreino apiUrl="http://api" atletaId={1} atividadeId={107} leitura={leitura} />);
-    expect(await screen.findByTestId("cartao-feedback")).toBeTruthy();
+    await screen.findByText("Treino");
+    expect(screen.queryByTestId("cartao-feedback-aluno")).toBeNull();
     expect(screen.queryByTestId("gerar-feedback-ia")).toBeNull();
   });
 });
