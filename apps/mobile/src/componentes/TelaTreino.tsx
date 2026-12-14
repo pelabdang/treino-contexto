@@ -12,7 +12,6 @@ import { CartaoEsforcos } from "./CartaoEsforcos";
 import { CartaoFeedback } from "./CartaoFeedback";
 import { CartaoFeedbackAluno } from "./CartaoFeedbackAluno";
 import { gerarFeedbackIa, professoresDe, temLeituraNova, type LeituraFeedback } from "../feedbackAluno/api";
-import { FeedbackNoTreinoDoAluno } from "./FeedbackNoTreinoDoAluno";
 import { CartaoNormal } from "./CartaoNormal";
 import { CartaoTransicao } from "./CartaoTransicao";
 import { CartoesCheckin } from "./CartoesCheckin";
@@ -35,9 +34,6 @@ type Props = {
   fetchFn?: typeof fetch;
   /** Treino do ALUNO, visto pelo professor (ficha, #708): busca por esta função (rota do professor), só leitura (sem editar check-in nem corrigir transição) e `404` é "Esta conexão foi desfeita.". */
   leitura?: (opcoes: OpcoesCliente) => Promise<Resultado<Atividade>>;
-  /** Só com `leitura` (#758): abre a tela de escrever o feedback; `avisoFeedback` é a faixa de quem volta dela. */
-  aoEscreverFeedback?: () => void;
-  avisoFeedback?: string | null;
 };
 
 type Estado = { tipo: "carregando" } | { tipo: "ok"; dados: Atividade } | { tipo: "erro"; erro: ErroApi };
@@ -54,7 +50,7 @@ function mensagemErro(erro: ErroApi, leitura = false): string {
   }
 }
 
-export function TelaTreino({ apiUrl, atletaId, atividadeId, aoVoltar, aoFazerCheckin, aoEditarCheckin, atualizar = 0, fetchFn, leitura, aoEscreverFeedback, avisoFeedback }: Props) {
+export function TelaTreino({ apiUrl, atletaId, atividadeId, aoVoltar, aoFazerCheckin, aoEditarCheckin, atualizar = 0, fetchFn, leitura }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -135,8 +131,6 @@ export function TelaTreino({ apiUrl, atletaId, atividadeId, aoVoltar, aoFazerChe
           aoAtualizarFeedback={recarregar}
           conexao={{ apiUrl, atletaId, atividadeId, fetchFn }}
           leitura={!!leitura}
-          aoEscreverFeedback={aoEscreverFeedback}
-          avisoFeedback={avisoFeedback}
           checkin={
             aoFazerCheckin && aoEditarCheckin
               ? {
@@ -173,11 +167,9 @@ type PropsTreino = {
   conexao: { apiUrl: string; atletaId: number; atividadeId: number; fetchFn?: typeof fetch };
   /** Visto pelo professor: sem editar check-in nem corrigir transição. */
   leitura?: boolean;
-  aoEscreverFeedback?: () => void;
-  avisoFeedback?: string | null;
 };
 
-function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao, leitura = false, aoEscreverFeedback, avisoFeedback }: PropsTreino) {
+function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao, leitura = false }: PropsTreino) {
   // Ordem do treino v3 (spec inicio-atleta-v3, seção 2): 1 Como foi, 2 Comparado ao seu normal, 3 O que você respondeu, 4 Os tiros,
   // 5 Contexto. Cada bloco é um título para navegar por títulos.
   const fb = atividade.feedback ?? null;
@@ -216,8 +208,6 @@ function Treino({ atividade, styles, tema, checkin, aoAtualizarFeedback, conexao
         <View style={styles.espaco}>
           <FaixaCheckin aoResponder={checkin!.aoFazerCheckin} />
         </View>
-      ) : leitura ? (
-        <FeedbackNoTreinoDoAluno atividade={atividade} aviso={avisoFeedback} aoEscrever={aoEscreverFeedback} aoAtualizar={aoAtualizarFeedback} />
       ) : (
         <CartaoFeedback feedback={atividade.feedback} aoFazerCheckin={checkin?.aoFazerCheckin} aoAtualizar={aoAtualizarFeedback} />
       )}
