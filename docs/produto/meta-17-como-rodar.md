@@ -48,7 +48,7 @@ Passo a passo com **dado sintético**, **sem rede** e **sem Groq**: o professor 
    uv sync
    (cd services/api && uv run alembic upgrade head && uv run alembic current)
    ```
-   Esperado: 23 linhas `Running upgrade` e `0023 (head)`. A `0023` cria `feedback_professor`, `feedback_ia_periodo`, `resumo_visto` e `uso_ia` e muda `feedback_treino` ([[modulos/banco]]).
+   Esperado: 24 linhas `Running upgrade` e `0024 (head)`. A `0024` cria `checkin_sugestao_garmin` (sugestão do Garmin no check-in; a exclusão da conta a apaga junto, `servicos/exclusao.py`). A `0023` cria `feedback_professor`, `feedback_ia_periodo`, `resumo_visto` e `uso_ia` e muda `feedback_treino` ([[modulos/banco]]).
 3. **Dois professores, três atletas fictícios e contas.**
    - Salve `/caminho/saida/fx/identidade.json`:
      ```json
@@ -136,7 +136,7 @@ Passo a passo com **dado sintético**, **sem rede** e **sem Groq**: o professor 
 14. **Limpar.** pare a API (Ctrl+C) e derrube o banco: `docker compose -p treino-meta17 -f infra/docker-compose.yml -f /caminho/saida/porta.yml down -v`. Isso apaga só o volume `treino-meta17_pgdata`; o banco do dia a dia não é tocado.
 
 ## Resultado da rodada de 14/12
-- **Passos 1 a 10 e 13 (API, banco e worker de verdade):** todos deram o esperado descrito. Números que saíram: 23 migrações, `0023 (head)`; `atletas=2 treinos=16`; 12 feedbacks enviados, 10 exemplos e depois 7; `gerados=3 ... ignorados=1 adiados=6` na ordem escrita (`ignorados=0 adiados=8` com o passo 10 antes do 9); o `429` do rascunho na 11ª chamada da hora; `uso_ia` 2, 2 e 3 nos toques do passo 10.
+- **Passos 1 a 10 e 13 (API, banco e worker de verdade):** todos deram o esperado descrito. Números que saíram na rodada (então com o `main` na `0023`): 23 migrações, `0023 (head)` (hoje o passo 2 dá 24 e `0024 (head)`); `atletas=2 treinos=16`; 12 feedbacks enviados, 10 exemplos e depois 7; `gerados=3 ... ignorados=1 adiados=6` na ordem escrita (`ignorados=0 adiados=8` com o passo 10 antes do 9); o `429` do rascunho na 11ª chamada da hora; `uso_ia` 2, 2 e 3 nos toques do passo 10.
 - **Testes da meta (passo 11):** `482 passed, 3 skipped` em 67 s.
 - **Suíte inteira da API e do worker, no Windows:** `4423 passed, 6 failed, 6 skipped` em 11 min. As 6 falhas **não são da Meta 17 e são do sistema, não do código**: 4 testes que comparam bytes de fixtures versionadas (o `git` do Windows trocou fim de linha, `core.autocrlf=true`: `test_carga_oraculo::test_zips_versionados_sao_os_do_gerador`, `test_fixtures_clima`, `test_fixtures_garmin`, `test_fixtures_saude`), um que espera permissão de arquivo `0600` (`test_buscar_garmin::test_arquivo_de_ids_tem_so_o_par_e_permissao_0600`; o Windows dá `0666`) e um que compara caminho com `/` (`test_e2e_meta3::test_3_nome_guardado_e_atleta_id_sha256`; o Windows usa `\`). Num clone em LF no Linux (o CI) elas passam; não rodei esse clone.
 - **Testes do app (Node 22 no Docker, `npm ci` em cópia LF de `apps/mobile` e `packages`):** as 4 suítes da meta deram `97 passed`. A pasta inteira deu `65 suítes passaram, 6 falharam` (`876 passed, 5 failed`). As falhas são `BotaoEnviarFit`, `TelaCheckin`, `TelaInicio`, `TelaTrocarSenha` e `index` (estouro de tempo de 5 s e 20 s: o disco do Docker no Windows é lento, os testes levaram 65 s) e `tema.test.tsx` (lê `docs/design/tokens.md`, que a cópia não trazia). Nenhuma toca o feedback; **não** rodei de novo num ambiente rápido nem com `docs/` na cópia.
