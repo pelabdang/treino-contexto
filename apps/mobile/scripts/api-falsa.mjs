@@ -1212,11 +1212,7 @@ createServer((req, res) => {
     if (atleta === 9) return req.destroy();
     if (atleta === 19) return res.writeHead(404, cabecalhos).end(JSON.stringify({ detail: "atividade não encontrada" }));
     // Visto pelo professor (ficha), a mesma atividade traz a origem do feedback no tom dele.
-<<<<<<< HEAD
-    const enviar = () => res.writeHead(200, cabecalhos).end(JSON.stringify({ ...atividade(Number(m[2]), atleta), ...(vistoPeloProfessor ? {} : leituraDoTreino(atleta, Number(m[2]))) }).replace(ORIGEM_AUTOMATICO, vistoPeloProfessor ? ORIGEM_AUTOMATICO_PROFESSOR : ORIGEM_AUTOMATICO));
-=======
-    const enviar = () => res.writeHead(200, cabecalhos).end(JSON.stringify({ ...atividade(Number(m[2]), atleta), ...camposDaFicha }).replace(ORIGEM_AUTOMATICO, vistoPeloProfessor ? ORIGEM_AUTOMATICO_PROFESSOR : ORIGEM_AUTOMATICO));
->>>>>>> origin/rafa/758-professor-escreve-feedback
+    const enviar = () => res.writeHead(200, cabecalhos).end(JSON.stringify({ ...atividade(Number(m[2]), atleta), ...(vistoPeloProfessor ? camposDaFicha : leituraDoTreino(atleta, Number(m[2]))) }).replace(ORIGEM_AUTOMATICO, vistoPeloProfessor ? ORIGEM_AUTOMATICO_PROFESSOR : ORIGEM_AUTOMATICO));
     return atleta === 18 ? void setTimeout(enviar, 6000) : enviar();
   }
   res.writeHead(corpo ? 200 : 404, cabecalhos).end(JSON.stringify(corpo ?? { detail: "não encontrado" }));
