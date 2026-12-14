@@ -9,6 +9,7 @@ import { textoDaIa, type FeedbackIa, type FeedbackProfessor, type ResultadoIa } 
 import { comFoco } from "../tema/foco";
 import { borda, espaco, fonte, raio, tamanho, useTema, type Tema } from "../tema";
 import { Faixa } from "./Faixa";
+import { SeloDaIA } from "./SeloDaIA";
 
 export const TEXTO_RODAPE_IA = "Gerado pela IA a partir dos seus dados. Não é uma recomendação.";
 export const TEXTO_INDISPONIVEL = "Não foi possível gerar agora. Tente de novo mais tarde.";
@@ -108,10 +109,7 @@ export function CartaoFeedbackAluno({ professores, ia, gerar, convite }: Props) 
       ))}
       {texto ? (
         <View testID="bloco-ia" style={styles.blocoIa}>
-          <View accessible accessibilityLabel="Gerado pela IA" style={styles.linha}>
-            <MaterialIcons name="auto-awesome" size={tamanho.iconeMedio} color={tema.cor.texto} accessible={false} />
-            <Text style={styles.seloIa}>DA IA</Text>
-          </View>
+          <SeloDaIA />
           <Text testID="texto-ia" selectable style={styles.texto}>
             {texto}
           </Text>
@@ -150,7 +148,6 @@ function criarEstilos({ cor }: Tema) {
     blocoIa: { gap: espaco[2], padding: espaco[3], borderRadius: raio.bloco, backgroundColor: cor["superficie-2"] },
     linha: { flexDirection: "row", alignItems: "center", gap: espaco[2] },
     sobretitulo: { ...fonte.sobretitulo, color: cor["texto-2"] },
-    seloIa: { ...fonte.sobretitulo, color: cor.texto },
     rotulo: { ...fonte.rotulo, color: cor["texto-2"] },
     texto: { ...fonte.corpo, color: cor.texto, maxWidth: 640 },
     botao: {

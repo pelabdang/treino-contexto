@@ -47,7 +47,7 @@ describe("carregar", () => {
   it("inicial: título, treino, etiqueta com o primeiro nome, contador 0/700 e Enviar desligado", async () => {
     await abrir(comTreino());
     await pronto();
-    for (const t of ["Feedback do treino", "Corrida · ter, 25/11", "Seu feedback para Ana", "0/700", "Enviar para Ana", "Usar rascunho da IA", "Ana lê este texto no treino.", "Treino de Ana Modelo"]) expect(screen.getByText(t)).toBeTruthy();
+    for (const t of ["Feedback do treino", "Corrida · ter, 25/11", "Seu feedback para Ana", "0/700", "Enviar para Ana", "Usar rascunho da IA", "Ana lê este texto no treino dela.", "Treino de Ana Modelo"]) expect(screen.getByText(t)).toBeTruthy();
     expect(desligado("enviar")).toBe(true);
     expect(screen.queryByTestId("apagar-feedback")).toBeNull();
     aviso();
@@ -116,7 +116,7 @@ describe("escrever e enviar", () => {
     await digitar("a".repeat(720));
     expect(campo()).toHaveLength(720);
     expect(screen.getByText("720/700")).toBeTruthy();
-    expect(screen.getByText("Passou do limite em 20. Encurte o texto para enviar.")).toBeTruthy();
+    expect(screen.getByText("Passou do limite em 20 caracteres.")).toBeTruthy();
     expect(desligado("enviar")).toBe(true);
     await digitar("a".repeat(700));
     expect(desligado("enviar")).toBe(false);
@@ -213,7 +213,8 @@ describe("já enviado: editar e apagar", () => {
     const p = await abrir(f);
     await pronto();
     await fireEvent.press(screen.getByTestId("apagar-feedback"));
-    expect(screen.getByText("Ana deixa de ver este texto.")).toBeTruthy();
+    expect(screen.getByText("Apagar este feedback?")).toBeTruthy();
+    expect(screen.getByText("Ana deixa de ver o texto.")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("manter"));
     expect(f).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByTestId("apagar-feedback"));
@@ -335,7 +336,7 @@ describe("feedback da IA do aluno", () => {
   it("aparece marcado 'Da IA'; sem a marca da API não aparece", async () => {
     await abrir(comTreino({}, { ...TREINO, feedback_ia: { estado: "pronto", texto: "Texto da IA.", origem_texto: "ia" } }));
     await pronto();
-    expect(screen.getByText("Da IA")).toBeTruthy();
+    expect(screen.getByText("DA IA")).toBeTruthy();
     expect(screen.getByLabelText("Gerado pela IA")).toBeTruthy();
     expect(screen.getByText("Texto da IA.")).toBeTruthy();
   });

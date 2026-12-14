@@ -240,7 +240,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
   const origem = nomeCompleto ? `Treino de ${nomeCompleto}` : "Treino do aluno";
   const textoDialogo = {
     sair: { titulo: "Sair sem enviar?", texto: "Seu texto será perdido.", manter: "Continuar escrevendo", confirmar: "Sair" },
-    apagar: { titulo: "Apagar o feedback?", texto: `${Nome} deixa de ver este texto.`, manter: "Manter", confirmar: "Apagar" },
+    apagar: { titulo: "Apagar este feedback?", texto: `${Nome} deixa de ver o texto.`, manter: "Manter", confirmar: "Apagar" },
     substituir: { titulo: "Substituir o que você escreveu pelo rascunho da IA?", texto: "O texto atual do campo será trocado.", manter: "Manter o meu", confirmar: "Substituir" },
   }[dialogo?.tipo ?? "sair"];
 
@@ -335,7 +335,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
               </View>
               {excesso > 0 && (
                 <Text testID="excesso" accessibilityLiveRegion="polite" style={[styles.legenda, styles.textoErro]}>
-                  {`Passou do limite em ${excesso}. Encurte o texto para enviar.`}
+                  {`Passou do limite em ${excesso} caracteres.`}
                 </Text>
               )}
               {doRascunho && (
@@ -381,7 +381,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
                 {ocupado === "enviando" ? "Enviando..." : existente ? "Salvar alterações" : `Enviar para ${nome}`}
               </Text>
             </Pressable>
-            <Text style={styles.legenda}>{`${Nome} lê este texto no treino.`}</Text>
+            <Text style={styles.legenda}>{`${Nome} lê este texto no treino dela.`}</Text>
             {existente && (
               <Pressable
                 testID="apagar-feedback"

@@ -70,7 +70,7 @@ describe("treino do aluno, visto pelo professor", () => {
     expect(await screen.findByText("Texto do professor.")).toBeTruthy();
     expect(screen.getByText("editado em 26/11")).toBeTruthy();
     expect(screen.getByText("Editar feedback")).toBeTruthy();
-    expect(screen.getByText("Da IA")).toBeTruthy();
+    expect(screen.getByText("DA IA")).toBeTruthy();
     expect(screen.getByText("Texto da IA.")).toBeTruthy();
     expect(screen.getByText(RODAPE_DA_IA)).toBeTruthy();
     const tudo = JSON.stringify(screen.toJSON());

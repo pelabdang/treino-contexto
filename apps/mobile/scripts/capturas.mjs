@@ -146,6 +146,13 @@ async function principal() {
         return r.fulfill({ status: sim.status, json: sim.corpo, headers: { "access-control-allow-origin": "*" } });
       });
     }
+    if (sim?.feedbackGet) {
+      await pagina.route(/\/professores\/\d+\/alunos\/\d+\/feedbacks\?/, async (r) => {
+        if (r.request().method() !== "GET") return r.fallback();
+        if (sim.feedbackGet.pendurar) return; // nunca responde
+        return r.fulfill({ status: sim.feedbackGet.status, json: sim.feedbackGet.corpo, headers: { "access-control-allow-origin": "*" } });
+      });
+    }
     if (sim?.depois) {
       let leituras = 0;
       await pagina.route("**/professores/*/caixa-do-dia", async (r) => {
