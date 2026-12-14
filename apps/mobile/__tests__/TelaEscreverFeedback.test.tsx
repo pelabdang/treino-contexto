@@ -47,7 +47,7 @@ describe("carregar", () => {
   it("inicial: título, treino, etiqueta com o primeiro nome, contador 0/700 e Enviar desligado", async () => {
     await abrir(comTreino());
     await pronto();
-    for (const t of ["Feedback do treino", "Corrida · ter, 25/11", "Seu feedback para Ana", "0/700", "Enviar para Ana", "Usar rascunho da IA", "Ana lê este texto no treino dela.", "Treino de Ana Modelo"]) expect(screen.getByText(t)).toBeTruthy();
+    for (const t of ["Feedback do treino", "Corrida · ter, 25/11", "Seu feedback para Ana", "0/700", "Enviar para Ana", "Usar rascunho da IA", "Ana lê este texto no treino.", "Treino de Ana Modelo"]) expect(screen.getByText(t)).toBeTruthy();
     expect(desligado("enviar")).toBe(true);
     expect(screen.queryByTestId("apagar-feedback")).toBeNull();
     aviso();

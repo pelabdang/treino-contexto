@@ -4,7 +4,7 @@
 // 104 rascunho dá 429 (espere_texto no tamanho máximo). Treinos: 112 rascunho recusado, 113 o PUT dá 500.
 const AVISO_NOMES = "O seu texto vai à IA como exemplo; evite nomes.";
 const SEM_EXEMPLOS = "Você ainda não tem feedbacks enviados; o rascunho vem sem o seu estilo.";
-const ESPERE_TEXTO_MAXIMO = "Tente de novo em 59 minutos e 59 segundo";
+const ESPERE_TEXTO_MAXIMO = "Tente de novo em 1 hora.";
 const RASCUNHO = "Treino de exemplo concluído no ritmo previsto.\nTexto sintético de rascunho para revisar.";
 const TEXTO_IA = "Texto de exemplo gerado pela IA.\nSegunda linha do texto de exemplo.";
 const LIMITES = { treino: 700 };

@@ -269,6 +269,10 @@ describe("rotas do escrever feedback do professor (#804)", () => {
       if (r.simular) expect(SIMULACOES[r.simular]).toBeDefined();
     }
   });
+  it("o carregando espera o esqueleto aparecer e o envio de \"editado\" muda o texto a cada captura", () => {
+    expect(fb.find((r: any) => r.nome === "feedback-professor-carregando").esperarPor).toBe("estado-carregando");
+    expect(fb.find((r: any) => r.nome === "treino-do-aluno-feedback-editado").textoUnico).toBe(true);
+  });
   it("o carregando não espera a rede ociosa e a rota que grava vem depois das que leem o treino 111", () => {
     expect(fb.find((r: any) => r.nome === "feedback-professor-carregando").soCarregar).toBe(true);
     const i = nomes.indexOf("treino-do-aluno-feedback-editado");

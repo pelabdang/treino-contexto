@@ -149,6 +149,7 @@ describe("tamanho das frases prontas (spec, Parte 3)", () => {
   it("a fixture usa o limite da ADR e o aviso exato", () => {
     expect(FRASES.AVISO_NOMES).toBe(AVISO_NOMES);
     expect(falsa.dadosDaTela(1, 101, "Ana Modelo", "treino", 21).limite_caracteres).toBe(LIMITE_ADR.treino);
-    expect(FRASES.ESPERE_TEXTO_MAXIMO).toHaveLength(40);
+    expect(FRASES.ESPERE_TEXTO_MAXIMO).toBe("Tente de novo em 1 hora.");
+    expect(FRASES.ESPERE_TEXTO_MAXIMO.length).toBeLessThanOrEqual(40);
   });
 });

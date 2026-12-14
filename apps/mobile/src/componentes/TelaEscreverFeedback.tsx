@@ -381,7 +381,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
                 {ocupado === "enviando" ? "Enviando..." : existente ? "Salvar alterações" : `Enviar para ${nome}`}
               </Text>
             </Pressable>
-            <Text style={styles.legenda}>{`${Nome} lê este texto no treino dela.`}</Text>
+            <Text style={styles.legenda}>{`${Nome} lê este texto no treino.`}</Text>
             {existente && (
               <Pressable
                 testID="apagar-feedback"
