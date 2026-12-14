@@ -396,6 +396,7 @@ Código em `app/rotas/feedback_professor.py`, `app/servicos/feedback_professor.p
 - **Limite:** 10 por hora por conta do professor, por `uso_ia.reservar` (o mesmo do botão da IA, que trava a linha da conta no Postgres para pedidos simultâneos não passarem). A reserva vem antes da primeira chamada; `429` com `detail`, `espere_s`, `espere_texto` e `Retry-After`. Sem provedor ou com `pedido_grande_demais` nada chama o provedor: não conta e não dá `429`.
 - **Rascunho:** [[modulos/camada-llm]] (pedido e tetos) e [[metricas/checagens-rascunho]] (o que reprova). Nada é gravado além de uma linha em `uso_ia` (um uso por toque que chama o provedor). Se a conexão acaba durante a chamada, a resposta é descartada (`404`). Exemplos e acesso são conferidos de novo antes da segunda tentativa.
 - **Logs:** só `conta`, código do motivo, número de chamadas e de exemplos e a duração; nunca professor e aluno juntos, nem texto.
+- **Guia rodado:** [[produto/meta-17-como-rodar]] (14/12, Postgres próprio, provedor falso, sem rede): escrever, editar e apagar; o aviso de nomes; o rascunho e o `429` na 11ª; os 10 exemplos (7 depois de desconectar um aluno, e o texto antigo não volta ao reconectar); o botão da IA com professor, sem professor e sem check-in; o `termo@2`. Os resumos semanal e quinzenal não entram (Meta 18).
 
 ## Contrato da tela de evolução (Meta 2)
 O contrato que o app consome está em [[decisoes/0004-contrato-tela-evolucao]], com a lista "antes e depois".

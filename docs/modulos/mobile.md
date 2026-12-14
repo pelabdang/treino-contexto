@@ -160,6 +160,7 @@ Spec [[design/telas/feedback-professor]], Parte 2; onde diverge, vale a [[deciso
 - **Sem os campos novos** na resposta (cliente ou API antigos), a tela mostra o cartão antigo `CartaoFeedback` (ADR 0013). A visão do professor (`leitura`) não muda aqui.
 - **Privacidade:** o texto só vive em memória; nada vai para log, endereço ou armazenamento.
 - Testes: `feedbackAluno`.
+- **Rodado em 14/12** ([[produto/meta-17-como-rodar]], passo 12, Node 22 no Docker, cópia em LF): `TelaEscreverFeedback`, `feedbackNaFicha`, `feedbackAluno` e `CartaoFeedback`, 4 suítes, `97 passed`, contra a API falsa do app. **Não rodado:** a tela contra a API de verdade, o celular e o leitor de tela.
 
 ## Entrar, sair e trocar a senha (#502)
 - Código: `src/sessao/` (`SessaoProvider`, `api`, `armazenamento`, `destino`) e `src/componentes/` (`TelaEntrar`, `TelaTrocarSenha`, `TelaAcesso`, `TelaConta` (antes `BarraConta`, removida na #532), `CampoTexto`, `Faixa`). Testes em `__tests__/` (`TelaEntrar`, `TelaTrocarSenha`, `SessaoProvider`, `BarraConta`, `rotasDeAcesso`, `integracaoSessao`, `sessaoApi`, `sessaoArmazenamento`, `sessaoDestino`).
