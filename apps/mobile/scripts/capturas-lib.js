@@ -56,6 +56,8 @@ const ACESSOS = {
   atleta38: "token-sintetico-atleta-38",
   atleta39: "token-sintetico-atleta-39",
   atleta40: "token-sintetico-atleta-40",
+  // Check-in (#299): 10 o PUT responde 422 genérico (erro ao confirmar com a sugestão do Garmin, #794).
+  atleta10: "token-sintetico-atleta-10",
 };
 const ENTRAR_ANA = [["campo-email", "atleta1@exemplo.com"], ["campo-senha", SENHA_SINTETICA]];
 const TROCAR_OK = [["campo-senha-atual", SENHA_SINTETICA], ["campo-senha-nova", "outra-senha-sintetica"], ["campo-senha-repetida", "outra-senha-sintetica"]];
@@ -84,6 +86,15 @@ const ROTAS = [
   { nome: "treino-esforcos-ciclismo", caminho: "/treino/109" }, // velocidade no lugar do pace
   { nome: "treino-esforcos-muitos", caminho: "/treino/130" }, // 12 esforços: mostra 8 e "Ver todos"
   { nome: "checkin-pergunta1", caminho: "/checkin/101" },
+  // Sugestão do Garmin (#794, desenho em docs/design/telas/checkin.md; ids 140 a 143 da API falsa).
+  { nome: "checkin-garmin", caminho: "/checkin/140" }, // PSE 7 e sensação Bem, as duas marcadas "do Garmin"
+  { nome: "checkin-garmin-so-pse", caminho: "/checkin/141" }, // a sensação abre aberta
+  { nome: "checkin-garmin-so-sensacao", caminho: "/checkin/142" }, // a PSE abre aberta
+  { nome: "checkin-garmin-pronto", caminho: "/checkin/140", clicar: ["nada-a-relatar"] }, // Confirmar ligado, nada gravado
+  { nome: "checkin-garmin-mudou", caminho: "/checkin/140", clicar: ["mudar-pse", "pse-5"] }, // a marca da PSE some, a da sensação fica
+  { nome: "checkin-garmin-folha", caminho: "/checkin/140", clicar: ["mudar-pse"] },
+  { nome: "checkin-garmin-sem-texto", caminho: "/checkin/143" }, // `texto` vazio: sem marca, valor preenchido
+  { nome: "checkin-garmin-erro", caminho: "/checkin/140", acesso: "atleta10", clicar: ["nada-a-relatar", "confirmar-checkin"] }, // 422: respostas e marcas ficam
   // Caixa do dia do professor (#426). O professor vem do acesso sintético da captura (professor 1, ver ACESSOS). `clicar` abre linhas
   // do acordeão (testID) antes da captura; `simular` troca a resposta da caixa no navegador (ver SIMULACOES), sem outro export.
   { nome: "caixa-do-dia", caminho: "/caixa-do-dia" },

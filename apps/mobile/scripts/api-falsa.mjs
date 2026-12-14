@@ -254,7 +254,7 @@ const gravarSemana = (id, corpo) => {
 
 // Check-in pós-treino sintético (#299, ADR 0012): PUT/GET/DELETE em memória, por atleta, e a lista de pendentes. Nenhum dado real.
 // Atividades: 101 corrida e 106 natação sem check-in; 107 corrida com check-in; 108 corrida antiga sem check-in (`checkin_tardio`, #727);
-// 109 parte de multiesporte com `pse_sugerida` 5; 110 treino inteiro de multiesporte (não pede check-in). Outros ids: corrida sem check-in.
+// 109 parte de multiesporte com `pse_sugerida` 5; 140 a 143 com `sugestao_garmin` (ver SUGESTOES_GARMIN); 110 treino inteiro de multiesporte (não pede check-in). Outros ids: corrida sem check-in.
 // Atleta de teste para forçar estados do check-in (entre com atleta<id>@exemplo.com); os demais usam os dados acima:
 //   7 = sem pendentes (lista vazia)          8 = GET dos pendentes derruba a conexão   9 = GET da atividade derruba a conexão
 //  10 = PUT responde 422 genérico           11 = PUT responde 422 fora_do_prazo       12 = PUT responde 422 atividade_sem_checkin
@@ -387,6 +387,14 @@ const linhaBaseDe = (id) => {
   }
   return { ...baseLB, estado: "ok", metricas: [PACE_DENTRO, FC_DENTRO] };
 };
+// Sugestão do Garmin sintética (#794, adendo 26 da ADR 0004): 140 PSE 7 e sensação Bem; 141 só PSE; 142 só sensação; 143 com `texto` vazio.
+// Só sem check-in; os textos vêm prontos, como na API. Valores inventados.
+const SUGESTOES_GARMIN = {
+  140: { pse: 7, pse_texto: "muito difícil", sensacao: 4, sensacao_texto: "Bem", texto: "do Garmin" },
+  141: { pse: 7, pse_texto: "muito difícil", sensacao: null, sensacao_texto: null, texto: "do Garmin" },
+  142: { pse: null, pse_texto: null, sensacao: 4, sensacao_texto: "Bem", texto: "do Garmin" },
+  143: { pse: 7, pse_texto: "muito difícil", sensacao: 4, sensacao_texto: "Bem", texto: "" },
+};
 const comCheckin = (a, atleta) => {
   const id = a.atividade_id;
   const e = checkins.get(chaveCheckin(atleta, id)) ?? null;
@@ -407,6 +415,7 @@ const comCheckin = (a, atleta) => {
     checkin_tardio_texto: !e && !naoPedeCheckin(id) && ehTardio(id) ? textoTardio(a.data_local) : null,
     feedback: feedbackDe(id, !!e, !naoPedeCheckin(id)),
     pse_sugerida: id === 109 && !e ? 5 : null,
+    sugestao_garmin: !e && SUGESTOES_GARMIN[id] ? SUGESTOES_GARMIN[id] : null,
     ...cargaForma(a),
     linha_base: linhaBaseDe(id),
     esforcos: esforcosDe(id),

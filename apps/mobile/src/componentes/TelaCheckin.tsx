@@ -3,7 +3,7 @@
 // e nenhuma resposta vai para log, console, URL ou armazenamento (ADR 0012, item 5).
 import { MaterialIcons } from "@expo/vector-icons";
 import { buscarAtividade, type Atividade, type Checkin, type ErroApi } from "@treino/api-client";
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -28,14 +28,17 @@ import {
   checkinCompleto,
   montarEnvio,
   observacaoDoCheckin,
+  observacaoValida,
   pseComAncora,
   pseDoCheckin,
   pseFalada,
+  sugestaoGarmin,
   temConteudoSensivel,
   textoForaDoPrazo,
   SENSACOES,
   type ChaveAtalho,
   type Observacao,
+  type SugestaoGarmin,
 } from "../checkin/escala";
 import { apoioTardio } from "../checkin/tardio";
 import { borda, espaco, fonte, larguraConteudoMax, raio, tamanho, useMargemTela, useTema, type Tema } from "../tema";
@@ -134,6 +137,13 @@ export function TelaCheckin({ apiUrl, atletaId, atividadeId, aoVoltar, aoConclui
   const [acao, setAcao] = useState<"salvando" | "apagando" | null>(null);
   const [erroAcao, setErroAcao] = useState<string | null>(null);
   const [salvo, setSalvo] = useState<Checkin | null>(null);
+  // Sugestão do Garmin (#794): só um valor inicial. A marca "do Garmin" de cada bloco some quando o atleta escolhe o valor.
+  const [sugestao, setSugestao] = useState<SugestaoGarmin | null>(null);
+  const [marcas, setMarcas] = useState({ pse: false, sensacao: false });
+  const tituloRef = useRef<ComponentRef<typeof Text>>(null);
+  const mudarPseRef = useRef<ComponentRef<typeof Pressable>>(null);
+  const mudarSensacaoRef = useRef<ComponentRef<typeof Pressable>>(null);
+  const folhaAntes = useRef<"pse" | "sensacao" | null>(null);
 
   useEffect(() => {
     let ativo = true;
@@ -152,6 +162,13 @@ export function TelaCheckin({ apiUrl, atletaId, atividadeId, aoVoltar, aoConclui
         const semCheckin = a.subtipo === "multiesporte_pai" || a.subtipo === "troca";
         return setCarga({ tipo: "aviso", texto: semCheckin ? TEXTO_SEM_CHECKIN_ELEGIVEL : textoForaDoPrazo() });
       }
+      const sug = sugestaoGarmin(a);
+      setSugestao(sug);
+      if (sug) {
+        setPse(sug.pse);
+        setSensacao(sug.sensacao);
+        setMarcas({ pse: sug.pse !== null, sensacao: sug.sensacao !== null });
+      }
       setCarga({ tipo: "ok", atividade: a });
     });
     return () => {
@@ -160,6 +177,7 @@ export function TelaCheckin({ apiUrl, atletaId, atividadeId, aoVoltar, aoConclui
   }, [atletaId, atividadeId, opcoes, tentativa]);
 
   const editando = original !== null;
+  const modoGarmin = sugestao !== null && !editando && carga.tipo === "ok";
   const concluido = salvo !== null;
   const sensivel = temConteudoSensivel(obs);
   const envioAtual = pse !== null && sensacao !== null ? montarEnvio(pse, sensacao, obs) : null;
@@ -183,6 +201,24 @@ export function TelaCheckin({ apiUrl, atletaId, atividadeId, aoVoltar, aoConclui
     });
     return () => sub.remove();
   }, [voltarAtras]);
+
+  // Foco: ao abrir "Confirmar check-in" vai ao título; ao fechar a folha "Mudar" volta ao botão do mesmo bloco.
+  const focar = (alvo: { current: unknown }) => {
+    try {
+      if (Platform.OS === "web") (alvo.current as { focus?: () => void } | null)?.focus?.();
+      const h = findNodeHandle(alvo.current as never);
+      if (h != null) AccessibilityInfo.setAccessibilityFocus?.(h);
+    } catch {
+      // sem foco programático nesta plataforma
+    }
+  };
+  useEffect(() => {
+    if (modoGarmin) focar(tituloRef);
+  }, [modoGarmin]);
+  useEffect(() => {
+    if (folha === null && folhaAntes.current && modoGarmin) focar(folhaAntes.current === "pse" ? mudarPseRef : mudarSensacaoRef);
+    folhaAntes.current = folha;
+  }, [folha, modoGarmin]);
 
   // Na web, fechar a aba com texto digitado pede confirmação do navegador.
   useEffect(() => {
@@ -229,14 +265,22 @@ export function TelaCheckin({ apiUrl, atletaId, atividadeId, aoVoltar, aoConclui
 
   const escolherPse = (n: number) => {
     setPse(n);
-    if (!editando) {
+    if (modoGarmin) {
+      setMarcas((m) => ({ ...m, pse: false }));
+      setFolha(null);
+      anunciar(`Esforço atualizado: ${n}`);
+    } else if (!editando) {
       setPasso(2);
       anunciar(`Escolhido: ${pseFalada(n)}. Pergunta 2 de 3: ${PERGUNTAS[2].toLowerCase()}`);
     } else setFolha(null);
   };
   const escolherSensacao = (n: number) => {
     setSensacao(n);
-    if (!editando) {
+    if (modoGarmin) {
+      setMarcas((m) => ({ ...m, sensacao: false }));
+      setFolha(null);
+      anunciar(`Sensação atualizada: ${SENSACOES.find((x) => x.valor === n)?.texto.toLowerCase() ?? n}`);
+    } else if (!editando) {
       setPasso(3);
       const nome = SENSACOES.find((x) => x.valor === n)?.texto.toLowerCase() ?? "";
       anunciar(`Escolhido: sensação, ${nome}. Pergunta 3 de 3: ${PERGUNTAS[3].toLowerCase()}`);
@@ -251,14 +295,14 @@ export function TelaCheckin({ apiUrl, atletaId, atividadeId, aoVoltar, aoConclui
   const digitar = (texto: string) => setObs((o) => ({ ...o, nadaARelatar: false, texto }));
   const nadaARelatar = () => {
     if (temConteudoSensivel(obs)) return setDialogo("nada");
-    if (editando) return setObs({ ...OBS_VAZIA, nadaARelatar: !obs.nadaARelatar });
+    if (editando || modoGarmin) return setObs({ ...OBS_VAZIA, nadaARelatar: !obs.nadaARelatar });
     if (pse !== null && sensacao !== null) void salvar(pse, sensacao, { ...OBS_VAZIA, nadaARelatar: true });
   };
   const confirmarNada = () => {
     setDialogo(null);
     const vazia = { ...OBS_VAZIA, nadaARelatar: true };
     setObs(vazia);
-    if (!editando && pse !== null && sensacao !== null) void salvar(pse, sensacao, vazia);
+    if (!editando && !modoGarmin && pse !== null && sensacao !== null) void salvar(pse, sensacao, vazia);
   };
 
   const atividade = carga.tipo === "ok" ? carga.atividade : null;
@@ -336,8 +380,8 @@ export function TelaCheckin({ apiUrl, atletaId, atividadeId, aoVoltar, aoConclui
 
         {atividade && !salvo && (
           <View>
-            <Text accessibilityRole="header" style={styles.titulo}>
-              {editando ? "Editar check-in" : "Check-in do treino"}
+            <Text ref={tituloRef} accessibilityRole="header" style={styles.titulo}>
+              {editando ? "Editar check-in" : modoGarmin ? "Confirmar check-in" : "Check-in do treino"}
             </Text>
             <View style={styles.cabecalho}>
               {mod && (
@@ -374,6 +418,28 @@ export function TelaCheckin({ apiUrl, atletaId, atividadeId, aoVoltar, aoConclui
                 aoNada={nadaARelatar}
                 aoSalvar={() => pse !== null && sensacao !== null && void salvar(pse, sensacao, obs)}
                 aoApagar={() => setDialogo("apagar")}
+              />
+            ) : modoGarmin && sugestao ? (
+              <Confirmar
+                styles={styles}
+                tema={tema}
+                sugestao={sugestao}
+                marcas={marcas}
+                pse={pse}
+                sensacao={sensacao}
+                obs={obs}
+                ocupado={ocupado}
+                acao={acao}
+                erro={erroAcao}
+                mudarPseRef={mudarPseRef}
+                mudarSensacaoRef={mudarSensacaoRef}
+                aoPse={escolherPse}
+                aoSensacao={escolherSensacao}
+                aoMudar={setFolha}
+                aoAlternarAtalho={alternarAtalho}
+                aoDigitar={digitar}
+                aoNada={nadaARelatar}
+                aoConfirmar={() => pse !== null && sensacao !== null && void salvar(pse, sensacao, obs)}
               />
             ) : (
               <Pergunta
@@ -744,6 +810,144 @@ function Edicao(props: {
   );
 }
 
+/** Tela única "Confirmar check-in" (#794): valores do Garmin já preenchidos e marcados; só o toque em Confirmar grava. */
+function Confirmar(props: {
+  styles: Estilos;
+  tema: Tema;
+  sugestao: SugestaoGarmin;
+  marcas: { pse: boolean; sensacao: boolean };
+  pse: number | null;
+  sensacao: number | null;
+  obs: Observacao;
+  ocupado: boolean;
+  acao: "salvando" | "apagando" | null;
+  erro: string | null;
+  mudarPseRef: Ref<ComponentRef<typeof Pressable>>;
+  mudarSensacaoRef: Ref<ComponentRef<typeof Pressable>>;
+  aoPse: (n: number) => void;
+  aoSensacao: (n: number) => void;
+  aoMudar: (f: "pse" | "sensacao") => void;
+  aoAlternarAtalho: (c: ChaveAtalho) => void;
+  aoDigitar: (t: string) => void;
+  aoNada: () => void;
+  aoConfirmar: () => void;
+}) {
+  const { styles, tema, ocupado, sugestao, marcas, pse, sensacao } = props;
+  const completo = checkinCompleto(pse, sensacao, props.obs);
+  const desligado = !completo || ocupado;
+  const dica =
+    pse === null || sensacao === null
+      ? "Escolha o esforço e a sensação para confirmar."
+      : !observacaoValida(props.obs)
+        ? "Escolha a observação ou Nada a relatar para confirmar."
+        : "Toque em Confirmar check-in para guardar.";
+  // O que o atleta ouve e vê: enquanto o valor é o do Garmin, o texto vem da API; depois de mudar, da escala fixa do app.
+  const pseVisto = pse === null ? "" : marcas.pse ? (sugestao.pseTexto && sugestao.pseTexto !== String(pse) ? `${pse} · ${sugestao.pseTexto}` : String(pse)) : pseComAncora(pse);
+  const pseLido = pse === null ? "" : marcas.pse ? (sugestao.pseTexto && sugestao.pseTexto !== String(pse) ? `${pse}, ${sugestao.pseTexto}` : String(pse)) : pseFalada(pse).replace(/^PSE /, "");
+  const sens = SENSACOES.find((s) => s.valor === sensacao);
+  const sensVista = marcas.sensacao ? (sugestao.sensacaoTexto ?? sens?.texto ?? "") : (sens?.texto ?? "");
+  const origem = sugestao.marca ? `sugestão ${sugestao.marca}` : "sugestão";
+  const mudar = (alvo: "pse" | "sensacao", rotulo: string, ref: Ref<ComponentRef<typeof Pressable>>) => (
+    <Pressable
+      ref={ref}
+      testID={`mudar-${alvo}`}
+      accessibilityRole="button"
+      accessibilityLabel={`Mudar ${rotulo}`}
+      disabled={ocupado}
+      onPress={() => props.aoMudar(alvo)}
+      style={styles.mudar}
+    >
+      <MaterialIcons name="edit" size={tamanho.iconeMedio} color={tema.cor.link} accessible={false} />
+      <Text style={styles.botaoTextoRotulo}>Mudar</Text>
+    </Pressable>
+  );
+  const marca = (testID: string) =>
+    sugestao.marca ? (
+      <View testID={testID} style={styles.marca}>
+        <MaterialIcons name="watch" size={tamanho.iconePequeno} color={tema.cor["texto-2"]} accessible={false} />
+        <Text style={styles.marcaTexto}>{sugestao.marca}</Text>
+      </View>
+    ) : null;
+  return (
+    <View>
+      <Text style={[styles.texto, { marginTop: espaco[3] }]}>Confira o que veio do Garmin e mude o que quiser. Só vale depois de Confirmar check-in.</Text>
+      <Bloco titulo="Esforço (PSE)" styles={styles}>
+        {pse === null ? (
+          <GradePse valor={null} aoEscolher={props.aoPse} desligado={ocupado} />
+        ) : (
+          <View style={styles.linhaResumo}>
+            <View accessible accessibilityLabel={marcas.pse ? `Esforço (PSE), ${origem}: ${pseLido}` : `Esforço (PSE): ${pseLido}`} style={styles.blocoValor}>
+              <Text testID="resumo-pse" style={styles.corpoForte}>
+                {pseVisto}
+              </Text>
+              {marcas.pse && marca("marca-pse")}
+            </View>
+            {mudar("pse", "esforço", props.mudarPseRef)}
+          </View>
+        )}
+      </Bloco>
+      <Bloco titulo="Sensação" styles={styles}>
+        {sensacao === null ? (
+          <ListaSensacao valor={null} aoEscolher={props.aoSensacao} desligado={ocupado} />
+        ) : (
+          <View style={styles.linhaResumo}>
+            <View
+              accessible
+              accessibilityLabel={marcas.sensacao ? `Sensação, ${origem}: ${sensVista.toLowerCase()}` : `Sensação: ${sensVista.toLowerCase()}`}
+              style={styles.blocoValor}
+            >
+              <View style={styles.linhaCentro}>
+                {sens && <MaterialIcons name={sens.icone} size={tamanho.iconeGrande} color={tema.cor["texto-2"]} accessible={false} />}
+                <Text testID="resumo-sensacao" style={styles.corpoForte}>
+                  {sensVista}
+                </Text>
+              </View>
+              {marcas.sensacao && marca("marca-sensacao")}
+            </View>
+            {mudar("sensacao", "sensação", props.mudarSensacaoRef)}
+          </View>
+        )}
+      </Bloco>
+      <Bloco titulo="Observação" styles={styles}>
+        <Text style={styles.texto}>{PERGUNTAS[3]}</Text>
+        <ChipsAtalhos marcados={props.obs.atalhos} aoAlternar={props.aoAlternarAtalho} desligado={ocupado} />
+        <CampoObservacao styles={styles} tema={tema} texto={props.obs.texto} aoDigitar={props.aoDigitar} desligado={ocupado} />
+        <Pressable
+          testID="nada-a-relatar"
+          accessibilityRole="radio"
+          accessibilityLabel="Nada a relatar"
+          accessibilityState={{ checked: props.obs.nadaARelatar, disabled: ocupado }}
+          disabled={ocupado}
+          onPress={props.aoNada}
+          style={styles.radioLinha}
+        >
+          <MaterialIcons
+            name={props.obs.nadaARelatar ? "radio-button-checked" : "radio-button-unchecked"}
+            size={tamanho.iconeGrande}
+            color={props.obs.nadaARelatar ? tema.cor.link : tema.cor["texto-2"]}
+            accessible={false}
+          />
+          <Text style={styles.corpo}>Nada a relatar</Text>
+        </Pressable>
+      </Bloco>
+      {props.erro && <Aviso erro styles={styles} tema={tema} texto={props.erro} />}
+      <View testID="dica-observacao" style={{ marginTop: espaco[3], minHeight: ALTURA_DICA }}>
+        <Text style={styles.legenda}>{dica}</Text>
+      </View>
+      <Pressable
+        testID="confirmar-checkin"
+        accessibilityRole="button"
+        accessibilityState={{ disabled: desligado }}
+        disabled={desligado}
+        onPress={props.aoConfirmar}
+        style={[styles.botaoPrimario, styles.larguraTotal, desligado && styles.botaoDesligado]}
+      >
+        <Rotulo styles={styles} tema={tema} desligado={desligado} ocupado={props.acao === "salvando"} ocupadoTexto="Salvando..." texto="Confirmar check-in" />
+      </Pressable>
+    </View>
+  );
+}
+
 function criarEstilos({ cor }: Tema, margem: number = espaco[4]) {
   const botao = { minHeight: tamanho.botaoAltura, justifyContent: "center", alignItems: "center", paddingHorizontal: espaco[4], borderRadius: raio.botao } as const;
   return StyleSheet.create({
@@ -829,6 +1033,9 @@ function criarEstilos({ cor }: Tema, margem: number = espaco[4]) {
     },
     cartaoTitulo: { ...fonte["titulo-secao"], color: cor.texto },
     linhaResumo: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: tamanho.alvoMinimo, gap: espaco[2] },
+    blocoValor: { flex: 1, gap: espaco[1] },
+    marca: { flexDirection: "row", alignItems: "center", gap: espaco[1] },
+    marcaTexto: { ...fonte.legenda, fontWeight: "600", color: cor["texto-2"], flexShrink: 1 },
     mudar: { flexDirection: "row", alignItems: "center", gap: espaco[1], minHeight: tamanho.alvoMinimo, paddingHorizontal: espaco[2] },
     radioLinha: { flexDirection: "row", alignItems: "center", gap: espaco[2], minHeight: tamanho.botaoAltura, marginTop: espaco[2] },
   });
