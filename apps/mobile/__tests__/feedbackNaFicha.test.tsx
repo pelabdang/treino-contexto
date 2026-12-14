@@ -8,7 +8,7 @@ import { RODAPE_DA_IA } from "../src/componentes/BlocoDaIAParaProfessor";
 import { AVISO_NOMES, TEXTOS } from "../src/componentes/TelaEscreverFeedback";
 import { TelaTreino } from "../src/componentes/TelaTreino";
 import { LIMITE_ADR } from "../src/feedbackProfessor/api";
-import { deixarAvisoDeFeedback, tirarAvisoDeFeedback } from "../src/feedbackProfessor/aviso";
+import { tirarAvisoDeFeedback } from "../src/feedbackProfessor/aviso";
 import { buscarTreinoDoAluno } from "../src/ficha/api";
 import { caminhoDoPapel } from "../src/sessao/destino";
 
@@ -28,8 +28,6 @@ jest.mock("expo-router", () => ({
 }));
 import { router as mockRouter } from "expo-router";
 
-import Periodo from "../src/app/(app)/alunos/[atletaId]/feedback/[periodo]";
-import Ficha from "../src/app/(app)/alunos/[atletaId]/index";
 import TreinoDoAluno from "../src/app/(app)/alunos/[atletaId]/treino/[id]";
 import FeedbackDoTreino from "../src/app/(app)/alunos/[atletaId]/treino/[id]/feedback";
 
@@ -110,21 +108,6 @@ describe("treino do aluno, visto pelo professor", () => {
 });
 
 describe("rotas", () => {
-  it("a ficha tem 'Feedback da semana' e 'da quinzena' no Resumo, e mostra a faixa de quem voltou", async () => {
-    mockParams = { atletaId: "101" };
-    deixarAvisoDeFeedback("Feedback enviado para Ana.");
-    globalThis.fetch = jest.fn(async () => resposta(200, RESUMO)) as unknown as typeof fetch;
-    await render(<ComSessao sessao={sessao()}><Ficha /></ComSessao>);
-    await screen.findByText("Ana Modelo");
-    expect(screen.getByText("Feedback enviado para Ana.")).toBeTruthy();
-    await fireEvent.press(screen.getByText("Feedback da semana"));
-    await fireEvent.press(screen.getByText("Feedback da quinzena"));
-    expect(mockRouter.push).toHaveBeenNthCalledWith(1, "/alunos/101/feedback/semana");
-    expect(mockRouter.push).toHaveBeenNthCalledWith(2, "/alunos/101/feedback/quinzena");
-    await fireEvent.press(screen.getByTestId("secao-treinos"));
-    expect(screen.queryByTestId("botoes-feedback")).toBeNull();
-  });
-
   it("o treino do aluno abre a rota de escrever, só com ids no endereço", async () => {
     mockParams = { atletaId: "101", id: "21" };
     globalThis.fetch = jest.fn(async () => resposta(200, base)) as unknown as typeof fetch;
@@ -135,7 +118,7 @@ describe("rotas", () => {
 
   it("enviar pela rota usa o professor da sessão e volta à origem deixando o aviso", async () => {
     mockParams = { atletaId: "101", id: "21" };
-    const f = jest.fn(async (..._a: unknown[]) => resposta(200, falsa.dadosDaTela(3, 101, "Ana Modelo", "treino", 21, null)));
+    const f = jest.fn(async (..._a: unknown[]) => resposta(200, falsa.dadosDaTela(3, 101, "Ana Modelo", "treino", 21)));
     globalThis.fetch = f as unknown as typeof fetch;
     await render(<ComSessao sessao={sessao()}><FeedbackDoTreino /></ComSessao>);
     await fireEvent.changeText(await screen.findByTestId("campo-feedback"), "Bom ritmo.");
@@ -145,14 +128,8 @@ describe("rotas", () => {
     expect(tirarAvisoDeFeedback()).toBe("Feedback enviado para Ana.");
   });
 
-  it("período que não existe (mensal) volta à ficha", async () => {
-    mockParams = { atletaId: "101", periodo: "mes" };
-    await render(<ComSessao sessao={sessao()}><Periodo /></ComSessao>);
-    expect(screen.getByTestId("redireciona").props.children).toBe("/alunos/101");
-  });
-
   it("as rotas de escrever são só do professor", () => {
-    for (const c of ["/alunos/101/feedback/semana", "/alunos/101/treino/21/feedback"]) {
+    for (const c of ["/alunos/101/treino/21/feedback"]) {
       expect(caminhoDoPapel("professor", c)).toBe(true);
       expect(caminhoDoPapel("atleta", c)).toBe(false);
     }
@@ -164,15 +141,14 @@ describe("tamanho das frases prontas (spec, Parte 3)", () => {
   const ate = (maximo: number, frases: string[]) => frases.forEach((f) => expect([f, f.length <= maximo]).toEqual([f, true]));
 
   it("faixas e avisos têm até 90 caracteres; espere_texto até 40; linhas de largura cheia até 44", () => {
-    ate(90, [...Object.values(TEXTOS), AVISO_NOMES, RODAPE_DA_IA, FRASES.AVISO_NOMES, FRASES.SEM_EXEMPLOS, FRASES.FRASE_MAXIMA, ...FRASES.RESUMO]);
+    ate(90, [...Object.values(TEXTOS), AVISO_NOMES, RODAPE_DA_IA, FRASES.AVISO_NOMES, FRASES.SEM_EXEMPLOS]);
     ate(40, [FRASES.ESPERE_TEXTO_MAXIMO]);
-    ate(44, [FRASES.JA_ENVIADO.enviado_texto, ...[...FRASES.SEMANAS, ...FRASES.QUINZENAS].map((p: { periodo_texto: string }) => p.periodo_texto)]);
+    ate(44, [FRASES.JA_ENVIADO.enviado_texto]);
   });
 
   it("a fixture usa o limite da ADR e o aviso exato", () => {
     expect(FRASES.AVISO_NOMES).toBe(AVISO_NOMES);
-    for (const escopo of ["treino", "semana", "quinzena"] as const) expect(falsa.dadosDaTela(1, 101, "Ana Modelo", escopo, 21, null).limite_caracteres).toBe(LIMITE_ADR[escopo]);
+    expect(falsa.dadosDaTela(1, 101, "Ana Modelo", "treino", 21).limite_caracteres).toBe(LIMITE_ADR.treino);
     expect(FRASES.ESPERE_TEXTO_MAXIMO).toHaveLength(40);
-    expect(FRASES.FRASE_MAXIMA).toHaveLength(90);
   });
 });

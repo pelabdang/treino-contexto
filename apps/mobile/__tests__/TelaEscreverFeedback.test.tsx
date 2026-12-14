@@ -12,18 +12,6 @@ const DESFEITA = { detail: [{ loc: [], msg: "x", type: "atleta_nao_encontrado" }
 const SEM_EXEMPLOS = "Você ainda não tem feedbacks enviados; o rascunho vem sem o seu estilo.";
 const TREINO: DadosTelaFeedback = { aluno_nome: "Ana Modelo", alvo_texto: "Corrida · ter, 25/11", aviso_nomes: AVISO_NOMES, limite_caracteres: 700, feedback_professor: [], feedback_ia: null };
 const ENVIADO: DadosTelaFeedback = { ...TREINO, feedback_professor: [{ texto: "Texto já enviado.", origem_texto: "professor", autor_texto: "Carlos Exemplo · 25/11", enviado_texto: "Você enviou este feedback em 25/11.", editado_texto: "editado em 26/11", enviado_em: "2025-11-25T12:00:00Z" }] };
-const SEMANA: DadosTelaFeedback = {
-  ...TREINO,
-  alvo_texto: "Semana de 17/11 a 23/11",
-  limite_caracteres: 1000,
-  periodo_inicio: "2025-11-17",
-  periodos: [
-    { periodo_inicio: "2025-11-17", periodo_texto: "Semana de 17/11 a 23/11" },
-    { periodo_inicio: "2025-11-10", periodo_texto: "Semana de 10/11 a 16/11" },
-  ],
-  resumo_periodo: { frases: ["3 treinos de corrida."] },
-};
-
 type Rota = (init?: RequestInit) => Response | Promise<Response>;
 const servidor = (rotas: Record<string, Rota>) =>
   jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -343,53 +331,17 @@ describe("sair", () => {
   });
 });
 
-describe("semana e quinzena", () => {
-  const GET_SEMANA = "GET ?escopo=semana";
-  const OUTRA = "GET ?escopo=semana&periodo_inicio=2025-11-10";
-
-  it("título, período e resumo prontos, limite 1000; o envio leva o periodo_inicio", async () => {
-    const f = servidor({ [GET_SEMANA]: () => resposta(200, SEMANA), "PUT ": () => resposta(200, {}) });
-    const p = await abrir(f, { escopo: "semana" });
-    await pronto();
-    for (const t of ["Feedback da semana", "Resumo do período", "3 treinos de corrida.", "0/1000", "Ana lê este texto no resumo."]) expect(screen.getByText(t)).toBeTruthy();
-    aviso();
-    await digitar("Semana boa.");
-    await fireEvent.press(screen.getByTestId("enviar"));
-    await waitFor(() => expect(p.aoConcluir).toHaveBeenCalled());
-    expect(corpoDe(f, "PUT")).toEqual({ escopo: "semana", periodo_inicio: "2025-11-17", texto: "Semana boa." });
-  });
-
-  it("sem treinos no período: frase da ADR e o campo continua livre", async () => {
-    await abrir(servidor({ "GET ?escopo=quinzena": () => resposta(200, { ...SEMANA, resumo_periodo: { frases: [] } }) }), { escopo: "quinzena" });
-    await pronto();
-    expect(screen.getByText("Sem treinos nesta quinzena.")).toBeTruthy();
-    expect(screen.getByTestId("campo-feedback").props.editable).toBe(true);
-  });
-
-  it("escolher outro período busca aquele; com texto pendente pergunta antes", async () => {
-    const f = servidor({
-      [GET_SEMANA]: () => resposta(200, SEMANA),
-      [OUTRA]: () => resposta(200, { ...SEMANA, periodo_inicio: "2025-11-10", alvo_texto: "Semana de 10/11 a 16/11", feedback_professor: [{ texto: "Da outra semana." }] }),
-    });
-    await abrir(f, { escopo: "semana" });
-    await pronto();
-    await digitar("Meio texto.");
-    await fireEvent.press(screen.getByTestId("escolher-periodo"));
-    await fireEvent.press(screen.getByTestId("periodo-2025-11-10"));
-    expect(screen.getByText("Trocar de período sem enviar?")).toBeTruthy();
-    expect(f).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByTestId("confirmar"));
-    await waitFor(() => expect(campo()).toBe("Da outra semana."));
-    expect(screen.getByTestId("alvo").props.children).toBe("Semana de 10/11 a 16/11");
-  });
-
-  it("o feedback da IA do aluno aparece marcado 'Da IA'; sem a marca da API não aparece", async () => {
-    await abrir(servidor({ [GET_SEMANA]: () => resposta(200, { ...SEMANA, feedback_ia: { texto: "Texto da IA.", origem_texto: "ia" } }) }), { escopo: "semana" });
+describe("feedback da IA do aluno", () => {
+  it("aparece marcado 'Da IA'; sem a marca da API não aparece", async () => {
+    await abrir(comTreino({}, { ...TREINO, feedback_ia: { estado: "pronto", texto: "Texto da IA.", origem_texto: "ia" } }));
     await pronto();
     expect(screen.getByText("Da IA")).toBeTruthy();
     expect(screen.getByLabelText("Gerado pela IA")).toBeTruthy();
     expect(screen.getByText("Texto da IA.")).toBeTruthy();
-    await abrir(servidor({ [GET_SEMANA]: () => resposta(200, { ...SEMANA, feedback_ia: { texto: "Texto sem marca." } }) }), { escopo: "semana" });
+  });
+
+  it("sem a marca (origem_texto) o texto não é mostrado", async () => {
+    await abrir(comTreino({}, { ...TREINO, feedback_ia: { estado: "pronto", texto: "Texto sem marca." } }));
     await pronto();
     expect(screen.queryByText("Texto sem marca.")).toBeNull();
   });

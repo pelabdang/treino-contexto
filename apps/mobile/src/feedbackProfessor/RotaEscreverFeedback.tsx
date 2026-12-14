@@ -1,4 +1,4 @@
-// Liga a `TelaEscreverFeedback` à sessão e à navegação (comum às rotas de treino, semana e quinzena).
+// Liga a `TelaEscreverFeedback` à sessão e à navegação (hoje só a rota do treino).
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 
