@@ -2,7 +2,7 @@
 tipo: glossario
 status: em-uso
 dono: nina
-atualizado: 2026-12-08
+atualizado: 2026-12-14
 ---
 # Glossário
 
@@ -112,3 +112,4 @@ atualizado: 2026-12-08
 - **Caixa do dia v3 (`atencao@3`)**: a caixa do professor com o nome do aluno como link para a ficha; sem alunos conectados mostra "Convidar aluno". Calculada a cada leitura ([[modulos/api]]).
 - **Logs sem par (#725)**: aceite do convite, desfazer e consentimento logam só `conta=<id>`, nunca o par professor e aluno; a trilha de verdade é `consentimento_evento` no banco.
 
+- **Busca diária (#778, #783)**: comando `worker.busca_diaria` que busca os treinos dos últimos 7 dias e a recuperação com um login só, sem perguntar MFA; roda uma vez por dia no Agendador de Tarefas. Sai com 7 se já há uma execução (trava de 3 h) e com 8 se o banco está fora. Resultado em `busca-diaria.log`. Guia: [[produto/meta-17-busca-diaria-agendador]].

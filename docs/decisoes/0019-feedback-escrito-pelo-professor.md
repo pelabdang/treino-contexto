@@ -2,7 +2,7 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-12-07
+atualizado: 2026-12-14
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/termo-1-texto]], [[produto/roadmap]], [[metricas/checagens-feedback]], [[modulos/camada-llm]], [[glossario]]
 ---
 # ADR: 0019 Feedback escrito pelo professor, rascunho da IA e "Gerar feedback da IA"
@@ -310,3 +310,36 @@ Nenhuma fonte de literatura é nova: o pacote de período usa só o que as ADRs 
 - **Exemplos sem aluno desconectado:** a `0023` só garante que desconectar **não apaga** `feedback_professor`; o filtro na leitura (item 3, regras 2 e 3) e o teste da condição 1 são da #754.
 - Rotas, fim do automático, `GET` sem texto antes do toque e limite por hora: #754 a #756. O `GET` de hoje e o `worker.gerar_feedback` se comportam como antes.
 - **Atenção na #755:** o feedback sem check-in não aparece por `CheckinTreino.feedback`; é preciso ler por `atividade_id`, tratar `checkin_atualizado_em` nulo no "desatualizado" e decidir o que acontece com `exibido_em` ao gerar de novo. Hoje o worker, ao gerar para um treino que ganhou check-in, **substitui** a linha sem check-in.
+
+## Adendo 2 (2026-12-14): recuperação nos resumos, só o princípio (#779)
+**Status: proposto pelo Caio, para o aceite do Theo.** Só texto: nenhuma linha de código, de teste ou de migração muda neste PR.
+
+**Decisão do Angelo (08/12, "sim" de princípio; registrada pelo Theo na #760 e no item 18 de "PRECISA DO ANGELO" no [[produto/roadmap]]):** **sono, VFC e FC de repouso entram nos resumos semanal e quinzenal.**
+
+### O que passa a valer no lugar de "sem sono"
+- No item 6, a linha "**Sem recuperação** (sono, VFC, FC de repouso) nesta versão" e, em "Consequências", o item 3 ("sem datas, sem a observação e sem sono") **deixam de ser a regra de princípio** para os resumos. A regra passa a ser: **os resumos semanal e quinzenal levam recuperação (sono, VFC e FC de repouso)**.
+- Em "Fora desta ADR", "recuperação (sono, VFC) no pacote de período" deixa de estar fora **como princípio**; a forma continua fora (abaixo).
+- O resto dos itens 6 e 7 não muda: períodos, cartão no Início, só números que o código calcula, nenhuma causa afirmada, sem datas reais, sem a observação livre.
+
+### O que este adendo não faz
+- **Não** define a metodologia: medidas, **mínimo de noites**, **comparação** (com o quê e em que janela) e **frases** ficam para a **P0 da Meta 18**, que decide **como** a recuperação entra, não **se**.
+- **Não** muda `fatos_periodo`, `checagens_periodo` nem o `termo@2`. `fatos_periodo@1` e as checagens atuais seguem valendo, sem recuperação, até alguém implementar.
+
+### Implementação: fora da Meta 17 e fora da Meta 18
+- A implementação (mexer em `fatos_periodo`, nas checagens de período e no `termo@2` com **novo aceite** dos alunos) **não entra na Meta 17 nem na Meta 18**. Fica para uma meta depois da 18, ainda sem número. A Meta 18 entrega a P0 (a decisão escrita), não o código.
+- Ao implementar, `fatos_periodo` sobe de versão (regra do item 6: sobe quando muda um campo, uma unidade, um estado ou o que fica de fora) e as checagens do item 7 ganham a parte de recuperação, com oráculo calculado à mão.
+
+### O que vai à IA até lá
+- **Nada muda.** Enquanto o `termo@2` não for **aceito pelos alunos** com a recuperação nos resumos, o pacote de período **não leva** sono, VFC nem FC de repouso ao serviço de IA. O princípio decidido não autoriza o envio: o que vai ao provedor é o que o termo aceito cobre (item 4).
+- O `termo@2` da Meta 17 diz que os resumos ainda vão chegar, em vez de "sem sono" (item 18 do roadmap, #760). Se a P0 da Meta 18 pedir algo que o `@2` não cobre, o assunto volta ao Angelo antes de fechar (seria `termo@3`).
+- O item 1 de "Consequências" (rascunho do **treino**, que já leva sono, VFC e FC de repouso quando existem) não é tocado.
+
+### Em aberto
+1. Quais medidas entram (por exemplo, duração do sono, VFC, FC de repouso) e em que unidade: P0 da Meta 18.
+2. Mínimo de noites com dado no período, e o que dizer abaixo dele: P0 da Meta 18.
+3. Comparação (com a linha de base do atleta, com o período anterior ou outra) e a janela: P0 da Meta 18.
+4. Frases e o que o texto nunca afirma (a regra de "nenhuma causa afirmada" segue): P0 da Meta 18.
+5. Qual meta implementa e a redação final do `termo@2` com a recuperação: depende da P0 e do aceite dos alunos.
+6. Se o atleta sem professor (botão "Gerar feedback da IA" no período) segue o mesmo caminho do rascunho do professor: a decisão do Angelo não disse; fica para a P0.
+
+**Fonte:** decisão do Angelo de 08/12 (item 18 de "PRECISA DO ANGELO", [[produto/roadmap]]); issue #779. **Aceite:** pendente (Theo).
