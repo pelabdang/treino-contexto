@@ -3,7 +3,7 @@ tipo: decisao
 status: aceita
 dono: caio
 atualizado: 2026-12-14
-links: [[decisoes/0003-fuso-da-atividade]], [[decisoes/0006-upload-de-fit]], [[decisoes/0002-segmento-intensidade-e-versao]], [[modulos/ingestao-garmin]], [[modulos/worker]], [[produto/termo-1-texto]], [[design/telas/checkin]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0009-treino-de-transicao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/carga-treino]], [[modulos/banco]], [[modulos/api]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
+links: [[decisoes/0003-fuso-da-atividade]], [[decisoes/0006-upload-de-fit]], [[decisoes/0002-segmento-intensidade-e-versao]], [[modulos/ingestao-garmin]], [[modulos/worker]], [[produto/termo-1-texto]], [[produto/termo-2-texto]], [[design/telas/checkin]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0009-treino-de-transicao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/carga-treino]], [[modulos/banco]], [[modulos/api]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
 ---
 # ADR: 0012 Check-in pós-treino (PSE, sensação, observação) e `carga_pse@1`
 
@@ -413,7 +413,7 @@ O complemento **só abre** se o Angelo marcar o esforço depois, no Connect (per
 5. **Contrato (P16):** campo `sugestao_garmin` no `GET` da atividade, `{pse, pse_texto, sensacao, sensacao_texto, texto}` ou `null` (o rótulo "do Garmin" é texto pronto da API, adendo 2 da ADR 0004). **Não entra** em lista, em pendentes, em rota de professor, no pacote de fatos do feedback, nas ferramentas do chat nem em exportação: só o próprio atleta, na tela do treino.
 
 ### 7. Conferência contra o `termo@2` e a exclusão da conta
-**Cobrem:** o professor e a IA só recebem o que o atleta confirma, que vira o check-in (PSE, sensação, observação) que o `termo@2` já lista ("Seu check-in" em `escopo.ve` e "sensação, esforço percebido" no resumo da IA; texto em `docs/produto/termo-2-texto.md` e `services/api/app/servicos/consentimento.py`, ambos no PR #785, ainda fora do `main` quando isto foi escrito), a sugestão nunca sai do atleta, e a exclusão da conta (`services/api/app/servicos/exclusao.py`) apaga o dado desde que a tabela nova entre em `TABELAS_APAGADAS` (o teste de chaves estrangeiras obriga).
+**Cobrem:** o professor e a IA só recebem o que o atleta confirma, que vira o check-in (PSE, sensação, observação) que o `termo@2` já lista ("Seu check-in" em `escopo.ve` e "sensação, esforço percebido" no resumo da IA; texto em [[produto/termo-2-texto]] e, no código, `services/api/app/servicos/consentimento.py`; o `termo@2` entrou no `main` com a #785), a sugestão nunca sai do atleta, e a exclusão da conta (`services/api/app/servicos/exclusao.py`) apaga o dado desde que a tabela nova entre em `TABELAS_APAGADAS` (o teste de chaves estrangeiras obriga).
 Anotação, **não bloqueante**: o termo não diz de **onde** o dado vem (que o aplicativo lê o Garmin do atleta); isso já vale hoje para atividades e recuperação, e o termo é provisório até a consulta de LGPD ([[produto/termo-1-texto]]). Nada a mudar no `termo@2` por esta decisão; se a consulta pedir a origem escrita, é outro aviso, não esta tarefa. Como não há "não cobre", **não há item novo em "PRECISA DO ANGELO"**.
 
 ### 8. Issues de código propostas (o Paulo as abre depois do aceite do Theo) e dependências
