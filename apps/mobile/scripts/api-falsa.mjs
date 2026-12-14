@@ -4,6 +4,8 @@
 import { createServer } from "node:http";
 import feedbackProfessor from "./api-falsa-feedback-professor.js";
 
+import { leituraDoTreino, rotasDeFeedback } from "./api-falsa-feedback.mjs";
+
 const porta = Number(process.argv[2] ?? process.env.PORT ?? 8000);
 
 const pace = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
@@ -1032,6 +1034,7 @@ createServer((req, res) => {
       return falar(204);
     }
   }
+  if (rotasDeFeedback({ req, pathname, falar, lerJson })) return;
   const lt = pathname.match(/^\/atletas\/(\d+)\/atividades$/);
   if (lt && req.method === "GET") {
     const atleta = Number(lt[1]);
@@ -1209,7 +1212,7 @@ createServer((req, res) => {
     if (atleta === 9) return req.destroy();
     if (atleta === 19) return res.writeHead(404, cabecalhos).end(JSON.stringify({ detail: "atividade não encontrada" }));
     // Visto pelo professor (ficha), a mesma atividade traz a origem do feedback no tom dele.
-    const enviar = () => res.writeHead(200, cabecalhos).end(JSON.stringify({ ...atividade(Number(m[2]), atleta), ...camposDaFicha }).replace(ORIGEM_AUTOMATICO, vistoPeloProfessor ? ORIGEM_AUTOMATICO_PROFESSOR : ORIGEM_AUTOMATICO));
+    const enviar = () => res.writeHead(200, cabecalhos).end(JSON.stringify({ ...atividade(Number(m[2]), atleta), ...(vistoPeloProfessor ? camposDaFicha : leituraDoTreino(atleta, Number(m[2]))) }).replace(ORIGEM_AUTOMATICO, vistoPeloProfessor ? ORIGEM_AUTOMATICO_PROFESSOR : ORIGEM_AUTOMATICO));
     return atleta === 18 ? void setTimeout(enviar, 6000) : enviar();
   }
   res.writeHead(corpo ? 200 : 404, cabecalhos).end(JSON.stringify(corpo ?? { detail: "não encontrado" }));
