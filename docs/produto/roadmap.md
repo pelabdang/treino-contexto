@@ -2,7 +2,7 @@
 tipo: roteiro
 status: em-uso
 dono: paulo
-atualizado: 2026-12-08
+atualizado: 2026-12-14
 links: [[produto/roadmap-arquivo]], [[produto/plano-mvp-execucao]], [[produto/metas/meta-16-leitura-do-professor]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[design/telas/feedback-professor]], [[00-inicio]]
 ---
 # Roteiro de metas
@@ -223,6 +223,39 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   período (só o **como**, P0, entra; a implementação vai para uma meta depois da 18); aluno real.
 
 ### Candidatas sem número
+- **Esforço percebido e sensação do Garmin no check-in (#786)** (duda-dados, com o Caio, o Rafa e a Lia; pedido do Angelo em 14/12,
+  encaixado pelo Paulo na #787). **Candidata, fora das Metas 17 e 18 e dos critérios de pronto delas**; prioridade e meta dependem do
+  Angelo (item 19 de "PRECISA DO ANGELO").
+  - *Por quê:* o atleta que já respondeu esforço e sensação no relógio repete a resposta no check-in. A importação **só pré-preenche**:
+    nada é gravado sem o atleta confirmar, e "Nada a relatar", atalhos e texto continuam sendo resposta dele. Como só parte das
+    atividades traz os dois campos no Garmin, o **check-in manual continua sendo o caminho normal**; a sugestão é um atalho quando existe.
+  - *Por que candidata e não paralela da Meta 17 ou 18:* mexe no **modelo de dados** (onde guardar a sugestão, aprovação do Theo e
+    registro em `docs/decisoes/`), na **tela do check-in** (Rafa e Lia, que estão no caminho crítico das duas metas, #758, #759, #773 e
+    #774) e em **dado de saúde**; e, enquanto a busca do Garmin for o piloto local da #335 (biblioteca não oficial, só a conta do
+    Angelo), serve a **um atleta só**. A busca diária (#778, paralela da Meta 17) precisa estar no `main` antes: a leitura dos campos
+    entra nela.
+  - *Objetivo:* a busca do Garmin lê o esforço percebido e a sensação das atividades importadas e o check-in abre com essa sugestão,
+    gravando só quando o atleta confirma.
+  - *Entrega visível:* no app do atleta, o check-in de um treino vindo do Garmin abre com a PSE e a sensação sugeridas, marcadas como
+    "do Garmin", e só grava ao confirmar.
+  - *Critério de pronto (o da #786):* testes com cliente falso e valores **inventados** (campos presentes, ausentes e fora da escala);
+    rodar a busca duas vezes não altera um check-in já respondido; a tela mostra a sugestão e só grava ao confirmar (teste por estado e
+    design-ok da Lia); notas [[modulos/ingestao-garmin]] e do check-in atualizadas.
+  - *Tarefas propostas* (sem issue; abrir quando o Angelo disser a meta; cada uma até 1 dia):
+
+    | Proposta | Título | Dono | Depende de |
+    |---|---|---|---|
+    | E0 | Decisão sem código: onde guardar a sugestão (mudança no modelo, aprovação do Theo, adendo à ADR 0012 ou ADR nova); prioridade em relação à `pse_sugerida` do multiesporte (adendo 9 da ADR 0004); conversão das duas escalas conferida com a documentação e amostras **sintéticas**; atividades vindas de upload de FIT (casar com a do Garmin ou ficar sem sugestão); custo de uma chamada a mais por atividade no limite de pedidos; conferência contra o `termo@2` e a exclusão da conta | caio-ciencia com duda-dados (aceite do Theo) | nenhuma; pode correr cedo, sem código |
+    | E1 | Busca do Garmin lê os dois campos e grava a sugestão (migração, se a E0 pedir); sem tocar check-in já respondido; testes com cliente falso, sem rede | duda-dados | E0; #778 no `main` |
+    | E2 | API: a sugestão no `GET` da atividade (contrato por adendo à ADR 0004) e cliente regerado | duda-dados | E1 |
+    | E3 | App do atleta: check-in pré-preenchido, marcado "do Garmin", grava só ao confirmar; spec de [[design/telas/checkin]] atualizada pela Lia antes | rafa-app (revisão da Lia) | E2 |
+    | E4 | Notas `ingestao-garmin`, check-in, glossário e diário | nina-docs | E1, E3 |
+
+  - *Fora:* gravar sem o atleta confirmar; outros campos do Garmin no check-in (dor, sono, observação); vários atletas e a API oficial
+    (item 1 de "Em aberto"); busca em servidor (Meta 13 pausada).
+  - *Plano em volta da decisão do Angelo:* recomendação do Paulo é **depois da Meta 18**, junto da meta da recuperação nos resumos ou
+    logo em seguida (as duas tocam dado do Garmin e cabem com a Duda). Se o Angelo quiser antes, a **E0 pode ser paralela da Meta 18**
+    (sem código, fora do critério), e E1 a E4 esperam a Meta 18 liberar o Rafa e a Lia.
 - **Busca automática do Garmin em servidor e para vários atletas** (duda-dados): a busca diária na máquina do Angelo é paralela da
   Meta 17 (item 17 de "PRECISA DO ANGELO"); em servidor, junto da Meta 13 (pausada); vários atletas dependem da API oficial da Garmin
   (item 1 de "Em aberto").
@@ -553,6 +586,13 @@ Pendentes com o Angelo (o time segue em volta delas):
     implementação fica numa meta depois da 18. O `termo@2` (#760) já diz isso, em vez de "sem sono", avisando que os resumos ainda vão
     chegar; antes, o Caio ajusta por adendo o que a ADR 0019 diz do período (Risco 5 da Meta 17). Se a P0 pedir algo que o `@2` não
     cobre, volta para você antes de fechar (seria `termo@3`).
+19. **Esforço percebido e sensação do Garmin no check-in (#786, encaixada na #787 em 14/12).** Está como **candidata**, fora dos
+    critérios das Metas 17 e 18 (seção "Candidatas sem número"). Falta você decidir: (a) **quando entra**. *Recomendação:* numa meta
+    **depois da 18**, junto ou logo depois da recuperação nos resumos. Alternativa: só a decisão sem código (E0) como paralela da Meta
+    18, sem tocar o critério dela. (b) **Se vale agora, servindo só a sua conta**: enquanto a busca for o piloto local da #335
+    (biblioteca não oficial), a sugestão só existe para você; para alunos, depende da API oficial (item 1 de "Em aberto"). (c) Se a E0
+    concluir que o `termo@2` ou a exclusão da conta não cobrem esse dado de saúde vindo do Garmin, volta para você antes do código.
+    O que o time decide sem você: onde guardar (Theo), a conversão das escalas e a prioridade sobre a `pse_sugerida` (Caio, na E0).
 
 Em aberto:
 1. **Próximas metas, sem pressa:** CNPJ e pedido da API da Garmin; pedido da API do TrainingPeaks com a assessoria;
