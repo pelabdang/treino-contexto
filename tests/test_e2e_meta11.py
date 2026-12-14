@@ -150,7 +150,7 @@ def _env(base: Path, url: str, **extra) -> dict:
     guarda.mkdir(exist_ok=True)
     (guarda / "sitecustomize.py").write_text(GUARDA, encoding="utf-8")
     assert url.startswith("sqlite:///")  # nunca o Postgres de ninguem
-    env = {**os.environ, "DATABASE_URL": url, "PYTHONPATH": str(guarda)}
+    env = {**os.environ, "DATABASE_URL": url, "PYTHONPATH": os.pathsep.join([str(guarda), str(API), str(WORKER)])}  # o codigo DESTE checkout, nao o de uma instalacao editavel de outro
     for k in ("VIRTUAL_ENV", "PROFESSOR_ID", "LLM_PROVIDER", "LLM_MODEL", "GROQ_API_KEY", "GARMIN_EMAIL", "GARMIN_PASSWORD"):
         env.pop(k, None)  # nenhum provedor, conta nem professor de verdade, mesmo com um .env na maquina de quem roda
     env.update(extra)

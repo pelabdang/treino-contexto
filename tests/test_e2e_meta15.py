@@ -30,7 +30,7 @@ from sqlalchemy.orm import Session
 RAIZ = Path(__file__).resolve().parents[1]
 API = RAIZ / "services" / "api"
 SENHA = "senha-sintetica-15"
-TERMO = "termo@1"
+TERMO = "termo@2"
 TERMO_ANTIGO = "termo@0-provisorio"
 INVALIDO = {"detail": [{"loc": ["body", "codigo"], "msg": "código inválido", "type": "convite_invalido"}]}
 ALFABETO = re.compile(r"^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$")

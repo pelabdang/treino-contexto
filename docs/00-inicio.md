@@ -37,7 +37,8 @@ App de análise de treinos com contexto (corrida, natação, ciclismo) para atle
 ## Produto
 - [[produto/plano-mvp-execucao]]: plano completo do MVP
 - [[produto/roadmap]]: metas em ordem (mantido pelo Paulo)
-- [[produto/termo-1-texto]]: texto e escopo do `termo@1` (provisório, Meta 15, #658)
+- [[produto/termo-1-texto]]: texto e escopo do `termo@1` (substituído pelo `termo@2`, Meta 15, #658)
+- [[produto/termo-2-texto]]: texto e escopo do `termo@2` (provisório, Meta 17, #760)
 - [[produto/metas/meta-1-tiros-1km]]: nota da Meta 1 (tiros de 1 km)
 - [[produto/meta-1-como-reproduzir]]: passo a passo da Meta 1 com as fixtures
 - [[produto/meta-2-como-rodar]]: passo a passo de ponta a ponta da API e do app web com as fixtures

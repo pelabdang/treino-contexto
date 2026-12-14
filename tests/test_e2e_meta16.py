@@ -30,7 +30,7 @@ from sqlalchemy.orm import Session
 RAIZ = Path(__file__).resolve().parents[1]
 API = RAIZ / "services" / "api"
 SENHA = "senha-sintetica-16"
-TERMO = "termo@1"
+TERMO = "termo@2"
 
 if str(API) not in sys.path:
     sys.path.insert(0, str(API))
