@@ -439,5 +439,5 @@ Anotação, **não bloqueante**: o termo não diz de **onde** o dado vem (que o 
 - O esforço de um dia sem marcar no relógio e sem o complemento fica sem sugestão: o atleta responde como hoje.
 
 ### A confirmar (não bloqueia a P15)
-1. **Pergunta ao Angelo (decide a P15b):** ele marca o esforço e a sensação no relógio, logo depois do treino (o FIT já traz), ou depois, no Garmin Connect (app ou site)? Se for no relógio, a P15b não abre.
+1. ~~**Pergunta ao Angelo (decide a P15b):** ele marca o esforço e a sensação no relógio, logo depois do treino (o FIT já traz), ou depois, no Garmin Connect (app ou site)? Se for no relógio, a P15b não abre.~~ **Resolvido em 14/12/2026 (decisão do Angelo):** o esforço do relógio vale só quando o FIT trouxer; sem ele o atleta preenche no check-in; a P15b (pedido extra `get_activity`) não abre. Guia: [[produto/meta-17-esforco-garmin-como-conferir]].
 2. Aceite do Theo neste adendo: **aceito em 14/12/2026**, sem alterar a decisão. Confirmo a conferência do `termo@2` (item 7): a tabela nova entra em `TABELAS_APAGADAS` e no `worker.apagar_checkin` na P15, com o teste de chaves estrangeiras.
