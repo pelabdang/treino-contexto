@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import { TelaFicha } from "../../../../componentes/TelaFicha";
 import { deixarAviso, guardarNomeDoAluno } from "../../../../conexoes/passagem";
+import { useAvisoDeFeedback } from "../../../../feedbackProfessor/aviso";
 import { useContadorDeFoco } from "../../../../navegacao/useContadorDeFoco";
 import { useProfessor } from "../../../../sessao/SessaoProvider";
 
@@ -10,6 +11,7 @@ export default function Ficha() {
   const { atletaId } = useLocalSearchParams<{ atletaId: string }>();
   const id = Number(Array.isArray(atletaId) ? atletaId[0] : atletaId);
   const atualizar = useContadorDeFoco();
+  const aviso = useAvisoDeFeedback();
   const { apiUrl, professorId, fetchFn } = useProfessor();
   const voltar = () => (router.canGoBack() ? router.back() : router.replace("/alunos"));
   return (
@@ -20,6 +22,8 @@ export default function Ficha() {
       fetchFn={fetchFn}
       atualizar={atualizar}
       aoVoltar={voltar}
+      aviso={aviso}
+      aoEscreverFeedback={(periodo) => router.push(`/alunos/${id}/feedback/${periodo}`)}
       aoConhecerNome={(nome) => guardarNomeDoAluno(id, nome)}
       aoPerguntar={() => router.push(`/alunos/${id}/chat`)}
       aoAbrirTreino={(atividadeId) => router.push(`/alunos/${id}/treino/${atividadeId}`)}

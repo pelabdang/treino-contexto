@@ -32,6 +32,10 @@ type Props = {
   aoPerguntar?: () => void;
   /** Avisa o nome do aluno quando a ficha carrega (a rota o guarda em memória para o chat do professor). */
   aoConhecerNome?: (nome: string) => void;
+  /** Feedback da semana ou da quinzena (#758). Sem ele os botões não aparecem. */
+  aoEscreverFeedback?: (periodo: "semana" | "quinzena") => void;
+  /** "Feedback enviado para ..." de quem volta da tela de escrever. */
+  aviso?: string | null;
 };
 
 type Secao = "resumo" | "treinos" | "semana";
@@ -52,7 +56,7 @@ type Carga<T> = { tipo: "carregando" } | { tipo: "ok"; dados: T } | { tipo: "err
 
 export const TEXTO_DESFEITA = "Esta conexão foi desfeita.";
 
-export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 0, aoVoltar, aoAbrirTreino, aoDesfeita, aoPerguntar, aoConhecerNome }: Props) {
+export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 0, aoVoltar, aoAbrirTreino, aoDesfeita, aoPerguntar, aoConhecerNome, aoEscreverFeedback, aviso }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -185,6 +189,7 @@ export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 
                 <Text style={styles.primarioTexto}>{`Perguntar sobre ${primeiroNome(resumo.dados.nome)}`}</Text>
               </Pressable>
             )}
+            {aviso ? <Faixa tipo="info" testID="faixa-feedback-enviado" texto={aviso} /> : null}
             {falhaDesfazer && <Faixa tipo="erro" testID="faixa-desfazer" texto="Não foi possível desfazer. Tente de novo." />}
 
             <View accessibilityRole="tablist" style={styles.segmentado}>
@@ -205,6 +210,15 @@ export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 
               })}
             </View>
 
+            {secao === "resumo" && aoEscreverFeedback && (
+              <View testID="botoes-feedback" style={{ gap: espaco[2] }}>
+                {(["semana", "quinzena"] as const).map((p) => (
+                  <Pressable key={p} testID={`feedback-${p}`} accessibilityRole="button" onPress={() => aoEscreverFeedback(p)} style={comFoco([styles.botao, styles.secundario], styles.foco)}>
+                    <Text style={styles.secundarioTexto}>{`Feedback da ${p}`}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
             {secao === "resumo" && <SecaoResumo dados={resumo.dados} aoAbrirTreino={aoAbrirTreino} styles={styles} tema={tema} />}
             {secao === "treinos" && <SecaoTreinos professorId={professorId} atletaId={atletaId} opcoes={opcoes} atualizar={atualizar} aoAbrirTreino={aoAbrirTreino} aoDesfeita={() => setDesfeita(true)} styles={styles} />}
             {secao === "semana" && <SecaoSemana professorId={professorId} atletaId={atletaId} nome={resumo.dados.nome} opcoes={opcoes} aoDesfeita={() => setDesfeita(true)} styles={styles} />}

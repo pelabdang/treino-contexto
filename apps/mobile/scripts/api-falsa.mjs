@@ -2,6 +2,7 @@
 // sem backend e sem trocar config (#218). Uso: node scripts/api-falsa.mjs [porta]
 // Depois: EXPO_PUBLIC_API_URL=http://localhost:8000 npx expo start --web  (entre com atleta1@exemplo.com ou professor1@exemplo.com, senha senha-sintetica-123)
 import { createServer } from "node:http";
+import feedbackProfessor from "./api-falsa-feedback-professor.js";
 
 import { leituraDoTreino, rotasDeFeedback } from "./api-falsa-feedback.mjs";
 
@@ -829,6 +830,9 @@ createServer((req, res) => {
   if (dono && ((dono[1] === "atletas") !== (sessaoDe.papel === "atleta") || Number(dono[2]) !== sessaoDe.id)) {
     return falar(404, dono[1] === "professores" ? professorInexistente : { detail: "não encontrado" });
   }
+  // Feedback escrito pelo professor (#758): rotas em scripts/api-falsa-feedback-professor.js.
+  if (feedbackProfessor.atender({ req, pathname, searchParams, falar, lerJson, alunosDe })) return;
+  let camposDaFicha = null; // feedback do professor e da IA no treino visto pela ficha
   // Ficha do aluno, leitura do professor (#708, ADR 0018 item 6; contrato assumido até a #704): `/professores/{id}/alunos/{atleta_id}/resumo`, `/treinos`,
   // `/treinos/{id}` e `/semana-padrao`, com os MESMOS corpos do atleta (treinos, treino e semana são reaproveitados). Alunos do professor 1: 101 Ana (tudo),
   // 102 Bruno (sem treinos e sem semana), 103 (a conexão foi desfeita: 404 em tudo), 104 (resumo dá 500). Qualquer aluno fora da lista dá o 404 uniforme.
@@ -904,6 +908,7 @@ createServer((req, res) => {
     // treinos e um treino: reaproveita as rotas do atleta 1 (corpo igual)
     pathname = fi[4] ? `/atletas/1/atividades/${fi[4]}` : "/atletas/1/atividades";
     vistoPeloProfessor = true;
+    if (fi[4]) camposDaFicha = feedbackProfessor.camposNoTreino(prof, aluno, Number(fi[4]));
     if (aluno === 102 && !fi[4]) return falar(200, { atleta_id: aluno, limite: 10, itens: [], proximo: null });
   }
   if (pathname === "/termo-de-consentimento" && req.method === "GET") return falar(200, TERMO_CONEXAO);
@@ -1207,7 +1212,11 @@ createServer((req, res) => {
     if (atleta === 9) return req.destroy();
     if (atleta === 19) return res.writeHead(404, cabecalhos).end(JSON.stringify({ detail: "atividade não encontrada" }));
     // Visto pelo professor (ficha), a mesma atividade traz a origem do feedback no tom dele.
+<<<<<<< HEAD
     const enviar = () => res.writeHead(200, cabecalhos).end(JSON.stringify({ ...atividade(Number(m[2]), atleta), ...(vistoPeloProfessor ? {} : leituraDoTreino(atleta, Number(m[2]))) }).replace(ORIGEM_AUTOMATICO, vistoPeloProfessor ? ORIGEM_AUTOMATICO_PROFESSOR : ORIGEM_AUTOMATICO));
+=======
+    const enviar = () => res.writeHead(200, cabecalhos).end(JSON.stringify({ ...atividade(Number(m[2]), atleta), ...camposDaFicha }).replace(ORIGEM_AUTOMATICO, vistoPeloProfessor ? ORIGEM_AUTOMATICO_PROFESSOR : ORIGEM_AUTOMATICO));
+>>>>>>> origin/rafa/758-professor-escreve-feedback
     return atleta === 18 ? void setTimeout(enviar, 6000) : enviar();
   }
   res.writeHead(corpo ? 200 : 404, cabecalhos).end(JSON.stringify(corpo ?? { detail: "não encontrado" }));
