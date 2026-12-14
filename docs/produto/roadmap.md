@@ -14,7 +14,7 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 | Meta | Tema | Situação |
 |---|---|---|
 | 0 a 16 | Fundação, tiros, upload FIT, clima, esforços, carga, linha de base, check-in, feedback, recuperação, caixa do dia, treino inteiro, chat, conexões, leitura do professor | feitas, fechadas ou pausadas. Tabela e detalhes em [[produto/roadmap-arquivo]]; a Meta 16 fechou em 04/12 ([[produto/metas/meta-16-leitura-do-professor]]) |
-| **17** | **Feedback escrito pelo professor por treino, com rascunho e botão da IA** | **atual desde 04/12** (aprovada em 29/11, resposta 1A; revisada na #713 com as respostas de 30/11; **issues #752 a #764**, abertas em 07/12; semanal e quinzenal **saíram para a Meta 18 em 07/12**, decisão do Angelo, item 14 de "PRECISA DO ANGELO"; **paralelas:** busca diária do Garmin, aprovada em 07/12, item 17, feita (#778 e #783); **esforço percebido e sensação do Garmin no check-in (#786)**, decisão do Angelo de 14/12, item 19, P14 a P18 (mais a P15b, condicional), só a P14 (#789, sem código) aberta, decidida e aceita pelo Theo em 14/12 no PR #790; fora do critério e do caminho crítico, não segura o resultado da meta (#764)) |
+| **17** | **Feedback escrito pelo professor por treino, com rascunho e botão da IA** | **atual desde 04/12** (aprovada em 29/11, resposta 1A; revisada na #713 com as respostas de 30/11; **issues #752 a #764**, abertas em 07/12; semanal e quinzenal **saíram para a Meta 18 em 07/12**, decisão do Angelo, item 14 de "PRECISA DO ANGELO"; **paralelas:** busca diária do Garmin, aprovada em 07/12, item 17, feita (#778 e #783); **esforço percebido e sensação do Garmin no check-in (#786)**, decisão do Angelo de 14/12, item 19, P14 a P18 (mais a P15b, condicional), a P14 (#789, sem código) decidida, aceita pelo Theo em 14/12 no PR #790 e fechada; código abertas em 14/12: **#791 a #795** (a P15 dividida em P15.1 e P15.2), a P15b não aberta; fora do critério e do caminho crítico, não segura o resultado da meta (#764)) |
 | 18 | Resumos semanal e quinzenal | **próxima** (decisão do Angelo de 07/12; #756, #773 e #774 já abertas; as outras na largada; **antes da #756**, a decisão sem código de **como** sono, VFC e FC de repouso entram nos resumos; o "sim" de princípio veio em 08/12, item 18) |
 
 ---
@@ -173,20 +173,23 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
     um check-in já respondido; a tela mostra a sugestão marcada "do Garmin" e só grava ao confirmar (teste por estado e design-ok da Lia
     na tela rodando); contrato por adendo à ADR 0004 e cliente regerado; notas [[modulos/ingestao-garmin]] e [[modulos/checkin]]
     atualizadas. Sem dado real no repositório.
-  - *Tarefas* (cada uma até 1 dia; numeração na sequência da tabela da Meta 17; **só a P14 aberta**, como **#789**, em 14/12; a P15 a
-    P18 são código e **só abrem depois do aceite do Theo na P14**, dado em 14/12 no PR #790, que fixou a P15b como condicional, regra de modelo de dados do AGENTS.md):
+  - *Tarefas* (cada uma até 1 dia; numeração na sequência da tabela da Meta 17; a P14, **#789**, aberta e **fechada** em 14/12 com o
+    aceite do Theo no PR #790, que fixou a P15b como condicional, regra de modelo de dados do AGENTS.md; a P15 a P18 **abertas em 14/12
+    como #791 a #795**, a P15 **dividida em duas** por passar de 1 dia: P15.1, migração e modelo, e P15.2, leitor de FIT e gravação;
+    a P15b **não aberta**, espera a resposta do Angelo; roteiro atualizado na #796):
 
     | Proposta | Issue | Título | Dono | Depende de |
     |---|---|---|---|---|
-    | P14 (E0) | #789 | Decisão sem código: onde guardar a sugestão (mudança no modelo, aprovação do Theo, adendo à ADR 0012 ou ADR nova); prioridade em relação à `pse_sugerida` do multiesporte (adendo 9 da ADR 0004); conversão das duas escalas conferida com a documentação e amostras **sintéticas**; atividades vindas de upload de FIT (casar com a do Garmin ou ficar sem sugestão); custo de uma chamada a mais por atividade no limite de pedidos; conferência contra o `termo@2` e a exclusão da conta | caio-ciencia com duda-dados (aceite do Theo) | nenhuma; corre já, sem código |
-    | P15 (E1) | (sem issue) | Busca do Garmin lê os dois campos e grava a sugestão (migração, se a P14 pedir); sem tocar check-in já respondido; testes com cliente falso, sem rede | duda-dados | aceite do Theo na P14 (feito em 14/12, adendo 2 da ADR 0012, PR #790); #778 (já no `main`) |
-    | P15b (E1, só se for preciso) | (sem issue) | Complemento por `get_activity`: até 10 pedidos por execução, depois da recuperação, parada no 429, conferência local da escala do servidor (só contagens) | duda-dados | P15; resposta do Angelo (ele marca no relógio ou depois, no Garmin Connect?); **se for no relógio, não abre** |
-    | P16 (E2) | (sem issue) | API: a sugestão no `GET` da atividade (contrato por adendo à ADR 0004) e cliente regerado | duda-dados | P15 |
-    | P17 (E3) | (sem issue) | App do atleta: check-in pré-preenchido, marcado "do Garmin", grava só ao confirmar; spec de [[design/telas/checkin]] atualizada pela Lia antes | rafa-app (revisão da Lia) | P16; P7 e P8 (#758 e #759) fechadas |
-    | P18 (E4) | (sem issue) | Notas `ingestao-garmin`, check-in, glossário e diário | nina-docs | P15, P17; depois da P10 (#761) |
+    | P14 (E0) | #789 (fechada) | Decisão sem código: onde guardar a sugestão (mudança no modelo, aprovação do Theo, adendo à ADR 0012 ou ADR nova); prioridade em relação à `pse_sugerida` do multiesporte (adendo 9 da ADR 0004); conversão das duas escalas conferida com a documentação e amostras **sintéticas**; atividades vindas de upload de FIT (casar com a do Garmin ou ficar sem sugestão); custo de uma chamada a mais por atividade no limite de pedidos; conferência contra o `termo@2` e a exclusão da conta | caio-ciencia com duda-dados (aceite do Theo) | nenhuma; corre já, sem código |
+    | P15.1 (E1) | #791 | Tabela `checkin_sugestao_garmin`: migração `0024` (a conferir), modelo, `CHECK`s e `UNIQUE`, cascata; entra em `TABELAS_APAGADAS`, `excluir_atleta` e `worker.apagar_checkin`; testes de migração nos dois bancos | duda-dados | aceite do Theo na P14 (feito em 14/12, adendo 2 da ADR 0012, PR #790); #778 (já no `main`) |
+    | P15.2 (E1) | #792 | Leitor de FIT lê `workout_rpe` e `workout_feel`; conversão `esforco_garmin@1` como função pura; `importar_fit` grava a sugestão (nunca em multiesporte, nunca com check-in); testes com cliente falso e valores inventados, sem rede, duas execuções | duda-dados (conversão com o Caio) | #791 |
+    | P15b (E1, só se for preciso) | (não aberta) | Complemento por `get_activity`: até 10 pedidos por execução, depois da recuperação, parada no 429, conferência local da escala do servidor (só contagens) | duda-dados | P15.2 (#792); resposta do Angelo (ele marca no relógio ou depois, no Garmin Connect?); **se for no relógio, não abre** |
+    | P16 (E2) | #793 | API: a sugestão no `GET` da atividade (contrato por adendo à ADR 0004) e cliente regerado | duda-dados | #792 |
+    | P17 (E3) | #794 | App do atleta: check-in pré-preenchido, marcado "do Garmin", grava só ao confirmar; spec de [[design/telas/checkin]] atualizada pela Lia antes | rafa-app (revisão da Lia) | #793; P7 e P8 (#758 e #759) já fechadas |
+    | P18 (E4) | #795 | Notas `ingestao-garmin`, check-in, glossário e diário | nina-docs | #792, #794; depois da P10 (#761) |
 
   - *Ordem:* a P14 corre já (Caio e Duda, sem código), sem tirar ninguém do caminho crítico (P10 a P13). Com o aceite do Theo, o Paulo
-    abre a P15 a P18 (e a P15b, só se o Angelo marcar o esforço depois, no Connect) com os números citados aqui. A P15 e a P16 são da Duda, nas folgas; a P17 só depois que o Rafa e a Lia fecharem a
+    abre a P15 a P18 (e a P15b, só se o Angelo marcar o esforço depois, no Connect) com os números citados aqui (**feito em 14/12: #791 a #795**). A P15.1, a P15.2 e a P16 são da Duda, nas folgas; a P17 só depois que o Rafa e a Lia fecharem a
     P7 e a P8; a P18 depois da P10. **A #786 não segura o resultado da Meta 17 (P13, #764):** a meta pode fechar sem ela, e ela segue
     como paralela até acabar, também depois que a Meta 18 passar a atual, **sem entrar no critério da Meta 18**.
   - *Risco:* a P17 disputa o Rafa e a Lia com a #773 e a #774 da Meta 18. **Plano em volta:** a Meta 18 tem prioridade; a P17 entra
@@ -604,7 +607,7 @@ Pendentes com o Angelo (o time segue em volta delas):
     de 14/12, registrada pelo Paulo no PR #788): **entra na Meta 17, paralela**, sem esperar a Meta 18 (a recomendação era depois da
     Meta 18). Fica fora do critério de pronto e do caminho crítico da Meta 17, com critério próprio (seção "Meta 17", P14 a P18); o
     resultado da Meta 17 (#764) fecha sem ela, e ela segue como paralela até acabar, fora do critério da Meta 18. A P14 (decisão sem
-    código, **#789**) foi decidida no adendo 2 da ADR 0012 (PR #790) e aceita pelo Theo em 14/12; a P15 a P18 abrem em seguida (a P15b só se
+    código, **#789**) foi decidida no adendo 2 da ADR 0012 (PR #790) e aceita pelo Theo em 14/12; a P15 a P18 foram abertas em 14/12 como #791 a #795 (a P15b só se
     você responder que marca o esforço depois, no Garmin Connect: pergunta não bloqueante). Enquanto a busca for o piloto local da #335
     (biblioteca não oficial), a sugestão só existe para a sua conta; para alunos, depende da API oficial (item 1 de "Em aberto"). A P14 concluiu que o `termo@2` e a exclusão da conta cobrem esse dado de saúde vindo do Garmin, então **nada mais bloqueia
     você**; só volta para você se isso mudar, e aí o código não abre antes da sua resposta. O que o time decide sem você: onde guardar (Theo), a conversão das escalas e a
