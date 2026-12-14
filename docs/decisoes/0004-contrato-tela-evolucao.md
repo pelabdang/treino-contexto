@@ -587,4 +587,6 @@ Na `checagens_periodo@1`, atalhos e dor se leem de `checkins.atalhos`.
 
 **Onde NÃO aparece:** lista de atividades, `checkins/pendentes`, `GET .../treinos/{id}` do professor (a chave nem sai: `response_model_exclude` mais o valor neutralizado), pacote de fatos do feedback, ferramentas do chat e exportação. Só o próprio atleta, na tela do treino. Dado de saúde: nunca em log.
 
+**Exceção no e2e da Meta 6:** `test_17_nenhum_valor_de_saude_na_api` barra chaves com "garmin" (limiar, zona, FC, carga do Garmin). A chave `sugestao_garmin` é a única liberada, de forma explícita e só nas respostas da atividade do atleta dono; `pse`, `sensacao` e os textos dentro dela continuam sob a regex, e os schemas de carga seguem sem campo de saúde.
+
 Testes: `tests/rotas/test_atividade_sugestao_garmin.py` (valores inventados) e `test_treino_do_aluno_nao_traz_sugestao_do_garmin` em `tests/rotas/test_ficha_professor.py`. Cliente regerado (`packages/api-client/openapi.json`, `src/schema.d.ts`, exemplo `atividade-esforcos.json`).
