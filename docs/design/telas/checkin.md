@@ -285,7 +285,7 @@ caber em dois toques.
 
 ### Como marcar "do Garmin" (ícone e palavra, não só cor)
 - Marca em linha própria, **abaixo do valor**: ícone `watch` de 16 em `cor.texto-2` mais o `texto` da API (hoje "do Garmin"),
-  em `fonte.legenda` (12, peso 600), `cor.texto-2`, sobre o fundo do bloco. Contraste do par `cor.texto-2` sobre `cor.superficie`:
+  em `fonte.legenda` (13, peso 600; o token é 13, o "12" desta nota estava errado), `cor.texto-2`, sobre o fundo do bloco. Contraste do par `cor.texto-2` sobre `cor.superficie`:
   7,92 no claro e 8,83 no escuro ([[design/tokens]]). O ícone `watch` entra na lista de ícones do app.
 - O ícone e a palavra andam juntos; a cor é a mesma do texto secundário e **não é a informação**. Sem cor de destaque: o valor
   sugerido **não** usa o estado "escolhido" (`cor.destaque-suave`, contorno 2 e `check`), porque ainda não foi escolha do atleta.
@@ -309,7 +309,8 @@ caber em dois toques.
 | salvo | como hoje: "Check-in salvo" com o resumo; a API passa a mandar `null` e a sugestão nunca mais aparece |
 | carregando | como hoje ("Carregando o check-in...") |
 
-- Bloco aberto (só uma das sugestões) sem valor: não há valor pré-marcado; o leitor de tela lê "Esforço (PSE), sem resposta".
+- Bloco aberto (só uma das sugestões) sem valor: não há valor pré-marcado; o leitor de tela lê o grupo de opções (`radiogroup`,
+  nenhuma marcada), como na tela de hoje; não há "sem resposta" (ajuste de 14/12, PR #809).
   Tocar uma opção **escolhe sem sair do bloco** (não há "pergunta seguinte" nesta tela).
 - Sair sem confirmar: a regra de hoje ("Sair sem salvar?" só com atalho ou texto) vale igual. Valores sugeridos ou mudados
   sozinhos não pedem confirmação. **Nenhum rascunho**: ao voltar, a sugestão reaparece como veio da API.
@@ -330,10 +331,11 @@ diz o item 6.4 do adendo. O ganho é de um toque porque, com a sugestão, o esfo
 o atleta ver. O pior caso com sugestão (um valor mudado) é de 4 toques, o mesmo de hoje com atalho; nunca passa disso.
 
 ### Acessibilidade da sugestão
-- O resumo de cada bloco é lido **uma vez só**, como "Esforço (PSE), sugestão do Garmin: 7, muito difícil, botão Mudar" e
-  "Sensação, sugestão do Garmin: bem, botão Mudar". Montagem: rótulo do bloco + "sugestão" + `texto` da API + ":" + valor e
+- O resumo de cada bloco é lido **uma vez só**, como "Esforço (PSE), sugestão do Garmin: 7, muito difícil" e, em seguida, o
+  botão "Mudar esforço" (elemento separado: no React Native o botão não fica dentro de outro elemento acessível; ajuste de 14/12,
+  PR #809). Idem "Sensação, sugestão do Garmin: bem" e "Mudar sensação". Montagem: rótulo do bloco + "sugestão" + `texto` da API + ":" + valor e
   texto da API. O ícone `watch` fica fora da leitura (decorativo). O PSE sem âncora (6, 8 e 9) é lido "sugestão do Garmin: 6".
-- Depois de mudar o valor, o resumo é lido sem "sugestão": "Esforço (PSE): 6, botão Mudar", e o app anuncia
+- Depois de mudar o valor, o resumo é lido sem "sugestão": "Esforço (PSE): 6" (e "Mudar esforço"), e o app anuncia
   "Esforço atualizado: 6" (live region polida).
 - **Foco:** ao abrir, o foco vai ao título "Confirmar check-in" e a leitura segue na ordem da tela (voltar, título, treino, apoio,
   Esforço, Sensação, Observação, dica, Confirmar). Ao fechar a folha "Mudar", o foco volta ao `[Mudar]` do mesmo bloco.
