@@ -75,7 +75,7 @@ def test_o_termo_vem_marcado_como_provisorio_e_so_com_sessao(client, mundo):
         r = client.get("/termo-de-consentimento", headers=_h(client, quem))
         assert r.status_code == 200
         assert r.json() == {"versao": TERMO_VIGENTE, "provisorio": True, "texto": TERMO_TEXTO, "escopo": TERMO_ESCOPO}
-    assert TERMO_VIGENTE == "termo@1" and "provisório" in TERMO_TEXTO
+    assert TERMO_VIGENTE == "termo@2" and "provisório" in TERMO_TEXTO
 
 
 # ---------- registrar ----------
@@ -235,6 +235,40 @@ def test_vinculo_aceito_na_termo_0_cai_para_termo_desatualizado_ate_o_novo_aceit
     assert mundo["ana"] in _alunos(client, mundo)
 
 
+def test_vinculo_aceito_na_termo_1_cai_para_sem_consentimento_ate_o_novo_aceite_na_termo_2(client, session, mundo):
+    """#760: o `termo@2` derruba os vinculos da `termo@1` (ADR 0019, "Consequencias"); aceitar de novo a `@2` os traz de volta."""
+    assert TERMO_VIGENTE == "termo@2"
+    session.add(ConsentimentoEvento(atleta_id=mundo["ana"], professor_id=mundo["paulo"], acao="aceito", termo_versao="termo@1",
+                                    ocorrida_em=AGORA - timedelta(days=9)))
+    v = session.get(VinculoProfessorAtleta, (mundo["paulo"], mundo["ana"]))
+    v.consentimento_em, v.termo_versao = AGORA - timedelta(days=9), "termo@1"
+    session.commit()
+    assert mundo["ana"] not in _alunos(client, mundo)  # o professor nao ve ate o novo aceite
+    j = client.get(f"/atletas/{mundo['ana']}/professores", headers=_h(client, "ana")).json()["professores"][0]
+    assert (j["estado"], j["consentimento"], j["termo_desatualizado"], j["termo_versao"]) == ("termo_desatualizado", False, True, "termo@1")
+    assert _aceitar(client, mundo, versao="termo@1").status_code == 409  # a versao velha nao serve mais
+    assert session.get(VinculoProfessorAtleta, (mundo["paulo"], mundo["ana"])).termo_versao == "termo@1"
+    assert _aceitar(client, mundo).status_code == 200  # novo aceite, na versao vigente
+    assert mundo["ana"] in _alunos(client, mundo)
+    j = client.get(f"/atletas/{mundo['ana']}/professores", headers=_h(client, "ana")).json()["professores"][0]
+    assert (j["estado"], j["consentimento"], j["termo_versao"]) == ("ativo", True, "termo@2")
+    novos = session.scalars(select(ConsentimentoEvento).where(ConsentimentoEvento.termo_versao == "termo@2")).all()
+    assert [(e.atleta_id, e.professor_id, e.acao) for e in novos] == [(mundo["ana"], mundo["paulo"], "aceito")]
+
+
+def test_termo_2_texto_e_escopo_dizem_o_que_a_meta_17_faz_e_o_que_ainda_nao_existe():
+    t = TERMO_TEXTO
+    assert t.startswith("Termo de consentimento (provisório).") and t.endswith("você terá de aceitar de novo.")
+    assert "hoje ele é gerado sozinho" not in t  # a frase da @1 sai: o da IA so nasce no toque
+    for trecho in ("Gerar feedback da IA", "da IA", "editado em", "sem a parte do check-in",
+                   "quando o professor pede", "ainda não existem e ainda vão chegar", "Enquanto os resumos não existirem, nada disso é enviado",
+                   "variabilidade da frequência cardíaca e a frequência cardíaca de repouso"):
+        assert trecho in t
+    assert "sem sono" not in t
+    assert TERMO_ESCOPO["ve"][2] == "O feedback de cada treino, o escrito por ele e o da IA que você gerou"
+    assert (len(TERMO_ESCOPO["ve"]), len(TERMO_ESCOPO["nao_ve"])) == (7, 4)
+
+
 def test_o_termo_tem_texto_e_as_duas_listas_do_escopo_e_a_consulta_devolve_o_mesmo(client, session, mundo):
     from app.servicos import convite as svc_convite
 
@@ -245,7 +279,7 @@ def test_o_termo_tem_texto_e_as_duas_listas_do_escopo_e_a_consulta_devolve_o_mes
     h = _h(client, "ana")
     do_get = client.get("/termo-de-consentimento", headers=h).json()
     da_consulta = client.post(f"/atletas/{mundo['ana']}/convites/consulta", json={"codigo": codigo}, headers=h).json()["termo"]
-    assert da_consulta == do_get and do_get["escopo"] == TERMO_ESCOPO and do_get["versao"] == "termo@1"
+    assert da_consulta == do_get and do_get["escopo"] == TERMO_ESCOPO and do_get["versao"] == "termo@2"
 
 
 def test_nada_do_texto_do_atleta_vai_ao_log(client, mundo, caplog):

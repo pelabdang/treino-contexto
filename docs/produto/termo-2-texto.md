@@ -1,0 +1,76 @@
+---
+tipo: produto
+status: provisorio
+dono: nina
+atualizado: 2026-12-14
+links: [[produto/termo-1-texto]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[produto/roadmap]], [[modulos/api]], [[glossario]]
+---
+# Texto do `termo@2` e do escopo (`ve[]` e `nao_ve[]`)
+
+Issue #760, Meta 17. **PROPOSTA da Duda, a conferir.** O texto abaixo é o mesmo que está em `TERMO_TEXTO` e `TERMO_ESCOPO` (`services/api/app/servicos/consentimento.py`). **A Nina confere o texto e o Caio confere o que vai à IA antes do merge**; mudou uma palavra, muda aqui e no código juntos. Substitui o [[produto/termo-1-texto]] como fonte.
+
+> **Provisório e marcado.** Vale até a consulta de LGPD. Não é aconselhamento jurídico. Só dado sintético e o dado do Angelo; nenhum aluno real.
+
+## O que muda em relação ao `termo@1`
+- Feedback escrito pelo professor, com edição depois de enviar ("editado em") e feedback da IA do aluno visível ao professor, marcado "da IA" (ADR 0019, itens 4 e 5 de "Consequências").
+- Feedback da IA só no toque do botão (a frase "hoje ele é gerado sozinho" sai); vale também para treino sem check-in; não usa os textos do professor como exemplo.
+- Rascunho pedido pelo professor: o mesmo resumo do treino vai à IA a pedido dele.
+- Resumos semanal e quinzenal: dito como **ainda por chegar** (Meta 18), com sono, VFC e FC de repouso entre o que vai quando existirem (decisão do Angelo, 07/12 e 08/12; adendo 2 da ADR 0019). **Nada disso vai à IA** até o recurso existir.
+- O chat do professor não lê os feedbacks escritos.
+- `ve[]` item 3: "O feedback de cada treino, o escrito por ele e o da IA que você gerou". Os demais itens não mudam.
+
+## Bloco 1: versão
+```
+TERMO_VIGENTE = "termo@2"
+TERMO_PROVISORIO = True
+```
+Os vínculos aceitos na `termo@1` (e na `@0`) valem como sem consentimento até o novo aceite (filtro `atletas_do_professor`; estado `termo_desatualizado`).
+
+## Bloco 2: `TERMO_TEXTO`
+```
+Termo de consentimento (provisório). Este texto ainda será revisado por um advogado e vale só para o piloto, antes de qualquer aluno real.
+
+Ao aceitar o código de convite, você liga a sua conta ao professor que aparece nesta tela. Aceitar é o seu consentimento. Estes são dados pessoais de saúde.
+
+O que o professor vê. Ele vê os seus treinos (lista, detalhes, séries de cada treino, esforços e clima), o seu check-in com a observação que você escrever, o feedback de cada treino (o que ele escreveu e o da IA que você gerou, marcado como "da IA"), a sua carga de treino em números, a forma do dia, a sua linha de base (o seu normal), a sua recuperação (sono, variabilidade da frequência cardíaca e frequência cardíaca de repouso) e a sua semana-padrão. Ele pode confirmar ou corrigir o tipo de um treino. Ele vê o seu histórico todo, desde o começo.
+
+O que o professor não vê. Ele não vê a tela de Evolução nem as séries ao longo do tempo. Ele não vê as suas conversas com o chat. Ele não vê os dados de outros atletas, e você também não vê os dos outros. Ele não muda os seus check-ins nem envia treinos no seu nome.
+
+O feedback escrito pelo professor. O professor escreve o feedback dos seus treinos e pode editá-lo depois de enviar; você vê "editado em" com a data. Nada sai no nome dele sem ele revisar e enviar: o rascunho da IA é só um ponto de partida. Se você se desconectar, o que ele escreveu para você continua visível para você até a exclusão da sua conta, mas deixa de servir de exemplo para a IA.
+
+O que vai a um serviço de inteligência artificial. Alguns recursos usam um serviço de IA de terceiros, fora do Brasil (hoje, o Groq). O que já foi enviado a ele não podemos apagar de lá. O aplicativo não envia o seu nome, o seu e-mail, a sua posição nem o arquivo do treino. O que você escrever (a pergunta, a observação do check-in) vai como você escreveu, e o chat também envia as datas dos seus treinos.
+- Chat do atleta: quando você pergunta, a sua pergunta e os dados dos seus treinos que o chat consulta para responder (números, datas, clima, check-in) vão ao serviço. Isso inclui a observação do check-in, se a pergunta precisar dela. Não escreva nomes nem lugares na pergunta nem na observação.
+- Feedback da IA, quando você pede: o feedback da IA só é gerado quando você toca em "Gerar feedback da IA" e vem marcado como "da IA". Os que já tinham sido gerados antes continuam guardados e só aparecem quando você tocar. Vai ao serviço um resumo do treino, sem a observação que você escreveu: números do treino, comparação com o seu normal, clima, carga, sensação, esforço percebido, os atalhos que você marcou (entre eles dor) e, quando existem, o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso da noite anterior. O resumo não leva datas. Isso vale também para um treino sem check-in: o resumo vai sem a parte do check-in. O feedback da IA que você pede não usa os textos do professor como exemplo.
+- Rascunho da IA, quando o professor pede: o professor pode pedir um rascunho de feedback de um treino seu. Nesse caso o mesmo resumo do treino descrito acima vai ao serviço a pedido do professor, e não seu, sem a observação que você escreveu e sem datas.
+- Feedback do professor como exemplo: o texto que o professor escreve como feedback dos treinos é enviado ao serviço de IA, como exemplo, para a IA preparar rascunhos no estilo dele. Ele vai como o professor escreveu, sem filtro de nomes; por isso o professor é avisado na tela para não escrever nomes. Os exemplos vêm dos feedbacks que ele escreveu para todos os alunos dele, e o feedback que ele escrever para você pode servir de exemplo para os outros alunos dele. Só entram como exemplo textos de alunos conectados a ele.
+- Resumos de vários treinos (semanal e quinzenal): esses resumos ainda não existem e ainda vão chegar. Quando chegarem, vai ao serviço de IA o resumo do período, sem datas e sem a observação que você escreveu: os treinos feitos, a comparação com a sua semana-padrão e com o seu normal, a carga, a forma do dia, a contagem dos seus check-ins e dos atalhos que você marcou e, quando existem, o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso. Enquanto os resumos não existirem, nada disso é enviado.
+- Chat do professor: o professor pode perguntar a um chat sobre você. A pergunta dele e os seus dados que o chat consulta vão ao serviço. Esse chat não vê a Evolução, as suas conversas com o chat nem os feedbacks escritos.
+
+Desconectar. Você ou o professor podem desfazer a conexão quando quiserem. O acesso do professor acaba na hora. Desconectar não apaga os seus dados. O que o professor já confirmou (como o tipo do treino) e o que já foi enviado ao serviço de IA continuam. As conversas do chat do professor sobre você são apagadas, e o feedback que ele escreveu para você deixa de servir de exemplo para os outros alunos (o que já foi enviado ao serviço de IA não volta). Para conectar de novo é preciso um código novo, e o professor volta a ver todo o seu histórico.
+
+Este termo é provisório. Antes de qualquer aluno real ele será revisado e substituído por um texto definitivo, e você terá de aceitar de novo.
+```
+
+## Bloco 3: `escopo`
+`escopo.ve` (7 itens):
+```
+Seus treinos: lista, detalhes, séries de cada treino, esforços e clima
+Seu check-in, com a observação que você escrever
+O feedback de cada treino, o escrito por ele e o da IA que você gerou
+Sua carga de treino em números e a forma do dia
+Sua linha de base (o seu normal) e a sua recuperação: sono, variabilidade da frequência cardíaca e frequência cardíaca de repouso
+Sua semana-padrão
+Seu histórico todo, desde o começo
+```
+
+`escopo.nao_ve` (4 itens):
+```
+A tela de Evolução e as séries ao longo do tempo
+As suas conversas com o chat
+Os dados de outros atletas
+Mudar os seus check-ins ou enviar treinos no seu nome (ele só confirma ou corrige o tipo do treino)
+```
+
+## Para a conferência
+- **Nina:** clareza e tom do texto; se promete algo que não existe. Hoje o app do professor para escrever o feedback e o do atleta ainda estão nas issues #758 e #759; o termo só vale quando a Meta 17 for ao ar.
+- **Caio:** o que vai à IA em cada tópico (feedback da IA, rascunho a pedido do professor, exemplos, resumos futuros). O envio de sono, VFC e FC de repouso nos resumos depende de código da Meta 18; o texto só diz que vai chegar.
