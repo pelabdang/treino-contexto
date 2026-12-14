@@ -68,7 +68,7 @@ describe("treino do aluno, visto pelo professor", () => {
   });
 
   it("com o do professor e o da IA: o do professor em cima, o outro marcado 'Da IA' e sem segunda pessoa do aluno", async () => {
-    await render(treino({ feedback_professor: MEU, feedback_ia: IA }));
+    await render(treino({ feedback_professor: [MEU], feedback_ia: IA }));
     expect(await screen.findByText("Texto do professor.")).toBeTruthy();
     expect(screen.getByText("editado em 26/11")).toBeTruthy();
     expect(screen.getByText("Editar feedback")).toBeTruthy();

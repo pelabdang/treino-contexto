@@ -1,5 +1,6 @@
-// Feedback escrito pelo professor (#758, ADR 0019). A API real ainda não existe (P3 e P5): as rotas `PUT`, `DELETE` e `POST .../rascunho` são as da ADR
-// (item 8); o `GET` da tela e os NOMES DOS CAMPOS são SUPOSIÇÃO do app (ver docs/modulos/mobile.md). Os tipos vivem aqui até o cliente gerado os trazer.
+// Feedback escrito pelo professor (#758, ADR 0019). A API real é a do PR #771 (services/api/app/rotas/feedback_professor.py): `GET`, `PUT`, `DELETE`
+// e `POST .../rascunho` em `/professores/{id}/alunos/{atleta_id}/feedbacks`. Hoje ela só aceita `escopo: "treino"`; semana e quinzena entram na #756.
+// Os tipos vivem aqui até o cliente gerado os trazer.
 // Privacidade: o texto do professor, o rascunho e o texto da IA NUNCA vão para log, console, endereço, armazenamento nem mensagem de erro.
 import type { OpcoesCliente } from "@treino/api-client";
 
@@ -7,10 +8,24 @@ export type EscopoFeedback = "treino" | "semana" | "quinzena";
 /** O alvo do feedback: um treino, ou um período pela segunda-feira da primeira semana (sem ela, a API escolhe o último fechado). */
 export type AlvoFeedback = { escopo: "treino"; atividadeId: number } | { escopo: "semana" | "quinzena"; periodoInicio?: string | null };
 
-/** O que o professor enviou. `enviado_texto` e `editado_texto` são frases prontas. */
-export type FeedbackDoProfessor = { texto: string; enviado_texto?: string | null; editado_texto?: string | null };
-/** O que o aluno gerou no toque. Sem a marca (`origem_texto`) o texto não é mostrado (ADR 0019, item 7). */
-export type FeedbackDaIA = { texto: string; origem_texto?: string | null };
+/** `FeedbackProfessorOut`. `enviado_texto`, `editado_texto` e `autor_texto` são frases prontas; `enviado_em` (UTC) o app não formata nem ordena. */
+export type FeedbackDoProfessor = {
+  texto: string;
+  origem_texto?: string | null;
+  autor_texto?: string | null;
+  enviado_texto?: string | null;
+  editado_texto?: string | null;
+  enviado_em?: string | null;
+};
+/** `FeedbackIaOut`. Sem a marca (`origem_texto`) o texto não é mostrado (ADR 0019, item 7); `mensagem` e `motivo` só em `indisponivel` (o app não mostra o motivo). */
+export type FeedbackDaIA = {
+  estado?: "nao_pedido" | "pronto" | "desatualizado" | "indisponivel";
+  texto?: string | null;
+  origem_texto?: string | null;
+  rodape_texto?: string | null;
+  mensagem?: string | null;
+  motivo?: string | null;
+};
 export type PeriodoFechado = { periodo_inicio: string; periodo_texto: string };
 
 export type DadosTelaFeedback = {
@@ -20,16 +35,23 @@ export type DadosTelaFeedback = {
   periodo_inicio?: string | null;
   /** Semanas ou quinzenas fechadas das últimas 12, a mais recente primeiro. */
   periodos?: PeriodoFechado[] | null;
+  /** Períodos em que o professor já enviou (`[]` no treino). */
+  periodos_enviados?: PeriodoFechado[] | null;
   aviso_nomes?: string | null;
   limite_caracteres?: number | null;
   rascunho_disponivel?: boolean | null;
   sem_exemplos_texto?: string | null;
   resumo_periodo?: { frases: string[]; sem_treinos_texto?: string | null } | null;
-  feedback_professor?: FeedbackDoProfessor | null;
+  /** Na API real é uma lista com 0 ou 1 item (o do professor da sessão); o objeto único só vem de dados antigos. */
+  feedback_professor?: FeedbackDoProfessor[] | FeedbackDoProfessor | null;
   feedback_ia?: FeedbackDaIA | null;
 };
 
-export type Rascunho = { texto?: string | null; sem_exemplos_texto?: string | null };
+/** O feedback do professor da sessão: o primeiro item da lista (a API só manda o dele), ou o objeto. */
+export const feedbackDoProfessor = (f: DadosTelaFeedback["feedback_professor"]): FeedbackDoProfessor | null => (Array.isArray(f) ? (f[0] ?? null) : (f ?? null));
+
+/** `RascunhoOut`: `mensagem` e `motivo` só sem texto (o app não mostra o motivo). */
+export type Rascunho = { texto?: string | null; mensagem?: string | null; motivo?: string | null; sem_exemplos_texto?: string | null };
 
 export type FalhaFeedback =
   | { tipo: "rede" }
@@ -86,7 +108,7 @@ function classificar(status: number, corpo: unknown): FalhaFeedback {
   return { tipo: "servidor" };
 }
 
-/** SUPOSIÇÃO: `GET .../feedbacks?escopo=...` devolve tudo o que a tela de escrever mostra. */
+/** `GET .../feedbacks?escopo=...`: tudo o que a tela de escrever mostra. */
 export const buscarTelaFeedback = (professorId: number, atletaId: number, alvo: AlvoFeedback, opcoes: OpcoesCliente = {}) =>
   pedir<DadosTelaFeedback>(`${base(professorId, atletaId)}?${consulta(alvo)}`, "GET", undefined, opcoes);
 
@@ -94,10 +116,10 @@ export const buscarTelaFeedback = (professorId: number, atletaId: number, alvo: 
 export const enviarFeedback = (professorId: number, atletaId: number, alvo: AlvoFeedback, texto: string, opcoes: OpcoesCliente = {}) =>
   pedir<unknown>(base(professorId, atletaId), "PUT", { ...alvoDe(alvo), texto }, opcoes);
 
-/** `DELETE .../feedbacks`: retira o feedback do aluno. SUPOSIÇÃO: o alvo vai na consulta. */
+/** `DELETE .../feedbacks`: retira o feedback do aluno. O alvo vai na consulta. */
 export const apagarFeedback = (professorId: number, atletaId: number, alvo: AlvoFeedback, opcoes: OpcoesCliente = {}) =>
   pedir<null>(`${base(professorId, atletaId)}?${consulta(alvo)}`, "DELETE", undefined, opcoes);
 
-/** `POST .../feedbacks/rascunho`: só no toque; nada é gravado. SUPOSIÇÃO: `texto` nulo é rascunho recusado pela checagem. */
+/** `POST .../feedbacks/rascunho`: só no toque; nada é gravado. `texto` nulo é rascunho recusado (vem `mensagem`). */
 export const pedirRascunho = (professorId: number, atletaId: number, alvo: AlvoFeedback, opcoes: OpcoesCliente = {}) =>
   pedir<Rascunho>(`${base(professorId, atletaId)}/rascunho`, "POST", alvoDe(alvo), opcoes);

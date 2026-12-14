@@ -10,8 +10,8 @@ jest.setTimeout(20000);
 const resposta = (status: number, corpo?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo }) as Response;
 const DESFEITA = { detail: [{ loc: [], msg: "x", type: "atleta_nao_encontrado" }] };
 const SEM_EXEMPLOS = "Você ainda não tem feedbacks enviados; o rascunho vem sem o seu estilo.";
-const TREINO: DadosTelaFeedback = { aluno_nome: "Ana Modelo", alvo_texto: "Corrida · ter, 25/11", aviso_nomes: AVISO_NOMES, limite_caracteres: 700, feedback_professor: null, feedback_ia: null };
-const ENVIADO: DadosTelaFeedback = { ...TREINO, feedback_professor: { texto: "Texto já enviado.", enviado_texto: "Você enviou este feedback em 25/11.", editado_texto: "editado em 26/11" } };
+const TREINO: DadosTelaFeedback = { aluno_nome: "Ana Modelo", alvo_texto: "Corrida · ter, 25/11", aviso_nomes: AVISO_NOMES, limite_caracteres: 700, feedback_professor: [], feedback_ia: null };
+const ENVIADO: DadosTelaFeedback = { ...TREINO, feedback_professor: [{ texto: "Texto já enviado.", origem_texto: "professor", autor_texto: "Carlos Exemplo · 25/11", enviado_texto: "Você enviou este feedback em 25/11.", editado_texto: "editado em 26/11", enviado_em: "2025-11-25T12:00:00Z" }] };
 const SEMANA: DadosTelaFeedback = {
   ...TREINO,
   alvo_texto: "Semana de 17/11 a 23/11",
@@ -197,6 +197,29 @@ describe("já enviado: editar e apagar", () => {
     expect(corpoDe(f, "PUT").texto).toBe("Texto trocado.");
   });
 
+  it("aceita o feedback_professor da API real (lista)", async () => {
+    await abrir(comTreino({}, ENVIADO));
+    await pronto();
+    expect(campo()).toBe("Texto já enviado.");
+    expect(screen.getByText("Salvar alterações")).toBeTruthy();
+    expect(screen.getByText("Apagar feedback")).toBeTruthy();
+  });
+
+  it("aceita, por compatibilidade, o objeto único", async () => {
+    const objeto: DadosTelaFeedback = { ...TREINO, feedback_professor: { texto: "Texto em objeto." } };
+    await abrir(comTreino({}, objeto));
+    await pronto();
+    expect(campo()).toBe("Texto em objeto.");
+  });
+
+  it("lista vazia: campo vazio e botão 'Enviar', sem 'Apagar'", async () => {
+    await abrir(comTreino({}, TREINO));
+    await pronto();
+    expect(campo()).toBe("");
+    expect(screen.queryByText("Salvar alterações")).toBeNull();
+    expect(screen.queryByText("Apagar feedback")).toBeNull();
+  });
+
   it("apagar pede confirmação; 'Manter' não chama nada", async () => {
     const f = comTreino({ "DELETE ?escopo=treino&atividade_id=21": () => resposta(204) }, ENVIADO);
     const p = await abrir(f);
@@ -264,6 +287,7 @@ describe("rascunho da IA", () => {
 
   it.each([
     ["checagem (texto nulo)", () => resposta(200, { texto: null }), TEXTOS.rascunhoRecusado],
+    ["checagem com a frase pronta da API (mensagem)", () => resposta(200, { texto: null, mensagem: "Frase pronta da API.", motivo: "texto_reprovado", sem_exemplos_texto: null }), "Frase pronta da API."],
     ["erro do servidor", () => resposta(503, {}), TEXTOS.rascunhoRecusado],
     [
       "sem internet",
@@ -345,7 +369,7 @@ describe("semana e quinzena", () => {
   it("escolher outro período busca aquele; com texto pendente pergunta antes", async () => {
     const f = servidor({
       [GET_SEMANA]: () => resposta(200, SEMANA),
-      [OUTRA]: () => resposta(200, { ...SEMANA, periodo_inicio: "2025-11-10", alvo_texto: "Semana de 10/11 a 16/11", feedback_professor: { texto: "Da outra semana." } }),
+      [OUTRA]: () => resposta(200, { ...SEMANA, periodo_inicio: "2025-11-10", alvo_texto: "Semana de 10/11 a 16/11", feedback_professor: [{ texto: "Da outra semana." }] }),
     });
     await abrir(f, { escopo: "semana" });
     await pronto();

@@ -1,5 +1,5 @@
 // Feedback no treino do aluno, visto pelo professor (#758): o que ele escreveu, o da IA que o aluno gerou e o botão de escrever.
-// Enquanto a API real não manda `feedback_professor` e `feedback_ia` (P3 e P5), fica o cartão "Feedback" de sempre, mais o botão.
+// A API real manda `feedback_professor` (lista) e `feedback_ia` (PR #771); sem esses campos (cliente gerado antigo) fica o cartão "Feedback" de sempre, mais o botão.
 // `multiesporte_pai` e `troca` não são elegíveis (ADR 0019, item 2): sem botão.
 import { MaterialIcons } from "@expo/vector-icons";
 import type { Atividade, FeedbackTreino } from "@treino/api-client";

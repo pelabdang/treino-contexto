@@ -10,6 +10,7 @@ import {
   buscarTelaFeedback,
   contarCaracteres,
   enviarFeedback,
+  feedbackDoProfessor,
   LIMITE_ADR,
   pedirRascunho,
   type AlvoFeedback,
@@ -123,7 +124,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
         if (r.erro.tipo === "desfeita") return setDesfeita(true);
         return setCarga({ tipo: "erro", erro: r.erro });
       }
-      escrever(r.dados.feedback_professor?.texto ?? "");
+      escrever(feedbackDoProfessor(r.dados.feedback_professor)?.texto ?? "");
       setSemExemplos(r.dados.sem_exemplos_texto ?? null);
       setCarga({ tipo: "ok", dados: r.dados });
     });
@@ -136,7 +137,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
   const nomeCompleto = dados?.aluno_nome || nomeConhecido;
   const nome = nomeCompleto ? primeiroNome(nomeCompleto) : "o aluno";
   const Nome = nomeCompleto ? nome : "O aluno";
-  const existente = dados?.feedback_professor ?? null;
+  const existente = feedbackDoProfessor(dados?.feedback_professor);
   const original = existente?.texto ?? "";
   const limite = dados?.limite_caracteres || LIMITE_ADR[escopo];
   const quantos = contarCaracteres(texto);
@@ -195,7 +196,7 @@ export function TelaEscreverFeedback({ apiUrl, professorId, atletaId, alvo, nome
     }
     setSemExemplos(r.dados.sem_exemplos_texto ?? null);
     const rascunho = r.dados.texto?.trim() ? r.dados.texto : null;
-    if (!rascunho) return setFaixaRascunho({ tipo: "info", texto: TEXTOS.rascunhoRecusado });
+    if (!rascunho) return setFaixaRascunho({ tipo: "info", texto: r.dados.mensagem?.trim() || TEXTOS.rascunhoRecusado });
     // O app nunca apaga texto do professor sem perguntar.
     if (textoAtual.current.trim() !== "") return setDialogo({ tipo: "substituir", rascunho });
     usarRascunho(rascunho);
