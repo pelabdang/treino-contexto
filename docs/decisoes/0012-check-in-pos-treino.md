@@ -337,7 +337,7 @@ lembrado semanas depois deixa de ser PSE do treino") **continua verdadeiro como 
 Aceito pelo Theo em 30/11.
 
 ## Adendo 2 (2026-12-14): esforço percebido e sensação do Garmin como sugestão do check-in (#789, P14 da #786)
-> **Decisão sem código, proposta do Caio com a Duda (fatos do código). Aceite do Theo: PENDENTE** (nada abaixo vale como aceito; a P15 a P18 só abrem depois dele, regra de modelo de dados do AGENTS.md).
+> **Decisão sem código, proposta do Caio com a Duda (fatos do código). Aceite do Theo: ACEITO em 14/12/2026** (a migração `0024` proposta, a tabela `checkin_sugestao_garmin` e a regra `esforco_garmin@1` valem; a P15 a P18 podem abrir; a P15b só abre com a resposta do Angelo ao item 1 de "A confirmar").
 > **Nenhuma linha de código nem migração muda neste PR.** Todos os números são sintéticos; nada da conta do Angelo. Por que adendo e não ADR nova: o assunto é a mesma tabela e a mesma tela do check-in (itens 1, 2 e 5 acima) e o contrato só ganha um campo (adendo 9 da [[decisoes/0004-contrato-tela-evolucao]], na P16).
 
 ### O que o código de hoje mostra (conferido em 14/12)
@@ -440,4 +440,4 @@ Anotação, **não bloqueante**: o termo não diz de **onde** o dado vem (que o 
 
 ### A confirmar (não bloqueia a P15)
 1. **Pergunta ao Angelo (decide a P15b):** ele marca o esforço e a sensação no relógio, logo depois do treino (o FIT já traz), ou depois, no Garmin Connect (app ou site)? Se for no relógio, a P15b não abre.
-2. Aceite do Theo neste adendo: **pendente**.
+2. Aceite do Theo neste adendo: **aceito em 14/12/2026**, sem alterar a decisão. Confirmo a conferência do `termo@2` (item 7): a tabela nova entra em `TABELAS_APAGADAS` e no `worker.apagar_checkin` na P15, com o teste de chaves estrangeiras.
