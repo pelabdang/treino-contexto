@@ -583,3 +583,124 @@ def test_env_example_so_tem_os_nomes():
 def test_variavel_do_ambiente_vence_o_env_local(monkeypatch):
     monkeypatch.setenv("GARMIN_EMAIL", "do-ambiente")
     assert garmin_cliente.ler_ambiente()["GARMIN_EMAIL"] == "do-ambiente"
+
+
+# ---------- sugestao do esforco e da sensacao do FIT (adendo 2 da ADR 0012): FIT sintetico, so contagens na saida ----------
+
+def _fit_esforco(inicio, rpe=None, feel=None, sport=None, duracao_s=1800.0, serie=1):
+    from fit_tool.fit_file_builder import FitFileBuilder
+    from fit_tool.profile.messages.file_id_message import FileIdMessage
+    from fit_tool.profile.messages.session_message import SessionMessage
+    from fit_tool.profile.profile_type import FileType, Manufacturer, Sport
+
+    ms = int(inicio.timestamp() * 1000)
+    b = FitFileBuilder(auto_define=True, min_string_size=50)
+    fid = FileIdMessage()
+    fid.type, fid.manufacturer, fid.product = FileType.ACTIVITY, Manufacturer.GARMIN.value, 1
+    fid.serial_number, fid.time_created = 4000 + serie, ms
+    b.add(fid)
+    s = SessionMessage()
+    s.message_index, s.start_time, s.timestamp = 0, ms, ms + int(duracao_s * 1000)
+    s.total_elapsed_time = s.total_timer_time = duracao_s
+    s.total_distance, s.avg_heart_rate = 5000.0, 140
+    s.sport = sport or Sport.RUNNING
+    if rpe is not None:
+        s.workout_rpe = rpe
+    if feel is not None:
+        s.workout_feel = feel
+    b.add(s)
+    return b.build().to_bytes()
+
+
+class FalsoMem(Falso):
+    """Como `Falso`, mas o FIT de cada id vem de bytes em memoria."""
+
+    def __init__(self, fits):
+        super().__init__({i: (v[0], None) for i, v in fits.items()})
+        self.fits = {i: v[1] for i, v in fits.items()}
+
+    def baixar_fit(self, atividade_id):
+        self.baixados.append(atividade_id)
+        return self.fits[atividade_id]
+
+
+def _estado_sugestoes(engine):
+    from app.db.models import CheckinSugestaoGarmin, CheckinTreino
+
+    with Session(engine) as s:
+        return ([(x.atividade_id, x.pse, x.sensacao, x.origem, x.versao, x.lida_em) for x in s.scalars(select(CheckinSugestaoGarmin))],
+                s.scalar(select(func.count()).select_from(CheckinTreino)))
+
+
+def _tres():
+    h = RODAGEM
+    return {
+        2001: (h, _fit_esforco(h, rpe=70, feel=75, serie=1)),
+        2002: (h + timedelta(hours=3), _fit_esforco(h + timedelta(hours=3), serie=2)),
+        2003: (h + timedelta(hours=6), _fit_esforco(h + timedelta(hours=6), rpe=55, feel=30, serie=3)),
+    }
+
+
+def test_saida_traz_so_as_contagens_das_sugestoes(engine, factory, atleta, pasta, capsys):
+    assert rodar(factory, FalsoMem(_tres()), pasta) == 0
+    saida = capsys.readouterr().out
+    assert "sugestoes: gravadas=1 sem_valor=1 fora_da_escala=1" in saida.splitlines()
+    sug, checkins = _estado_sugestoes(engine)
+    assert [(p, s, o, v) for _, p, s, o, v, _ in sug] == [(7, 4, "fit", "esforco_garmin@1")] and checkins == 0
+    assert "pse" not in saida.lower() and "sensacao" not in saida.replace("sugestoes", "").lower()
+
+
+def test_busca_duas_vezes_da_o_mesmo_banco(engine, factory, atleta, pasta, capsys):
+    rodar(factory, FalsoMem(_tres()), pasta)
+    antes = _estado_sugestoes(engine)
+    capsys.readouterr()
+    segundo = FalsoMem(_tres())
+    assert rodar(factory, segundo, pasta) == 0
+    assert segundo.baixados == [] and _n(engine) == 3
+    assert _estado_sugestoes(engine) == antes
+    assert "sugestoes: gravadas=0 sem_valor=0 fora_da_escala=0" in capsys.readouterr().out
+
+
+def test_busca_de_novo_com_checkin_respondido_nao_toca_nada(engine, factory, atleta, pasta, capsys):
+    from app.db.models import CHECKIN_VERSAO, CheckinTreino
+
+    rodar(factory, FalsoMem(_tres()), pasta)
+    with Session(engine) as s:
+        ativ = s.scalars(select(Atividade).where(Atividade.inicio == RODAGEM.replace(tzinfo=None))).first() or s.scalars(
+            select(Atividade).order_by(Atividade.inicio)).first()
+        s.add(CheckinTreino(atividade_id=ativ.id, pse=2, sensacao=1, nada_a_relatar=True, dor=False, cansaco=False,
+                            sono_ruim=False, calor=False, trabalho_estresse=False, texto=None, versao=CHECKIN_VERSAO,
+                            registrado_em=RODAGEM, atualizado_em=RODAGEM))
+        s.commit()
+    with Session(engine) as s:
+        c = s.scalars(select(CheckinTreino)).one()
+        foto_checkin = (c.id, c.pse, c.sensacao, c.registrado_em, c.atualizado_em, c.versao)
+    antes = _estado_sugestoes(engine)
+    # mesma atividade com outro valor do relogio, sem o pre-filtro (lista sem horario, arquivo de ids apagado)
+    _ids(pasta).unlink()
+    novo = FalsoMem({2001: (None, _fit_esforco(RODAGEM, rpe=20, feel=0, serie=9))})
+    capsys.readouterr()
+    assert rodar(factory, novo, pasta) == 0
+    assert novo.baixados == [2001]
+    assert "sugestoes: gravadas=0 sem_valor=0 fora_da_escala=0" in capsys.readouterr().out
+    assert _estado_sugestoes(engine) == antes
+    with Session(engine) as s:
+        c = s.scalars(select(CheckinTreino)).one()
+        assert (c.id, c.pse, c.sensacao, c.registrado_em, c.atualizado_em, c.versao) == foto_checkin
+
+
+def test_multiesporte_na_busca_nao_grava_sugestao(engine, factory, atleta, pasta, capsys):
+    from fit_tool.profile.profile_type import Sport
+
+    h = RODAGEM
+    cli = FalsoMem({
+        3001: (h, _fit_esforco(h, rpe=70, feel=75, sport=Sport.MULTISPORT, duracao_s=3600.0, serie=1)),
+        3002: (h + timedelta(minutes=5), _fit_esforco(h + timedelta(minutes=5), rpe=70, feel=75, sport=Sport.SWIMMING,
+                                                       duracao_s=600.0, serie=2)),
+        3003: (h + timedelta(minutes=30), _fit_esforco(h + timedelta(minutes=30), rpe=70, feel=75, sport=Sport.TRANSITION,
+                                                        duracao_s=60.0, serie=3)),
+    })
+    assert rodar(factory, cli, pasta) == 0
+    assert _n(engine) == 3
+    assert "sugestoes: gravadas=0 sem_valor=0 fora_da_escala=0" in capsys.readouterr().out
+    assert _estado_sugestoes(engine)[0] == []

@@ -51,6 +51,10 @@ class RelatorioBusca:
     atualizadas: int = 0
     ignoradas: int = 0  # baixadas, mas ja estavam iguais no banco
     falhas: int = 0
+    # sugestao do esforco/sensacao do FIT (adendo 2 da ADR 0012): so contagens, nunca valores
+    sugestoes_gravadas: int = 0
+    sugestoes_sem_valor: int = 0
+    sugestoes_fora_da_escala: int = 0
     avisos: list[str] = field(default_factory=list)
 
 
@@ -104,6 +108,12 @@ def buscar(session: Session, cliente: ClienteGarmin, atleta_id: int, desde: date
             rel.falhas += 1
             continue
         rel.avisos.extend(r.avisos)
+        if r.sugestao == "gravada":
+            rel.sugestoes_gravadas += 1
+        elif r.sugestao == "sem_valor":
+            rel.sugestoes_sem_valor += 1
+        elif r.sugestao == "fora_da_escala":
+            rel.sugestoes_fora_da_escala += 1
         if r.resultado == "ignorada":  # baixada a toa: diz quanto a lista diferia do banco, para achar a causa (#342)
             rel.avisos.append(_diferenca(session, r.atividade_id, a))
         if r.resultado == "inserida":
@@ -169,6 +179,8 @@ def main(argv: list[str] | None = None, cliente: ClienteGarmin | None = None, se
 
     print(f"garmin: listadas={rel.listadas} ja_no_banco={rel.ja_no_banco} inseridas={rel.inseridas} "
           f"atualizadas={rel.atualizadas} ignoradas={rel.ignoradas} falhas={rel.falhas}")
+    print(f"sugestoes: gravadas={rel.sugestoes_gravadas} sem_valor={rel.sugestoes_sem_valor} "
+          f"fora_da_escala={rel.sugestoes_fora_da_escala}")
     for aviso in rel.avisos:
         print(f"  aviso: {aviso}")
     if alterados.ids_alterados:

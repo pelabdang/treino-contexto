@@ -83,7 +83,7 @@ def _contagens(saida: str) -> str:
     """So `chave=numero` das linhas de resultado (`garmin:` e `recuperacao:`); nada mais da saida entra no registro."""
     partes = []
     for linha in saida.splitlines():
-        for prefixo in ("garmin", "recuperacao"):
+        for prefixo in ("garmin", "sugestoes", "recuperacao"):
             if linha.startswith(prefixo + ":"):
                 partes.append(prefixo + " " + " ".join(f"{k}={v}" for k, v in _CONTAGEM.findall(linha)))
     return " | ".join(partes)

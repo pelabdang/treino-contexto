@@ -295,6 +295,7 @@ def test_registro_so_tem_hora_codigos_e_contagens(engine, factory, atleta, pasta
     linha = texto.splitlines()[0]
     assert linha.startswith("2025-04-02T06:30:00Z saida=0 treinos=0 recuperacao=0 ")
     assert "listadas=2" in linha and "noites_novas=" in linha
+    assert "sugestoes gravadas=0 sem_valor=2 fora_da_escala=0" in linha  # so contagens (FIT sem esforco nem sensacao)
     resto = texto.replace("2025-04-02T06:30:00Z", "")
     for proibido in (SEGREDO, "atleta@", "Atleta", "token", "2025-03", "27000", "55.0", "1001"):
         assert proibido not in resto

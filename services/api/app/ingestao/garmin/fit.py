@@ -26,6 +26,9 @@ class FitLido:
     voltas: list[VoltaImportada] = field(default_factory=list)
     inicio_lat: float | None = None  # posicao de inicio ja arredondada (ADR 0007); so session ou 1a lap
     inicio_lon: float | None = None
+    # `workout_rpe` (193) e `workout_feel` (192) da session, crus (adendo 2 da ADR 0012). Dado de saude: nunca em log.
+    workout_rpe: object = field(default=None, repr=False)
+    workout_feel: object = field(default=None, repr=False)
 
 
 def _num(v) -> float | None:
@@ -118,4 +121,6 @@ def ler_fit(conteudo: bytes) -> FitLido:
         voltas=voltas,
         inicio_lat=lat,
         inicio_lon=lon,
+        workout_rpe=session.get("workout_rpe"),
+        workout_feel=session.get("workout_feel"),
     )

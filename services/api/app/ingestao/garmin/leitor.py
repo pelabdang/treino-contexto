@@ -139,6 +139,7 @@ def ler_atividade_fit(conteudo: bytes, fonte: str = "garmin_export") -> Atividad
         fonte_id=lido.id_derivado, modalidade=modalidade, subtipo=subtipo, inicio=lido.inicio,
         duracao_s=lido.duracao_s, distancia_m=lido.distancia_m, fc_media=lido.fc_media,
         arquivo_bruto=None, fonte=fonte, voltas=list(lido.voltas), **_posicao_fit(lido, subtipo),
+        workout_rpe=lido.workout_rpe, workout_feel=lido.workout_feel,
     )
 
 
