@@ -133,7 +133,7 @@ export function TelaAlunos({ apiUrl, professorId, fetchFn, atualizar = 0, aoAbri
                 <View key={c.convite_id} testID={`convite-${c.convite_id}`} style={[styles.convite, i > 0 && styles.divisoria]}>
                   <View>
                     <Text style={styles.nome}>{c.etiqueta?.trim() || "Sem nome"}</Text>
-                    {c.expira_texto ? <Text style={styles.legenda}>{c.expira_texto}</Text> : null}
+                    {c.expira_texto ? <Text numberOfLines={2} style={styles.legenda}>{c.expira_texto}</Text> : null}
                   </View>
                   <Pressable
                     testID={`cancelar-convite-${c.convite_id}`}
@@ -178,8 +178,8 @@ export function TelaAlunos({ apiUrl, professorId, fetchFn, atualizar = 0, aoAbri
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.nome}>{a.nome}</Text>
-                    {a.ultimo_treino_texto ? <Text style={styles.legenda}>{a.ultimo_treino_texto}</Text> : null}
-                    {a.conectado_texto ? <Text style={styles.legenda}>{a.conectado_texto}</Text> : null}
+                    {a.ultimo_treino_texto ? <Text numberOfLines={2} style={styles.legenda}>{a.ultimo_treino_texto}</Text> : null}
+                    {a.conectado_texto ? <Text numberOfLines={2} style={styles.legenda}>{a.conectado_texto}</Text> : null}
                   </View>
                   <MaterialIcons name="chevron-right" size={tamanho.iconeMedio} color={tema.cor["texto-2"]} accessible={false} />
                 </Pressable>
