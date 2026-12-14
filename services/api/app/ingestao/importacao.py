@@ -9,17 +9,19 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
-from app.db.models import INTENSIDADES, Atividade, Atleta, Segmento
+from app.db.models import INTENSIDADES, Atividade, Atleta, CheckinSugestaoGarmin, CheckinTreino, Segmento
 from app.ingestao import fit_guardado
 from app.ingestao.fit_guardado import AtletaInexistente
 from app.ingestao.garmin import AtividadeImportada, VoltaImportada, ler_atividade_fit, ler_exportacao
+from app.ingestao.garmin import esforco_garmin
 from app.ingestao.garmin.fit import FitSemAtividade
 from app.ingestao.garmin.leitor import TOLERANCIA_S
 from app.ingestao.garmin.posicao import e_indoor
+from app.ingestao.garmin.tipos import SUBTIPOS_MULTIESPORTE
 from app.ingestao.garmin.unidades import para_utc
 from app.servicos.transicao import aplicar_sugestao
 from app.servicos.evolucao_tiros import classificar_atividades
@@ -34,6 +36,8 @@ FONTE_UPLOAD = "fit_upload"
 TAMANHO_MAX_FIT = 10 * 1024 * 1024  # 10 MB (ADR 0006, item 4)
 
 Resultado = Literal["inserida", "atualizada", "ignorada"]
+# Sugestao do Garmin (adendo 2 da ADR 0012): `nao_se_aplica` = multiesporte ou check-in ja respondido (nada foi tocado)
+Sugestao = Literal["gravada", "sem_valor", "fora_da_escala", "nao_se_aplica"]
 
 
 class FitInvalido(ValueError):
@@ -62,6 +66,7 @@ class ResultadoUpload:
     resultado: Resultado
     atividade_id: int
     avisos: list[str] = field(default_factory=list)
+    sugestao: Sugestao = "nao_se_aplica"
 
 
 class _ColetaAvisos(logging.Handler):
@@ -248,6 +253,61 @@ def _sugerir_transicao(session: Session, atleta_id: int) -> None:
         log.warning("transicao nao sugerida; rode worker.sugerir_transicao", exc_info=True)
 
 
+def _e_parte_de_multiesporte(session: Session, ativ: Atividade) -> bool:
+    """A atividade comeca dentro do intervalo de um `multiesporte_pai` do atleta (mesma regra de `pse_sugerida`)."""
+    inicio = para_utc(ativ.inicio)
+    pais = session.scalars(select(Atividade).where(
+        Atividade.atleta_id == ativ.atleta_id, Atividade.id != ativ.id, Atividade.subtipo == "multiesporte_pai",
+        Atividade.inicio <= ativ.inicio))
+    return any(inicio <= para_utc(p.inicio) + timedelta(seconds=p.duracao_s) for p in pais)
+
+
+def _limpar_sugestoes_das_partes(session: Session, pai: Atividade) -> None:
+    """Chegou o pai depois das partes: a sugestao de uma parte sem check-in sai (o esforco do Garmin e da sessao inteira)."""
+    fim = para_utc(pai.inicio) + timedelta(seconds=pai.duracao_s)
+    for sug, ativ in session.execute(select(CheckinSugestaoGarmin, Atividade).join(
+            Atividade, Atividade.id == CheckinSugestaoGarmin.atividade_id).where(
+            Atividade.atleta_id == pai.atleta_id, Atividade.id != pai.id, Atividade.inicio >= pai.inicio)):
+        if para_utc(ativ.inicio) <= fim and session.scalar(
+                select(CheckinTreino.id).where(CheckinTreino.atividade_id == ativ.id)) is None:
+            session.delete(sug)
+
+
+def gravar_sugestao_garmin(session: Session, ativ: Atividade, rpe, feel) -> Sugestao:
+    """Sugestao de PSE e sensacao a partir do esforco e da sensacao crus do FIT (sem `commit`; adendo 2 da ADR 0012, itens 3 e 6).
+
+    Nunca escreve em `checkin_treino`. Nunca em parte de multiesporte, pai ou troca. Com check-in respondido nao toca a sugestao.
+    Sem check-in, so campo valido grava ou atualiza (ausente ou fora da escala nao apaga o que havia). Sem valor valido, sem linha.
+    Dado de saude: nenhum valor sai em log, aviso ou retorno; so a classificacao.
+    """
+    if ativ.subtipo in SUBTIPOS_MULTIESPORTE:
+        if ativ.subtipo == "multiesporte_pai":
+            _limpar_sugestoes_das_partes(session, ativ)
+        return "nao_se_aplica"
+    if _e_parte_de_multiesporte(session, ativ):
+        return "nao_se_aplica"
+    if session.scalar(select(CheckinTreino.id).where(CheckinTreino.atividade_id == ativ.id)) is not None:
+        return "nao_se_aplica"
+    pse, estado_pse = esforco_garmin.converter_esforco(rpe)
+    sensacao, estado_sens = esforco_garmin.converter_sensacao(feel)
+    if pse is None and sensacao is None:
+        return "fora_da_escala" if "fora_da_escala" in (estado_pse, estado_sens) else "sem_valor"
+    linha = session.scalars(select(CheckinSugestaoGarmin).where(CheckinSugestaoGarmin.atividade_id == ativ.id)).first()
+    if linha is None:
+        session.add(CheckinSugestaoGarmin(
+            atividade_id=ativ.id, pse=pse, sensacao=sensacao, origem=esforco_garmin.ORIGEM_FIT,
+            versao=esforco_garmin.VERSAO, lida_em=datetime.now(timezone.utc)))
+        return "gravada"
+    novo_pse = linha.pse if pse is None else pse
+    nova_sens = linha.sensacao if sensacao is None else sensacao
+    if (novo_pse, nova_sens, linha.origem, linha.versao) != (linha.pse, linha.sensacao, esforco_garmin.ORIGEM_FIT,
+                                                            esforco_garmin.VERSAO):
+        linha.pse, linha.sensacao = novo_pse, nova_sens
+        linha.origem, linha.versao = esforco_garmin.ORIGEM_FIT, esforco_garmin.VERSAO
+        linha.lida_em = datetime.now(timezone.utc)
+    return "gravada"
+
+
 def importar(session: Session, caminho: str | Path, atleta_nome: str) -> RelatorioImportacao:
     """Le a exportacao e grava atividades e voltas. Reimportar nao duplica nada.
 
@@ -324,6 +384,7 @@ def importar_fit(session: Session, atleta_id: int, conteudo: bytes, fit_dir: Pat
         criado = False
         try:
             resultado, ativ, anterior = gravar_atividade(session, atleta_id, a, duracao, avisos)
+            sugestao = gravar_sugestao_garmin(session, ativ, a.workout_rpe, a.workout_feel)
             antigo = anterior if fit_guardado.esta_guardado(anterior) and anterior != relativo else None
             if not fit_guardado.existe(relativo, fit_dir):
                 criado = fit_guardado.gravar(relativo, conteudo, fit_dir)
@@ -352,5 +413,5 @@ def importar_fit(session: Session, atleta_id: int, conteudo: bytes, fit_dir: Pat
     atividade_id = ativ.id
     classificar_atividades(session, atleta_id)
     _sugerir_transicao(session, atleta_id)
-    return ResultadoUpload(resultado, atividade_id, avisos)
+    return ResultadoUpload(resultado, atividade_id, avisos, sugestao)
 

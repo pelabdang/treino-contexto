@@ -34,3 +34,6 @@ class AtividadeImportada:
     # posicao de inicio ja arredondada a 2 casas (ADR 0007); None se faltar, for invalida ou a atividade for indoor
     inicio_lat: float | None = None
     inicio_lon: float | None = None
+    # esforco e sensacao crus do FIT (so o upload e a busca); dado de saude, fora do repr e de qualquer log
+    workout_rpe: object = field(default=None, repr=False)
+    workout_feel: object = field(default=None, repr=False)

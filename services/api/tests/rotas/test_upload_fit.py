@@ -146,3 +146,26 @@ def test_openapi_declara_o_upload(client):
     assert list(spec["components"]["schemas"][corpo]["properties"]) == ["arquivo"]
     assert spec["components"]["schemas"]["UploadFitOut"]["properties"]["resultado"]["enum"] == [
         "inserida", "atualizada", "ignorada"]
+
+
+# ---------- sugestao do Garmin (adendo 2 da ADR 0012, item 5): FIT sintetico em memoria, valores inventados ----------
+
+def test_upload_com_esforco_e_sensacao_grava_a_sugestao_e_nao_o_checkin(client, atleta, session):
+    from datetime import datetime, timezone
+
+    from app.db.models import CheckinSugestaoGarmin, CheckinTreino
+    from tests.fit_esforco import fit_com_esforco
+
+    r = _enviar(client, atleta.id, fit_com_esforco(datetime(2025, 4, 2, 8, 0, tzinfo=timezone.utc), rpe=70, feel=75))
+    assert r.status_code == 201
+    s = session.scalars(select(CheckinSugestaoGarmin)).one()
+    assert (s.pse, s.sensacao, s.origem, s.versao) == (7, 4, "fit", "esforco_garmin@1")
+    assert session.scalar(select(func.count()).select_from(CheckinTreino)) == 0
+    assert "sugestao" not in r.text.lower()
+
+
+def test_upload_de_fit_sem_os_campos_fica_sem_sugestao(client, atleta, session):
+    from app.db.models import CheckinSugestaoGarmin
+
+    assert _enviar(client, atleta.id, _fit("upload_rodagem_6km.fit")).status_code == 201
+    assert session.scalar(select(func.count()).select_from(CheckinSugestaoGarmin)) == 0
