@@ -2,8 +2,8 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-11-30
-links: [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0009-treino-de-transicao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/carga-treino]], [[modulos/banco]], [[modulos/api]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
+atualizado: 2026-12-14
+links: [[decisoes/0003-fuso-da-atividade]], [[decisoes/0006-upload-de-fit]], [[decisoes/0002-segmento-intensidade-e-versao]], [[modulos/ingestao-garmin]], [[modulos/worker]], [[produto/termo-1-texto]], [[design/telas/checkin]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0009-treino-de-transicao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/carga-treino]], [[modulos/banco]], [[modulos/api]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
 ---
 # ADR: 0012 Check-in pós-treino (PSE, sensação, observação) e `carga_pse@1`
 
@@ -335,3 +335,109 @@ lembrado semanas depois deixa de ser PSE do treino") **continua verdadeiro como 
   O feedback automático é gerado para todo check-in sem feedback, sem janela de data: o tardio gera um novo e **nenhum feedback já gerado é refeito sem pedido**.
 - **Caixa do professor:** o aviso `checkin_vencendo` mantém o gatilho (5 a 7 dias) e o texto deixa de falar em prazo (`atencao@3`, ADR 0015, adendo 2).
 Aceito pelo Theo em 30/11.
+
+## Adendo 2 (2026-12-14): esforço percebido e sensação do Garmin como sugestão do check-in (#789, P14 da #786)
+> **Decisão sem código, proposta do Caio com a Duda (fatos do código). Aceite do Theo: PENDENTE** (nada abaixo vale como aceito; a P15 a P18 só abrem depois dele, regra de modelo de dados do AGENTS.md).
+> **Nenhuma linha de código nem migração muda neste PR.** Todos os números são sintéticos; nada da conta do Angelo. Por que adendo e não ADR nova: o assunto é a mesma tabela e a mesma tela do check-in (itens 1, 2 e 5 acima) e o contrato só ganha um campo (adendo 9 da [[decisoes/0004-contrato-tela-evolucao]], na P16).
+
+### O que o código de hoje mostra (conferido em 14/12)
+- A busca (`worker.buscar_garmin`, usada pela `worker.busca_diaria`) chama `listar` (1 pedido) e, **só para a atividade que ainda não está no banco**, `baixar_fit` (1 pedido por atividade). Depois passa o FIT por `importar_fit`, o mesmo caminho do upload ([[decisoes/0006-upload-de-fit]]). Atividade já no banco **não é baixada de novo**.
+- Nenhum leitor lê o esforço nem a sensação: o parser de FIT não os traz e o cliente não chama `get_activity`.
+- A biblioteca `garminconnect` 0.3.20 **não documenta** `directWorkoutRpe` nem `directWorkoutFeel`: `get_activity` devolve o dicionário cru do servidor e uma busca por "rpe", "feel" e "perceived" no pacote não acha nada. Esses nomes vêm só da #786; a escala **no servidor** não está conferida (ver item 3).
+- O **FIT Profile** (copiado no `fitdecode` instalado) **documenta** os dois campos na mensagem `session`: `workout_feel` (campo 192, uint8) "0-100 ... valores baixos são sentir-se mal, altos, bem" e `workout_rpe` (campo 193, uint8) "Borg CR10 / 0-10, multiplicado por 10 ... Pontuação agregada de todos os treinos de uma sessão". O FIT original que a busca já baixa é o dessa sessão.
+- `atividade` é reescrita pela importação (ADR 0009, item 1; item 1 deste ADR); `excluir_atleta` apaga por uma lista (`TABELAS_APAGADAS`) e um teste de chaves estrangeiras falha se aparecer tabela sem tratamento.
+
+### 1. Onde guardar: tabela nova `checkin_sugestao_garmin` (migração proposta, não escrita)
+**Não** entra coluna em `atividade` (a importação a compara e reescreve; razão do item 1 e das "Alternativas") **nem** em `checkin_treino` (ali só entra o que o atleta confirmou: gravar a sugestão lá faria um check-in "respondido" sem resposta, e `pendentes` e a carga pela PSE passariam a contá-lo).
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `id` | inteiro, chave | |
+| `atividade_id` | FK `atividade.id`, `ON DELETE CASCADE` | `UNIQUE`: uma sugestão por atividade |
+| `pse` | inteiro pequeno, anulável | `CHECK pse IS NULL OR pse BETWEEN 0 AND 10`; já convertido (item 3) |
+| `sensacao` | inteiro pequeno, anulável | `CHECK sensacao IS NULL OR sensacao BETWEEN 1 AND 5` |
+| `origem` | texto (20), não nulo | `CHECK origem IN ('fit', 'garmin_connect')` |
+| `versao` | texto (20), não nulo | `esforco_garmin@1` (formato da ADR 0002): a regra de conversão do item 3 |
+| `lida_em` | datetime com fuso, não nulo | definido pela aplicação, como `registrado_em` (item 1) |
+
+`CHECK` de coerência `valor_presente`: `pse IS NOT NULL OR sensacao IS NOT NULL` (sem valor, não há linha). Sem índice a mais (o `UNIQUE` basta). **Guarda-se o número já convertido**, não o bruto do Garmin: o bruto não serve a nada além da conversão e é dado de saúde a menos.
+**Migração proposta** (a P15 a escreve, depois do aceite): número seguinte ao último (hoje a `0023`, então `0024`, a conferir no dia); só cria a tabela, `CHECK`s e `UNIQUE`, sem editar tabela anterior; `downgrade` apaga a tabela. Teste de migração subindo e descendo nos dois bancos, como as anteriores; teste de cascata (apagar a atividade apaga a sugestão).
+**Dado de saúde (regras do item 5 e da ADR 0010):** só no banco local, nunca em log, nunca em saída de comando (só contagens: `sugestoes: gravadas=N sem_valor=N fora_da_escala=N`). A tabela entra em `TABELAS_APAGADAS` e na ordem de `excluir_atleta` (antes de `atividade`) e no `worker.apagar_checkin` (que passa a apagar também as sugestões do atleta e a imprimir a contagem). O FIT guardado em disco já tem o dado cru e já é apagado por `worker.apagar_fit` e pela exclusão da conta.
+
+### 2. Prioridade em relação à `pse_sugerida` (adendo 9 da ADR 0004)
+**Não há disputa, por regra.** A `pse_sugerida` existe só em **parte de multiesporte** e vem da resposta do **atleta** na parte anterior. O esforço do Garmin é **agregado** da sessão inteira (comentário do `workout_rpe` no FIT Profile): copiá-lo para a natação e depois para a corrida diria ao atleta que cada parte teve o esforço do triatlo todo. Logo:
+- **Parte de multiesporte, pai e troca: nenhuma sugestão do Garmin** (a P15 não grava linha). A `pse_sugerida` segue como está, e a sensação nessas partes não tem sugestão.
+- **Fora de multiesporte:** só a sugestão do Garmin existe (`pse_sugerida` é `null` ali).
+- Se um dia as duas existirem (mudança futura de regra), **vale a `pse_sugerida`**: é resposta do atleta neste app, e a do Garmin é de outro contexto. Isto fica escrito para a regra não precisar de nova decisão.
+
+### 3. Conversão das escalas
+Fonte da escala do esforço: FIT Profile, `workout_rpe` = Borg CR10 vezes 10 (CR10 é a escala do item 2 acima). Fonte da sensação: FIT Profile, `workout_feel` de 0 a 100, baixo = mal; os **cinco degraus (0, 25, 50, 75, 100)** vêm da #786 e **não estão no Profile**: a regra abaixo é estrita justamente por isso. Os nomes `directWorkoutRpe` e `directWorkoutFeel` (resposta de `get_activity`, só no complemento do item 4) também vêm só da #786. **A escala no servidor não foi conferida contra resposta real** (nenhuma amostra real entra no repositório); a conferência é da P15, feita localmente e registrada só como contagens de valores distintos.
+
+Regra `esforco_garmin@1`, cada campo **independente** (um válido e outro não grava só o válido):
+- **Esforço:** número inteiro (aceita `70` e `70.0`; texto, booleano, NaN e infinito são ausentes) múltiplo de 10 entre 10 e 100: `pse = valor / 10`. **`0` é ausente**: o Garmin não distingue "sem resposta" de repouso e um `0` falso custa mais que nenhuma sugestão (o atleta ainda pode marcar PSE 0 por conta própria). Qualquer outro número (55, 110, 255 = "inválido" do FIT) é **fora da escala: sem sugestão, sem arredondar**.
+- **Sensação:** número inteiro entre 0, 25, 50, 75, 100: `sensacao = valor / 25 + 1`. Qualquer outro número é fora da escala: sem sugestão, sem aproximar para o degrau mais perto. (Aqui `0` é válido: muito mal.)
+- Ausente, `null` ou campo inexistente: sem sugestão. Nunca se inventa valor e nunca se levanta erro por formato: o leitor devolve "sem sugestão" e conta.
+
+Exemplos à mão (sintéticos):
+
+| Garmin: esforço | pse | | Garmin: sensação | sensacao |
+|---|---|---|---|---|
+| 10 | 1 | | 0 | 1 |
+| 50 | 5 | | 25 | 2 |
+| 70 | 7 ("muito difícil") | | 50 | 3 |
+| 100 | 10 ("máximo") | | 75 | 4 ("bem") |
+| 0 | ausente | | 100 | 5 |
+| 55, 110, 255 | fora da escala | | 10, 30, 99 | fora da escala |
+| `null`, `"70"`, `true` | ausente | | `null`, `"75"` | ausente |
+
+Esforço 70 e sensação 75 viram **PSE 7 e sensação 4**. Os rótulos do Garmin (fraco/forte) não são usados: vale o número, e o app mostra os textos do check-in (item 2). Os testes da P15 usam estes valores e a conta `70 / 10 = 7` e `75 / 25 + 1 = 4` escrita à mão; a regra sobe de versão (`esforco_garmin@2`) se a conversão, o `0` ou a rigidez mudarem.
+
+### 4. De onde lê e o custo no limite de pedidos (429)
+**Leitura principal (P15): o FIT que a busca já baixa e o que o upload já recebe.** O leitor de FIT passa a ler `workout_rpe` e `workout_feel` da `session`; quem grava é `importar_fit`, então **busca e upload usam o mesmo código**. **Custo: zero pedidos a mais.** A exportação em lote (`worker.importar_garmin`) fica de fora: é histórico, não é o fluxo do dia (se fizer falta, é outra issue).
+**Limite conhecido:** só entra o que o relógio gravou **no FIT**; o que o atleta marca depois no Garmin Connect (app ou site) pode não estar no FIT, e a atividade já no banco não é baixada de novo. Não está conferido se o Connect regrava esse valor no FIT original.
+**Complemento (P15b, só se for preciso): `get_activity` por atividade pendente.** Lê `summaryDTO.directWorkoutRpe` e `directWorkoutFeel` (origem `garmin_connect`; vale sobre a do FIT, é a mais recente). Regras para caber no 429:
+- só atividades **da janela de 7 dias, sem check-in, sem sugestão e que não são multiesporte** (item 2); no máximo **10 pedidos por execução**; a pausa entre pedidos é a da recuperação;
+- roda **depois** da recuperação, para um 429 aqui nunca impedir os treinos nem a recuperação (que são o objetivo da busca, e o `busca_diaria` para sem repetir no 429);
+- 429 neste passo: **para, sem nova tentativa**, mantém o que já gravou e a saída fica **4**, com a contagem `esforco_parado=1` no registro (só contagens, como o resto);
+- custo: de um dia comum (1 listagem, 1 a 2 FIT, cerca de 3 noites) passa de uns 6 para até 16 pedidos no pior caso; a primeira recuperação sem noites (até 120 noites, cerca de 130 pedidos) não muda.
+O complemento **só abre** se o Angelo marcar o esforço depois, no Connect (pergunta não bloqueante abaixo): sem isso, o custo extra não se paga.
+
+### 5. Upload de FIT
+**Sem casar com a atividade do Garmin.** O FIT do upload é lido pelo mesmo leitor do item 4: se a `session` traz os campos, a atividade ganha a sugestão; se não traz (FIT de outra marca ou sem marcação no relógio), **fica sem sugestão**. Casar com a conta do Garmin pediria login do Garmin dentro do upload (credenciais só existem no worker, no `.env` local) e mais um pedido por upload. Se o upload casa com uma linha já existente (regra dos 60 s, ADR 0006), a sugestão é da **linha que ficou**: a atividade tem uma só sugestão.
+
+### 6. Nada é gravado sem o atleta confirmar; rodar de novo não altera o respondido
+1. **A busca e o upload nunca escrevem em `checkin_treino`.** Só o `PUT` do atleta escreve ali (item 3 e item 7). A sugestão só alimenta a tela.
+2. **A API só devolve a sugestão enquanto não há check-in** da atividade e a atividade é elegível (item 4). Com check-in, o campo vem `null`: a resposta do atleta é a única verdade.
+3. **Rodar a busca de novo:** com **check-in já respondido**, a busca **não toca** a sugestão (nem grava, nem atualiza, nem apaga) e não toca o check-in; sem check-in, atualiza a sugestão **só quando o novo valor é válido** (valor ausente ou fora da escala não apaga o que já havia). Teste da P15: duas execuções seguidas dão o mesmo banco; check-in respondido igual byte a byte (inclusive `atualizado_em`); sugestão não muda depois da resposta.
+4. **A tela (P17):** abre com PSE e sensação preenchidas e marcadas "do Garmin", e **só grava no toque de confirmar** (o `PUT` de hoje, com as três respostas). A observação continua sendo escolha do atleta ("nada a relatar" também): o caminho mínimo cai de três toques para a observação mais a confirmação. O app não grava rascunho.
+5. **Contrato (P16):** campo `sugestao_garmin` no `GET` da atividade, `{pse, pse_texto, sensacao, sensacao_texto, texto}` ou `null` (o rótulo "do Garmin" é texto pronto da API, adendo 2 da ADR 0004). **Não entra** em lista, em pendentes, em rota de professor, no pacote de fatos do feedback, nas ferramentas do chat nem em exportação: só o próprio atleta, na tela do treino.
+
+### 7. Conferência contra o `termo@2` e a exclusão da conta
+**Cobrem:** o professor e a IA só recebem o que o atleta confirma, que vira o check-in (PSE, sensação, observação) que o `termo@2` já lista ("Seu check-in" em `escopo.ve` e "sensação, esforço percebido" no resumo da IA; texto em `docs/produto/termo-2-texto.md` e `services/api/app/servicos/consentimento.py`, ambos no PR #785, ainda fora do `main` quando isto foi escrito), a sugestão nunca sai do atleta, e a exclusão da conta (`services/api/app/servicos/exclusao.py`) apaga o dado desde que a tabela nova entre em `TABELAS_APAGADAS` (o teste de chaves estrangeiras obriga).
+Anotação, **não bloqueante**: o termo não diz de **onde** o dado vem (que o aplicativo lê o Garmin do atleta); isso já vale hoje para atividades e recuperação, e o termo é provisório até a consulta de LGPD ([[produto/termo-1-texto]]). Nada a mudar no `termo@2` por esta decisão; se a consulta pedir a origem escrita, é outro aviso, não esta tarefa. Como não há "não cobre", **não há item novo em "PRECISA DO ANGELO"**.
+
+### 8. Issues de código propostas (o Paulo as abre depois do aceite do Theo) e dependências
+| Tarefa | O que | Dono | Depende de |
+|---|---|---|---|
+| P15 | Migração `0024` (a conferir) e modelo de `checkin_sugestao_garmin`; leitor de FIT lê `workout_rpe` e `workout_feel`; conversão `esforco_garmin@1` como função pura; `importar_fit` grava a sugestão (nunca em multiesporte, nunca com check-in); `excluir_atleta` e `worker.apagar_checkin` tratam a tabela; testes: presentes, ausentes, fora da escala, duas execuções, check-in respondido intacto, cascata, migração | duda-dados (conversão com o Caio) | aceite do Theo; #778 já no `main` |
+| P15b (se aberta) | Complemento por `get_activity`: até 10 por execução, depois da recuperação, parada no 429, conferência local da escala do servidor (só contagens) | duda-dados | P15; resposta do Angelo (abaixo) |
+| P16 | `sugestao_garmin` no `GET` da atividade (adendo à ADR 0004) e cliente regerado; `null` com check-in e fora de multiesporte | duda-dados | P15 |
+| P17 | Tela do check-in pré-preenchida, marcada "do Garmin", grava só ao confirmar; spec de [[design/telas/checkin]] antes | rafa-app, Lia | P16; P7 e P8 (#758 e #759) fechadas |
+| P18 | Notas `ingestao-garmin` e do check-in, glossário e diário | nina-docs | P15, P17; depois da P10 (#761) |
+
+### Alternativas consideradas
+- **Colunas `pse_garmin` e `sensacao_garmin` em `atividade`.** A importação compara e reescreve a linha; dado de saúde misturado ao que se reimporta. Descartada.
+- **Gravar a sugestão como check-in já pronto, com "confirmar" depois.** Quebra "nada é gravado sem confirmar", conta como respondido em `pendentes` e entra na carga pela PSE e no feedback. Descartada.
+- **Chamar `get_activity` para toda atividade nova.** Mais um pedido por atividade, sem cobrir upload, e o FIT já traz o campo documentado. Fica como complemento (P15b) e não como caminho principal.
+- **Arredondar valores fora do degrau.** Inventa resposta do atleta; descartada (item 3).
+- **Copiar o esforço agregado para as partes do multiesporte.** Descartada (item 2).
+- **Guardar o valor bruto do Garmin.** Dado a mais sem uso. Descartada.
+
+### Limitações
+- A escala no servidor e a presença dos campos no FIT de uma marcação feita no Connect **não foram conferidas** com resposta real; a P15 confere localmente (contagens) e a regra é estrita para errar por falta, não por invenção.
+- Sem sugestão em multiesporte, em FIT sem os campos e em atividade da exportação em lote.
+- O esforço de um dia sem marcar no relógio e sem o complemento fica sem sugestão: o atleta responde como hoje.
+
+### A confirmar (não bloqueia a P15)
+1. **Pergunta ao Angelo (decide a P15b):** ele marca o esforço e a sensação no relógio, logo depois do treino (o FIT já traz), ou depois, no Garmin Connect (app ou site)? Se for no relógio, a P15b não abre.
+2. Aceite do Theo neste adendo: **pendente**.
