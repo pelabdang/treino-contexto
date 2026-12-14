@@ -2,7 +2,7 @@
 tipo: mapa
 status: em-uso
 dono: nina
-atualizado: 2026-12-07
+atualizado: 2026-12-14
 ---
 # Treino Contexto: mapa do projeto
 
@@ -31,7 +31,7 @@ App de análise de treinos com contexto (corrida, natação, ciclismo) para atle
 - **Início v5 (28/11):** mistura das três direções escolhida pelo Angelo ([[design/telas/inicio-v5-direcoes]]), já no app e ligada aos campos novos da API (adendo 18).
 - **UX antes do deploy (desde 18/11):** identidade v3 aprovada pelo Angelo e já no app (volt, Barlow Condensed, cantos discretos; "Pulso" é nome de trabalho, sem confirmação). No `main` em 27/11: abas, lista de treinos com selos de normal (`normal_treino@1`), início v3 e treino v3, `serie_carga@2` e `frase_forma@1`. A #504 (deploy) segue pausada. [[diario/2026-11-27]], [[design/identidade-visual-v3]], [[design/telas/inicio-atleta-v3]]
 - **Evolução v1 e Início v4 (27/11, noite):** specs aprovadas ([[design/telas/evolucao-v1]], [[design/telas/inicio-v4]]), catálogo de séries e `frase_evolucao@1` ([[metricas/evolucao-series]]) e, na API, o catálogo, a série e os cartões do início (adendo 15 da [[decisoes/0004-contrato-tela-evolucao]], [[modulos/api]]). Também no `main`: clima em inteiro com `clima.recente` (adendo 14, [[modulos/clima]]). Falta o app consumir. [[diario/2026-11-27]]
-- Último diário: [[diario/2026-11-28]] (anteriores: [[diario/2026-11-27]], [[diario/2026-11-18]] e [[diario/2026-11-17]])
+- Último diário: [[diario/2026-12-14]] (anteriores: [[diario/2026-11-28]], [[diario/2026-11-27]], [[diario/2026-11-18]] e [[diario/2026-11-17]])
 - Grafo desta base em `docs/_grafo/` (gerado só de `docs/`, sem `entregas/` nem `dados-teste/`); relatório em `docs/_grafo/GRAPH_REPORT.md`
 
 ## Produto
@@ -48,6 +48,7 @@ App de análise de treinos com contexto (corrida, natação, ciclismo) para atle
 - [[produto/meta-7-como-rodar]]: semana-padrão, tipo de treino e linha de base com as fixtures: Postgres próprio, API, tela, `reclassificar` e a `linha_base` no `GET` da atividade
 - [[produto/meta-8-como-rodar]]: check-in pós-treino e carga pela PSE com as fixtures: Postgres próprio, API, tela de 3 toques, pendentes e `worker.apagar_checkin` (nota da meta: [[produto/metas/meta-8-check-in]])
 - [[produto/meta-9-como-rodar]]: feedback automático com as fixtures: Postgres próprio, migração 0013, `worker.gerar_feedback` com o provedor falso, os estados do `feedback` no `GET`, o cartão no app, `worker.apagar_checkin`, o provedor de verdade e o `worker.buscar_garmin` (opcionais)
+- [[produto/meta-17-busca-diaria-agendador]]: agendar a busca diária do Garmin no Agendador de Tarefas do Windows (login com MFA à mão, primeira rodada de até 120 noites, códigos 0 a 8, trava de 3 h, `busca-diaria.log`)
 - [[produto/meta-10-como-rodar]]: recuperação da noite com as fixtures: Postgres próprio, migração 0014, noites sintéticas, o bloco `recuperacao` do pacote, o feedback refeito quando a noite chega, a busca com o cliente Garmin falso e `worker.apagar_recuperacao`; a busca com conta real é opcional
 - [[produto/meta-14-como-rodar]]: o chat do atleta com dado sintético: Postgres próprio, migração 0020, contas, as rotas com o provedor falso (só o estado `erro`), o escopo por sessão, os testes e as capturas; o passo do Groq está descrito e **não foi rodado** (#602)
 - [[produto/meta-15-como-rodar]]: as conexões por código de convite, com professor e atletas sintéticos, o 404 igual, o `429`, o `termo@0` e o passo do Angelo para reconectar
