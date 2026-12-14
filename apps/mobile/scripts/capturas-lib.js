@@ -232,7 +232,7 @@ const ROTAS = [
   { nome: "feedback-professor-erro-ao-enviar", caminho: "/alunos/101/treino/113/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo do professor."]], clicar: ["enviar"] }, // o PUT do treino 113 dá 500
   // `textoUnico`: a captura acrescenta o tema e o tamanho ao texto, porque a API falsa guarda o envio e Enviar fica desligado para o mesmo texto.
   // Deve ficar depois das rotas do treino 111 do professor: o envio grava na memória da API falsa e o treino passa a mostrar "editado em 26/11".
-  { nome: "treino-do-aluno-feedback-editado", caminho: "/alunos/101/treino/111/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo editado pelo professor."]], textoUnico: true, clicar: ["enviar"] },
+  { nome: "treino-do-aluno-feedback-editado", caminho: "/alunos/101/treino/111/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo editado pelo professor."]], textoUnico: true, clicar: ["enviar"], esperarTexto: "editado em 26/11" },
   { nome: "caixa-v3-sem-alunos", caminho: "/caixa-do-dia", acesso: "professor2" },
   { nome: "alunos-cancelar-convite", caminho: "/alunos", acesso: "professor", clicar: ["cancelar-convite-901"] },
   { nome: "alunos-desfazer", caminho: "/alunos", acesso: "professor", clicar: ["desfazer-101"] },

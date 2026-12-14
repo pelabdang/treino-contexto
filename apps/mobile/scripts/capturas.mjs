@@ -197,6 +197,7 @@ async function principal() {
         if (await alvo.count()) await alvo.click();
       } else await pagina.getByTestId(id).click();
     }
+    if (rota.esperarTexto) await pagina.getByText(rota.esperarTexto).first().waitFor(); // depois dos cliques: ex. a tela de volta já com o texto novo
     if (rota.avancarMs) await pagina.clock.fastForward(rota.avancarMs);
     if (rota.rolarAoFim) {
       // A rolagem é de um elemento da tela, não da página: leva o que mais rola até o fim.
