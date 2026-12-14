@@ -59,7 +59,7 @@ aceita anexo, link nem formatação.
 │ 0/700                            │  contador em texto (700 no treino)
 │ [ ✦ Usar rascunho da IA ]        │  secundário, 48
 │ [      Enviar para Ana      ]    │  primário, 48, desligado se vazio
-│ Ana lê este texto no treino dela.│  fonte.rotulo, texto-2
+│ Ana lê este texto no treino.     │  fonte.rotulo, texto-2, sem pronome
 └──────────────────────────────────┘
 ```
 - **De onde vem o aviso:** é frase pronta da API (`aviso_nomes`, ADR 0019, item 7); o app não a escreve. Aparece em **todos** os estados da
@@ -85,6 +85,7 @@ aceita anexo, link nem formatação.
     quando o professor edita o texto. Enviar o rascunho sem editar é enviar **no nome dele** (decisão do Angelo): o aluno **não** vê
     marca "da IA" nesse texto.
   - O rascunho usa os 10 últimos feedbacks dele como exemplo; a API decide quais e o app não os mostra.
+- **Rodapé:** "<Primeiro nome> lê este texto no treino." Sem pronome ("dela"/"dele"): o app não tem o gênero do aluno e não deve supor (decidido na revisão da #806).
 - **Enviar:** o botão leva o nome do aluno ("Enviar para Ana"). Sem diálogo de confirmação, porque o texto é curto e **editável depois**
   (decidido: editar sempre; ver "Editar depois"). Depois de enviar, volta à tela de origem com a faixa "Feedback enviado para Ana." (anunciada).
 - **Semana e quinzena:** a mesma tela, com o título "Feedback da semana" ou "Feedback da quinzena" e o período em texto pronto da API
