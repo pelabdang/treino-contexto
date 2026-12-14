@@ -2,7 +2,7 @@
 
 `excluir_atleta` apaga, na ordem das chaves estrangeiras (sem depender de `ON DELETE CASCADE`, que o SQLite dos testes nao aplica):
 conta e sessoes, tentativas de login do e-mail da conta, atividades e tudo que pende delas (segmentos, blocos, carga, clima, rotulo de
-transicao, check-in e feedback da IA, com ou sem check-in), o feedback que o professor escreveu para ele, o feedback da IA por
+transicao, check-in, sugestao do Garmin e feedback da IA, com ou sem check-in), o feedback que o professor escreveu para ele, o feedback da IA por
 periodo, os resumos vistos e o uso da IA (ADR 0019), carga e recuperacao do atleta, limiares e zonas, recordes, semana-padrao, conversas e mensagens do chat (ADR 0017), vinculos, a trilha de
 consentimento (`consentimento_evento`, padrao da ADR: apagada junto) e o proprio atleta. Os FIT guardados em disco saem depois do commit.
 O professor e a assessoria NAO sao do atleta e ficam; o `tipo_confirmado_por` some junto com a atividade.
@@ -26,7 +26,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.db.models import (
-    Atividade, Atleta, BlocoAtividade, CargaAtividade, CargaGarminDia, CheckinTreino, ClimaAtividade, Conta, ConsentimentoEvento,
+    Atividade, Atleta, BlocoAtividade, CargaAtividade, CargaGarminDia, CheckinSugestaoGarmin, CheckinTreino, ClimaAtividade, Conta, ConsentimentoEvento,
     Convite, Conversa, FeedbackIaPeriodo, FeedbackProfessor, FeedbackTreino, LimiarAtleta, Mensagem, RecordePessoal, RecuperacaoDia,
     ResumoVisto, RotuloTransicao, Segmento, SemanaPadrao, SemanaPadraoItem, Sessao, TentativaConvite, TentativaLogin, UsoIa,
     VinculoProfessorAtleta, ZonaFcAtleta,
@@ -36,7 +36,7 @@ from app.servicos.conta import hash_do_email
 
 # Ordem de apagar (filhos antes dos pais). Cada nome e o `__tablename__`.
 TABELAS_APAGADAS = (
-    "feedback_professor", "feedback_ia_periodo", "resumo_visto", "uso_ia", "feedback_treino", "checkin_treino", "segmento", "bloco_atividade", "carga_atividade", "clima_atividade", "rotulo_transicao",
+    "feedback_professor", "feedback_ia_periodo", "resumo_visto", "uso_ia", "feedback_treino", "checkin_treino", "checkin_sugestao_garmin", "segmento", "bloco_atividade", "carga_atividade", "clima_atividade", "rotulo_transicao",
     "atividade", "carga_garmin_dia", "limiar_atleta", "recorde_pessoal", "recuperacao_dia", "zona_fc_atleta", "semana_padrao_item",
     "semana_padrao", "mensagem", "conversa", "consentimento_evento", "vinculo_professor_atleta", "convite", "sessao", "tentativa_convite", "tentativa_login", "conta", "atleta",
 )
@@ -101,6 +101,7 @@ def excluir_atleta(session: Session, atleta_id: int, fit_dir: Path | None = None
     # filhos das atividades (o feedback pela atividade: pode nao ter check-in)
     _apagar(session, r, FeedbackTreino, FeedbackTreino.atividade_id.in_(atividades))
     _apagar(session, r, CheckinTreino, CheckinTreino.atividade_id.in_(atividades))
+    _apagar(session, r, CheckinSugestaoGarmin, CheckinSugestaoGarmin.atividade_id.in_(atividades))
     _apagar(session, r, Segmento, Segmento.atividade_id.in_(atividades))
     _apagar(session, r, BlocoAtividade, BlocoAtividade.atividade_id.in_(atividades))
     _apagar(session, r, CargaAtividade, CargaAtividade.atividade_id.in_(atividades))

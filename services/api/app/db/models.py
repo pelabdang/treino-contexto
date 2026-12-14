@@ -17,6 +17,7 @@ from sqlalchemy import (
     Index,
     Integer,
     JSON,
+    SmallInteger,
     String,
     UniqueConstraint,
     false,
@@ -629,6 +630,31 @@ class CheckinTreino(Base):
     feedback: Mapped["FeedbackTreino | None"] = relationship(
         back_populates="checkin", cascade="all, delete-orphan", uselist=False
     )
+
+
+class CheckinSugestaoGarmin(Base):
+    """Sugestao de PSE e sensacao lida do Garmin (adendo 2 da ADR 0012, item 1; migracao 0024): uma por atividade (`UNIQUE`).
+
+    NAO e check-in: o que o atleta confirma vai para `checkin_treino`. Guarda o numero ja convertido (`esforco_garmin@1`), nunca o
+    bruto. Dado de saude: so no banco local, nunca em log nem em saida de comando (so contagens); apagada pela exclusao da conta e
+    por `worker.apagar_checkin`. `lida_em` e definido pela aplicacao. Apagar a atividade apaga a sugestao (`ON DELETE CASCADE`).
+    """
+
+    __tablename__ = "checkin_sugestao_garmin"
+    __table_args__ = (
+        CheckConstraint("pse IS NULL OR pse BETWEEN 0 AND 10", name="pse"),
+        CheckConstraint("sensacao IS NULL OR sensacao BETWEEN 1 AND 5", name="sensacao"),
+        CheckConstraint("origem IN ('fit', 'garmin_connect')", name="origem"),
+        CheckConstraint("pse IS NOT NULL OR sensacao IS NOT NULL", name="valor_presente"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    atividade_id: Mapped[int] = mapped_column(ForeignKey("atividade.id", ondelete="CASCADE"), unique=True)
+    pse: Mapped[int | None] = mapped_column(SmallInteger)
+    sensacao: Mapped[int | None] = mapped_column(SmallInteger)
+    origem: Mapped[str] = mapped_column(String(20))
+    versao: Mapped[str] = mapped_column(String(20))
+    lida_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class FeedbackTreino(Base):

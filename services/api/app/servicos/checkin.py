@@ -15,7 +15,7 @@ from sqlalchemy.dialects.postgresql import insert as _insert_pg
 from sqlalchemy.dialects.sqlite import insert as _insert_sqlite
 from sqlalchemy.orm import Session
 
-from app.db.models import CHECKIN_ATALHOS, CHECKIN_VERSAO, Atividade, CheckinTreino, FeedbackTreino
+from app.db.models import CHECKIN_ATALHOS, CHECKIN_VERSAO, Atividade, CheckinSugestaoGarmin, CheckinTreino, FeedbackTreino
 from app.servicos.fuso import FUSO_PADRAO, data_local, inicio_local
 
 # --- Parametros de produto, faceis de mudar (ADR 0012, "A confirmar" 1 e 2) -------------------------------------------
@@ -146,6 +146,17 @@ def apagar_checkins_e_feedbacks_do_atleta(session: Session, atleta_id: int) -> t
     ).rowcount
     session.commit()
     return n, feedbacks
+
+
+def apagar_sugestoes_garmin_do_atleta(session: Session, atleta_id: int) -> int:
+    """Apaga as sugestoes do Garmin (PSE e sensacao lidas do FIT) das atividades do atleta. Devolve so a contagem (adendo 2 da ADR 0012)."""
+    n = session.execute(
+        delete(CheckinSugestaoGarmin)
+        .where(CheckinSugestaoGarmin.atividade_id.in_(select(Atividade.id).where(Atividade.atleta_id == atleta_id)))
+        .execution_options(synchronize_session=False)
+    ).rowcount
+    session.commit()
+    return n
 
 
 def apagar_checkins_do_atleta(session: Session, atleta_id: int) -> int:
