@@ -89,7 +89,7 @@ def test_criar_conversa_grava_no_papel_professor_e_neutro(client, session, mundo
     c = session.query(Conversa).one()
     assert (c.dono_papel, c.atleta_id) == ("professor", mundo["ana"])
     g = session.query(Mensagem).one()
-    assert (g.versao_checagens, g.versao_prompt) == ("checagens_chat@2", "prompt_chat_professor@1")
+    assert (g.versao_checagens, g.versao_prompt) == ("checagens_chat@3", "prompt_chat_professor@1")
 
 
 def test_o_modelo_recebe_so_as_ferramentas_do_professor_e_o_prompt_do_professor(client, mundo, prov):
@@ -243,7 +243,7 @@ def _encher(session, mundo, papel, conta_id, atleta_id, n=PERGUNTAS_POR_HORA):
     session.add(c)
     session.flush()
     for i in range(n):
-        session.add(Mensagem(conversa_id=c.id, ordem=i + 1, pergunta="p", chamadas_ferramenta=[], resposta="r", estado="respondida", versao_checagens="checagens_chat@2",
+        session.add(Mensagem(conversa_id=c.id, ordem=i + 1, pergunta="p", chamadas_ferramenta=[], resposta="r", estado="respondida", versao_checagens="checagens_chat@3",
                              versao_prompt="prompt_chat_professor@1", criada_em=AGORA - timedelta(minutes=30)))
     session.commit()
 

@@ -226,7 +226,7 @@ def _com_feedback(session, tipo_visto):
                        trabalho_estresse=False, versao="checkin@1", registrado_em=AGORA, atualizado_em=AGORA)
     session.add(ck)
     session.flush()
-    fb = FeedbackTreino(checkin_id=ck.id, estado="pronto", texto="tres linhas", versao_fatos="v", versao_prompt="p", versao_checagens="c",
+    fb = FeedbackTreino(atividade_id=ck.atividade_id, checkin_id=ck.id, estado="pronto", texto="tres linhas", versao_fatos="v", versao_prompt="p", versao_checagens="c",
                         provedor="falso", modelo="falso", tentativas=1, checkin_atualizado_em=AGORA, tipo_visto=tipo_visto, tentado_em=AGORA)
     session.add(fb)
     session.commit()

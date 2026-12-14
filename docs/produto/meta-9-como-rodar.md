@@ -2,10 +2,13 @@
 tipo: guia
 status: em-uso
 dono: nina
-atualizado: 2026-11-30
+atualizado: 2026-12-07
 links: [[produto/meta-8-como-rodar]], [[produto/roadmap]], [[decisoes/0013-feedback-automatico]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[metricas/checagens-feedback]], [[design/telas/feedback]], [[modulos/camada-llm]], [[modulos/banco]], [[modulos/api]], [[modulos/mobile]], [[modulos/worker]], [[modulos/ingestao-garmin]], [[diario/2026-11-11]], [[glossario]]
 ---
 # Meta 9: como rodar o feedback automático por treino
+
+> **Desde a #755 (Meta 17):** a geração automática acabou. Onde este guia roda `worker.gerar_feedback`, acrescente `--operador`; o `GET` da atividade manda `feedback`
+> `null` e o texto só aparece em `feedback_ia` depois do toque do aluno ([[modulos/api]]).
 
 > **Desde a #502 (Meta 13):** o app não lê mais `EXPO_PUBLIC_ATLETA_ID` nem `EXPO_PUBLIC_PROFESSOR_ID`; o atleta ou o professor é o da conta que entrou em `/entrar`. Para forçar um estado, entre com `atleta<N>@exemplo.com` ou `professor<N>@exemplo.com` (senha sintética, ver `apps/mobile/scripts/api-falsa.mjs`), onde `<N>` faz o papel do antigo id. Onde o texto abaixo manda pôr a variável, leia "entre com a conta de mesmo número". Detalhes em [[modulos/mobile]].
 

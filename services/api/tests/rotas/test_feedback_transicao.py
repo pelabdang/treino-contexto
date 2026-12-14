@@ -10,7 +10,8 @@ import pytest
 from app.db.models import Atividade, Atleta, CheckinTreino, FeedbackTreino
 from app.db.session import get_session
 from app.main import criar_app
-from app.servicos.feedback_leitura import MSG_DESATUALIZADO, MSG_DESATUALIZADO_TRANSICAO
+from app.servicos.feedback_leitura import MSG_DESATUALIZADO, MSG_DESATUALIZADO_TRANSICAO, feedback_lido
+from sqlalchemy.orm import object_session
 from app.servicos.transicao import aplicar_sugestao
 from fastapi.testclient import TestClient
 from tests.acesso_de_teste import sem_login
@@ -51,15 +52,19 @@ def _feedback(session, atividade, transicao_visto):
                        calor=False, trabalho_estresse=False, versao="checkin@1", registrado_em=AGORA, atualizado_em=AGORA)
     session.add(ck)
     session.flush()
-    session.add(FeedbackTreino(checkin_id=ck.id, estado="pronto", texto="tres linhas", versao_fatos="fatos_treino@2", versao_prompt="p",
+    session.add(FeedbackTreino(atividade_id=ck.atividade_id, checkin_id=ck.id, estado="pronto", texto="tres linhas", versao_fatos="fatos_treino@2", versao_prompt="p",
                                versao_checagens="c", provedor="falso", modelo="falso", tentativas=1, checkin_atualizado_em=AGORA,
                                transicao_visto=transicao_visto, tentado_em=AGORA))
     session.commit()
 
 
 def _estado(client, at, a):
-    j = client.get(f"/atletas/{at.id}/atividades/{a.id}").json()["feedback"]
-    return j["estado"], j.get("mensagem")
+    r = client.get(f"/atletas/{at.id}/atividades/{a.id}")
+    assert r.json()["feedback"] is None  # #755: o GET nao mostra mais o automatico; o estado se le na linha
+    session = object_session(a)
+    session.expire_all()
+    lido = feedback_lido(session, a)
+    return lido.estado, lido.mensagem
 
 
 def test_corrigir_e_desfazer_marca_o_feedback_desatualizado_e_depois_em_dia(client, session, brick):

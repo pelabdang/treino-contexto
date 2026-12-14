@@ -112,14 +112,14 @@ def test_0011_sobe_de_novo_depois_de_descer(db_url):
 
 # ---------- 0013: feedback_treino (ADR 0013, item 2) ----------
 
-_FB = ("INSERT INTO feedback_treino (checkin_id, estado, motivo, texto, versao_fatos, versao_prompt, versao_checagens, "
+_FB = ("INSERT INTO feedback_treino (atividade_id, checkin_id, estado, motivo, texto, versao_fatos, versao_prompt, versao_checagens, "
        "provedor, modelo, tentativas, checkin_atualizado_em, tentado_em) VALUES ({v})")
 _DATA = "'2026-11-10 12:00:00'"
 
 
 def _fb(conn, checkin_id=1, estado="'pronto'", motivo="NULL", texto="'tres linhas'", provedor="'falso'", modelo="'falso'"):
     conn.exec_driver_sql(_FB.format(v=(
-        f"{checkin_id}, {estado}, {motivo}, {texto}, 'fatos_treino@1', 'feedback_prompt@1', 'checagens_feedback@1', "
+        f"1, {checkin_id}, {estado}, {motivo}, {texto}, 'fatos_treino@1', 'feedback_prompt@1', 'checagens_feedback@1', "
         f"{provedor}, {modelo}, 1, {_DATA}, {_DATA}")))
 
 
@@ -162,7 +162,7 @@ def test_0013_cria_a_tabela_e_os_check_rejeitam_o_incoerente(db_url):
     with engine.begin() as conn:
         conn.exec_driver_sql("DELETE FROM feedback_treino")
         _fb(conn, texto="'" + "a" * 700 + "'")  # 700 passa
-    with pytest.raises(IntegrityError), engine.begin() as conn:  # UNIQUE: um feedback por check-in
+    with pytest.raises(IntegrityError), engine.begin() as conn:  # UNIQUE: um feedback por atividade (era por check-in ate a 0023)
         _fb(conn)
     if engine.dialect.name == "postgresql":  # o SQLite dos testes nao aplica FK sem o PRAGMA
         with pytest.raises(IntegrityError), engine.begin() as conn:  # FK: check-in que nao existe

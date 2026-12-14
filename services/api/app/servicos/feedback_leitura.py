@@ -1,18 +1,25 @@
-"""O feedback da atividade como a API o mostra (issue #328, ADR 0013 item 2): cinco estados e a `mensagem` pronta.
+"""A leitura de cinco estados do feedback automatico (issue #328, ADR 0013 item 2). **A API nao a mostra mais** (#755, ADR 0019 e adendo
+25 da ADR 0004): o `feedback` do GET e sempre `null`; o que o app le e `feedback_ia` (`servicos/feedback_ia.py`).
 
-So le o que o `worker.gerar_feedback` gravou em `feedback_treino`; nunca gera, nunca chama o provedor. A API **não** devolve
-`provedor`, `modelo` nem `versao_fatos`, e nunca devolve o texto de um feedback desatualizado (ele pode contradizer o check-in novo).
-`motivo` so sai em `indisponivel` e e um codigo; o texto reprovado nao existe no banco. Dado de saude: so ao proprio atleta.
+Fica como a leitura do estado da linha de um CHECK-IN, para os testes das regras de "desatualizado" e do comando do operador; sai junto
+com o campo `feedback` do contrato, quando as telas deixarem de o ler. So le: nunca gera, nunca chama o provedor.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 
-from app.db.models import Atividade, CheckinTreino
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db.models import Atividade, CheckinTreino, ClimaAtividade
 from app.explicacao.fatos_treino import VERSAO as VERSAO_FATOS
+from app.servicos.checkin import checkin_aberto as _checkin_aberto
 from app.servicos.checkin import elegivel
-from app.servicos.feedback import _NAO_SEI, motivos_desatualizado
+from app.servicos.clima import assinatura_clima
+from app.servicos.feedback import _NAO_SEI, motivos_desatualizado, tipo_atual, transicao_atual
+from app.servicos.recuperacao_pacote import carregar_da_atividade, importado_em_de_hoje
 
 MSG_SEM_CHECKIN = "Faça o check-in para ver o feedback."
 MSG_PRAZO_VENCIDO = "O prazo do check-in deste treino acabou, então ele fica sem feedback."
@@ -62,6 +69,17 @@ def feedback_da_atividade(a: Atividade, checkin: CheckinTreino | None, checkin_a
     if motivos:
         return FeedbackLido("desatualizado", mensagem=_mensagem_desatualizado(motivos))
     return FeedbackLido("pronto", texto=fb.texto, origem="teste" if fb.provedor == "falso" else "automatico")
+
+
+def feedback_lido(session: Session, a: Atividade, hoje: date | None = None) -> FeedbackLido | None:
+    """O estado com o que o banco diz hoje; a noite do treino so e lida quando ja ha feedback gravado (ADR 0014, item 4b)."""
+    aberto = _checkin_aberto(a, a.checkin is not None, hoje)
+    if a.checkin is None or a.checkin.feedback is None:
+        return feedback_da_atividade(a, a.checkin, aberto)
+    noite = importado_em_de_hoje(carregar_da_atividade(session, a), a)
+    linha = session.scalars(select(ClimaAtividade).where(ClimaAtividade.atividade_id == a.id)).first()
+    return feedback_da_atividade(a, a.checkin, aberto, recuperacao_hoje=noite, clima_hoje=assinatura_clima(a, linha), tipo_hoje=tipo_atual(a),
+                                 transicao_hoje=transicao_atual(a))
 
 
 def _mensagem_desatualizado(motivos: frozenset[str]) -> str:

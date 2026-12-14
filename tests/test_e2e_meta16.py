@@ -371,7 +371,7 @@ def test_ficha_treinos_um_treino_e_semana(ctx):
     assert t.status_code == 200
     j = t.json()
     assert j["limite"] == 20 and len(j["itens"]) == 11
-    assert {i["checkin_estado"] for i in j["itens"][:1]} == {"feito"} and j["itens"][0]["feedback_estado"] == "pendente"
+    assert {i["checkin_estado"] for i in j["itens"][:1]} == {"feito"} and j["itens"][0]["feedback_estado"] is None
     ids = [i["atividade_id"] for i in j["itens"]]
     assert ids == [i["atividade_id"] for i in _get(ctx, "atleta1", "/atletas/1/atividades").json()["itens"]]  # o mesmo corpo da lista do atleta
     um = _ficha(ctx, "treinos/1")

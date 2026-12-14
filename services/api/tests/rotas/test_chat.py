@@ -78,7 +78,7 @@ def test_criar_conversa_responde_a_primeira_pergunta_com_link_do_treino(client, 
     assert m["estado"] == "respondida" and m["motivo"] is None and m["ordem"] == 1 and "8,20 km" in m["texto"]
     assert m["links"] == [{"tipo": "treino", "rotulo": "Abrir treino", "atividade_id": mundo["ativ"], "serie_id": None, "data_texto": mundo["data"]}]
     gravada = session.query(Mensagem).one()  # uma linha por turno, com as ferramentas e os resultados
-    assert gravada.estado == "respondida" and gravada.versao_checagens == "checagens_chat@2" and gravada.versao_prompt == "prompt_chat@4"
+    assert gravada.estado == "respondida" and gravada.versao_checagens == "checagens_chat@3" and gravada.versao_prompt == "prompt_chat@4"
     assert gravada.chamadas_ferramenta[0]["nome"] == "listar_atividades" and gravada.chamadas_ferramenta[0]["resultado"]["total"] == 1
     assert (gravada.provedor, gravada.modelo) == ("falso", "falso-1")
     conv = session.query(Conversa).one()
