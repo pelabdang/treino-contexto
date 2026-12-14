@@ -212,6 +212,11 @@ const ROTAS = [
   { nome: "chat-professor-conversas", caminho: "/alunos/101", acesso: "professor", clicar: ["perguntar", "chat-conversas"] },
   { nome: "chat-professor-desfeita", caminho: "/alunos/103/chat", acesso: "professor" },
   { nome: "treino-do-aluno", caminho: "/alunos/101/treino/107", acesso: "professor" },
+  // Feedback escrito pelo professor (#758).
+  { nome: "treino-do-aluno-com-feedback", caminho: "/alunos/101/treino/111", acesso: "professor" },
+  { nome: "feedback-professor-treino", caminho: "/alunos/101/treino/107/feedback", acesso: "professor" },
+  { nome: "feedback-professor-rascunho", caminho: "/alunos/101/treino/107/feedback", acesso: "professor", clicar: ["usar-rascunho"] },
+  { nome: "feedback-professor-enviado-antes", caminho: "/alunos/101/treino/111/feedback", acesso: "professor" },
   { nome: "caixa-v3-sem-alunos", caminho: "/caixa-do-dia", acesso: "professor2" },
   { nome: "alunos-cancelar-convite", caminho: "/alunos", acesso: "professor", clicar: ["cancelar-convite-901"] },
   { nome: "alunos-desfazer", caminho: "/alunos", acesso: "professor", clicar: ["desfazer-101"] },

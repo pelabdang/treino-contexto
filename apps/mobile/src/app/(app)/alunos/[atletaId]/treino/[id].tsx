@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
 
 import { TelaTreino } from "../../../../../componentes/TelaTreino";
+import { useAvisoDeFeedback } from "../../../../../feedbackProfessor/aviso";
 import { buscarTreinoDoAluno } from "../../../../../ficha/api";
 import { useContadorDeFoco } from "../../../../../navegacao/useContadorDeFoco";
 import { useProfessor } from "../../../../../sessao/SessaoProvider";
@@ -13,6 +14,7 @@ export default function TreinoDoAluno() {
   const aluno = Number(Array.isArray(atletaId) ? atletaId[0] : atletaId);
   const atividadeId = Number(Array.isArray(id) ? id[0] : id);
   const atualizar = useContadorDeFoco();
+  const aviso = useAvisoDeFeedback();
   const { apiUrl, professorId, fetchFn } = useProfessor();
   const leitura = useCallback((opcoes: OpcoesCliente) => buscarTreinoDoAluno(professorId ?? 0, aluno, atividadeId, opcoes), [professorId, aluno, atividadeId]);
   return (
@@ -23,6 +25,8 @@ export default function TreinoDoAluno() {
       fetchFn={fetchFn}
       atualizar={atualizar}
       leitura={leitura}
+      avisoFeedback={aviso}
+      aoEscreverFeedback={() => router.push(`/alunos/${aluno}/treino/${atividadeId}/feedback`)}
       aoVoltar={() => (router.canGoBack() ? router.back() : router.replace(`/alunos/${aluno}`))}
     />
   );

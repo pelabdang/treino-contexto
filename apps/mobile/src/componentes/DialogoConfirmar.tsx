@@ -15,18 +15,21 @@ type Props = {
   rotuloConfirmar: string;
   aoManter: () => void;
   aoConfirmar: () => void;
+  /** O foco entra no botão seguro em vez do título (spec do feedback do professor). */
+  focoNoManter?: boolean;
 };
 
-export function DialogoConfirmar({ visivel, titulo, texto, rotuloManter, rotuloConfirmar, aoManter, aoConfirmar }: Props) {
+export function DialogoConfirmar({ visivel, titulo, texto, rotuloManter, rotuloConfirmar, aoManter, aoConfirmar, focoNoManter = false }: Props) {
   const tema = useTema();
   const computador = useWindowDimensions().width >= larguraMargemGrande;
   const styles = useMemo(() => criarEstilos(tema, computador), [tema, computador]);
   const cabeca = useRef<ComponentRef<typeof Text>>(null);
+  const manter = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
     if (!visivel) return;
-    const t = setTimeout(() => focar(cabeca.current), 0);
+    const t = setTimeout(() => focar(focoNoManter ? manter.current : cabeca.current), 0);
     return () => clearTimeout(t);
-  }, [visivel]);
+  }, [visivel, focoNoManter]);
   return (
     <Modal visible={visivel} transparent animationType="none" onRequestClose={aoManter} accessibilityViewIsModal>
       <View style={styles.fundo}>
@@ -36,7 +39,7 @@ export function DialogoConfirmar({ visivel, titulo, texto, rotuloManter, rotuloC
           </Text>
           <Text style={styles.texto}>{texto}</Text>
           <View style={styles.botoes}>
-            <Pressable testID="manter" accessibilityRole="button" onPress={aoManter} style={comFoco([styles.botao, styles.primario], styles.foco)}>
+            <Pressable ref={manter} testID="manter" accessibilityRole="button" onPress={aoManter} style={comFoco([styles.botao, styles.primario], styles.foco)}>
               <Text style={styles.primarioTexto}>{rotuloManter}</Text>
             </Pressable>
             <Pressable testID="confirmar" accessibilityRole="button" onPress={aoConfirmar} style={comFoco([styles.botao, styles.secundario], styles.foco)}>
