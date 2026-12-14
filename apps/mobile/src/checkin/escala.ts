@@ -1,6 +1,6 @@
 // Escalas e textos fixos do check-in pós-treino (ADR 0012, itens 2 e 3; spec docs/design/telas/checkin.md).
 // Tudo que o Angelo pode mudar (prazo, campos obrigatórios) fica aqui, num lugar só.
-import type { AtalhoCheckin, CheckinEnvio } from "@treino/api-client";
+import type { AtalhoCheckin, Atividade, CheckinEnvio } from "@treino/api-client";
 
 /** Prazo padrão para criar o check-in (A confirmar 1 da ADR 0012). Só aparece em texto: quem decide é `checkin_aberto`. */
 export const PRAZO_DIAS = 7;
@@ -113,3 +113,34 @@ export function observacaoDoCheckin(c: { nada_a_relatar: boolean; atalhos: { tex
 export const textoForaDoPrazo = () =>
   `O prazo para fazer o check-in deste treino acabou (${PRAZO_DIAS} dias depois do treino). Check-ins que já existem ainda podem ser editados.`;
 export const TEXTO_SEM_CHECKIN_ELEGIVEL = "Este treino não pede check-in.";
+
+/** Sugestão do Garmin já conferida (#794, adendo 2 da ADR 0012). Os textos vêm da API; o app não escreve frase. */
+export type SugestaoGarmin = {
+  pse: number | null;
+  pseTexto: string | null;
+  sensacao: number | null;
+  sensacaoTexto: string | null;
+  /** O rótulo "do Garmin" pronto; `null` quando veio vazio (a marca some, o valor fica). */
+  marca: string | null;
+};
+
+const textoOuNulo = (t: string | null | undefined) => (typeof t === "string" && t.trim().length > 0 ? t.trim() : null);
+
+/**
+ * Lê `sugestao_garmin` da atividade. Devolve `null` (tela de hoje) quando não há sugestão, quando nenhum dos dois valores é
+ * utilizável ou quando a atividade traz `pse_sugerida` (multiesporte: vale só ela, regra do item 2 do adendo).
+ */
+export function sugestaoGarmin(a: Pick<Atividade, "sugestao_garmin" | "pse_sugerida">): SugestaoGarmin | null {
+  const s = a.sugestao_garmin;
+  if (!s || (a.pse_sugerida !== null && a.pse_sugerida !== undefined)) return null;
+  const pse = Number.isInteger(s.pse) && (s.pse as number) >= 0 && (s.pse as number) <= 10 ? (s.pse as number) : null;
+  const sensacao = Number.isInteger(s.sensacao) && SENSACOES.some((x) => x.valor === s.sensacao) ? (s.sensacao as number) : null;
+  if (pse === null && sensacao === null) return null;
+  return {
+    pse,
+    pseTexto: pse === null ? null : textoOuNulo(s.pse_texto),
+    sensacao,
+    sensacaoTexto: sensacao === null ? null : textoOuNulo(s.sensacao_texto),
+    marca: textoOuNulo(s.texto),
+  };
+}

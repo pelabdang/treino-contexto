@@ -35,6 +35,8 @@ export const cargaCalculada: CargaPse = {
 
 const base = atividades.ok;
 
+export const sugestaoGarminExemplo = { pse: 7, pse_texto: "muito difícil", sensacao: 4, sensacao_texto: "Bem", texto: "do Garmin" };
+
 export const atividadesCheckin = {
   /** Sem check-in, prazo aberto. */
   semCheckin: base,
@@ -60,6 +62,13 @@ export const atividadesCheckin = {
   /** Parte de multiesporte com a PSE da parte anterior. */
   comSugestao: { ...base, pse_sugerida: 5 } as Atividade,
   comSugestaoSemAncora: { ...base, pse_sugerida: 6 } as Atividade,
+  /** Sugestão do Garmin (#794), valores inventados: PSE 7 e sensação 4. */
+  garmin: { ...base, sugestao_garmin: sugestaoGarminExemplo } as Atividade,
+  garminSoPse: { ...base, sugestao_garmin: { ...sugestaoGarminExemplo, sensacao: null, sensacao_texto: null } } as Atividade,
+  garminSoSensacao: { ...base, sugestao_garmin: { ...sugestaoGarminExemplo, pse: null, pse_texto: null } } as Atividade,
+  garminTextoVazio: { ...base, sugestao_garmin: { ...sugestaoGarminExemplo, texto: "  " } } as Atividade,
+  /** Multiesporte: a API manda `pse_sugerida`; se viessem as duas, vale só ela. */
+  garminEPseSugerida: { ...base, pse_sugerida: 5, sugestao_garmin: sugestaoGarminExemplo } as Atividade,
 };
 
 export const pendentes: CheckinsPendentes = {

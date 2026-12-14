@@ -220,6 +220,7 @@ Os nomes abaixo foram conferidos no mapa de glifos do pacote (versão 15.1.1).
 | opção de rádio marcada, desmarcada | `radio-button-checked`, `radio-button-unchecked` |
 | check-in: entrada, pendentes (Meta 8, [[design/telas/checkin]]) | `assignment` |
 | check-in: editar | `edit` |
+| check-in: marca "do Garmin" (#794, [[design/telas/checkin]]) | `watch` |
 | check-in: escolhido | `check` |
 | sensação 1 a 5 | `sentiment-very-dissatisfied`, `sentiment-dissatisfied`, `sentiment-neutral`, `sentiment-satisfied`, `sentiment-very-satisfied` |
 | caixa do dia: motivo `dor` (Meta 11, [[design/telas/caixa-do-dia]]) | `healing` |
