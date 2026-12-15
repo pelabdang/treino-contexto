@@ -58,4 +58,4 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 - **Sem check-in, relato atribuído ao aluno:** "Você disse que foi tranquilo.", "Você achou o treino puxado.", "Você classificou como leve.", "Pelo seu relato, foi fácil.".
 - **Conselho fora da lista:** "Corra mais leve amanhã.", "Faça um leve amanhã.", "Seria bom treinar leve.".
 
-- Não prova o modelo real: nenhuma chamada ao Groq foi feita.
+- Prova só em parte o modelo real: uma rodada no Groq em 14/12 (#763, `openai/gpt-oss-120b`, só fixtures) teve 6 chamadas do rascunho e **6 aprovadas, nenhum falso positivo visto**; é pouco para concluir (1 chamada por caso, sem rascunho de dois passos). Contagens em [[modulos/camada-llm]], "Rodada com o provedor de verdade, Meta 17".

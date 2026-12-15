@@ -117,10 +117,28 @@ Prompt fixo em `app/llm/prompt_rascunho.py` (regras e tom, nenhum dado; teto de 
 - **Reprovou:** uma nova chamada, só com os códigos em `reprovado_antes_por`; de novo, sem texto (`texto_reprovado`). Falha do provedor não repete.
 - **Sem check-in:** o pacote é o `fatos_treino@3`, com `checkin` e `carga_pse` em `sem_checkin` (o mesmo do botão da IA).
 - **Limite por hora:** `app/servicos/uso_ia.py`, com o teto `USOS_POR_HORA` de `app/llm/limites_feedback.py`.
-- Não houve chamada ao provedor de verdade: tamanhos em tokens e a qualidade do texto ficam para o ensaio, com o "sim" do Angelo.
+- Uma rodada com o provedor de verdade foi feita em 14/12 (#763): 6 chamadas do rascunho, 6 aprovadas; ver "Rodada com o provedor de verdade, Meta 17".
 
 ## Pacote de período: `fatos_periodo@1` (#816, [[metricas/fatos-periodo]])
 Função pura em `app/explicacao/fatos_periodo.py` (sem banco, rede nem IA), com a entrada em estrutura própria (`EntradaDoPeriodo`); a P1.6 a monta do banco. Serve ao rascunho do professor e ao botão da IA de semana e quinzena. Sem datas, observação, sono, VFC nem FC de repouso. Até 3 tipos de treino e `tipos_omitidos`; o teto de 3.500 caracteres (`limites_feedback.PACOTE_MAX_CARACTERES`) é medido por `fatos_periodo.cabe`, e quem chama responde `pedido_grande_demais` (o pacote nunca é cortado). Cada bloco tem a sua função em `BLOCOS`; o da recuperação entra depois de `checkins`, na `@2` (ADR 0019, adendo 3, seção 7).
+
+## Rodada com o provedor de verdade, Meta 17 (14/12, #763)
+Só pacotes sintéticos (fixtures da meta 9 com os blocos `recuperacao` do oráculo da meta 10, mais o F07 sem check-in), sem banco, com o "sim" do Angelo de 14/12. Camada do `main` (`criar_redator`), Groq, `openai/gpt-oss-120b`, plano gratuito, `LLM_MAX_TOKENS=1200`, `LLM_REASONING_EFFORT=low`, 65 s entre as chamadas (pausa feita pelo script, fora da medida de tempo). Versões: `rascunho_prompt@1` com `checagens_rascunho@1`; `feedback_prompt@10` com `checagens_feedback@7`; `fatos_treino@3`. Script local temporário, **não está no repositório** (o repositório não tem esse padrão em `services/api/scripts/`); a chave só entrou no ambiente do processo. Exemplos de estilo do rascunho: até 3 textos "bons" sintéticos de `tests/fixtures/feedback_professor/rascunho.json`, de outros pacotes que não o do caso. Só contagens são registradas: **nenhum texto gerado** foi gravado, impresso ou copiado.
+
+**Resultado: 12 chamadas, 12 respostas, 11 aprovadas e 1 reprovada. Nenhuma recusa por limite (429), nenhum erro do provedor, nenhuma resposta vazia.** Uma chamada só por caso, sem repetição (o pedido era uma rodada).
+
+| Caminho | Chamadas | Aprovadas | Reprovadas |
+|---|---|---|---|
+| Rascunho (`rascunho_prompt@1`) | 6 | 6 | 0 |
+| Botão da IA (`feedback_prompt@10`) | 6 | 5 | 1 (`forma_sem_verbo`) |
+
+- **Casos do rascunho:** F01 com recuperação (sono abaixo, VFC dentro, FC de repouso acima) e 3 exemplos; F05 com dor, 3 exemplos; F03 com linha de base `aprendendo` e recuperação `aprendendo`, 2 exemplos; F04 **sem exemplos**; F07 **sem check-in**, 3 exemplos; F06 natação, 3 exemplos.
+- **Casos do botão:** F01 com recuperação; F05 com dor; F03 com `aprendendo` na linha de base e na recuperação; F04 (clima ok, sem recuperação); F07 sem check-in (usa o bloco `SEM_CHECKIN` do `@10`); F02 com recuperação de uma medida (sono abaixo, VFC e FC de repouso sem dado).
+- **Tempo por chamada:** 0,8 a 3,3 s; as duas primeiras chamadas de cada execução do script levaram 15 e 18 s (a primeira chamada de cada processo é bem mais lenta; não investiguei se é a importação tardia do LiteLLM ou o provedor). Dentro do `LLM_TIMEOUT_S=20` por pouco: **a primeira chamada de um processo frio ficou a 2 a 5 s do timeout padrão**, vale ficar de olho no botão (processo da API já quente, então é menos provável).
+- **Rascunho:** todas as 6 respostas saíram em **uma linha** (116 a 358 caracteres), dentro dos 700 permitidos. Nenhuma cópia de exemplo, nenhum nome próprio, nenhum atalho ou dor fora das regras, nem o caso sem check-in (checkin_inexistente_citado) nem o caso sem exemplos reprovaram. Falso positivo: nenhum visto (o texto foi lido só na máquina, por contagem de códigos).
+- **Botão:** 4 a 5 linhas nas respostas (181 a 481 caracteres). Reprovada 1, caso F05 (dor): `forma_sem_verbo`, uma linha sem verbo da lista. Com 1 ocorrência em 6 e sem o texto guardado, **não dá para dizer se é defeito do prompt ou variação do modelo**; é o mesmo tipo de reprovação que as rodadas das #403 e #405 já tiveram (`forma_sem_verbo` numa linha do check-in), e o worker/botão trata como `texto_reprovado` (sem texto, nova tentativa a pedido do aluno). A frase da dor do pacote e a regra `dor_regra` passaram nos dois caminhos (F05).
+- **Não exercitado:** o rascunho com segunda tentativa (nenhuma reprovou, então `reprovado_antes_por` não foi ao provedor); `pedido_grande_demais`; a frase pronta de clima `sem_posicao` e `falha`; natação no botão. Tokens por chamada não foram medidos (a camada não devolve o uso); o prompt do botão tem 14.507 caracteres e o do rascunho 2.714, com os pacotes de 0,8 a 1,5 mil caracteres.
+- **Propostas:** nenhuma mudança de prompt ou checagem nesta tarefa (o único defeito, `forma_sem_verbo`, apareceu uma vez). Para decidir, uma rodada futura repetida do F05 no botão (3 a 4 chamadas) mostraria se a recusa é recorrente; se for, a mudança é de redação do prompt (a linha de dor precisa de verbo, por exemplo "Você registrou dor neste treino.") e fica com o Theo. A Meta 18 usa os pacotes de período em outra rodada.
 
 ## Limitações
 - `groq`, `openai` e `anthropic` são os provedores aceitos hoje; outro exige uma linha em `CHAVES`.
