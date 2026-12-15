@@ -78,26 +78,45 @@ Mudar os seus check-ins ou enviar treinos no seu nome (ele só confirma ou corri
 - **Nina (feito):** clareza e tom do texto; IA definida na primeira vez, "opções rápidas do check-in", forma do dia explicada, os dois chats separados, "Desconectar" em frases curtas. Hoje o app do professor para escrever o feedback (#767) e o do atleta (#766) ainda não foram mergeados; o `termo@2` só pode ir ao ar depois deles, e os nomes entre aspas (botão, "editado em", "da IA") precisam bater com o que as telas mostrarem.
 - **Caio (feito):** exemplos descritos por completo (10 últimos, 500 caracteres, só depois da conexão atual, nunca de aluno desconectado; semana e quinzena "quando existirem"); "nenhuma rotina do aplicativo gera sozinha"; o chat do professor não lê o feedback do professor nem o da IA. **Resumos:** a recuperação nos resumos depende de uma meta posterior à 18 (a Meta 18 entrega os resumos sem ela); o texto só diz que o resumo "pode incluir" sono, VFC e FC de repouso. Se o conteúdo mudar além disso, haverá novo aviso e novo aceite. O Caio sugeriu tirar a recuperação desse trecho; o Theo decidiu mantê-la (roadmap, itens 16 e 18, e adendo 2: um aceite só, sem `termo@3`).
 
-## Proposta de redação da Meta 18 (#826, Nina, 15/12): o rascunho de período do professor
-**Status: proposta, não está no código.** Os blocos 1 a 3 acima seguem iguais ao `TERMO_TEXTO` e ao `TERMO_ESCOPO` do código. A conferência pedida na #826 e a observação 1 do adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]] (frase explícita de que o professor também pode pedir o rascunho de um resumo) ficam assim; **quem confere é o Caio e quem aceita é o Theo**, antes de o rascunho de período chegar a um professor de verdade ou ao Groq (#828).
+## Proposta de redação da Meta 18 (#826, Nina, 15/12; revisada com a conferência do Caio no PR #855)
+**Status: proposta. Nada disto está no código nem nos blocos 1 a 3 acima: o texto vigente (`TERMO_TEXTO`, o bloco 2, o teste que compara o texto e a linha do `termo@2` do `glossario.md`) não muda neste PR.** A troca depende do Angelo e entra num PR à parte. Conferência: **Caio** (comentário no #855: o que o rascunho de período leva ao provedor **cabe** no `@2`, sem `termo@3`); aceite: **Angelo e Theo**.
 
-**Conferência: o que o rascunho de período leva à IA contra o `@2`** (pacote `fatos_periodo@1`, [[metricas/fatos-periodo]]; leitura da Nina, não aceite do Caio):
-| O que vai à IA no rascunho de período | O que o `@2` diz | Cabe? |
+**O problema, em uma frase.** O `@2` diz "esses resumos ainda não existem e nada deles é enviado hoje". Com o rascunho de período no `main` (#852), isso já é falso. Não é conteúdo novo; é a frase.
+
+**O que vai à IA no rascunho de período, conferido no código pelo Caio** (`rascunho.py`, `fatos_periodo_banco.py`; [[metricas/fatos-periodo]]):
+| O que vai | O que o `@2` diz | Cabe? |
 |---|---|---|
-| Treinos feitos (quantidade, duração, distância, por modalidade) e tipos | "os treinos feitos" | Sim |
-| Semana-padrão (previsto e feito) e o normal (dentro, fora, aprendendo, com o texto do que ficou fora) | "a comparação com a sua semana-padrão e com o seu normal" | Sim |
-| Carga em pontos e pela PSE (em UA), nunca somadas entre si | "a carga" | Sim |
-| Forma (CTL, ATL e TSB do domingo, e a diferença para o domingo anterior), só com a forma `ok` | "a forma do dia" | Sim |
-| Quantos check-ins e as opções rápidas marcadas (contagem, inclusive a dor) | "quantos check-ins e opções rápidas você marcou" | Sim |
-| Os 10 últimos textos do professor, de treino, semana ou quinzena, cortados em 500 caracteres | bloco "Feedback do professor como exemplo" ("de treino e, quando existirem, de semana e de quinzena") | Sim |
-| Sem datas, sem a observação do check-in, sem nome | "sem datas e sem a observação que você escreveu" | Sim |
-| Sono, VFC e FC de repouso do período | "pode incluir" | **Não vai nesta meta** (sem recuperação no pacote, adendo 3); o `@2` já cobre quando entrar |
-| **Quem pede, e se o resumo existe** | "esses resumos ainda não existem e nada deles é enviado hoje" | **Não cabe mais:** com o rascunho de período, o resumo **é enviado** a pedido do professor |
+| Treinos feitos por modalidade e tipo | "os treinos feitos" | Sim |
+| Semana-padrão (previsto e feito) e o normal por tipo, com o texto do que ficou fora | "a comparação com a sua semana-padrão e com o seu normal" | Sim |
+| Carga em pontos e pela PSE, nunca somadas | "a carga" | Sim |
+| Forma (CTL, ATL e TSB do domingo), só com a forma `ok` | "a forma do dia" | Sim |
+| Quantos check-ins e opções rápidas marcadas (inclui dor) | "quantos check-ins e opções rápidas você marcou" | Sim |
+| Sem datas, sem a observação (o banco nem lê a coluna `texto`), sem nome nem id | "sem datas e sem a observação que você escreveu" | Sim |
+| Os 10 últimos feedbacks do professor, **de qualquer escopo**, de aluno **conectado agora** e enviados depois do consentimento vivo, até 500 caracteres cada, sem filtro de nome | "Feedback do professor como exemplo" | Sim, mas o `@2` diz "de semana e de quinzena, **quando existirem**" (já existem desde a #819) |
+| Com cada exemplo, o **rótulo do escopo** e, se for de treino, a **modalidade e o tipo** daquele treino (nunca pacote, nome, id nem data do outro aluno) | não é dito | Pequeno e não identifica ninguém; decisão 3 abaixo |
+| Sono, VFC e FC de repouso | "pode incluir" | **Não vai hoje** (sem recuperação no pacote, adendo 3 da ADR 0019); o `@2` cobre quando entrar |
 
-**O que muda e o que não muda.** O **conteúdo** que vai à IA cabe no `@2`: não há `termo@3` por isso. O que não cabe é a frase "ainda não existem e nada deles é enviado hoje", que deixa de ser verdade quando o rascunho de período estiver no ar. Trocar essa frase é **redação** (não aumenta o que vai ao serviço) e, pela observação 1 do adendo 3, é ajuste do `@2` **antes** de ir ao ar. Se o Theo entender que mudar "o resumo existe" muda o contrato com o aluno, é `termo@3` e volta ao Angelo.
+**Três ajustes que o Caio pediu na minha frase:** (1) separar o que o resumo leva **hoje** do que **poderá** levar depois (senão "pode incluir" é lido como "vai"); (2) dizer que os textos do professor sobre **outros alunos dele** vão **junto**, como exemplo; (3) dividir em frases curtas.
 
-**Redação proposta** para o item "Resumos de vários treinos (semanal e quinzenal)" do `TERMO_TEXTO` (troca só esse item; o `escopo` não muda):
+**Redação recomendada** (troca só o item "Resumos de vários treinos"; o `escopo` não muda; sem `termo@3`):
 ```
-- Resumos de vários treinos (semanal e quinzenal): o professor pode escrever o resumo de uma semana ou de uma quinzena sua e, se quiser, pedir à IA um rascunho dele. Nesse caso o resumo do período vai ao serviço de IA, a pedido do professor, e não seu, sem datas e sem a observação que você escreveu. Ele pode incluir os treinos feitos, a comparação com a sua semana-padrão e com o seu normal, a carga, a forma do dia (uma estimativa de quanto você está descansado ou cansado hoje, pela carga dos últimos dias), quantos check-ins e opções rápidas você marcou e o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período. Hoje o aplicativo ainda não mostra esses resumos a você. Se o que vai nos resumos mudar além disso, você recebe um novo aviso e precisa aceitar de novo.
+- Resumos de vários treinos (semanal e quinzenal): o professor pode escrever o resumo de uma semana ou de uma quinzena sua e, se quiser, pedir à IA um rascunho dele. O pedido é do professor, não seu. Nesse caso o resumo do período vai ao serviço de IA, sem datas e sem a observação que você escreveu, junto com os textos dele de exemplo (descritos acima). Hoje o resumo leva os treinos feitos, a comparação com a sua semana-padrão e com o seu normal, a carga, a forma do dia (uma estimativa de quanto você está descansado ou cansado hoje, pela carga dos últimos dias) e quantos check-ins e opções rápidas (como dor) você marcou. Mais adiante o resumo também poderá incluir o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período. Hoje o aplicativo ainda não mostra esses resumos a você. Se o que vai nos resumos mudar além disso, você recebe um novo aviso e precisa aceitar de novo.
 ```
-Se o texto mudar no código (`consentimento.py`), muda aqui e no código juntos, e o teste que confere o texto muda com ele. A frase "Hoje o aplicativo ainda não mostra esses resumos a você" **sai** quando a Meta 19 for ao ar. Para o atleta **sem professor** (que usa o botão sem aceitar termo nenhum), a observação 2 do adendo 3 continua valendo para a consulta de LGPD.
+E, no item "Feedback do professor como exemplo", trocar "(de treino e, quando existirem, de semana e de quinzena)" por "(de treino, de semana e de quinzena)" e, **se o Angelo quiser** (decisão 3), acrescentar que cada exemplo leva só o tipo e a modalidade do treino, quando for de treino. A frase "Hoje o aplicativo ainda não mostra esses resumos a você" **sai** quando a Meta 19 for ao ar.
+
+**Arquivos que mudam juntos, no PR à parte** (mexer no texto sem subir a versão é a prática do `@2` provisório):
+1. `services/api/app/servicos/consentimento.py` (`TERMO_TEXTO`);
+2. o bloco 2 deste arquivo (`termo-2-texto.md`), copiado do código;
+3. o teste que compara o texto do termo com o do código;
+4. a linha do `termo@2` em `docs/glossario.md` (hoje diz que os resumos "ainda não existem e nada deles é enviado");
+5. o aviso de que a frase do aplicativo sai na Meta 19.
+Se algum aceite do `@2` já foi gravado em desenvolvimento, ele vale para o texto antigo (sem aluno real, sem problema).
+
+**Pode ficar como está até o aceite?** Sim, enquanto o termo é provisório, não há aluno real e, sem chave do Groq, o rascunho de período responde `provedor_nao_configurado` e nada sai ([[produto/meta-18-como-rodar]], passo 11). **Antes** da rodada no Groq (#828) e de qualquer aluno ou professor reais, a frase tem de estar trocada.
+
+**Decisões do Angelo** (com o Theo), que o Caio listou:
+1. **Aceitar a troca da frase como redação** ("é redação, não conteúdo novo"), sem `termo@3`. Se o Theo ou o Angelo entenderem que muda o contrato com o aluno, é `termo@3` e volta ao Angelo.
+2. **"Mais adiante o resumo também poderá incluir o sono, a VFC e a FC de repouso"** (a recomendação do Caio, que separa o que vai hoje do que poderá ir) **ou o "pode incluir"** da primeira proposta.
+3. **A modalidade e o tipo do exemplo entram no texto do termo** (uma linha no item "Feedback do professor como exemplo") **ou ficam de fora** de forma explícita.
+
+Para o atleta **sem professor** (que usa o botão sem aceitar termo nenhum), a observação 2 do adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]] segue valendo para a consulta de LGPD.
