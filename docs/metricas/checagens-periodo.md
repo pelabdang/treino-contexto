@@ -2,7 +2,7 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-14
+atualizado: 2026-12-15
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-rascunho]], [[metricas/fatos-periodo]], [[metricas/feedback-professor-oraculo]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
 # Checagens do texto da IA de semana e quinzena (`checagens_periodo@1`)
@@ -50,3 +50,4 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 - **Número sem unidade** que existe em qualquer lugar do pacote passa ("2" de `semanas` vale para qualquer "2").
 - **Data por extenso** ("dia 18 de fevereiro") passa pelo número só se o número não estiver no pacote; dia da semana ("no domingo") passa, porque a forma é do domingo.
 - Não prova o modelo real: nenhuma chamada ao Groq foi feita.
+- **Com a API de pé** ([[produto/meta-18-como-rodar]], passo 11): o provedor falso devolve um texto fixo de 3 linhas que passa nas checagens de período (a frase da dor é opcional), então o `texto_reprovado` **não** aparece no guia; só nos testes.

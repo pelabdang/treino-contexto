@@ -2,7 +2,7 @@
 tipo: produto
 status: provisorio
 dono: nina
-atualizado: 2026-12-14
+atualizado: 2026-12-15
 links: [[produto/termo-1-texto]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[produto/roadmap]], [[modulos/api]], [[glossario]]
 ---
 # Texto do `termo@2` e do escopo (`ve[]` e `nao_ve[]`)
@@ -77,3 +77,27 @@ Mudar os seus check-ins ou enviar treinos no seu nome (ele só confirma ou corri
 ## Para a conferência
 - **Nina (feito):** clareza e tom do texto; IA definida na primeira vez, "opções rápidas do check-in", forma do dia explicada, os dois chats separados, "Desconectar" em frases curtas. Hoje o app do professor para escrever o feedback (#767) e o do atleta (#766) ainda não foram mergeados; o `termo@2` só pode ir ao ar depois deles, e os nomes entre aspas (botão, "editado em", "da IA") precisam bater com o que as telas mostrarem.
 - **Caio (feito):** exemplos descritos por completo (10 últimos, 500 caracteres, só depois da conexão atual, nunca de aluno desconectado; semana e quinzena "quando existirem"); "nenhuma rotina do aplicativo gera sozinha"; o chat do professor não lê o feedback do professor nem o da IA. **Resumos:** a recuperação nos resumos depende de uma meta posterior à 18 (a Meta 18 entrega os resumos sem ela); o texto só diz que o resumo "pode incluir" sono, VFC e FC de repouso. Se o conteúdo mudar além disso, haverá novo aviso e novo aceite. O Caio sugeriu tirar a recuperação desse trecho; o Theo decidiu mantê-la (roadmap, itens 16 e 18, e adendo 2: um aceite só, sem `termo@3`).
+
+## Proposta de redação da Meta 18 (#826, Nina, 15/12): o rascunho de período do professor
+**Status: proposta, não está no código.** Os blocos 1 a 3 acima seguem iguais ao `TERMO_TEXTO` e ao `TERMO_ESCOPO` do código. A conferência pedida na #826 e a observação 1 do adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]] (frase explícita de que o professor também pode pedir o rascunho de um resumo) ficam assim; **quem confere é o Caio e quem aceita é o Theo**, antes de o rascunho de período chegar a um professor de verdade ou ao Groq (#828).
+
+**Conferência: o que o rascunho de período leva à IA contra o `@2`** (pacote `fatos_periodo@1`, [[metricas/fatos-periodo]]; leitura da Nina, não aceite do Caio):
+| O que vai à IA no rascunho de período | O que o `@2` diz | Cabe? |
+|---|---|---|
+| Treinos feitos (quantidade, duração, distância, por modalidade) e tipos | "os treinos feitos" | Sim |
+| Semana-padrão (previsto e feito) e o normal (dentro, fora, aprendendo, com o texto do que ficou fora) | "a comparação com a sua semana-padrão e com o seu normal" | Sim |
+| Carga em pontos e pela PSE (em UA), nunca somadas entre si | "a carga" | Sim |
+| Forma (CTL, ATL e TSB do domingo, e a diferença para o domingo anterior), só com a forma `ok` | "a forma do dia" | Sim |
+| Quantos check-ins e as opções rápidas marcadas (contagem, inclusive a dor) | "quantos check-ins e opções rápidas você marcou" | Sim |
+| Os 10 últimos textos do professor, de treino, semana ou quinzena, cortados em 500 caracteres | bloco "Feedback do professor como exemplo" ("de treino e, quando existirem, de semana e de quinzena") | Sim |
+| Sem datas, sem a observação do check-in, sem nome | "sem datas e sem a observação que você escreveu" | Sim |
+| Sono, VFC e FC de repouso do período | "pode incluir" | **Não vai nesta meta** (sem recuperação no pacote, adendo 3); o `@2` já cobre quando entrar |
+| **Quem pede, e se o resumo existe** | "esses resumos ainda não existem e nada deles é enviado hoje" | **Não cabe mais:** com o rascunho de período, o resumo **é enviado** a pedido do professor |
+
+**O que muda e o que não muda.** O **conteúdo** que vai à IA cabe no `@2`: não há `termo@3` por isso. O que não cabe é a frase "ainda não existem e nada deles é enviado hoje", que deixa de ser verdade quando o rascunho de período estiver no ar. Trocar essa frase é **redação** (não aumenta o que vai ao serviço) e, pela observação 1 do adendo 3, é ajuste do `@2` **antes** de ir ao ar. Se o Theo entender que mudar "o resumo existe" muda o contrato com o aluno, é `termo@3` e volta ao Angelo.
+
+**Redação proposta** para o item "Resumos de vários treinos (semanal e quinzenal)" do `TERMO_TEXTO` (troca só esse item; o `escopo` não muda):
+```
+- Resumos de vários treinos (semanal e quinzenal): o professor pode escrever o resumo de uma semana ou de uma quinzena sua e, se quiser, pedir à IA um rascunho dele. Nesse caso o resumo do período vai ao serviço de IA, a pedido do professor, e não seu, sem datas e sem a observação que você escreveu. Ele pode incluir os treinos feitos, a comparação com a sua semana-padrão e com o seu normal, a carga, a forma do dia (uma estimativa de quanto você está descansado ou cansado hoje, pela carga dos últimos dias), quantos check-ins e opções rápidas você marcou e o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período. Hoje o aplicativo ainda não mostra esses resumos a você. Se o que vai nos resumos mudar além disso, você recebe um novo aviso e precisa aceitar de novo.
+```
+Se o texto mudar no código (`consentimento.py`), muda aqui e no código juntos, e o teste que confere o texto muda com ele. A frase "Hoje o aplicativo ainda não mostra esses resumos a você" **sai** quando a Meta 19 for ao ar. Para o atleta **sem professor** (que usa o botão sem aceitar termo nenhum), a observação 2 do adendo 3 continua valendo para a consulta de LGPD.

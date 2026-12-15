@@ -519,7 +519,7 @@ Letras próprias (P1 a P4), para não colidir com A a L da seção "Dúvidas de 
 | P4 | Rafa | marcar "Enviado" na folha | só por cruzamento de `periodo_inicio` entre `periodos[]` e `periodos_enviados[]`, sem cálculo |
 
 Os itens E (leitura do resumo e da lista de períodos), G (sem exemplos: `sem_exemplos_texto`) e A (limite: `limite_caracteres`) da seção
-"Em aberto" já têm resposta no adendo 25 da [[decisoes/0004-contrato-tela-evolucao]]; a Nina atualiza a tabela quando fechar a Meta 18.
+"Em aberto" já têm resposta no adendo 25 da [[decisoes/0004-contrato-tela-evolucao]]; marcados como respondidos na tabela "Em aberto" de "Dúvidas de contrato" (abaixo) em 15/12 (#826), sem mudar a spec. Contrato conferido contra o código no guia [[produto/meta-18-como-rodar]].
 
 Nenhuma decisão aqui precisa do Angelo: o formato do ano, a folha, os botões da ficha e o cartão "Da IA" ficam no que o adendo 25 e as
 respostas dele (07/12) já fixaram. **Se ele quiser ver o estado "Enviado" nos botões da ficha**, é contrato novo (a API teria de
@@ -549,11 +549,11 @@ As letras de A a F são as da primeira versão desta nota; de G em diante, surgi
 Para o contrato fino da Meta 17 (adendo da ADR 0004; Duda e Caio). Esta nota não propõe nomes de campo.
 | item | o que falta definir |
 |---|---|
-| A (campo) | como o app recebe o limite de cada tipo; o `limite_caracteres` citado antes **não está** na ADR 0019 |
+| A (campo) | **Respondida** (adendo 25 da ADR 0004, "Professor: tela de escrever"): `limite_caracteres` na leitura, 700 no treino e 1.000 em semana e quinzena. Pergunta original: como o app recebe o limite de cada tipo; o `limite_caracteres` citado antes **não está** na ADR 0019 |
 | C (leitura) | campos do nome do autor e da data de envio (a ADR tem a coluna `enviado_em`, não define a leitura); formato com mais de um professor |
-| E | leitura do "Resumo do período" e da lista de períodos para a tela do professor (a ADR define o pacote `fatos_periodo@1`, não essa leitura) |
+| E | **Respondida** (adendo 25, mesma seção): `periodos[]`, `periodos_enviados[]` e `resumo_periodo` (`frases[]` e `sem_treinos_texto`) no `GET`. Pergunta original: leitura do "Resumo do período" e da lista de períodos para a tela do professor (a ADR define o pacote `fatos_periodo@1`, não essa leitura) |
 | F | teste de comprimento por campo da Parte 3: a ADR não trata; segue como regra de design |
-| G | como o app sabe que não há exemplos |
+| G | **Respondida** (adendo 25, mesma seção): `sem_exemplos_texto`, frase pronta ou `null`, calculada na leitura. Pergunta original: como o app sabe que não há exemplos |
 | H | como o app sabe que o treino não é elegível |
 | I | como a leitura avisa que o texto da IA está desatualizado, e se o antigo continua visível até o toque |
 | J | marca "da IA": a ADR 0019 usa `origem_texto = "ia"`; o adendo 24 da [[decisoes/0004-contrato-tela-evolucao]] (status proposto) usa `origem_texto` como frase pronta sob o texto. Definir também quem escreve a linha neutra do professor |
