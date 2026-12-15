@@ -192,10 +192,10 @@ def test_alvo_invalido_em_todas_as_rotas(client, m, prov, alvo):
 
 @pytest.mark.parametrize("alvo", [{"escopo": "semana", "periodo_inicio": "2026-11-16"}, {"escopo": "quinzena", "periodo_inicio": "2026-11-09"}],
                          ids=["semana", "quinzena"])
-def test_gets_e_rascunho_de_periodo_ainda_dao_alvo_invalido(client, m, prov, alvo):  # entram na #820 e na #823
+def test_rascunho_de_periodo_ainda_da_alvo_invalido(client, m, prov, alvo):  # entra na #823 (o GET de periodo e da #820)
     h = _h(client, "carlos")
-    for r in (client.get(_url(m), params=alvo, headers=h), client.post(_url(m) + "/rascunho", json=alvo, headers=h)):
-        assert r.status_code == 422 and r.json()["detail"][0]["type"] == "alvo_invalido", r.text
+    r = client.post(_url(m) + "/rascunho", json=alvo, headers=h)
+    assert r.status_code == 422 and r.json()["detail"][0]["type"] == "alvo_invalido", r.text
     assert prov["falso"].pedidos == []
 
 

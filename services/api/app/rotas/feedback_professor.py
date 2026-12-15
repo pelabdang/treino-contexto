@@ -1,6 +1,6 @@
 """Tela de escrever do professor (#754 treino; #819 `PUT` e `DELETE` de semana e quinzena; ADR 0019; ADR 0004, adendo 25).
 
-O `GET` e o rascunho de periodo ainda recusam com `alvo_invalido` (#820 e #823).
+O rascunho de periodo ainda recusa com `alvo_invalido` (#823). O `GET` de periodo e da #820 (ver `tela`).
 
 `/professores/{professor_id}/alunos/{atleta_id}/feedbacks`: `GET` (a tela), `PUT` (enviar e editar), `DELETE` e `POST .../rascunho`.
 - O professor e o da SESSAO e o aluno passa por `atleta_visivel` (o `404` uniforme). Treino que nao e do aluno: `404` "atividade não encontrada".
@@ -24,7 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.autenticacao import ContaAtual, conta_liberada
-from app.db.models import FEEDBACK_PROFESSOR_PERIODO_MAX, FEEDBACK_PROFESSOR_TREINO_MAX, Atividade, Atleta, Professor
+from app.db.models import FEEDBACK_PROFESSOR_PERIODO_MAX, FEEDBACK_PROFESSOR_TREINO_MAX, Atividade, Atleta, FeedbackProfessor, Professor
 from app.db.session import get_session
 from app.llm.camada import Redator
 from app.rotas.chat import Muitas, get_redator
@@ -36,7 +36,9 @@ from app.servicos import feedback_ia, rascunho, uso_ia
 from app.servicos import feedback_professor as svc
 from app.servicos.checkin import elegivel
 from app.servicos.conexoes_vivas import DIAS_CURTOS
+from app.explicacao.frases_periodo import resumo_periodo
 from app.servicos import periodo as per
+from app.servicos.fatos_periodo_banco import fatos_do_periodo
 from app.servicos.carga_leitura import hoje_do_atleta
 from app.servicos.fuso import data_local
 from app.servicos.professor import agora_utc, atleta_visivel, professor_da_rota
@@ -184,7 +186,12 @@ def _item(session: Session, professor_id: int, f, atleta_id: int) -> FeedbackPro
 def tela(atleta_id: int, alvo: AlvoIn = Depends(_alvo_da_consulta), professor_id: int = Depends(professor_da_rota),
          session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> TelaFeedbackOut:
     """A tela de escrever sobre um treino: o alvo, o aviso de nomes, o teto, o que o professor ja enviou e se ha rascunho."""
+    # Periodo (`escopo` semana ou quinzena, #820): sem `periodo_inicio`, o ultimo periodo fechado. Fora das 12 semanas so abre com texto DESTE
+    # professor (senao `422 periodo_invalido`); ai o `resumo_periodo` vem normalmente e `rascunho_disponivel` e `false`. (Fora do docstring de
+    # proposito: ele vai ao `openapi.json`, e o cliente so se regera na #833.)
     atleta: Atleta = atleta_visivel(session, professor_id, atleta_id, agora)
+    if alvo.escopo != "treino":
+        return _tela_do_periodo(session, professor_id, atleta, alvo, agora)
     a = _atividade_do_alvo(session, atleta_id, alvo, "query")
     f = svc.do_professor(session, professor_id, atleta_id, a.id)
     dia = data_local(a.inicio, a.fuso_min)
@@ -194,6 +201,27 @@ def tela(atleta_id: int, alvo: AlvoIn = Depends(_alvo_da_consulta), professor_id
         periodos=[], aviso_nomes=AVISO_NOMES, limite_caracteres=FEEDBACK_PROFESSOR_TREINO_MAX, periodos_enviados=[],
         rascunho_disponivel=elegivel(a), sem_exemplos_texto=_sem_exemplos_texto(session, professor_id, agora), resumo_periodo=None,
         feedback_professor=[] if f is None else [_item(session, professor_id, f, atleta_id)], feedback_ia=ia_out(feedback_ia.do_professor(session, a)))  # so o que o aluno ja pediu, em dia
+
+
+def _tela_do_periodo(session: Session, professor_id: int, atleta: Atleta, alvo: AlvoIn, agora: datetime) -> TelaFeedbackOut:
+    if alvo.atividade_id is not None:
+        raise _422_("alvo_invalido", "alvo inválido", "escopo", "query")
+    hoje = hoje_do_atleta(_fuso_do_aluno(session, atleta.id), agora)
+    inicio = alvo.periodo_inicio
+    if inicio is None:  # o ultimo periodo fechado (a quinzena que termina nele)
+        inicio = per.ultimo_periodo_fechado(alvo.escopo, hoje).inicio
+    p, f = _periodo_do_alvo(session, professor_id, atleta.id, AlvoIn(escopo=alvo.escopo, periodo_inicio=inicio), "query", agora, escrevendo=True)
+    pacote = fatos_do_periodo(session, atleta.id, p.escopo, p.inicio)
+    na_janela = per.estado_do_periodo(p.escopo, p.inicio, hoje) == per.FECHADA
+    saida = lambda datas: [PeriodoOut(periodo_inicio=d, periodo_texto=per.periodo_texto(p.escopo, d, hoje)) for d in datas]  # noqa: E731
+    return TelaFeedbackOut(
+        escopo=p.escopo, atividade_id=None, periodo_inicio=p.inicio, aluno_nome=atleta.nome, alvo_texto=per.alvo_texto(p.escopo, p.inicio, hoje),
+        periodos=saida(x.inicio for x in per.periodos_fechados(p.escopo, hoje)), aviso_nomes=AVISO_NOMES,
+        limite_caracteres=FEEDBACK_PROFESSOR_PERIODO_MAX, periodos_enviados=saida(svc.periodos_enviados(session, professor_id, atleta.id, p.escopo)),
+        rascunho_disponivel=pacote is not None and na_janela, sem_exemplos_texto=_sem_exemplos_texto(session, professor_id, agora),
+        resumo_periodo=ResumoPeriodoOut(**resumo_periodo(pacote, p.escopo)),
+        feedback_professor=[] if f is None else [_item(session, professor_id, f, atleta.id)],
+        feedback_ia=ia_out(feedback_ia.do_professor_periodo(session, atleta.id, p.escopo, p.inicio, pacote)))
 
 
 @router.put("", response_model=FeedbackProfessorOut, operation_id="enviarFeedbackDoAluno", responses={**_404, **_422})

@@ -14,14 +14,17 @@ Dado de saúde: nada do pacote, do texto nem de exceção vai a log.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import FEEDBACK_TEXTO_MAX, Atividade, CheckinTreino, ClimaAtividade, FeedbackTreino
+from app.db.models import FEEDBACK_TEXTO_MAX, Atividade, CheckinTreino, ClimaAtividade, FeedbackIaPeriodo, FeedbackTreino
 from app.explicacao import checagens
 from app.explicacao.fatos_treino import VERSAO as VERSAO_FATOS
 from app.llm.camada import PROVEDOR_FALSO, Redator
@@ -83,6 +86,30 @@ def do_professor(session: Session, a: Atividade) -> FeedbackIa | None:
     if lido is None or lido.estado != "pronto":
         return None
     return _pronto(linha_da_atividade(session, a.id), RODAPE_PROFESSOR)
+
+
+def impressao_do_pacote(pacote: dict[str, Any]) -> str:
+    """O `pacote_visto` do `feedback_ia_periodo`: SHA-256 do `fatos_periodo@1` em JSON canônico (chaves ordenadas, sem espaço, UTF-8).
+    Quem GRAVA a linha (P1.8, #821) deve usar esta mesma função, senão o texto nunca está "em dia"."""
+    bruto = json.dumps(pacote, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(bruto).hexdigest()
+
+
+def do_professor_periodo(session: Session, atleta_id: int, escopo: str, periodo_inicio: date, pacote: dict[str, Any] | None) -> FeedbackIa | None:
+    """O que o professor vê do "da IA" de uma semana ou quinzena: só o texto que o aluno JÁ pediu (`exibido_em`), `pronto` e em dia
+    (mesma versão de fatos e mesma impressão do pacote de hoje); senão `None`. Período sem treino (`pacote is None`) não tem. Só lê."""
+    if pacote is None:
+        return None
+    from app.explicacao.fatos_periodo import VERSAO as VERSAO_FATOS_PERIODO  # lazy: `fatos_periodo` puxa `app.llm` e as leituras da caixa nao podem
+
+    fb = session.scalars(select(FeedbackIaPeriodo).where(
+        FeedbackIaPeriodo.atleta_id == atleta_id, FeedbackIaPeriodo.escopo == escopo,
+        FeedbackIaPeriodo.periodo_inicio == periodo_inicio)).first()
+    if fb is None or fb.estado != "pronto" or fb.exibido_em is None:
+        return None
+    if fb.versao_fatos != VERSAO_FATOS_PERIODO or fb.pacote_visto != impressao_do_pacote(pacote):
+        return None
+    return _pronto(fb, RODAPE_PROFESSOR)
 
 
 def montar_pedido(session: Session, a: Atividade) -> tuple[str, dict] | None:
