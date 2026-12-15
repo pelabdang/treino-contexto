@@ -355,10 +355,11 @@ export function TelaFeedbackPeriodo({ apiUrl, professorId, atletaId, escopo, nom
             style={comFoco([styles.periodo, destacar && styles.periodoDestaque], styles.foco)}
           >
             {/* Sem `numberOfLines`: "Quinzena de 29/12/25 a 11/01/26" pode quebrar em duas linhas com fonte grande. */}
-            <Text testID="texto-periodo" style={styles.periodoTexto}>
+            <Text testID="texto-periodo" style={[styles.periodoTexto, !listas && styles.periodoDesligado]}>
               {rotuloPeriodo}
             </Text>
-            <MaterialIcons name="expand-more" size={tamanho.iconeGrande} color={tema.cor.link} accessible={false} />
+            {/* Sem a lista de períodos (carregando de primeira ou erro de primeira) o botão está desligado: sem a seta e com a cor de desligado. */}
+            {listas ? <MaterialIcons name="expand-more" size={tamanho.iconeGrande} color={tema.cor.link} accessible={false} /> : null}
           </Pressable>
         </View>
         {foraDaJanela ? (
@@ -407,7 +408,7 @@ export function TelaFeedbackPeriodo({ apiUrl, professorId, atletaId, escopo, nom
 
         {dados && (
           <>
-            <CartaoResumoPeriodo resumo={dados.resumo_periodo} escopo={escopo} />
+            <CartaoResumoPeriodo resumo={dados.resumo_periodo} />
             <CartaoDaIAPeriodo feedback={dados.feedback_ia} />
 
             <View style={styles.grupo}>
@@ -541,6 +542,7 @@ function criarEstilos({ cor }: Tema, margem: number) {
     periodo: { minHeight: tamanho.botaoAltura, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: espaco[2], paddingHorizontal: espaco[2], borderRadius: raio.botao, borderWidth: 2, borderColor: "transparent" },
     periodoDestaque: { borderColor: cor.erro },
     periodoTexto: { ...fonte["titulo-secao"], color: cor.link, flexShrink: 1 },
+    periodoDesligado: { color: cor["texto-desligado"] },
     legenda: { ...fonte.rotulo, color: cor["texto-2"] },
     rotulo: { ...fonte.rotulo, color: cor.texto },
     texto: { ...fonte.corpo, color: cor.texto, flexShrink: 1 },

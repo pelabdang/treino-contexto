@@ -3,7 +3,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { AccessibilityInfo, StyleSheet } from "react-native";
 
-import { LINHA_QUINZENA } from "../src/componentes/CartaoResumoPeriodo";
 import { AVISO_NOMES_PERIODO, TelaFeedbackPeriodo, TEXTOS_PERIODO } from "../src/componentes/TelaFeedbackPeriodo";
 import type { DadosTelaPeriodo, EscopoPeriodo } from "../src/feedbackProfessor/periodo";
 
@@ -96,6 +95,31 @@ describe("abrir: o último período fechado", () => {
   });
 });
 
+describe("botão do período desligado", () => {
+  it("carregando de primeira: desligado, sem a seta e com a cor de desligado", async () => {
+    await abrir(jest.fn(() => new Promise<Response>(() => {})) as unknown as typeof fetch);
+    const botao = screen.getByTestId("botao-periodo");
+    expect(botao.props.accessibilityState.disabled).toBe(true);
+    expect(within(botao).queryByText("[expand-more]", { includeHiddenElements: true })).toBeNull();
+    expect(["#9A9890", "#5E656A"]).toContain(StyleSheet.flatten(screen.getByTestId("texto-periodo").props.style).color); // texto-desligado, claro ou escuro
+    await fireEvent.press(botao);
+    expect(screen.queryByTestId("folha-periodo")).toBeNull();
+  });
+
+  it("erro de primeira: continua desligado e sem a seta; com o período carregado a seta volta", async () => {
+    await abrir(jest.fn(async () => resposta(500, { detail: "x" })) as unknown as typeof fetch);
+    await screen.findByTestId("estado-erro");
+    expect(screen.getByTestId("botao-periodo").props.accessibilityState.disabled).toBe(true);
+    expect(within(screen.getByTestId("botao-periodo")).queryByText("[expand-more]", { includeHiddenElements: true })).toBeNull();
+    await screen.unmount();
+    const { f } = novaFalsa();
+    await abrir(f);
+    await pronto();
+    expect(screen.getByTestId("botao-periodo").props.accessibilityState.disabled).toBe(false);
+    expect(within(screen.getByTestId("botao-periodo")).getByText("[expand-more]", { includeHiddenElements: true })).toBeTruthy();
+  });
+});
+
 describe("estados de carga", () => {
   it("carregando: esqueleto e o aviso de nomes já visível, sem o resumo", async () => {
     await abrir(jest.fn(() => new Promise<Response>(() => {})) as unknown as typeof fetch);
@@ -161,28 +185,30 @@ describe("resumo do período", () => {
     expect(screen.getByText(falsa.FRASES.FRASE_MAIS_LONGA)).toBeTruthy();
   });
 
-  it("quinzena: sem 'à quinzena' na frase da API, aparece a linha fixa do plano B; com a frase certa, ela some", async () => {
+  it("quinzena: a frase da forma vem da API como 'do domingo anterior à quinzena' e não há linha fixa do plano B (#848)", async () => {
     const { f } = novaFalsa();
-    await abrir(f, "quinzena");
-    await pronto();
-    expect(screen.getByText(LINHA_QUINZENA)).toBeTruthy();
-    const base = f.getMockImplementation()!;
-    f.mockImplementation(async (i: RequestInfo | URL, init?: RequestInit) => {
-      const d = await (await base(i, init)).json();
-      return resposta(200, { ...d, resumo_periodo: { frases: ["CTL: 1,0 abaixo do domingo anterior à quinzena."], sem_treinos_texto: null } });
-    });
-    await screen.unmount();
     await abrir(f, "quinzena");
     await pronto();
     expect(screen.getByText("CTL: 1,0 abaixo do domingo anterior à quinzena.")).toBeTruthy();
-    expect(screen.queryByText(LINHA_QUINZENA)).toBeNull();
+    expect(screen.queryByTestId("linha-quinzena")).toBeNull();
+    expect(screen.queryByText(/Na quinzena, a diferença da forma/)).toBeNull();
   });
 
-  it("semana não leva a linha da quinzena", async () => {
+  it("semana: a frase fica 'do domingo anterior'", async () => {
     const { f } = novaFalsa();
     await abrir(f);
     await pronto();
-    expect(screen.queryByTestId("linha-quinzena")).toBeNull();
+    expect(screen.getByText("CTL: 1,0 abaixo do domingo anterior.")).toBeTruthy();
+  });
+
+  it("fora da janela o resumo vem normalmente (como a API real) e só o rascunho some", async () => {
+    const { f } = novaFalsa();
+    await abrir(f);
+    await pronto();
+    await escolher("enviado", "2025-11-17");
+    await waitFor(() => expect(screen.getByText("Período com mais de 12 semanas: só é possível editar ou apagar.")).toBeTruthy());
+    expect(screen.getByTestId("resumo-periodo")).toBeTruthy();
+    expect(screen.queryByTestId("usar-rascunho")).toBeNull();
   });
 
   it("sem treinos: só 'Sem treinos nesta semana.', sem rascunho, campo livre para escrever à mão", async () => {
@@ -759,7 +785,6 @@ describe('cartão "Da IA"', () => {
 describe("papel e textos fixos", () => {
   it("os textos fixos novos do professor não usam segunda pessoa", () => {
     const novos = [
-      LINHA_QUINZENA,
       TEXTOS_PERIODO.foraDaJanela,
       TEXTOS_PERIODO.periodoInvalido,
       TEXTOS_PERIODO.textoLongo,

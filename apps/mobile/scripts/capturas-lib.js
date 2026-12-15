@@ -350,6 +350,9 @@ const TAMANHOS = [
   { nome: "1280", largura: 1280, altura: 900 },
 ];
 const TAMANHO_ALTO = { nome: "390-alto", largura: 390, altura: 844, alto: true };
+// Opt-in (`--360`): o 360 da spec e o 360 com a fonte a 2x (aproximação: a captura multiplica o `font-size` e o `line-height` de cada elemento).
+const TAMANHO_360 = { nome: "360", largura: 360, altura: 780 };
+const TAMANHO_360_FONTE_2X = { nome: "360-fonte2x", largura: 360, altura: 780, fonte: 2 };
 const ALTURA_MAXIMA = 3000;
 const TEMAS = ["claro", "escuro"];
 const PORTAS_PROIBIDAS = [8000, 5433];
@@ -357,11 +360,11 @@ const PORTAS_PROIBIDAS = [8000, 5433];
 const nomeArquivo = (rota, tema, tamanho) => `${rota.nome}-${tema}-${tamanho.nome}.png`;
 
 // Todas as combinações rota x tema x tamanho, na ordem rota, tema, tamanho. `so` filtra rotas pelo nome.
-// `alto` acrescenta o 390 com a altura do conteúdo (sufixo -390-alto), sem mudar os tamanhos padrão.
-function planoDeCapturas(so = [], alto = false) {
+// `alto` acrescenta o 390 com a altura do conteúdo (sufixo -390-alto) e `tamanhos360` o 360 e o 360 com fonte a 2x, sem mudar os tamanhos padrão.
+function planoDeCapturas(so = [], alto = false, tamanhos360 = false) {
   const rotas = so.length ? ROTAS.filter((r) => so.includes(r.nome)) : ROTAS;
   const plano = [];
-  const tamanhos = alto ? [...TAMANHOS, TAMANHO_ALTO] : TAMANHOS;
+  const tamanhos = [...TAMANHOS, ...(alto ? [TAMANHO_ALTO] : []), ...(tamanhos360 ? [TAMANHO_360, TAMANHO_360_FONTE_2X] : [])];
   for (const rota of rotas) for (const tema of TEMAS) for (const tamanho of tamanhos) plano.push({ rota, tema, tamanho });
   return plano;
 }
@@ -421,4 +424,4 @@ function criarEncerramento(limpezas) {
   };
 }
 
-module.exports = { ACESSOS, SENHA_SINTETICA, acessoDaRota, SIMULACOES, TAMANHO_ALTO, ALTURA_MAXIMA, alturaAlta, criarEncerramento, ROTAS, TAMANHOS, TEMAS, PORTAS_PROIBIDAS, nomeArquivo, planoDeCapturas, validarApiUrl, arquivoDaRota };
+module.exports = { ACESSOS, SENHA_SINTETICA, acessoDaRota, SIMULACOES, TAMANHO_ALTO, TAMANHO_360, TAMANHO_360_FONTE_2X, ALTURA_MAXIMA, alturaAlta, criarEncerramento, ROTAS, TAMANHOS, TEMAS, PORTAS_PROIBIDAS, nomeArquivo, planoDeCapturas, validarApiUrl, arquivoDaRota };

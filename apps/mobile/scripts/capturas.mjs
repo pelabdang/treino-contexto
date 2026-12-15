@@ -1,5 +1,6 @@
 // Capturas da tela web por comando, sem extensão de navegador (#418). Uso: npm run capturas
 //   npm run capturas -- --so=treino-pronto,treino-sem-checkin   (só algumas rotas)
+//   npm run capturas -- --360    (ou CAPTURAS_360=1: acrescenta o 360 e o 360 com a fonte a 2x, `-360.png` e `-360-fonte2x.png`)
 //   npm run capturas -- --alto   (ou CAPTURAS_ALTURA=1: acrescenta o 390 com a altura do conteúdo, `-390-alto.png`)
 // Variáveis: CAPTURAS_PASTA (padrão apps/mobile/capturas, ignorada pelo git),
 //            CAPTURAS_API_URL (API local; padrão: sobe a API falsa numa porta livre; nunca 8000 nem 5433).
@@ -20,6 +21,7 @@ const app = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pasta = resolve(process.env.CAPTURAS_PASTA ?? join(app, "capturas"));
 const so = (process.argv.find((a) => a.startsWith("--so=")) ?? "").slice(5).split(",").filter(Boolean);
 const alto = process.argv.includes("--alto") || !!process.env.CAPTURAS_ALTURA;
+const tamanhos360 = process.argv.includes("--360") || !!process.env.CAPTURAS_360;
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".ttf": "font/ttf", ".png": "image/png", ".ico": "image/x-icon", ".svg": "image/svg+xml" };
 
 const portaLivre = () =>
@@ -73,7 +75,7 @@ const executar = (cmd, args, opcoes) =>
   });
 
 async function principal() {
-  const plano = planoDeCapturas(so, alto);
+  const plano = planoDeCapturas(so, alto, tamanhos360);
   if (!plano.length) throw new Error(`Nenhuma rota com esses nomes: ${so.join(", ")}`);
   const inicio = Date.now();
 
@@ -210,6 +212,18 @@ async function principal() {
     }
     for (const tecla of rota.teclar ?? []) await pagina.keyboard.press(tecla);
     await pagina.waitForTimeout(300);
+    if (tamanho.fonte) {
+      // Fonte a 2x: multiplica o tamanho e a altura de linha de cada elemento com texto (o resto do layout reflui sozinho).
+      await pagina.evaluate((k) => {
+        for (const e of document.querySelectorAll("*")) {
+          const c = getComputedStyle(e);
+          if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+          e.style.fontSize = `${parseFloat(c.fontSize) * k}px`;
+          if (c.lineHeight !== "normal") e.style.lineHeight = `${parseFloat(c.lineHeight) * k}px`;
+        }
+      }, tamanho.fonte);
+      await pagina.waitForTimeout(300);
+    }
     if (tamanho.alto) {
       // O conteúdo rola dentro de um elemento da tela, não na página: mede o maior scrollHeight e redimensiona a janela.
       const medida = await pagina.evaluate(() => Math.max(...[...document.querySelectorAll("*")].map((e) => e.scrollHeight)));
