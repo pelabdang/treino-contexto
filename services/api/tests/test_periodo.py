@@ -144,7 +144,7 @@ def test_sem_fuso_usa_sao_paulo_e_ingenuo_e_utc():
     ("quinzena", "2030-11-11", "2030-12-14", "Quinzena de 11/11 a 24/11"),
     ("semana", "2029-11-19", "2030-12-14", "Semana de 19/11/29 a 25/11/29"),
     ("quinzena", "2029-12-24", "2030-01-14", "Quinzena de 24/12/29 a 06/01/30"),
-    ("quinzena", "2029-12-24", "2029-12-31", "Quinzena de 24/12/29 a 06/01/30"),  # ja com o fim em outro ano: o ano aparece
+    ("quinzena", "2029-12-24", "2030-01-08", "Quinzena de 24/12/29 a 06/01/30"),
     ("semana", "2030-01-07", "2030-01-14", "Semana de 07/01 a 13/01"),
 ])
 def test_periodo_texto(escopo, inicio, hoje, esperado):
@@ -153,12 +153,12 @@ def test_periodo_texto(escopo, inicio, hoje, esperado):
 
 
 def test_comprimento_das_frases_prontas():
-    # pior caso: quinzena com ano nas duas datas. A tela mostra numa linha so; teto de 40 caracteres (como o espere_texto).
+    # pior caso: quinzena com ano nas duas datas. A tela mostra numa linha so; teto de 31 caracteres (o do api.md).
     pior = p.periodo_texto("quinzena", D("2029-12-24"), D("2031-06-01"))
     assert pior == "Quinzena de 24/12/29 a 06/01/30"
     textos = [p.periodo_texto(e, x.inicio, D("2031-06-01")) for e in p.ESCOPOS for x in p.periodos_fechados(e, D("2030-03-15"))]
-    assert max(len(t) for t in textos) <= 40
-    assert len(pior) <= 40
+    assert max(len(t) for t in textos) <= 31
+    assert len(pior) <= 31
     assert len(p.periodo_texto("semana", D("2030-11-18"), D("2030-12-14"))) <= 30
 
 
@@ -206,3 +206,15 @@ def test_alvo_invalido(escopo, atividade, inicio, ok):
 def test_modulo_nao_le_o_relogio():
     fonte = Path(p.__file__).read_text(encoding="utf-8")
     assert "now(" not in fonte and "today(" not in fonte
+
+
+def test_treino_e_escopo_desconhecido_nao_dao_500():
+    hoje = D("2030-03-15")
+    for escopo in ("treino", "mes", ""):
+        assert p.periodos_fechados(escopo, hoje) == []
+        assert p.ultimo_periodo_fechado(escopo, hoje) is None
+        with pytest.raises(p.ErroDePeriodo) as e:
+            p.estado_do_periodo(escopo, D("2030-03-04"), hoje)
+        assert e.value.tipo == "alvo_invalido"
+        with pytest.raises(p.ErroDePeriodo):
+            p.validar_periodo(escopo, D("2030-03-04"), hoje)

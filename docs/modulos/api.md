@@ -405,6 +405,7 @@ Código em `app/servicos/periodo.py`; testes em `tests/test_periodo.py` (casos E
 - `estado_do_periodo` devolve `fechada`, `em_curso`, `fora_da_janela` ou `chave_invalida` (a chave que não é segunda vence as outras). `periodos_fechados(escopo, hoje)` é a lista de `periodos[]` (12 semanas ou 11 quinzenas, a mais recente primeiro) e `ultimo_periodo_fechado` o do `GET` sem `periodo_inicio`.
 - **Filtro de atividades:** `semanas_do_periodo` dá as datas locais de início e fim; `atividade_no_periodo` compara `fuso.data_local(inicio, fuso_min)` da própria atividade, então a troca do horário de verão não desloca treino de semana.
 - `periodo_texto` e `alvo_texto`: "Semana de 17/11 a 23/11", "Quinzena de 10/11 a 23/11"; com o ano ("17/11/25") quando alguma data do período não é do ano de `hoje` (formato proposto, a Lia confere na #773 e só as constantes mudam). No máximo 31 caracteres.
+- **`treino` e escopo desconhecido:** `periodos_fechados` devolve `[]` (o `periodos[] = []` do treino), `ultimo_periodo_fechado` devolve `None`, e as funções que precisam das semanas (`estado_do_periodo`, `semanas_do_periodo`, `validar_periodo`) levantam `alvo_invalido` em vez de `KeyError` (nunca `500`).
 - **Erros:** `validar_periodo` levanta `ErroDePeriodo` com `type` `periodo_invalido` (não começa na segunda, em curso, fora da janela; `permitir_fora_da_janela` é para o `GET` do professor com texto guardado) e `validar_alvo` com `alvo_invalido` (alvo incompleto ou misturado). A mensagem não repete o que foi enviado.
 
 ## Contrato da tela de evolução (Meta 2)

@@ -70,13 +70,21 @@ class ErroDePeriodo(ValueError):
         return [{"loc": [], "msg": self.msg, "type": self.tipo}]
 
 
+def _n_semanas(escopo: str) -> int:
+    """Semanas do escopo; `treino` ou escopo desconhecido não é período: `alvo_invalido` (422), nunca `KeyError` (500)."""
+    try:
+        return _SEMANAS_DO_ESCOPO[escopo]
+    except KeyError:
+        raise ErroDePeriodo(ALVO_INVALIDO, "alvo inválido") from None
+
+
 def segunda_da_semana(dia: date) -> date:
     return dia - timedelta(days=dia.weekday())
 
 
 def semanas_do_periodo(escopo: str, inicio: date) -> list[Semana]:
     """As semanas do período, da primeira para a última, com as datas locais de início (segunda) e fim (domingo)."""
-    n = _SEMANAS_DO_ESCOPO[escopo]
+    n = _n_semanas(escopo)
     return [Semana(inicio + timedelta(days=7 * i), inicio + timedelta(days=7 * i + 6)) for i in range(n)]
 
 
@@ -98,6 +106,8 @@ def estado_do_periodo(escopo: str, inicio: date, hoje: date) -> str:
 
 def periodos_fechados(escopo: str, hoje: date) -> list[Periodo]:
     """Os períodos fechados da janela, o mais recente primeiro (a quinzena só com as duas semanas dentro da janela)."""
+    if escopo not in _SEMANAS_DO_ESCOPO:
+        return []  # treino (adendo 25: `periodos[] = []`) ou escopo desconhecido: nenhum período
     ultima = segunda_da_semana(hoje) - timedelta(weeks=1)
     primeira = primeira_segunda_da_janela(hoje)
     n = _SEMANAS_DO_ESCOPO[escopo]
@@ -109,9 +119,10 @@ def periodos_fechados(escopo: str, hoje: date) -> list[Periodo]:
     return saida
 
 
-def ultimo_periodo_fechado(escopo: str, hoje: date) -> Periodo:
-    """O período do `GET` sem `periodo_inicio`: a última semana fechada, ou a quinzena que termina nela."""
-    return periodos_fechados(escopo, hoje)[0]
+def ultimo_periodo_fechado(escopo: str, hoje: date) -> Periodo | None:
+    """O período do `GET` sem `periodo_inicio`: a última semana fechada, ou a quinzena que termina nela. `None` para `treino` ou escopo desconhecido."""
+    lista = periodos_fechados(escopo, hoje)
+    return lista[0] if lista else None
 
 
 def data_no_periodo(dia: date, escopo: str, inicio: date) -> bool:
