@@ -386,13 +386,18 @@ Código em `app/rotas/feedback_professor.py`, `app/servicos/feedback_professor.p
 | Rota | `operationId` | O que faz |
 |---|---|---|
 | `GET ?escopo=treino&atividade_id=` | `feedbackDoAluno` | a tela de escrever: `alvo_texto`, `aviso_nomes`, `limite_caracteres` (700), `rascunho_disponivel`, `sem_exemplos_texto` e o `feedback_professor` (lista, 0 ou 1) |
-| `PUT` (corpo: alvo e `texto`) | `enviarFeedbackDoAluno` | envia ou edita; apara as pontas, quebra de linha conta 1. Mesmo texto não muda `editado_em`; `enviado_em` nunca muda. `422` `texto_vazio` ou `texto_longo` |
-| `DELETE ?escopo=treino&atividade_id=` | `apagarFeedbackDoAluno` | `204`, também sem texto |
+| `PUT` (corpo: alvo e `texto`) | `enviarFeedbackDoAluno` | envia ou edita (treino, semana ou quinzena); apara as pontas, quebra de linha conta 1. Mesmo texto não muda `editado_em`; `enviado_em` nunca muda. `422` `alvo_invalido`, `periodo_invalido`, `texto_vazio` ou `texto_longo` |
+| `DELETE ?escopo=treino&atividade_id=` ou `?escopo=semana\|quinzena&periodo_inicio=` | `apagarFeedbackDoAluno` | `204`, também sem texto |
 | `POST /rascunho` (corpo: alvo) | `gerarRascunhoDoAluno` | `{texto, mensagem, motivo, sem_exemplos_texto}`; `429` na 11ª vez em uma hora |
 
 - **Rascunho sem texto:** responde `200` com `texto` nulo, uma frase pronta em `mensagem` e o código em `motivo` (`texto_reprovado`, `pedido_grande_demais`, `limite_de_chamadas`, `provedor_erro`, `provedor_tempo_limite` ou `provedor_nao_configurado`).
 - **`multiesporte_pai` e `troca`:** escreve, edita e apaga; `rascunho_disponivel = false` e o rascunho dá `422 atividade_sem_rascunho`.
-- **Semana e quinzena ainda não:** `422 alvo_invalido` até a #756 (`periodos`, `periodos_enviados` e `resumo_periodo` já vêm vazios no treino).
+- **Semana e quinzena (#819, Meta 18):** `PUT` e `DELETE` com `escopo` `semana` ou `quinzena` e `periodo_inicio` (a segunda), sem `atividade_id`. O `GET` e o rascunho de período ainda dão `422 alvo_invalido` (#820 e #823); `periodos`, `periodos_enviados` e `resumo_periodo` seguem vazios no treino.
+  - Limite de **1.000** caracteres (700 no treino). Ordem das checagens: vínculo e consentimento (o `404` uniforme), `alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo`. O `422` nunca repete o texto nem a data enviados.
+  - `periodo_invalido`: não começa na segunda, ainda em curso (`domingo >= hoje` do aluno), ou, **só no primeiro texto**, fora das últimas 12 semanas (`servicos/periodo.py`). Editar e apagar texto que já existe não têm prazo; apagado um texto fora da janela, não se escreve outro no lugar. Em curso nunca passa, nem no `DELETE`.
+  - Mesma idempotência do treino: mesmo texto não muda `editado_em`; `DELETE` repetido ou sem texto dá `204`. Semana e quinzena do mesmo `periodo_inicio` são textos separados. Texto de outro professor não conta nem abre a janela.
+  - `servicos/feedback_professor.periodos_enviados(session, professor_id, atleta_id, escopo)`: as segundas dos períodos do escopo com texto **deste professor** para o aluno, de qualquer idade, o mais recente primeiro, sem paginação (`[]` no treino). É o que a #820 usa para montar `periodos_enviados[]` (com `periodo_texto`); reconectado e com o aceite valendo, os antigos voltam, porque o texto nunca é apagado ao desconectar.
+  - Log: só `conta`; nunca texto, aluno, professor ou data. Testes: `tests/rotas/test_feedback_professor_periodo.py`.
 - **`feedback_ia` nessa tela:** só o que o aluno já pediu e continua `pronto` e em dia, com o rodapé do professor; senão `null` (a mesma regra da ficha e da caixa do dia, na seção do feedback da IA).
 - **Limite:** 10 por hora por conta do professor, por `uso_ia.reservar` (o mesmo do botão da IA, que trava a linha da conta no Postgres para pedidos simultâneos não passarem). A reserva vem antes da primeira chamada; `429` com `detail`, `espere_s`, `espere_texto` e `Retry-After`. Sem provedor ou com `pedido_grande_demais` nada chama o provedor: não conta e não dá `429`.
 - **Rascunho:** [[modulos/camada-llm]] (pedido e tetos) e [[metricas/checagens-rascunho]] (o que reprova). Nada é gravado além de uma linha em `uso_ia` (um uso por toque que chama o provedor). Se a conexão acaba durante a chamada, a resposta é descartada (`404`). Exemplos e acesso são conferidos de novo antes da segunda tentativa.

@@ -1,4 +1,6 @@
-"""Tela de escrever do professor, so de TREINO (#754; ADR 0019; ADR 0004, adendo 25). Semana e quinzena sao da #756.
+"""Tela de escrever do professor (#754 treino; #819 `PUT` e `DELETE` de semana e quinzena; ADR 0019; ADR 0004, adendo 25).
+
+O `GET` e o rascunho de periodo ainda recusam com `alvo_invalido` (#820 e #823).
 
 `/professores/{professor_id}/alunos/{atleta_id}/feedbacks`: `GET` (a tela), `PUT` (enviar e editar), `DELETE` e `POST .../rascunho`.
 - O professor e o da SESSAO e o aluno passa por `atleta_visivel` (o `404` uniforme). Treino que nao e do aluno: `404` "atividade não encontrada".
@@ -22,7 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.autenticacao import ContaAtual, conta_liberada
-from app.db.models import FEEDBACK_PROFESSOR_TREINO_MAX, Atividade, Atleta, Professor
+from app.db.models import FEEDBACK_PROFESSOR_PERIODO_MAX, FEEDBACK_PROFESSOR_TREINO_MAX, Atividade, Atleta, Professor
 from app.db.session import get_session
 from app.llm.camada import Redator
 from app.rotas.chat import Muitas, get_redator
@@ -34,6 +36,8 @@ from app.servicos import feedback_ia, rascunho, uso_ia
 from app.servicos import feedback_professor as svc
 from app.servicos.checkin import elegivel
 from app.servicos.conexoes_vivas import DIAS_CURTOS
+from app.servicos import periodo as per
+from app.servicos.carga_leitura import hoje_do_atleta
 from app.servicos.fuso import data_local
 from app.servicos.professor import agora_utc, atleta_visivel, professor_da_rota
 
@@ -71,11 +75,11 @@ class RotaFeedback(RotaProfessor):
 router = APIRouter(prefix="/professores/{professor_id}/alunos/{atleta_id}/feedbacks", tags=["feedback do professor"], route_class=RotaFeedback)
 
 _404 = {404: {"model": Erro, "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"}}
-_422 = {422: {"description": "`alvo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"}}
+_422 = {422: {"description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"}}
 
 
 class AlvoIn(BaseModel):
-    """O alvo do feedback. Nesta versao so `treino` com `atividade_id` (semana e quinzena: #756)."""
+    """O alvo do feedback: `treino` com `atividade_id`, ou `semana`/`quinzena` com `periodo_inicio` (a segunda). `GET` e rascunho de periodo: #820 e #823."""
 
     escopo: Escopo
     atividade_id: int | None = None
@@ -133,6 +137,35 @@ def _atividade_do_alvo(session: Session, atleta_id: int, alvo: AlvoIn, onde: str
     return a
 
 
+def _fuso_do_aluno(session: Session, atleta_id: int) -> int | None:
+    """O fuso do aluno e o de `hoje_do_atleta`: o da atividade mais recente dele."""
+    return session.scalar(select(Atividade.fuso_min).where(Atividade.atleta_id == atleta_id)
+                          .order_by(Atividade.inicio.desc(), Atividade.id.desc()).limit(1))
+
+
+def _alvo_valido(alvo: AlvoIn, onde: str) -> None:
+    """`alvo_invalido` do adendo 25: treino + `atividade_id`, ou semana/quinzena + `periodo_inicio`; incompleto ou misturado nao vale."""
+    try:
+        per.validar_alvo(alvo.escopo, alvo.atividade_id, alvo.periodo_inicio)
+    except per.ErroDePeriodo as e:
+        raise _422_(e.tipo, e.msg, "escopo", onde) from None
+
+
+def _periodo_do_alvo(session: Session, professor_id: int, atleta_id: int, alvo: AlvoIn, onde: str, agora: datetime,
+                      escrevendo: bool) -> tuple[per.Periodo, FeedbackProfessor | None]:
+    """O periodo fechado do alvo e o texto que este professor ja tem nele. `periodo_invalido` se nao comeca na segunda, esta em curso ou,
+    so ao escrever o PRIMEIRO texto, esta fora das 12 semanas (editar e apagar nao tem prazo)."""
+    hoje = hoje_do_atleta(_fuso_do_aluno(session, atleta_id), agora)
+    try:
+        p = per.validar_periodo(alvo.escopo, alvo.periodo_inicio, hoje, permitir_fora_da_janela=True)
+        existente = svc.do_periodo(session, professor_id, atleta_id, p.escopo, p.inicio)
+        if escrevendo and existente is None:
+            per.validar_periodo(alvo.escopo, alvo.periodo_inicio, hoje)
+    except per.ErroDePeriodo as e:
+        raise _422_(e.tipo, e.msg, "periodo_inicio", onde) from None
+    return p, existente
+
+
 def _alvo_da_consulta(escopo: Escopo = Query(...), atividade_id: int | None = None, periodo_inicio: date | None = None) -> AlvoIn:
     return AlvoIn(escopo=escopo, atividade_id=atividade_id, periodo_inicio=periodo_inicio)
 
@@ -143,9 +176,7 @@ def _sem_exemplos_texto(session: Session, professor_id: int, agora: datetime) ->
 
 def _item(session: Session, professor_id: int, f, atleta_id: int) -> FeedbackProfessorOut:
     nome = session.scalar(select(Professor.nome).where(Professor.id == professor_id))
-    # o fuso do aluno e o de `hoje_do_atleta`: o da atividade mais recente dele
-    fuso_min = session.scalar(select(Atividade.fuso_min).where(Atividade.atleta_id == atleta_id)
-                              .order_by(Atividade.inicio.desc(), Atividade.id.desc()).limit(1))
+    fuso_min = _fuso_do_aluno(session, atleta_id)
     return item_do_professor(f, nome, fuso_min, para_o_autor=True)
 
 
@@ -168,15 +199,22 @@ def tela(atleta_id: int, alvo: AlvoIn = Depends(_alvo_da_consulta), professor_id
 @router.put("", response_model=FeedbackProfessorOut, operation_id="enviarFeedbackDoAluno", responses={**_404, **_422})
 def enviar(atleta_id: int, corpo: EnvioIn, professor_id: int = Depends(professor_da_rota), conta: ContaAtual = Depends(conta_liberada),
            session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> FeedbackProfessorOut:
-    """Envia o feedback do treino, ou edita o ja enviado (o aluno passa a ver "editado em dd/mm"). O mesmo texto nao muda nada."""
+    """Envia o feedback do treino ou do periodo (limite 700 e 1.000), ou edita o ja enviado (o aluno passa a ver "editado em dd/mm"). O mesmo texto nao muda nada; o primeiro texto de periodo so nas ultimas 12 semanas."""
     atleta_visivel(session, professor_id, atleta_id, agora)
-    a = _atividade_do_alvo(session, atleta_id, corpo, "body")
+    _alvo_valido(corpo, "body")
+    if corpo.escopo == "treino":
+        a = _atividade_do_alvo(session, atleta_id, corpo, "body")
+        limite = FEEDBACK_PROFESSOR_TREINO_MAX
+    else:
+        p, _ = _periodo_do_alvo(session, professor_id, atleta_id, corpo, "body", agora, escrevendo=True)
+        limite = FEEDBACK_PROFESSOR_PERIODO_MAX
     texto = svc.normalizar(corpo.texto)
     if not texto:
         raise _422_("texto_vazio", "o texto não pode ser vazio", "texto")
-    if len(texto) > FEEDBACK_PROFESSOR_TREINO_MAX:
-        raise _422_("texto_longo", f"o texto passa de {FEEDBACK_PROFESSOR_TREINO_MAX} caracteres", "texto")
-    f = svc.enviar(session, professor_id, atleta_id, a.id, texto, agora)
+    if len(texto) > limite:
+        raise _422_("texto_longo", f"o texto passa de {limite} caracteres", "texto")
+    f = (svc.enviar(session, professor_id, atleta_id, a.id, texto, agora) if corpo.escopo == "treino"
+         else svc.enviar_periodo(session, professor_id, atleta_id, p.escopo, p.inicio, texto, agora))
     log.info("feedback do professor: enviado conta=%s", conta.conta_id)  # so a conta: nunca professor e aluno juntos
     return _item(session, professor_id, f, atleta_id)
 
@@ -184,10 +222,15 @@ def enviar(atleta_id: int, corpo: EnvioIn, professor_id: int = Depends(professor
 @router.delete("", status_code=204, operation_id="apagarFeedbackDoAluno", responses={**_404, **_422})
 def apagar(atleta_id: int, alvo: AlvoIn = Depends(_alvo_da_consulta), professor_id: int = Depends(professor_da_rota),
            conta: ContaAtual = Depends(conta_liberada), session: Session = Depends(get_session), agora: datetime = Depends(agora_utc)) -> Response:
-    """Apaga o feedback do professor sobre o treino (o aluno deixa de ver). `204` tambem quando ja nao havia."""
+    """Apaga o feedback do professor sobre o treino ou o periodo (o aluno deixa de ver). `204` tambem quando ja nao havia; sem prazo."""
     atleta_visivel(session, professor_id, atleta_id, agora)
-    a = _atividade_do_alvo(session, atleta_id, alvo, "query")
-    svc.apagar(session, professor_id, atleta_id, a.id)
+    _alvo_valido(alvo, "query")
+    if alvo.escopo == "treino":
+        a = _atividade_do_alvo(session, atleta_id, alvo, "query")
+        svc.apagar(session, professor_id, atleta_id, a.id)
+    else:
+        p, _ = _periodo_do_alvo(session, professor_id, atleta_id, alvo, "query", agora, escrevendo=False)
+        svc.apagar_periodo(session, professor_id, atleta_id, p.escopo, p.inicio)
     log.info("feedback do professor: apagado conta=%s", conta.conta_id)
     return Response(status_code=204)
 
