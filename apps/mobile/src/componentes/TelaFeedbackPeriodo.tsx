@@ -4,7 +4,7 @@
 // Privacidade: o texto só vive em memória enquanto a tela está aberta (sem log, endereço, armazenamento nem cache).
 import { MaterialIcons } from "@expo/vector-icons";
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 
 import { contarCaracteres, feedbackDoProfessor, LIMITE_ADR, type FalhaFeedback } from "../feedbackProfessor/api";
 import {
@@ -88,6 +88,8 @@ function anunciar(frase: string) {
 export function TelaFeedbackPeriodo({ apiUrl, professorId, atletaId, escopo, nomeConhecido = "", fetchFn, aoVoltar, aoConcluir, aoIrParaAlunos, aoMudarPendencia }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
+  // Com fonte grande (a partir de 1,3x) o aviso de nomes preso no alto cobriria o campo ao rolar: ele rola junto com a tela.
+  const fonteGrande = useWindowDimensions().fontScale > 1.3;
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
   const opcoes = useMemo(() => ({ baseUrl: apiUrl, fetch: fetchFn }), [apiUrl, fetchFn]);
 
@@ -173,6 +175,7 @@ export function TelaFeedbackPeriodo({ apiUrl, professorId, atletaId, escopo, nom
   const podeEnviar = !!dados && !ocupado && texto.trim() !== "" && excesso <= 0 && (!existente || texto !== original);
   const chaveAtual = dados?.periodo_inicio ?? periodoInicio;
   const foraDaJanela = !!dados && !!listas && listas.enviados.some((p) => p.periodo_inicio === chaveAtual) && !listas.recentes.some((p) => p.periodo_inicio === chaveAtual);
+  const rascunhoDesligado = gerando || limitado || !!ocupado;
   const palavra = escopo === "semana" ? "semana" : "quinzena";
 
   useEffect(() => {
@@ -335,7 +338,7 @@ export function TelaFeedbackPeriodo({ apiUrl, professorId, atletaId, escopo, nom
   const rotuloPeriodo = textoPeriodo ?? "Escolher período";
 
   return (
-    <ScrollView testID="tela-feedback-periodo" keyboardShouldPersistTaps="handled" stickyHeaderIndices={[1]} contentContainerStyle={styles.container}>
+    <ScrollView testID="tela-feedback-periodo" keyboardShouldPersistTaps="handled" stickyHeaderIndices={fonteGrande ? [] : [1]} contentContainerStyle={styles.container}>
       <View style={styles.coluna}>
         <Pressable testID="voltar" accessibilityRole="button" accessibilityLabel={`Voltar: ${nomeCompleto || "aluno"}`} onPress={voltarAtras} style={comFoco(styles.voltar, styles.foco)}>
           <MaterialIcons name="arrow-back" size={tamanho.iconeMedio} color={tema.cor.link} accessible={false} />
@@ -464,13 +467,13 @@ export function TelaFeedbackPeriodo({ apiUrl, professorId, atletaId, escopo, nom
               <Pressable
                 testID="usar-rascunho"
                 accessibilityRole="button"
-                accessibilityState={{ disabled: gerando || limitado || !!ocupado }}
-                disabled={gerando || limitado || !!ocupado}
+                accessibilityState={{ disabled: rascunhoDesligado }}
+                disabled={rascunhoDesligado}
                 onPress={() => void gerarRascunho()}
-                style={comFoco([styles.botao, styles.secundario], styles.foco)}
+                style={comFoco([styles.botao, rascunhoDesligado ? styles.desligado : styles.secundario], styles.foco)}
               >
-                <MaterialIcons name="auto-awesome" size={tamanho.iconeMedio} color={tema.cor.texto} accessible={false} />
-                <Text style={styles.secundarioTexto}>{gerando ? "Gerando rascunho..." : "Usar rascunho da IA"}</Text>
+                <MaterialIcons name="auto-awesome" size={tamanho.iconeMedio} color={rascunhoDesligado ? tema.cor["texto-desligado"] : tema.cor.texto} accessible={false} />
+                <Text style={rascunhoDesligado ? styles.desligadoTexto : styles.secundarioTexto}>{gerando ? "Gerando rascunho..." : "Usar rascunho da IA"}</Text>
               </Pressable>
             )}
 

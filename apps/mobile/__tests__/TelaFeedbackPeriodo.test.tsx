@@ -1,7 +1,7 @@
 // Feedback de semana e quinzena do professor (#773, spec docs/design/telas/feedback-professor.md, Parte 4): um teste por estado, contra a API falsa
 // (scripts/api-falsa-feedback-professor.js, formato do adendo 25) e contra servidores de uma rota. Dado sintético.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
-import { AccessibilityInfo, StyleSheet } from "react-native";
+import { AccessibilityInfo, Dimensions, StyleSheet } from "react-native";
 
 import { AVISO_NOMES_PERIODO, TelaFeedbackPeriodo, TEXTOS_PERIODO } from "../src/componentes/TelaFeedbackPeriodo";
 import type { DadosTelaPeriodo, EscopoPeriodo } from "../src/feedbackProfessor/periodo";
@@ -825,5 +825,54 @@ describe("papel e textos fixos", () => {
     const ordem = ["Feedback da semana", "botao-periodo", "aviso-nomes", "resumo-periodo", "cartao-da-ia", "Seu feedback para Ana", "campo-feedback", "contador", "usar-rascunho", "\"enviar\"", "lê este texto no resumo"].map((t) => tudo.indexOf(t));
     expect(ordem.every((n) => n > -1)).toBe(true);
     expect([...ordem].sort((a, b) => a - b)).toEqual(ordem);
+  });
+});
+
+describe("ajustes da tela viva (design-ok da Lia, #863)", () => {
+  const comFonte = (fontScale: number) => {
+    jest.spyOn(Dimensions, "get").mockImplementation(() => ({ width: 360, height: 780, scale: 2, fontScale }) as ReturnType<typeof Dimensions.get>);
+  };
+
+  it("429: o botão do rascunho tem a aparência de desligado, não só a semântica", async () => {
+    const { f } = novaFalsa();
+    await abrir(f, "semana", 104);
+    await pronto();
+    const ativo = StyleSheet.flatten(screen.getByTestId("usar-rascunho").props.style);
+    await fireEvent.press(screen.getByTestId("usar-rascunho"));
+    await screen.findByText(/Muitos rascunhos agora/);
+    const desligadoAgora = StyleSheet.flatten(screen.getByTestId("usar-rascunho").props.style);
+    expect(desligadoAgora.backgroundColor).not.toBe(ativo.backgroundColor);
+    expect(desligadoAgora.borderWidth).toBeUndefined();
+    expect(StyleSheet.flatten(screen.getByText("Usar rascunho da IA").props.style).color).toMatch(/^#(9A9890|5E656A)$/);
+  });
+
+  it("fonte normal: o aviso de nomes fica preso no alto e os botões do diálogo ficam lado a lado", async () => {
+    comFonte(1); // o ambiente do jest já vem com fontScale 2
+    const { f } = novaFalsa();
+    await abrir(f);
+    await pronto();
+    expect(screen.getByTestId("tela-feedback-periodo").props.stickyHeaderIndices).toEqual([1]);
+    await digitar("Texto novo.");
+    await fireEvent.press(screen.getByTestId("voltar"));
+    await screen.findByText("Sair sem enviar?");
+    expect(StyleSheet.flatten(screen.getByTestId("manter").parent!.props.style).flexDirection).toBe("row");
+  });
+
+  it("fonte a 2x: o aviso rola junto e os botões do diálogo empilham (sair e trocar de período)", async () => {
+    comFonte(2);
+    const { f } = novaFalsa();
+    await abrir(f);
+    await pronto();
+    expect(screen.getByTestId("tela-feedback-periodo").props.stickyHeaderIndices).toEqual([]);
+    expect(screen.getByText(AVISO_NOMES_PERIODO)).toBeTruthy();
+    await digitar("Texto novo.");
+    await fireEvent.press(screen.getByTestId("voltar"));
+    await screen.findByText("Sair sem enviar?");
+    expect(StyleSheet.flatten(screen.getByTestId("manter").parent!.props.style).flexDirection).toBe("column");
+    expect(StyleSheet.flatten(screen.getByTestId("manter").props.style).alignSelf).toBe("stretch");
+    await fireEvent.press(screen.getByText("Continuar escrevendo"));
+    await escolher("recente", "2026-11-30");
+    await screen.findByText("Trocar de período sem enviar?");
+    expect(StyleSheet.flatten(screen.getByTestId("manter").parent!.props.style).flexDirection).toBe("column");
   });
 });
