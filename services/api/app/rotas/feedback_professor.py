@@ -78,7 +78,7 @@ class RotaFeedback(RotaProfessor):
 router = APIRouter(prefix="/professores/{professor_id}/alunos/{atleta_id}/feedbacks", tags=["feedback do professor"], route_class=RotaFeedback)
 
 _404 = {404: {"model": Erro, "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"}}
-_422 = {422: {"description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"}}
+_422 = {422: {"description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho` e `periodo_sem_treino`. Nunca repete o enviado"}}
 
 
 class AlvoIn(BaseModel):
@@ -269,8 +269,7 @@ def apagar(atleta_id: int, alvo: AlvoIn = Depends(_alvo_da_consulta), professor_
 def gerar_rascunho(atleta_id: int, corpo: AlvoIn, professor_id: int = Depends(professor_da_rota), conta: ContaAtual = Depends(conta_liberada),
                    session: Session = Depends(get_session), agora: datetime = Depends(agora_utc), redator: Redator = Depends(get_redator)):
     """O rascunho da IA, a pedido do professor. Nada e gravado nem enviado: o texto volta so para a tela dele."""
-    # Periodo (#823): `escopo` semana ou quinzena + `periodo_inicio`; `periodo_invalido` e `periodo_sem_treino`. Fora do docstring de proposito
-    # (ele vai ao `openapi.json`, e o cliente so se regera na #833).
+    # Periodo (#823): `escopo` semana ou quinzena + `periodo_inicio`; `periodo_invalido` e `periodo_sem_treino`. Fora do docstring de proposito (ele vai ao `openapi.json`).
     atleta_visivel(session, professor_id, atleta_id, agora)
     _alvo_valido(corpo, "body")
     if corpo.escopo == "treino":

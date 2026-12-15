@@ -9536,7 +9536,7 @@
             "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
           },
           "422": {
-            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho` e `periodo_sem_treino`. Nunca repete o enviado"
           }
         },
         "security": [
@@ -9641,7 +9641,7 @@
             "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
           },
           "422": {
-            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho` e `periodo_sem_treino`. Nunca repete o enviado"
           }
         },
         "security": [
@@ -9709,7 +9709,7 @@
             "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
           },
           "422": {
-            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho` e `periodo_sem_treino`. Nunca repete o enviado"
           }
         },
         "security": [
@@ -9779,7 +9779,7 @@
             "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
           },
           "422": {
-            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho` e `periodo_sem_treino`. Nunca repete o enviado"
           },
           "429": {
             "content": {
