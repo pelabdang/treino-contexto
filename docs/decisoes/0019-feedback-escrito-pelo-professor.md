@@ -3,7 +3,7 @@ tipo: decisao
 status: aceita
 dono: caio
 atualizado: 2026-12-14
-links: [[decisoes/0013-feedback-automatico]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/termo-1-texto]], [[produto/roadmap]], [[metricas/checagens-feedback]], [[modulos/camada-llm]], [[glossario]]
+links: [[decisoes/0013-feedback-automatico]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/termo-1-texto]], [[produto/termo-2-texto]], [[produto/roadmap]], [[metricas/recuperacao]], [[metricas/checagens-feedback]], [[modulos/camada-llm]], [[glossario]]
 ---
 # ADR: 0019 Feedback escrito pelo professor, rascunho da IA e "Gerar feedback da IA"
 
@@ -342,4 +342,109 @@ Nenhuma fonte de literatura é nova: o pacote de período usa só o que as ADRs 
 5. Qual meta implementa e a redação final do `termo@2` com a recuperação: depende da P0 e do aceite dos alunos.
 6. Se o atleta sem professor (botão "Gerar feedback da IA" no período) segue o mesmo caminho do rascunho do professor: a decisão do Angelo não disse; fica para a P0.
 
-**Fonte:** decisão do Angelo de 08/12 (item 18 de "PRECISA DO ANGELO", [[produto/roadmap]]); issue #779. **Aceite:** pendente (Theo).
+**Fonte:** decisão do Angelo de 08/12 (item 18 de "PRECISA DO ANGELO", [[produto/roadmap]]); issue #779. **Entrou no `main` pelo PR #781** (o merge não é o aceite). **Aceite do Theo: ACEITO em 14/12/2026**, no PR da #812, depois de ler os adendos 2 e 3 (o princípio e o como).
+
+## Adendo 3 (2026-12-14): como sono, VFC e FC de repouso entram nos resumos (#812)
+**Status: proposto pelo Caio; aceito pelo Theo em 14/12/2026.** **Aceite do Theo: ACEITO em 14/12/2026**, com as duas observações da seção 6 (frase explícita do rascunho de período no `termo@2` e a consulta de LGPD do atleta sem professor) como itens de redação e de consulta, sem `termo@3`. Só texto: nenhuma linha de código, de teste ou de migração muda neste PR. Responde os itens 1 a 4 e 6 de "Em aberto" do adendo 2 (o item 5, qual meta implementa, fica com o Paulo: a lista de issues está no fim). Todos os números e textos abaixo são **sintéticos**.
+
+**Em uma frase.** Cada medida vira **um valor do período** (a mediana das noites do período), comparado com o **normal do próprio atleta** (as 28 noites antes do período, a mesma conta da `recuperacao@1`), com **mínimo de noites**, sem causa, sem conselho e sem julgamento. A implementação segue fora da Meta 18; a P1.4 (#816) deixa o `fatos_periodo@1` sem o bloco, pronto para receber.
+
+### 1. Medidas e unidades (item 1 de "Em aberto")
+| Medida | Chave | Valor do período | Texto pronto |
+|---|---|---|---|
+| Duração do sono (a `sono_s` da [[decisoes/0014-recuperacao-diaria]]: profundo + leve + REM, sem despertares) | `sono` | **mediana** das noites do período com valor | "7 h 3 min" (`_hm`, minuto inteiro) |
+| VFC noturna | `vfc` | idem | "43 ms" |
+| FC de repouso | `fc_repouso` | idem | "60 bpm" |
+
+- **Mediana, não média.** O normal é uma mediana ([[metricas/recuperacao]]); comparar uma média com uma mediana mistura duas coisas, e uma noite fora do comum não deve puxar a semana. Número par de noites: média das duas do meio, arredondada **depois** (minuto, ms, bpm), como no `fatos_treino@2`.
+- **Noites do período:** as noites cuja **data de acordar** (ADR 0014, item 2) cai de segunda a domingo; a semana tem 7 noites, a quinzena 14, **juntas** (um valor só, sem separar as duas semanas). A noite de domingo para segunda é do período seguinte.
+- **Cada medida é independente** (como na `recuperacao@1`): pode haver sono e FC de repouso sem VFC.
+- **Uma métrica nova e pura**, `recuperacao_periodo@1` (`app/metricas/`, sem banco, sem rede, sem IA), que **reaproveita** a medida robusta da `recuperacao@1` (mediana, MAD, piso, limite). O pacote **não** faz conta nova: só a função. Nota própria em `docs/metricas/` e oráculo calculado à mão (itens da lista).
+- **Nunca vai ao pedido:** a série das noites, a data de qualquer noite, a mediana numérica, MAD, `z`, estágios do sono, nem **qual** noite faltou. Só `n` (quantas noites têm valor) e os textos prontos.
+
+### 2. Mínimo de noites e o que dizer abaixo dele (item 2)
+- **Mínimo por medida: mais da metade das noites do período** com valor da medida: **4 de 7** na semana, **8 de 14** na quinzena. **Escolha nossa, sem artigo e sem calibração** (a mesma natureza dos 14 de 28 da `recuperacao@1`): com 3 noites a mediana depende de uma ou duas, e o texto passaria a falar de um acaso. Rever depois de uns 30 dias olhando só contagens, junto da `recuperacao@1`.
+- **Estados da medida no período:** `sem_dado` (nenhuma noite com valor), `poucas_noites` (de 1 até o mínimo menos 1: o pacote traz só `n` e o total de noites, sem valor e sem comparação), `aprendendo` (o período tem noites de sobra, mas o normal tem menos de **14** noites com valor nas 28: traz o valor e `n`, sem normal, como na `recuperacao@1`), `dentro`, `abaixo`, `acima`.
+- **Estado do bloco `recuperacao`:** `ok` (ao menos uma medida em `aprendendo`, `dentro`, `abaixo` ou `acima`), `poucas_noites` (há noites com valor, mas nenhuma medida chega ao mínimo) ou `sem_dado` (nenhuma noite com nenhuma medida: atleta sem relógio, sem busca, ou período anterior à primeira noite gravada).
+- **O que o texto diz abaixo do mínimo:** **uma frase fixa e neutra**, montada pelo código, que a IA não comenta nem conclui: "Sono: só 3 de 7 noites com dado nesta semana; sem comparação." (na quinzena, "de 14 noites" e "nesta quinzena"). Em `sem_dado` **o texto não diz nada** (como o `fora_do_periodo` do treino, ADR 0014, item 2): quem não tem relógio não ganha uma linha de "falta". A falta de dado nunca é tratada como falha do atleta.
+
+### 3. Com o que comparar e em que janela (item 3)
+- **Só com o normal do próprio atleta**, a mesma conta da `recuperacao@1`: a mediana das **28 noites que terminam na véspera da primeira segunda-feira do período** (noites `segunda - 28` a `segunda - 1`); o período **não entra** no próprio normal. Mesmos parâmetros: mínimo de 14 noites com valor na janela, `desvio = max(1,4826 x MAD; 0,05 x |mediana|)`, `z = (valor do período - mediana) / desvio`, `abaixo` com `z <= -2,0`, `acima` com `z >= 2,0`. Na quinzena a janela termina antes da **primeira** semana (as duas semanas ficam fora do normal).
+- **Não compara com o período anterior.** Motivo: o `termo@2` diz "comparação com o seu normal", não com a semana passada; e a semana anterior pode ter buracos. A comparação com o período anterior, se um dia for útil, volta ao Angelo como mudança do pacote.
+- **Limite 2,0 para uma mediana de 4 a 14 noites é conservador de propósito:** o `desvio` é o de **uma** noite, e a mediana de várias noites varia menos, então `abaixo` e `acima` aparecem só em desvios grandes. Escolha nossa, sem calibração; a direção continua "só direção, nunca bom ou ruim", como no adendo da ADR 0014.
+- **Texto da diferença** (só em `abaixo` e `acima`), como no treino: "5 ms abaixo", "8 bpm acima", "1 h abaixo"; a conta é entre os valores **arredondados**.
+
+**Exemplos à mão (sintéticos).**
+1. **Sono, semana, `dentro`.** Normal (as 14 noites da [[metricas/recuperacao]], em minutos): mediana **435** (7 h 15 min), `desvio = 21,75`. Semana com 6 noites: 400, 415, 420, 425, 430, 445; mediana = (420 + 425) / 2 = **422,5**, arredondada a 423 (7 h 3 min). `z = (422,5 - 435) / 21,75 = -0,575`: **dentro**. Texto: "Sono: 7 h 3 min por noite (mediana de 6 noites), dentro do normal de 7 h 15 min."
+2. **Sono, semana, `abaixo`.** Mesmo normal; 5 noites: 360, 370, 375, 380, 390; mediana **375** (6 h 15 min). `z = (375 - 435) / 21,75 = -2,759`: **abaixo**; diferença 435 - 375 = 60 min, "1 h abaixo". Texto: "Sono: 6 h 15 min por noite (mediana de 5 noites), 1 h abaixo do normal de 7 h 15 min."
+3. **VFC, semana, `abaixo`.** Normal, 14 noites em ms: 44, 45, 46, 46, 47, 47, 48, 48, 48, 49, 49, 50, 51, 52; mediana (48 + 48) / 2 = **48**. Desvios ordenados: 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4; MAD = (1 + 2) / 2 = **1,5**; `desvio = max(1,4826 x 1,5 = 2,2239; 0,05 x 48 = 2,4) = 2,4`. Semana com 5 noites: 41, 43, 43, 44, 45; mediana **43**; `z = (43 - 48) / 2,4 = -2,083`: **abaixo** (`<= -2,0`); "5 ms abaixo do normal de 48 ms".
+4. **FC de repouso, semana, `acima`.** Normal, 14 noites em bpm: 50, 50, 51, 51, 52, 52, 52, 52, 53, 53, 54, 54, 55, 56; mediana (52 + 52) / 2 = **52**. Desvios ordenados: 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 4; MAD = (1 + 1) / 2 = **1**; `desvio = max(1,4826; 0,05 x 52 = 2,6) = 2,6`. Semana com 6 noites: 58, 58, 59, 60, 60, 61; mediana = (59 + 60) / 2 = **59,5**, arredondada a 60; `z = (59,5 - 52) / 2,6 = 2,885`: **acima**; "8 bpm acima do normal de 52 bpm" (60 - 52).
+5. **`poucas_noites`.** Semana com 3 noites de sono (menos de 4): sem valor e sem comparação; a frase fixa do item 2.
+6. **`aprendendo`.** Normal com 13 noites com valor nas 28: o texto traz o valor do período e diz "ainda sem o normal para comparar"; sem diferença.
+
+### 4. Frases: o que o texto pode e nunca pode dizer (item 4)
+**Pode:** o valor do período, o normal, a **direção** ("dentro", "abaixo", "acima") e a **contagem** de noites ("mediana de 6 noites", "3 de 7 noites"); a recuperação **ao lado** do resultado, em frases separadas ("A carga da semana foi de 410 pontos. A FC de repouso ficou 8 bpm acima do normal."). Na tela do professor, `resumo_periodo.frases` (até 90 caracteres, sem segunda pessoa) ganha uma linha por medida com dado: "Sono: 7 h 3 min por noite, dentro do normal."
+
+**Nunca pode** (cada item vira uma checagem em `checagens_periodo@2`, ver a lista):
+1. **Causa** (a regra da 0013 segue): "por causa do sono", "porque dormiu pouco", "explica", "reflexo de", "consequência", e qualquer ligação entre a recuperação e o resultado de um treino ou da carga.
+2. **Conselho e prescrição:** "descanse", "durma mais", "reduza", "priorize", "vale poupar" (as listas de conselho da `checagens_feedback`).
+3. **Julgamento e termo clínico:** "boa" ou "má recuperação", "ruim", "preocupante", "ideal", "insuficiente", "saudável", "fadiga", "estresse", "doença", "overtraining". "Abaixo" e "acima" são direção, para as três medidas (FC de repouso "acima" não é "pior").
+4. **Uma noite só ou um dia:** "na noite anterior", "ontem", "na quarta", "numa noite" (o período não tem datas, nem dias da semana, nem a noite que falhou).
+5. **Outra comparação:** com a semana passada, "melhorou", "piorou", "subiu em relação a" (item 3).
+6. **Número ou direção que o pacote não traz:** valor diferente do `*_texto`, direção invertida, "dentro" quando a medida está `aprendendo` ou `poucas_noites`, citar uma medida `sem_dado`, misturar as medidas (duração do sono dita como VFC).
+7. **Comentar a falta:** em `poucas_noites` o texto não conclui nada ("dormiu pouco", "não usou o relógio"); fica a frase fixa.
+
+**Exemplos de texto aprovado (sintéticos).**
+- "Semana com 4 treinos. Sono: 7 h 3 min por noite (mediana de 6 noites), dentro do normal de 7 h 15 min. A VFC ficou 5 ms abaixo do normal de 48 ms."
+- "A FC de repouso ficou 8 bpm acima do normal de 52 bpm. A carga da semana foi de 410 pontos."
+- "Sono: só 3 de 7 noites com dado nesta semana; sem comparação."
+- "Sono: 6 h 15 min por noite (mediana de 5 noites), 1 h abaixo do normal de 7 h 15 min."
+
+**Exemplos de texto reprovado (sintéticos), com o motivo.**
+- "O sono baixo explica o cansaço nos tiros." (causa, termo clínico)
+- "Durma mais nesta semana e reduza a carga." (conselho)
+- "VFC baixa: recuperação ruim." (julgamento)
+- "Dormiu mal na terça e na quarta." (dia, julgamento, noite única)
+- "A FC de repouso subiu 8 bpm em relação à semana passada." (outra comparação)
+- "A FC de repouso ficou 8 bpm abaixo do normal." (direção invertida; o pacote diz acima)
+- "Sono e VFC dentro do normal." (com a VFC `aprendendo`)
+- "Como só houve 3 noites com dado, dá para ver que ele dormiu pouco." (comenta a falta)
+- "Sono de 7 h 40 min por noite." (número que o pacote não traz)
+
+### 5. O atleta sem professor (item 6)
+**Segue o mesmo caminho: o mesmo pacote e a mesma recuperação.** O item 6 já diz que o rascunho e o "Gerar feedback da IA" usam o **mesmo** `fatos_periodo`; o que muda é o prompt e as checagens (item 7). O botão do treino, para qualquer atleta, já leva sono, VFC e FC de repouso (ADR 0014); levar o do período é o mesmo tipo de dado, a pedido do próprio atleta. Diferenças só no texto: a IA do atleta fala com o atleta ("Você"), com a frase de dor fixa do item 6, e **sem exemplos** (item 3, regra 6); o rascunho do professor é na voz dele. As regras da seção 4 valem nos dois.
+
+### 6. Conferência contra o `termo@2`
+Lido o texto em [[produto/termo-2-texto]] (bloco "Resumos de vários treinos"), frase a frase:
+| O que a recuperação leva à IA | O que o `@2` diz | Cabe? |
+|---|---|---|
+| Sono, VFC e FC de repouso **do período** | "o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período" | **Sim** |
+| Comparação com o normal do atleta | "a comparação com ... o seu normal" | **Sim** (e só ela: a seção 3 **não** compara com o período anterior, que o `@2` não diz) |
+| Sem datas | "sem datas" | **Sim**: nenhuma data, dia da semana nem noite individual vai ao pedido |
+| Sem a observação do check-in | "sem a observação que você escreveu" | **Sim** (a recuperação não toca o check-in) |
+| Quantas noites têm dado | não é dito, mas é uma contagem do próprio resumo, como "quantos check-ins" | **Sim** (não identifica nada) |
+| Quem pede | o `@2` não diz quem pede o resumo do período; a frase vale para o resumo "que passa a existir" | **Sim**, com uma observação abaixo |
+| Se o conteúdo mudar | "novo aviso e novo aceite" | Vale: qualquer coisa além da seção 1 (por exemplo, a série das noites ou a comparação com o período anterior) é `termo@3` e volta ao Angelo |
+
+**Conclusão: o que este adendo leva à IA cabe no `termo@2`; não há `termo@3` e nada vai a "PRECISA DO ANGELO" por este motivo.** Duas observações para o Theo, que **não** mudam a conclusão:
+1. O bloco "Rascunho da IA, quando o professor pede" do `@2` fala só de **um treino**. O rascunho de **período** é coberto pela frase geral dos resumos ("o resumo do período vai ao serviço de IA"), que não distingue quem pede. Se o Theo ou a Nina quiserem a frase explícita ("o professor também pode pedir o rascunho de um resumo"), é ajuste de redação do `@2` **antes** de o texto ir ao ar, sem mudar o que vai ao serviço; se mudar o conteúdo, é `@3`.
+2. O `@2` é o termo da **conexão** com o professor; o atleta **sem professor** não aceita termo nenhum (ele já usa o botão do treino com sono, VFC e FC de repouso). O botão do período não muda isso, mas a consulta de LGPD, quando vier, deve olhar o atleta sem professor.
+
+**O que muda no adendo 2:** a frase "enquanto o `termo@2` não for aceito pelos alunos com a recuperação nos resumos" fica atendida pelo texto que o `@2` já traz ("pode incluir"; decisão do Theo de 14/12, um aceite só). O envio da recuperação de período ao provedor **só começa** quando a implementação da lista abaixo estiver no `main` **e** o `termo@2` estiver vigente; até lá, o pacote de período **não leva** sono, VFC nem FC de repouso, e a Meta 18 não mexe nisso.
+
+### 7. Como a P1.4 (#816) deixa a porta aberta
+O `fatos_periodo@1` sai **sem** o bloco `recuperacao` (e sem a chave). Para receber depois sem refazer: a função monta o pacote por **blocos independentes**, cada um com a sua função, e a ordem das chaves fica numa lista; o bloco novo entra **depois de `checkins`**, o pacote sobe a **`fatos_periodo@2`** (a regra do item 6: sobe quando muda um campo) e os testes do `@1` trocam só a versão e a lista de chaves. O limite de 3.500 caracteres vale: o bloco leva até 3 medidas com `*_texto`, estimado em cerca de **500 caracteres** em JSON compacto (a medir na implementação); se estourar, os tipos de treino é que são cortados (os 3 mais frequentes, `tipos_omitidos`), **nunca** a recuperação, e o pacote não é cortado no meio.
+
+### Lista das issues da meta seguinte (para "Candidatas sem número" do roteiro; cada uma até 1 dia)
+| # | O quê | Dono | Depende de |
+|---|---|---|---|
+| R1 | `recuperacao_periodo@1`: função pura, nota em `docs/metricas/`, oráculo à mão com os exemplos 1 a 6 acima mais as bordas (4 de 7, 8 de 14, `z` exatamente 2,0, número par e ímpar de noites, período antes da primeira noite gravada) | caio-ciencia | adendo 3 aceito |
+| R2 | `fatos_periodo@2` com o bloco `recuperacao`, sem datas; teste com o provedor falso: nenhum pedido leva data, dia da semana, noite individual, observação | caio-ciencia | R1, P1.4 (#816) |
+| R3 | `checagens_periodo@2` e `checagens_rascunho@2` (parte de período): as sete regras da seção 4 e as de forma e mistura da `recuperacao@1`; fixtures de período com recuperação (textos bons e ruins da seção 4, valores à mão) | caio-ciencia | R2 |
+| R4 | `resumo_periodo.frases` com a linha de cada medida (até 90 caracteres, sem segunda pessoa) | caio-ciencia | R2 |
+| R5 | Pacote a partir do banco: ler `recuperacao_dia` das 28 noites antes e das 7 ou 14 do período (o banco já tem a tabela; **sem migração**) | duda-dados (revisão do Caio) | R1 |
+| R6 | Prompts de período (rascunho e botão da IA) com a seção de recuperação; versão do prompt sobe | caio-ciencia (revisão da Duda) | R3 |
+| R7 | Rodada no Groq só com fixtures de período com recuperação, com o sim do Angelo na hora | Theo | R3, R6 |
+| R8 | Docs (nota da métrica, módulos, glossário) e QA do que vai à IA, com o `termo@2` conferido; decisão do texto da observação 1 da seção 6 | nina-docs, bia-qa | R5, R6 |
+
+**Fonte e fórmulas:** a mediana, o MAD e a constante 1,4826 são os da [[metricas/recuperacao]] (Leys et al., 2013; Rousseeuw e Croux, 1993; citações ainda a conferir nos textos). **Mínimo de 4 de 7 e 8 de 14, limite 2,0 sobre o desvio de uma noite e a janela de 28 noites: escolha nossa, sem artigo e sem calibração.** Issue #812. **Aceite do Theo: ACEITO em 14/12/2026.**
