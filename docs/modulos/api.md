@@ -399,6 +399,15 @@ Código em `app/rotas/feedback_professor.py`, `app/servicos/feedback_professor.p
 - **Logs:** só `conta`, código do motivo, número de chamadas e de exemplos e a duração; nunca professor e aluno juntos, nem texto.
 - **Guia rodado:** [[produto/meta-17-como-rodar]] (14/12, Postgres próprio, provedor falso, sem rede): escrever, editar e apagar; o aviso de nomes; o rascunho e o `429` na 11ª; os 10 exemplos (7 depois de desconectar um aluno, e o texto antigo não volta ao reconectar); o botão da IA com professor, sem professor e sem check-in; o `termo@2`. Os resumos semanal e quinzenal não entram (Meta 18).
 
+## Período fechado dos resumos (#814, Meta 18, [[decisoes/0019-feedback-escrito-pelo-professor]] item 6, adendo 25 da [[decisoes/0004-contrato-tela-evolucao]])
+Código em `app/servicos/periodo.py`; testes em `tests/test_periodo.py` (casos E01 a E08 e R04 a R06 do `resumos.json`). Funções puras, sem banco, rede, IA nem relógio: o "hoje" é argumento (`hoje_do_atleta`, ADR 0003). Ainda não há rota; as da #819, #820 e #818 usam este módulo.
+- **Semana** de segunda a domingo, `fechada` quando `domingo < hoje`. **Quinzena** = duas semanas fechadas, chave = segunda da primeira. **Janela:** a 12ª segunda para trás a partir da semana em curso (hoje 15/03/2030 -> 17/12/2029); a quinzena só vale com as duas semanas dentro.
+- `estado_do_periodo` devolve `fechada`, `em_curso`, `fora_da_janela` ou `chave_invalida` (a chave que não é segunda vence as outras). `periodos_fechados(escopo, hoje)` é a lista de `periodos[]` (12 semanas ou 11 quinzenas, a mais recente primeiro) e `ultimo_periodo_fechado` o do `GET` sem `periodo_inicio`.
+- **Filtro de atividades:** `semanas_do_periodo` dá as datas locais de início e fim; `atividade_no_periodo` compara `fuso.data_local(inicio, fuso_min)` da própria atividade, então a troca do horário de verão não desloca treino de semana.
+- `periodo_texto` e `alvo_texto`: "Semana de 17/11 a 23/11", "Quinzena de 10/11 a 23/11"; com o ano ("17/11/25") quando alguma data do período não é do ano de `hoje` (formato proposto, a Lia confere na #773 e só as constantes mudam). No máximo 31 caracteres.
+- **`treino` e escopo desconhecido:** `periodos_fechados` devolve `[]` (o `periodos[] = []` do treino), `ultimo_periodo_fechado` devolve `None`, e as funções que precisam das semanas (`estado_do_periodo`, `semanas_do_periodo`, `validar_periodo`) levantam `alvo_invalido` em vez de `KeyError` (nunca `500`).
+- **Erros:** `validar_periodo` levanta `ErroDePeriodo` com `type` `periodo_invalido` (não começa na segunda, em curso, fora da janela; `permitir_fora_da_janela` é para o `GET` do professor com texto guardado) e `validar_alvo` com `alvo_invalido` (alvo incompleto ou misturado). A mensagem não repete o que foi enviado.
+
 ## Contrato da tela de evolução (Meta 2)
 O contrato que o app consome está em [[decisoes/0004-contrato-tela-evolucao]], com a lista "antes e depois".
 Já valem aqui (#64): D2 a D11 (erro `404` declarado, `versao_calculo` fixa mais `reclassificacao_pendente`, `Unidades`
