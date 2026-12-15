@@ -2,10 +2,12 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-07
+atualizado: 2026-12-14
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-chat]]
 ---
 # Checagens do texto do feedback (`checagens_feedback@7`) e lista de linguagem proibida
+
+> **Semana e quinzena** têm a `checagens_periodo@1` ([[metricas/checagens-periodo]]), que reusa as funções e as listas daqui: mudar uma lista daqui sobe as duas versões (a regra da 0017). A #815 não mudou nenhuma lista, então a `@7` fica.
 
 ## O que mede
 Se um texto escrito pela camada de LLM pode chegar ao atleta (ADR 0013, item 4). Não é uma métrica de treino: é a **guarda em código** entre o texto e o app. Função pura

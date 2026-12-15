@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: duda
-atualizado: 2026-12-08
+atualizado: 2026-12-14
 links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-rascunho]]
 ---
 # Módulo: camada de LLM
@@ -108,6 +108,9 @@ Mesmo formato, camada do `main`, pacotes sintéticos (fixtures da meta 9 com as 
 Camada do `main`, 65 s entre as chamadas, pacotes sintéticos (F01, F09 e F10 da meta 9 com um estado de clima de cada vez e noites do oráculo). 6 chamadas: **4 aprovadas e 2 reprovadas** (`forma_sem_verbo`, uma linha do check-in sem "Você marcou"; `forma_tamanho_linha`, as três medidas da recuperação numa linha). **Nenhuma por `clima_estado`.**
 - `indoor` (2 chamadas): as duas disseram "O treino foi indoor, sem dados de clima." (a segunda reprovou por tamanho da linha da recuperação, não pelo clima). `pendente`: "O clima ainda está pendente." `ok`: sem frase de clima, o texto cortou o clima para caber em 5 linhas.
 - `sem_posicao` e `falha`: o modelo **omitiu o clima** nos dois (para caber em 5 linhas com a recuperação), então a frase pronta desses dois estados não foi exercitada pelo provedor; só pelas fixtures. Fica sem verificar.
+
+## Checagens de período: `checagens_periodo@1` (#815, [[metricas/checagens-periodo]])
+Função pura em `app/explicacao/checagens_periodo.py` para o texto da IA de semana e quinzena (3 a 6 linhas, 140 por linha, 900 no total, sem elogio, dor lida de `checkins.atalhos`, CTL, ATL e TSB só com `forma.estado = ok` e o TSB com o sinal). Reusa as funções e as listas da `checagens_feedback`. O rascunho do professor de período usa as mesmas peças no ramo de período de `checagens_rascunho.checar_texto` (até 1.000 caracteres; a frase da dor é opcional). Nenhuma lista compartilhada mudou: `checagens_feedback@7` e `checagens_rascunho@1` ficam.
 
 ## Rascunho do professor: `rascunho_prompt@1` (#754, [[decisoes/0019-feedback-escrito-pelo-professor]] itens 3 a 5)
 Prompt fixo em `app/llm/prompt_rascunho.py` (regras e tom, nenhum dado; teto de 4.000 caracteres). A montagem está em `app/servicos/rascunho.py` e os tetos em `app/llm/limites_feedback.py`.

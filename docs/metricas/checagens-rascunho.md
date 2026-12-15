@@ -2,13 +2,13 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-12-08
-links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/checagens-feedback]], [[metricas/feedback-professor-oraculo]], [[metricas/fatos-treino]], [[modulos/api]], [[modulos/camada-llm]]
+atualizado: 2026-12-14
+links: [[metricas/checagens-periodo]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/checagens-feedback]], [[metricas/feedback-professor-oraculo]], [[metricas/fatos-treino]], [[modulos/api]], [[modulos/camada-llm]]
 ---
 # Checagens do rascunho do professor (`checagens_rascunho@1`)
 
 ## O que mede
-Se o rascunho que a IA preparou para o professor pode ir à tela dele. Só **treino** (semana e quinzena são da #756). Texto reprovado não sai da API nem é gravado. O texto que o **professor** escreve não passa por aqui: só o tamanho e o formato.
+Se o rascunho que a IA preparou para o professor pode ir à tela dele. **Treino** e, desde a #815, **semana e quinzena** (ramo de período, abaixo). Texto reprovado não sai da API nem é gravado. O texto que o **professor** escreve não passa por aqui: só o tamanho e o formato.
 
 ## Fórmula
 Aprovado só se nenhum motivo aparecer. Usa as funções puras e as listas de [[metricas/checagens-feedback]]; mudar uma lista de lá sobe as duas versões.
@@ -29,6 +29,14 @@ Aprovado só se nenhum motivo aparecer. Usa as funções puras e as listas de [[
 Liberados: primeira pessoa, "professor", "treinador" e exclamação.
 
 **Nome próprio.** Reprova: maiúscula fora do começo de frase (a regra de sempre); palavra que **abre** a frase seguida de vírgula, fora de uma lista de aberturas comuns ("Hoje,", "No geral,"); palavra com maiúscula que um exemplo usa como nome próprio (no meio da frase; como vocativo; ou abrindo a frase seguida de "!", ":", travessão ou de um verbo, se não for palavra comum nem aparecer em minúscula nos exemplos ou no prompt), em qualquer posição do rascunho; e parte do nome do professor, do aluno do treino ou de um aluno visível a ele. Os nomes só são usados nesta conferência local: não vão ao provedor.
+
+## Ramo de período (#815)
+O pacote `fatos_periodo@1` leva `checar_texto` ao ramo de período; o treino não muda e **a versão fica `@1`** (nenhuma lista compartilhada mudou). As peças do período estão em `checagens_periodo.py` ([[metricas/checagens-periodo]]).
+- **Tamanho:** até **1.000** caracteres (700 no treino), sem Markdown nem emoji, linhas livres (`forma_vazio`, `forma_tamanho`, `forma_markdown`, `forma_emoji`).
+- **Igual ao treino:** número só do pacote e com a unidade, nada por extenso, diagnóstico, culpa, promessa, causa, conselho, `copia_de_exemplo` e `nome_fora_do_pacote` (nome de exemplo, vocativo, nome de aluno). Primeira pessoa, "professor" e exclamação liberados.
+- **Só do período:** **sem elogio** (`elogio_sem_fato`, nunca sustentado); dor e atalhos lidos de `checkins.atalhos` (N é `checkins.atalhos.dor`): a frase "Você registrou dor em 1 treino." / "em N treinos." é **opcional**, uma vez, sem parte do corpo, e sem o atalho nenhuma menção; CTL, ATL e TSB **só com `forma.estado = ok`** (com `poucos_dias`, `sem_serie` ou sem o bloco, `nome_fora_do_pacote`), o TSB com o sinal do `tsb_texto` ("-" vale pelo "−"; senão `numero_fora_do_pacote`); "0 pontos" ou "0 UA" só se o pacote traz o zero; data (ISO ou dd/mm) reprova.
+- Os exemplos do pedido podem trazer CTL, ATL e TSB: no ramo de período eles não contam como nome próprio de exemplo.
+- Teste: `services/api/tests/explicacao/test_checagens_periodo.py` (seção do rascunho) e o `rascunho_boa` de cada texto de `resumos.json`.
 
 ## Dados de entrada
 O pacote de fatos do treino ([[metricas/fatos-treino]]; sem check-in, com `checkin` e `carga_pse` em `sem_checkin`), o texto, os exemplos que foram no pedido e os nomes conhecidos.
