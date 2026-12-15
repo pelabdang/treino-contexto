@@ -270,8 +270,10 @@ def resumir(caso: dict, vigencias: list[dict]) -> dict:
         "por_modalidade": {m: {"treinos": len(g), "minutos": sum(a["min"] for a in g), "m": sum(a["m"] for a in g)}
                            for m in sorted({a["modalidade"] for a in todas}) for g in [[a for a in todas if a["modalidade"] == m]]},
         "semana_padrao": previstos,
-        "carga_por_semana": [float(sum(a["carga"] or 0 for a in s)) for s in semanas],
-        "ua_por_semana": [sum(a["ua"] or 0 for a in s) for s in semanas],
+        # ausência não é zero (adendo 25 da ADR 0004, ajuste 4): sem nenhum treino com o dado, a soma é `None`
+        "carga_por_semana": [float(sum(c)) if c else None for c in ([a["carga"] for a in s if a["carga"] is not None] for s in semanas)],
+        "treinos_sem_carga_por_semana": [sum(a["carga"] is None for a in s) for s in semanas],
+        "ua_por_semana": [sum(u) if u else None for u in ([a["ua"] for a in s if a["ua"] is not None] for s in semanas)],
         "checkins": {"com": sum(a["atalhos"] is not None for a in todas), "sem": sum(a["atalhos"] is None for a in todas),
                      "atalhos": dict(Counter(x for a in todas for x in (a["atalhos"] or [])))},
     }
@@ -279,5 +281,57 @@ def resumir(caso: dict, vigencias: list[dict]) -> dict:
         saida["normal"] = normal
     if "forma" in caso:
         f = caso["forma"]
-        saida["forma_diferenca"] = {k: f["domingo"][k] - f["anterior"][k] for k in f["domingo"]}
+        saida["forma_estado"] = f["estado"]
+        if f["estado"] == "ok":  # os números só saem em `ok` (ajuste 2)
+            saida["forma_diferenca"] = {k: f["domingo"][k] - f["anterior"][k] for k in f["domingo"]}
     return saida
+
+
+# ------------------------------------------------------------------ textos do pacote de período (adendo 25 da ADR 0004)
+MENOS = "−"  # o sinal do TSB negativo (a API aceita "-" no texto do modelo, mas escreve este)
+
+
+def _um_decimal(x: float) -> str:
+    return f"{x:.1f}".replace(".", ",")
+
+
+def tsb_texto(x: float) -> str:
+    """Ajuste 3: sinal sempre explícito ("+2,0", "−13,0"); zero é "0,0"."""
+    t = _um_decimal(abs(x))
+    return t if t == "0,0" else ("+" if x > 0 else MENOS) + t
+
+
+def diferenca_texto(d: float) -> str:
+    """Ajuste 1: a diferença do domingo para o anterior, com a direção ("2,0 acima", "8,0 abaixo")."""
+    if d == 0:
+        raise ValueError("diferença zero: o adendo 25 não diz o texto (decidir na #816)")
+    return f"{_um_decimal(abs(d))} {'acima' if d > 0 else 'abaixo'}"
+
+
+def forma_do_pacote(forma: dict) -> dict:
+    """O bloco `forma` do `fatos_periodo@1` a partir da entrada da fixture; os números só em `ok` (ajuste 2)."""
+    saida = {"versao": "serie_carga@2", "estado": forma["estado"]}
+    if forma["estado"] != "ok":
+        return saida
+    d, a = forma["domingo"], forma["anterior"]
+    saida.update(ctl_texto=_um_decimal(d["ctl"]), atl_texto=_um_decimal(d["atl"]), tsb_texto=tsb_texto(d["tsb"]),
+                 diferenca_ctl_texto=diferenca_texto(d["ctl"] - a["ctl"]), diferenca_atl_texto=diferenca_texto(d["atl"] - a["atl"]),
+                 diferenca_tsb_texto=diferenca_texto(d["tsb"] - a["tsb"]))
+    return saida
+
+
+def _entrada_de_carga(carga: float | None, ua: int | None, sem_carga: int) -> dict:
+    entrada = {"carga_texto": None if carga is None else f"{_um_decimal(carga)} pontos",
+               "carga_pse_texto": None if ua is None else f"{ua} UA"}
+    if sem_carga > 0:  # ajuste 4: só quando maior que 0
+        entrada["treinos_sem_carga"] = sem_carga
+    return entrada
+
+
+def carga_do_pacote(escopo: str, esperado: dict) -> dict:
+    """O bloco `carga`: na semana `{carga_texto, carga_pse_texto}`, na quinzena `{semanas[...]}`; `null` quando nenhum treino tem o dado."""
+    entradas = [_entrada_de_carga(c, u, n) for c, u, n in
+                zip(esperado["carga_por_semana"], esperado["ua_por_semana"], esperado["treinos_sem_carga_por_semana"])]
+    if escopo == "semana":
+        return entradas[0]
+    return {"semanas": [{"semana": i + 1, **e} for i, e in enumerate(entradas)]}

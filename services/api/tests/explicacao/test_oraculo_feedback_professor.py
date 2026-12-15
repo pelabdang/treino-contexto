@@ -25,6 +25,7 @@ import pytest
 from app.explicacao import checagens as fb
 from app.explicacao import fatos_treino as ft
 from app.llm import prompt_feedback
+from app.servicos import carga_textos
 from app.servicos.carga_pse_leitura import duracao_pt
 from app.servicos.distancia_texto import distancia_da_atividade
 
@@ -269,6 +270,51 @@ def test_valores_do_resumo_feitos_a_mao(caso):
     assert estado == "fechada"
 
 
+COM_FORMA = [p for p in RE["periodos"] if "forma" in p]
+FORMA_OK = [p for p in COM_FORMA if p["forma"]["estado"] == "ok"]
+
+
+def test_os_quatro_ajustes_do_adendo_25_estao_nas_fixtures():
+    """Cada ajuste de `fatos_periodo@1` (ADR 0004, adendo 25) tem ao menos um período que o exercita."""
+    esperados = [p["esperado"] for p in RE["periodos"]]
+    # 1: diferença de CTL, ATL e TSB (domingo menos o domingo anterior), em texto
+    assert FORMA_OK and all(set(p["esperado"]["forma_diferenca"]) == {"ctl", "atl", "tsb"} for p in FORMA_OK)
+    # 2: os três estados da forma, e números só em `ok`
+    assert {p["forma"]["estado"] for p in COM_FORMA} == {"ok", "poucos_dias", "sem_serie"}
+    assert all(set(p["forma"]) == {"estado"} for p in COM_FORMA if p["forma"]["estado"] != "ok")
+    assert all("forma_diferenca" not in p["esperado"] for p in COM_FORMA if p["forma"]["estado"] != "ok")
+    # 3: TSB com sinal, e ao menos um negativo e um positivo
+    assert any(p["forma"]["domingo"]["tsb"] < 0 for p in FORMA_OK) and any(p["forma"]["domingo"]["tsb"] > 0 for p in FORMA_OK)
+    # 4: carga e carga pela PSE `null` quando nenhum treino tem o dado; `treinos_sem_carga` com a soma parcial
+    assert any(c is None for e in esperados for c in e["carga_por_semana"])
+    assert any(u is None for e in esperados for u in e["ua_por_semana"])
+    assert any(n > 0 and c is not None for e in esperados for c, n in zip(e["carga_por_semana"], e["treinos_sem_carga_por_semana"]))
+    assert any(p["escopo"] == "quinzena" and any(n > 0 for n in p["esperado"]["treinos_sem_carga_por_semana"]) for p in RE["periodos"])
+
+
+@pytest.mark.parametrize("caso", FORMA_OK, ids=_ids(FORMA_OK))
+def test_tsb_e_ctl_menos_atl_do_mesmo_dia(caso):
+    """O TSB das entradas é `ctl - atl` do mesmo dia (`serie_carga@2`): a conta da fixture não se contradiz."""
+    for dia in ("domingo", "anterior"):
+        f = caso["forma"][dia]
+        assert f["tsb"] == f["ctl"] - f["atl"]
+
+
+@pytest.mark.parametrize("caso", FORMA_OK, ids=_ids(FORMA_OK))
+def test_texto_da_forma_do_oraculo_e_o_da_api(caso):
+    """O oráculo escreve o `*_texto` como a API (`carga_textos`): 1 casa, vírgula, TSB com sinal e o menos U+2212."""
+    d = caso["forma"]["domingo"]
+    f = O.forma_do_pacote(caso["forma"])
+    assert f["ctl_texto"] == carga_textos.numero_texto(d["ctl"]) and f["atl_texto"] == carga_textos.numero_texto(d["atl"])
+    assert f["tsb_texto"] == carga_textos.tsb_texto(d["tsb"])
+    assert f["tsb_texto"][0] in ("+", O.MENOS)
+
+
+def test_tsb_texto_a_mao():
+    assert O.tsb_texto(2.0) == "+2,0" and O.tsb_texto(-13.0) == "\u221213,0" and O.tsb_texto(0.0) == "0,0"
+    assert O.diferenca_texto(2.0) == "2,0 acima" and O.diferenca_texto(-8.0) == "8,0 abaixo"
+
+
 @pytest.mark.parametrize("caso", RE["elegibilidade"], ids=_ids(RE["elegibilidade"]))
 def test_periodo_fechado_janela_e_chave(caso):
     estado = O.estado_do_periodo(date.fromisoformat(caso["hoje"]), caso["escopo"], date.fromisoformat(caso["inicio"]), caso.get("treinos"))
@@ -287,9 +333,14 @@ def test_pacote_do_periodo_bate_com_o_esperado_e_nao_tem_identificacao(caso):
     e, p = periodo["esperado"], caso["pacote"]
     assert p["periodo"]["treinos"] == e["treinos"]
     assert p["periodo"]["duracao_texto"] == duracao_pt(e["minutos"])
-    assert p["periodo"]["distancia_texto"] == distancia_da_atividade("corrida", e["por_modalidade"]["corrida"]["m"])
-    assert [{t["tipo"]: [t["previsto"], t["feito"]] for t in s["tipos"]} for s in p["semana_padrao"]] == e["semana_padrao"]
+    ((modalidade, soma),) = e["por_modalidade"].items()  # os textos usam períodos de uma modalidade só
+    assert p["periodo"]["distancia_texto"] == distancia_da_atividade(modalidade, soma["m"])
+    assert [{t["tipo"]: [t["previsto"], t["feito"]] for t in s["tipos"]} if s["estado"] == "ok" else s["estado"]
+            for s in p["semana_padrao"]] == e["semana_padrao"]
+    assert all("tipos" not in s for s in p["semana_padrao"] if s["estado"] != "ok")  # sem semana-padrão, sem `tipos`
     assert {k: p["checkins"][k] for k in ("com", "sem", "atalhos")} == e["checkins"]
+    assert p["carga"] == O.carga_do_pacote(periodo["escopo"], e)  # `null` sem dado, `treinos_sem_carga` só quando maior que 0
+    assert p["forma"] == O.forma_do_pacote(periodo["forma"])  # estado e, só em `ok`, os seis textos
     bruto = json.dumps(p, ensure_ascii=False)
     assert len(bruto) <= 3500  # ADR 0019, item 5
     assert not re.search(r"\d{4}-\d{2}-\d{2}|atleta|atividade_id|observacao|sono_h|vfc|nome", bruto)
@@ -305,6 +356,24 @@ def test_textos_do_periodo_com_as_pecas_de_hoje(caso):
     for ruim in caso["ruins"]:
         achados = fb._numeros(p, ruim["texto"], fb._plano(ruim["texto"])) | fb._linguagem(ruim["texto"], fb._plano(ruim["texto"]), p)
         assert set(ruim["motivos"]) <= achados, (ruim["texto"], achados)
+
+
+COM_FORMA_NO_TEXTO = [c for c in RE["textos"] if "ia_boa_forma" in c or "ruins_forma" in c]
+
+
+@pytest.mark.parametrize("caso", COM_FORMA_NO_TEXTO, ids=_ids(COM_FORMA_NO_TEXTO))
+def test_textos_com_a_forma_com_as_pecas_de_hoje(caso):
+    """Hoje: os números do texto bom estão no pacote, e as siglas CTL, ATL e TSB ainda são nome próprio para a `checagens_feedback`
+    (a regra de só valerem com a forma `ok` é da `checagens_periodo`, #815). O sinal do TSB e a sigla fora do `ok` ainda não são pegos."""
+    p = caso["pacote"]
+    for chave in ("ia_boa_forma", "ia_boa_forma_hifen"):
+        if chave in caso:
+            texto = caso[chave]
+            assert p["forma"]["estado"] == "ok" and fb._numeros(p, texto, fb._plano(texto)) == set()
+            assert 3 <= len(texto.split("\n")) <= 6 and len(texto) <= 900 and all(len(x) <= 140 for x in texto.split("\n"))
+    for ruim in caso.get("ruins_forma", []):
+        if p["forma"]["estado"] != "ok":  # sem números no pacote: o que as peças de hoje já pegam
+            assert set(ruim["motivos"]) <= _pelas_pecas_de_hoje(p, ruim["texto"]), ruim["texto"]
 
 
 # ------------------------------------------------------------------ espera a implementação
@@ -333,6 +402,20 @@ def test_checagens_periodo(caso):
     r = cp.checar_texto(caso["pacote"], caso["ia_boa"])
     assert r.aprovado, r.motivos
     for ruim in caso["ruins"]:
+        r = cp.checar_texto(caso["pacote"], ruim["texto"])
+        assert not r.aprovado and set(ruim["motivos"]) <= set(r.motivos), (ruim["texto"], r.motivos)
+
+
+@pytest.mark.parametrize("caso", COM_FORMA_NO_TEXTO, ids=_ids(COM_FORMA_NO_TEXTO))
+def test_checagens_periodo_forma_e_tsb_com_sinal(caso):
+    """Adendo 25: CTL, ATL e TSB só com `forma.estado = ok`; o TSB com o `tsb_texto` do pacote (o "-" vale pelo "−"), senão
+    `numero_fora_do_pacote`; com TSB negativo (TP08) e positivo (TP02). Proposta de assinatura, como acima (#815)."""
+    cp = _espera("app.explicacao.checagens_periodo")
+    for chave in ("ia_boa_forma", "ia_boa_forma_hifen"):
+        if chave in caso:
+            r = cp.checar_texto(caso["pacote"], caso[chave])
+            assert r.aprovado, (chave, r.motivos)
+    for ruim in caso.get("ruins_forma", []):
         r = cp.checar_texto(caso["pacote"], ruim["texto"])
         assert not r.aprovado and set(ruim["motivos"]) <= set(r.motivos), (ruim["texto"], r.motivos)
 
