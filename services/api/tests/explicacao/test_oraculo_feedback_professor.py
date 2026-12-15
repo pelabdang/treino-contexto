@@ -313,6 +313,7 @@ def test_texto_da_forma_do_oraculo_e_o_da_api(caso):
 def test_tsb_texto_a_mao():
     assert O.tsb_texto(2.0) == "+2,0" and O.tsb_texto(-13.0) == "\u221213,0" and O.tsb_texto(0.0) == "0,0"
     assert O.diferenca_texto(2.0) == "2,0 acima" and O.diferenca_texto(-8.0) == "8,0 abaixo"
+    assert O.diferenca_texto(0.0) == "sem diferença" and O.diferenca_texto(0.04) == "sem diferença"  # decisão da #816
 
 
 @pytest.mark.parametrize("caso", RE["elegibilidade"], ids=_ids(RE["elegibilidade"]))

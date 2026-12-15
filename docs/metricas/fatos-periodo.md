@@ -1,0 +1,81 @@
+---
+tipo: metrica
+status: em-uso
+dono: caio
+atualizado: 2026-12-14
+links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/fatos-treino]], [[metricas/feedback-professor-oraculo]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/serie-carga]], [[metricas/linha-base]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
+---
+# Pacote de fatos `fatos_periodo@1`
+
+## O que mede
+Não é uma métrica nova: é o **pacote de fatos** que o provedor de LLM recebe sobre uma **semana ou quinzena fechada** (ADR 0019, item 6). Reúne o que o código **já calcula**
+(`carga@2`, `carga_pse@1`, `linha_base@3`, `serie_carga@2`, semana-padrão) com o texto pronto de cada número. **Nenhum número é novo, nenhuma conta nova (além de somar a carga da semana e
+subtrair os dois domingos, abaixo) e nenhuma causa é afirmada.** O mesmo pacote serve ao rascunho do professor e ao "Gerar feedback da IA" do atleta. Issue #816.
+
+## Fórmula
+Função pura `fatos_periodo(entrada: EntradaDoPeriodo) -> dict | None` em `services/api/app/explicacao/fatos_periodo.py`: sem banco, sem rede, sem IA, sem relógio, sem log.
+A entrada é uma estrutura própria (a P1.6 a monta do banco e escolhe os treinos pela data local com `app/servicos/periodo.py`); a função só lê os atributos das dataclasses
+`TreinoDoPeriodo`, `FormaDoPeriodo`, `DiaDaForma`, `MedidaNormal` e `EntradaDoPeriodo`: o resto do objeto é ignorado. Devolve `None` quando o período não tem treino (não há resumo).
+
+Chaves na ordem (lista `ORDEM_DAS_CHAVES`; cada bloco tem a sua função em `BLOCOS`):
+
+| Chave | Conteúdo |
+|---|---|
+| `versao` | `fatos_periodo@1` |
+| `periodo` | `escopo`, `semanas`, `treinos`, `duracao_texto` ("155 min"), `distancia_texto`, `por_modalidade[{modalidade, treinos, duracao_texto, distancia_texto}]` (mais treinos primeiro, empate pelo nome) |
+| `semana_padrao` | por semana: `{semana, estado: ok, tipos[{tipo, previsto, feito}]}` ou `{semana, estado: sem_semana_padrao}` (sem `tipos`); os tipos na ordem da semana-padrão; `previsto` conta as repetições do plano |
+| `normal` | por tipo: `{tipo, dentro, fora, aprendendo, fora_textos[]}`; **conta medidas**, não treinos; treino sem tipo e tipo sem nenhuma medida não entram; `sem_valor` não é medida |
+| `carga` | semana: `{carga_texto, carga_pse_texto[, treinos_sem_carga]}`; quinzena: `{semanas[{semana, carga_texto, carga_pse_texto[, treinos_sem_carga]}]}` |
+| `forma` | `{versao: serie_carga@2, estado}` e, só em `ok`, `ctl_texto`, `atl_texto`, `tsb_texto`, `diferenca_ctl_texto`, `diferenca_atl_texto`, `diferenca_tsb_texto` |
+| `checkins` | `{com, sem, atalhos{<atalho>: n}}` |
+| `tipos_omitidos` | na raiz, **só se maior que 0** |
+
+**Textos** (as mesmas funções da API): duração `duracao_pt` ("1 h" vira "60 min"), distância `distancia_da_atividade` (km com 2 casas; natação em m com ponto de milhar), carga "236,0 pontos" (1 casa, vírgula), carga pela
+PSE `numero_pt` + " UA" ("1570 UA", "272,5 UA"), CTL e ATL 1 casa, TSB `carga_textos.tsb_texto` (sinal sempre: "+2,0", "−13,0" com U+2212; zero "0,0").
+
+**Contas** (as únicas): a carga do período é a **soma** da carga de cada semana (e a da PSE, separada: **nunca somadas entre si**); a diferença da forma é o valor do domingo menos o do domingo anterior,
+**depois de arredondar cada um a 1 casa**, para a conta fechar à mão ("2,0 acima", "8,0 abaixo"). A diferença do TSB é a do próprio TSB, não "diferença do CTL menos a do ATL" (pode divergir 0,1 por arredondamento).
+
+**Ausência não é zero** (adendo 25, ajuste 4): `carga_texto` e `carga_pse_texto` são `null` quando nenhum treino da semana tem o dado; `treinos_sem_carga` (treinos sem carga **em pontos**) só existe quando maior que 0, para a
+soma parcial não parecer total (R01: 236,0 pontos com 2 de 7 sem carga). Um zero **medido** sai "0,0 pontos".
+
+**Forma:** `ok`, `poucos_dias` (o `aprendendo` da série) ou `sem_serie` (também quando a entrada não traz forma). Os números só saem em `ok`, mesmo que venham na entrada.
+
+**Tipos:** entram os **3 tipos com mais treinos** no período (feitos; um tipo previsto e não feito conta 0; empate pelo nome); `tipos_omitidos` é quantos ficaram de fora. O corte vale para `semana_padrao` e `normal`; os totais
+(`periodo`, `carga`, `checkins`) não perdem nada. O nome do tipo omitido não vai ao pacote.
+
+**Teto:** `PACOTE_MAX_CARACTERES` = 3.500, medido em JSON compacto (`separators=(",", ":")`, `ensure_ascii=False`) por `tamanho` e `cabe`. **A função nunca corta**: quem chama decide `pedido_grande_demais`. O maior pacote realista do
+teste (quinzena, 3 modalidades, 3 tipos com 3 medidas `fora` cada, forma `ok`, 5 atalhos) tem **2.005 caracteres**, e sobram 500 para o bloco `recuperacao` da meta seguinte.
+
+## O que nunca entra
+Datas (só "semana 1" e "semana 2"; o dia e o horário nunca), nomes, ids, posição, arquivo, a **observação** do check-in (nem o fato de existir), **sono, VFC e FC de repouso** (a recuperação nos resumos só depois desta meta, ADR 0019,
+adendos 2 e 3). O atalho `sono_ruim` do check-in é contagem marcada pelo atleta, como no `fatos_treino`, e **não** é a medida de sono. Teste: o pacote é igual com e sem esses dados na entrada, e o JSON não tem data (ISO ou dd/mm).
+
+## Decisões da #816 (onde o adendo 25 não diz)
+- **Diferença zero** (depois de arredondar) de CTL, ATL ou TSB: o `*_texto` é **"sem diferença"**. Não é "0,0 acima" (sugere direção) nem `null` (parece dado ausente). Não tem número, então a `checagens_periodo` não o confunde com um fato numérico.
+- **Distância total de mais de uma modalidade:** `distancia_texto` do período é `null`; a distância de corrida, ciclismo e natação não se soma. Com uma modalidade só, é a dela. Cada modalidade traz a sua em `por_modalidade`.
+  A distância soma só os treinos que a têm (o contrato não traz contador para distância).
+- **Forma `ok` sem o domingo anterior na série** (primeira semana depois do aprendizado): os três `diferenca_*_texto` são `null`; os números do domingo saem.
+- **Contador da carga pela PSE:** não existe. O adendo 25 só nomeia `treinos_sem_carga` (pontos), e criar `treinos_sem_carga_pse` muda o contrato; fica **pendente de decisão do Angelo e do Theo** (soma parcial da PSE, R01: 1570 UA com 2 treinos
+  sem UA, não é sinalizada; `checkins.sem` dá a pista dos treinos sem check-in, mas não é a mesma conta). Se vier, é campo novo e sobe para `fatos_periodo@2`.
+- **Atalho repetido** no mesmo treino conta uma vez; só os cinco atalhos conhecidos entram, em ordem alfabética.
+
+## Porta aberta para a `@2`
+O bloco `recuperacao` (meta seguinte, ADR 0019, adendo 3, seção 7) entra **depois de `checkins`**: basta uma função nova em `BLOCOS` e uma chave em `ORDEM_DAS_CHAVES`; o pacote sobe para `fatos_periodo@2`, e os testes do `@1` trocam só a versão e a lista de
+chaves. Teste: `test_a_porta_fica_aberta_para_um_bloco_depois_de_checkins`.
+
+## Dados de entrada
+Por treino do período já escolhido: semana (1 ou 2), modalidade, duração (s), distância (m), tipo, carga (pontos), carga pela PSE (UA), atalhos (`None` sem check-in) e as medidas da `linha_base@3`; a semana-padrão vigente na segunda de cada semana
+(lista de tipos previstos ou `None`); a forma do domingo e a do domingo anterior ([[metricas/serie-carga]]).
+
+## Referência
+Regra própria do projeto, sem artigo (ADR 0013, "Fontes"; [[decisoes/0019-feedback-escrito-pelo-professor]], item 6; [[decisoes/0004-contrato-tela-evolucao]], adendo 25). O teto e os 3 tipos são números nossos.
+
+## Código e teste
+- Código: `services/api/app/explicacao/fatos_periodo.py`
+- Teste: `services/api/tests/explicacao/test_fatos_periodo.py`, contra `fixtures/feedback_professor/resumos.json` (R01 a R08 e TP02, TP03, TP04, TP07, TP08, valores calculados à mão; R01: carga 30,0 + 60,0 + 35,5 + 90,0 + 20,5 = 236,0; UA 160 + 400 + 200 + 180 + 630 = 1570; TSB −13,0 − (−5,0) = 8,0 abaixo)
+
+## Limitações e quando não usar
+- Soma parcial da carga pela PSE não é sinalizada (acima). A distância soma só o que existe.
+- Os textos de `fora_textos` repetem os da linha de base por treino ("20 s/km mais lento"), sem dizer de qual treino.
+- Não diz nada de causa, de recuperação nem de dia da semana. Não serve a treino único (use `fatos_treino`).

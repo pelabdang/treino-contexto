@@ -303,8 +303,9 @@ def tsb_texto(x: float) -> str:
 
 def diferenca_texto(d: float) -> str:
     """Ajuste 1: a diferença do domingo para o anterior, com a direção ("2,0 acima", "8,0 abaixo")."""
+    d = round(d, 1)
     if d == 0:
-        raise ValueError("diferença zero: o adendo 25 não diz o texto (decidir na #816)")
+        return "sem diferença"  # decisão da #816: o adendo 25 só traz "acima" e "abaixo"
     return f"{_um_decimal(abs(d))} {'acima' if d > 0 else 'abaixo'}"
 
 
