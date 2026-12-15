@@ -372,3 +372,10 @@ def _pacote_treino():
 
 
 O_PACOTE_TREINO = _pacote_treino()
+
+
+def test_frase_da_forma_na_quinzena_nao_reprova():
+    """#847: "do domingo anterior à quinzena" passa nas checagens (a diferença do TSB vem do pacote)."""
+    texto = FORMA_OK.replace("\nVoc", "\nO TSB ficou 4,0 acima do domingo anterior à quinzena.\nVoc")
+    assert _motivos(texto) == set()
+    assert "numero_fora_do_pacote" in _motivos(texto.replace("4,0 acima", "5,0 acima"))

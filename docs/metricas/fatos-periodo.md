@@ -72,7 +72,7 @@ Função pura `frases_do_periodo(pacote)` e `resumo_periodo(pacote, escopo)` em 
 | carga (por semana) | "Carga: 130,0 pontos." e "Carga pela PSE: 660 UA." (na quinzena: "Semana 1, carga: 210,0 pontos."); `null` não gera frase |
 | treinos sem carga | "1 treino sem carga calculada." (na quinzena: "Semana 2, 2 treinos sem carga calculada.") |
 | forma (`ok`) | "Condicionamento (CTL) 30,0, fadiga (ATL) 28,0, forma (TSB) +2,0." |
-| diferença da forma | "CTL: 1,0 abaixo do domingo anterior." (idem ATL e TSB; diferença zero: "CTL: sem diferença do domingo anterior."; `null`: nenhuma) |
+| diferença da forma | "CTL: 1,0 abaixo do domingo anterior." (idem ATL e TSB; na quinzena "do domingo anterior à quinzena", pois o `anterior` é o domingo anterior à quinzena (#756, #847); diferença zero: "CTL: sem diferença do domingo anterior."; `null`: nenhuma) |
 | forma sem número | `poucos_dias`: "Forma: poucos dias de histórico."; `sem_serie`: nenhuma frase |
 | check-ins | "Check-in em 2 de 3 treinos." ("de 1 treino") |
 | atalhos (um por frase, ordem alfabética, sem a dor) | "Calor marcado em 1 treino." |
