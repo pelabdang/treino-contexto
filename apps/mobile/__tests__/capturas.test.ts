@@ -280,3 +280,27 @@ describe("rotas do escrever feedback do professor (#804)", () => {
     for (const n of ["feedback-professor-enviado-antes", "feedback-professor-dialogo-apagar"]) expect(nomes.indexOf(n)).toBeLessThan(i);
   });
 });
+
+describe("rotas do feedback de semana e quinzena do professor (#773)", () => {
+  const fp = ROTAS.filter((r: any) => r.nome.startsWith("feedback-periodo") || r.nome.endsWith("feedback-periodo"));
+  const nomes = fp.map((r: any) => r.nome);
+  it("cobre os estados da spec (Parte 4): folha, quinzena que cruza o ano, sem treinos, fora da janela, Da IA, contador e erros", () => {
+    for (const n of ["semana", "quinzena", "folha", "folha-quinzena", "quinzena-cruza-ano", "sem-treinos", "sem-treinos-quinzena", "fora-da-janela", "ja-enviado", "da-ia", "contador-900", "contador-1000", "excedeu", "rascunho", "rascunho-429", "rascunho-recusado", "rascunho-sem-treino", "sem-exemplos", "conexao-desfeita", "carregando", "erro", "dialogo-trocar", "dialogo-apagar", "dialogo-substituir", "periodo-invalido", "erro-ao-enviar"]) {
+      expect(nomes).toContain(`feedback-periodo-${n}`);
+    }
+    expect(nomes).toContain("ficha-feedback-periodo");
+  });
+  it("só dado sintético, do professor, com a contagem certa nos contadores", () => {
+    const por = (n: string) => fp.find((r: any) => r.nome === n);
+    expect(por("feedback-periodo-contador-900").preencher[0][1]).toHaveLength(900);
+    expect(por("feedback-periodo-contador-1000").preencher[0][1]).toHaveLength(1000);
+    expect(por("feedback-periodo-excedeu").preencher[0][1]).toHaveLength(1020);
+    expect(por("feedback-periodo-quinzena-cruza-ano").clicar).toContain("periodo-enviado-2025-12-29");
+    expect(por("feedback-periodo-rascunho-429").caminho).toMatch(/^\/alunos\/104\//);
+    for (const r of fp) {
+      expect(r.acesso).toBe("professor");
+      expect(r.caminho).toMatch(/^\/alunos\/10[1-4](\/feedback\/(semana|quinzena))?$/);
+      if (r.simular) expect(SIMULACOES[r.simular]).toBeDefined();
+    }
+  });
+});

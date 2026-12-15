@@ -32,6 +32,10 @@ type Props = {
   aoPerguntar?: () => void;
   /** Avisa o nome do aluno quando a ficha carrega (a rota o guarda em memória para o chat do professor). */
   aoConhecerNome?: (nome: string) => void;
+  /** Feedback da semana ou da quinzena (#773). Sem ele o cartão "Feedback para o período" não aparece. */
+  aoEscreverFeedback?: (periodo: "semana" | "quinzena") => void;
+  /** "Feedback enviado para Ana." de quem volta da tela de escrever (anunciada). */
+  aviso?: string | null;
 };
 
 type Secao = "resumo" | "treinos" | "semana";
@@ -52,7 +56,7 @@ type Carga<T> = { tipo: "carregando" } | { tipo: "ok"; dados: T } | { tipo: "err
 
 export const TEXTO_DESFEITA = "Esta conexão foi desfeita.";
 
-export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 0, aoVoltar, aoAbrirTreino, aoDesfeita, aoPerguntar, aoConhecerNome }: Props) {
+export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 0, aoVoltar, aoAbrirTreino, aoDesfeita, aoPerguntar, aoConhecerNome, aoEscreverFeedback, aviso }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -185,6 +189,7 @@ export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 
                 <Text style={styles.primarioTexto}>{`Perguntar sobre ${primeiroNome(resumo.dados.nome)}`}</Text>
               </Pressable>
             )}
+            {aviso ? <Faixa tipo="info" testID="faixa-feedback-enviado" texto={aviso} /> : null}
             {falhaDesfazer && <Faixa tipo="erro" testID="faixa-desfazer" texto="Não foi possível desfazer. Tente de novo." />}
 
             <View accessibilityRole="tablist" style={styles.segmentado}>
@@ -205,7 +210,7 @@ export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 
               })}
             </View>
 
-            {secao === "resumo" && <SecaoResumo dados={resumo.dados} aoAbrirTreino={aoAbrirTreino} styles={styles} tema={tema} />}
+            {secao === "resumo" && <SecaoResumo dados={resumo.dados} aoAbrirTreino={aoAbrirTreino} aoEscreverFeedback={aoEscreverFeedback} styles={styles} tema={tema} />}
             {secao === "treinos" && <SecaoTreinos professorId={professorId} atletaId={atletaId} opcoes={opcoes} atualizar={atualizar} aoAbrirTreino={aoAbrirTreino} aoDesfeita={() => setDesfeita(true)} styles={styles} />}
             {secao === "semana" && <SecaoSemana professorId={professorId} atletaId={atletaId} nome={resumo.dados.nome} opcoes={opcoes} aoDesfeita={() => setDesfeita(true)} styles={styles} />}
           </>
@@ -227,12 +232,17 @@ export function TelaFicha({ apiUrl, professorId, atletaId, fetchFn, atualizar = 
 
 type Estilos = ReturnType<typeof criarEstilos>;
 
-function SecaoResumo({ dados, aoAbrirTreino, styles, tema }: { dados: ResumoAluno; aoAbrirTreino: (id: number) => void; styles: Estilos; tema: Tema }) {
+function SecaoResumo({ dados, aoAbrirTreino, aoEscreverFeedback, styles, tema }: { dados: ResumoAluno; aoAbrirTreino: (id: number) => void; aoEscreverFeedback?: (periodo: "semana" | "quinzena") => void; styles: Estilos; tema: Tema }) {
+  // Escrever é a ação seguinte à leitura: o cartão fica no fim do Resumo, também sem treinos (o professor pode escrever à mão).
+  const feedback = aoEscreverFeedback ? <CartaoFeedbackPeriodo aoEscrever={aoEscreverFeedback} styles={styles} /> : null;
   if (dados.sem_treinos) {
     return (
-      <View testID="resumo-sem-treinos" style={styles.estado}>
-        <MaterialIcons name="show-chart" size={tamanho.iconeEstado} color={tema.cor["texto-2"]} accessible={false} />
-        <Text style={[styles.texto, { textAlign: "center" }]}>{dados.sem_treinos_texto ?? ""}</Text>
+      <View style={{ gap: espaco[3] }}>
+        <View testID="resumo-sem-treinos" style={styles.estado}>
+          <MaterialIcons name="show-chart" size={tamanho.iconeEstado} color={tema.cor["texto-2"]} accessible={false} />
+          <Text style={[styles.texto, { textAlign: "center" }]}>{dados.sem_treinos_texto ?? ""}</Text>
+        </View>
+        {feedback}
       </View>
     );
   }
@@ -291,6 +301,35 @@ function SecaoResumo({ dados, aoAbrirTreino, styles, tema }: { dados: ResumoAlun
             </Pressable>
           );
         })}
+      </View>
+      {feedback}
+    </View>
+  );
+}
+
+/** "Feedback para o período" (#773, spec Parte 4, seção 3): dois botões secundários, sem estado (a API não manda "enviado" na ficha). */
+function CartaoFeedbackPeriodo({ aoEscrever, styles }: { aoEscrever: (periodo: "semana" | "quinzena") => void; styles: Estilos }) {
+  const tema = useTema();
+  return (
+    <View style={{ gap: espaco[2] }}>
+      <Text accessibilityRole="header" style={styles.sobretitulo}>
+        FEEDBACK PARA O PERÍODO
+      </Text>
+      <View testID="botoes-feedback" style={styles.cartao}>
+        {(["semana", "quinzena"] as const).map((p) => (
+          <Pressable
+            key={p}
+            testID={`feedback-${p}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Feedback da ${p}, abre a tela de escrever o feedback da ${p}`}
+            onPress={() => aoEscrever(p)}
+            style={comFoco([styles.botao, styles.secundario, styles.botaoLinha], styles.foco)}
+          >
+            <Text style={styles.secundarioTexto}>{`Feedback da ${p}`}</Text>
+            <MaterialIcons name="chevron-right" size={tamanho.iconeGrande} color={tema.cor.texto} accessible={false} />
+          </Pressable>
+        ))}
+        <Text style={styles.legenda}>Comenta o que já aconteceu.</Text>
       </View>
     </View>
   );
@@ -474,6 +513,7 @@ function criarEstilos({ cor }: Tema, margem: number) {
     botao: { minHeight: tamanho.botaoAltura, alignItems: "center", justifyContent: "center", borderRadius: raio.botao, paddingHorizontal: espaco[4] },
     primario: { backgroundColor: cor.botao },
     primarioTexto: { ...fonte.botao, color: cor["sobre-botao"] },
+    botaoLinha: { flexDirection: "row", justifyContent: "space-between", alignSelf: "stretch" },
     secundario: { borderWidth: borda.fina, borderColor: cor["borda-forte"], backgroundColor: cor.superficie },
     secundarioTexto: { ...fonte.botao, color: cor.texto },
     foco: { outlineWidth: borda.foco, outlineStyle: "solid", outlineColor: cor.foco, outlineOffset: 2 },

@@ -197,6 +197,8 @@ async function principal() {
         if (await alvo.count()) await alvo.click();
       } else await pagina.getByTestId(id).click();
     }
+    for (const [id, texto] of rota.preencherDepois ?? []) await pagina.getByTestId(id).fill(texto);
+    for (const id of rota.clicarDepois ?? []) await pagina.getByTestId(id).click();
     if (rota.esperarTexto) await pagina.getByText(rota.esperarTexto).first().waitFor(); // depois dos cliques: ex. a tela de volta já com o texto novo
     if (rota.avancarMs) await pagina.clock.fastForward(rota.avancarMs);
     if (rota.rolarAoFim) {
