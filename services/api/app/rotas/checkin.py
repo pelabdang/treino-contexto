@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
+from starlette.exceptions import HTTPException as HTTPExceptionStarlette
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 
@@ -48,7 +49,7 @@ class RotaCheckin(APIRoute):
             except RequestValidationError as e:
                 detalhe = [{"loc": list(x["loc"]), "msg": x["msg"], "type": x["type"]} for x in e.errors()]
                 return JSONResponse(status_code=422, content={"detail": detalhe})
-            except HTTPException:
+            except (HTTPException, HTTPExceptionStarlette):  # a do Starlette e a mae da do FastAPI: corpo ilegivel sai 400 (#856)
                 raise
             except Exception as e:  # noqa: BLE001 - a mensagem de um erro de banco pode trazer os parametros (o texto do check-in)
                 log.error("%s: erro inesperado (%s) em %s", self.LOG_500, type(e).__name__, request.url.path)
