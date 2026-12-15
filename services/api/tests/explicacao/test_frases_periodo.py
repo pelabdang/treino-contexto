@@ -195,3 +195,17 @@ def test_nao_altera_o_pacote_e_a_ordem_e_a_da_tabela():
     antes = copy.deepcopy(p)
     fr.frases_do_periodo(p)
     assert p == antes and len(fr.BLOCOS) == 14
+
+
+def test_diferenca_da_forma_na_quinzena_diz_domingo_anterior_a_quinzena():
+    """#847: na quinzena o `anterior` é o domingo anterior à quinzena; na semana segue "do domingo anterior"."""
+    p = copy.deepcopy(T.TEXTOS["R02"]["pacote"])
+    assert p["periodo"]["escopo"] == "semana"
+    p["periodo"]["escopo"] = "quinzena"
+    p["forma"]["diferenca_ctl_texto"] = "sem diferença"  # a mais longa: 52 caracteres, cabe nos 90
+    frases = fr.frases_do_periodo(p)
+    assert "CTL: sem diferença do domingo anterior à quinzena." in frases
+    assert "ATL: 5,0 abaixo do domingo anterior à quinzena." in frases
+    assert "TSB: 4,0 acima do domingo anterior à quinzena." in frases
+    assert all(len(f) <= fr.FRASE_MAX_CARACTERES for f in frases)
+    assert not any(f.endswith("do domingo anterior.") for f in frases)

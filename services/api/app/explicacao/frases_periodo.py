@@ -118,11 +118,13 @@ def _diferenca(p: Mapping[str, Any]) -> list[str]:
     f = p["forma"]
     if f["estado"] != ESTADO_OK:
         return []
+    # Na quinzena o `anterior` é o domingo anterior à quinzena (#756, #847); na semana, o domingo anterior à semana.
+    ref = "do domingo anterior à quinzena" if p["periodo"]["escopo"] == "quinzena" else "do domingo anterior"
     frases = []
     for sigla, chave in (("CTL", "diferenca_ctl_texto"), ("ATL", "diferenca_atl_texto"), ("TSB", "diferenca_tsb_texto")):
         d = f.get(chave)
         if d is not None:
-            frases.append(f"{sigla}: {d} do domingo anterior.")
+            frases.append(f"{sigla}: {d} {ref}.")
     return frases
 
 
