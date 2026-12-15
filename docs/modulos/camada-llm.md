@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: duda
-atualizado: 2026-12-14
+atualizado: 2026-12-15
 links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-rascunho]]
 ---
 # Módulo: camada de LLM
@@ -112,7 +112,7 @@ Camada do `main`, 65 s entre as chamadas, pacotes sintéticos (F01, F09 e F10 da
 ## Checagens de período: `checagens_periodo@1` (#815, [[metricas/checagens-periodo]])
 Função pura em `app/explicacao/checagens_periodo.py` para o texto da IA de semana e quinzena (3 a 6 linhas, 140 por linha, 900 no total, sem elogio, dor lida de `checkins.atalhos`, CTL, ATL e TSB só com `forma.estado = ok` e o TSB com o sinal). Reusa as funções e as listas da `checagens_feedback`. O rascunho do professor de período usa as mesmas peças no ramo de período de `checagens_rascunho.checar_texto` (até 1.000 caracteres; a frase da dor é opcional). Nenhuma lista compartilhada mudou: `checagens_feedback@7` e `checagens_rascunho@1` ficam.
 
-## Rascunho do professor: `rascunho_prompt@1` (#754, [[decisoes/0019-feedback-escrito-pelo-professor]] itens 3 a 5)
+## Rascunho do professor: `rascunho_prompt@2` (#754 treino, #823 período, [[decisoes/0019-feedback-escrito-pelo-professor]] itens 3 a 5)
 Prompt fixo em `app/llm/prompt_rascunho.py` (regras e tom, nenhum dado; teto de 4.000 caracteres). A montagem está em `app/servicos/rascunho.py` e os tetos em `app/llm/limites_feedback.py`.
 - **Vai:** o prompt, o pacote de fatos do treino (com ou sem check-in; nunca a observação, nome, id ou data) e até 10 exemplos, o mais novo por último, cada um só com `escopo`, `modalidade` e `tipo` (no treino) e o texto cortado em 500 caracteres no fim de uma frase.
 - **Quais exemplos:** os últimos enviados pelo professor da sessão, de aluno visível agora e enviados desde o consentimento vivo.
@@ -120,7 +120,9 @@ Prompt fixo em `app/llm/prompt_rascunho.py` (regras e tom, nenhum dado; teto de 
 - **Reprovou:** uma nova chamada, só com os códigos em `reprovado_antes_por`; de novo, sem texto (`texto_reprovado`). Falha do provedor não repete.
 - **Sem check-in:** o pacote é o `fatos_treino@3`, com `checkin` e `carga_pse` em `sem_checkin` (o mesmo do botão da IA).
 - **Limite por hora:** `app/servicos/uso_ia.py`, com o teto `USOS_POR_HORA` de `app/llm/limites_feedback.py`.
-- Uma rodada com o provedor de verdade foi feita em 14/12 (#763): 6 chamadas do rascunho, 6 aprovadas; ver "Rodada com o provedor de verdade, Meta 17".
+- **Semana e quinzena (#823):** o mesmo caminho (`rascunho.gerar_rascunho_de_periodo`): o pacote é o `fatos_periodo@1` (de `servicos/fatos_periodo_banco`, sem datas, observação, sono, VFC nem FC de repouso), os exemplos são os mesmos 10 (de **qualquer** escopo; rótulo `semana`, `quinzena` ou `treino`, só o texto) e as checagens são o ramo de período da `checagens_rascunho` (até 1.000 caracteres; sem elogio; frase da dor opcional; CTL, ATL e TSB só com `forma.estado = ok`). Mesmos tetos (500 por exemplo, 3.500 no pacote, 14.000 no pedido, saem os exemplos mais antigos), uma nova tentativa só com os códigos, nada gravado e o mesmo contador de 10 por hora. O aluno desconectado nunca entra nos exemplos (condição 1 do Caio): a seleção é a mesma e roda de novo antes de cada chamada.
+- **`rascunho_prompt@2` (decisão de prompt para a revisão do Caio):** o `@1` falava de "UM treino" e de 700 caracteres, e o pacote de período tem outras chaves. O `@2` **só acrescenta um parágrafo no fim** ("SEMANA OU QUINZENA", ativado quando `fatos.versao` começa com `fatos_periodo`); as dez regras e o texto do `@1` não mudaram, então o pedido de treino segue igual na prática. O parágrafo diz: nunca elogie; sem sono, VFC e FC de repouso (o pacote não traz); dor só como "Você registrou dor em N treinos.", opcional; sem datas nem dias da semana; CTL, ATL e TSB só com `forma.estado = ok`, com o `_texto` e o sinal do TSB; carga em pontos e carga pela PSE nunca somadas; até 1.000 caracteres. Cada uma dessas é uma regra que a `checagens_rascunho` já confere; o parágrafo só evita a reprovação à toa. O prompt tem 3.491 caracteres (teto de 4.000). Alternativas que não segui: um prompt separado para o período (dois textos para manter) ou nada acrescentar (a regra 6 mandaria elogiar e a 10 limitaria a 700). A ADR 0019 ainda cita `rascunho_prompt@1`; o ajuste do texto da ADR é do Caio.
+- Uma rodada com o provedor de verdade foi feita em 14/12 (#763, com o `rascunho_prompt@1`): 6 chamadas do rascunho, 6 aprovadas; ver "Rodada com o provedor de verdade, Meta 17".
 
 ## Pacote de período: `fatos_periodo@1` (#816, [[metricas/fatos-periodo]])
 Função pura em `app/explicacao/fatos_periodo.py` (sem banco, rede nem IA), com a entrada em estrutura própria (`EntradaDoPeriodo`); a P1.6 a monta do banco. Serve ao rascunho do professor e ao botão da IA de semana e quinzena. Sem datas, observação, sono, VFC nem FC de repouso. Até 3 tipos de treino e `tipos_omitidos`; o teto de 3.500 caracteres (`limites_feedback.PACOTE_MAX_CARACTERES`) é medido por `fatos_periodo.cabe`, e quem chama responde `pedido_grande_demais` (o pacote nunca é cortado). Cada bloco tem a sua função em `BLOCOS`; o da recuperação entra depois de `checkins`, na `@2` (ADR 0019, adendo 3, seção 7). As frases neutras do professor (`resumo_periodo.frases`, até 90 caracteres, sem segunda pessoa) saem do mesmo pacote por código, sem IA: `app/explicacao/frases_periodo.py` (#817, [[metricas/fatos-periodo]]).

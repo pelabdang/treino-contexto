@@ -142,3 +142,23 @@ def test_pacote_com_checkin_nao_leva_a_observacao(session):
 @pytest.mark.parametrize("subtipo", ["multiesporte_pai", "troca"])
 def test_treino_nao_elegivel_nao_tem_pacote(session, subtipo):
     assert rascunho.pacote_do_rascunho(session, _atividade(session, subtipo=subtipo)) is None
+
+
+# ------------------------------------------------------------------ `rascunho_prompt@2` (#823): so acrescenta o paragrafo de periodo
+SHA256_DO_PROMPT_1_ATE_A_ULTIMA_LINHA = "c654796a044ae26bac38bd802afaf221c944ac9d967cdf7391068b45d74dc262"  # o TEXTO do `@1`, sem a linha final "Responda somente..."
+MARCA_PERIODO = "SEMANA OU QUINZENA:"
+LINHA_FINAL = "Responda somente com o texto do rascunho."
+
+
+def test_o_prompt_2_ate_o_paragrafo_de_periodo_e_o_do_1():
+    import hashlib
+
+    assert prompt_rascunho.TEXTO.count(MARCA_PERIODO) == 1
+    antes = prompt_rascunho.TEXTO[: prompt_rascunho.TEXTO.index(MARCA_PERIODO)]
+    assert hashlib.sha256(antes.encode()).hexdigest() == SHA256_DO_PROMPT_1_ATE_A_ULTIMA_LINHA
+
+
+def test_o_paragrafo_de_periodo_e_o_ultimo_trecho_do_prompt():
+    depois = prompt_rascunho.TEXTO[prompt_rascunho.TEXTO.index(MARCA_PERIODO):]
+    paragrafo, linha_final = depois.rsplit("\n\n", 1)
+    assert "\n" not in paragrafo and linha_final == LINHA_FINAL and prompt_rascunho.TEXTO.endswith(LINHA_FINAL)

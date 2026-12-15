@@ -190,15 +190,6 @@ def test_alvo_invalido_em_todas_as_rotas(client, m, prov, alvo):
     assert prov["falso"].pedidos == []
 
 
-@pytest.mark.parametrize("alvo", [{"escopo": "semana", "periodo_inicio": "2026-11-16"}, {"escopo": "quinzena", "periodo_inicio": "2026-11-09"}],
-                         ids=["semana", "quinzena"])
-def test_rascunho_de_periodo_ainda_da_alvo_invalido(client, m, prov, alvo):  # entra na #823 (o GET de periodo e da #820)
-    h = _h(client, "carlos")
-    r = client.post(_url(m) + "/rascunho", json=alvo, headers=h)
-    assert r.status_code == 422 and r.json()["detail"][0]["type"] == "alvo_invalido", r.text
-    assert prov["falso"].pedidos == []
-
-
 @pytest.mark.parametrize("ativ", ["pai", "troca"])
 def test_treino_nao_elegivel_escreve_a_mao_sem_rascunho(client, session, m, prov, ativ):
     h = _h(client, "carlos")
