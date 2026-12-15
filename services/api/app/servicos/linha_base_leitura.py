@@ -185,6 +185,13 @@ def _diferenca(tipo: str, valor: float, mediana: float) -> str:
     return f"{_virgula(d)} pontos/h {'maior' if valor > mediana else 'menor'}"
 
 
+def diferenca_da_metrica(m: lb.MetricaBase) -> str | None:
+    """A `diferenca_texto` da metrica ("20 s/km mais lento"): so em `fora`, a mesma de `MetricaTexto` (o pacote de periodo a le sem montar o texto todo)."""
+    if m.estado != "fora":
+        return None
+    return _diferenca(METRICAS[m.chave][2], m.valor, m.mediana)
+
+
 def _treinos(n: int) -> str:
     return f"{n} treino" if n == 1 else f"{n} treinos"
 

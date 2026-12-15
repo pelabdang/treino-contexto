@@ -86,6 +86,8 @@ O bloco `recuperacao` (meta seguinte, ADR 0019, adendo 3, seção 7) entra **dep
 chaves. Teste: `test_a_porta_fica_aberta_para_um_bloco_depois_de_checkins`.
 
 ## Dados de entrada
+A P1.6 (#818) monta esta entrada do banco em `services/api/app/servicos/fatos_periodo_banco.py` (detalhes em [[modulos/api]], "Pacote de período montado do banco"): o treino entra pela data local, a forma é a da `serie_carga@2` no domingo do período e no **domingo anterior ao período** (semana: 7 dias antes; quinzena: 14 dias antes), a observação do check-in não é lida.
+
 Por treino do período já escolhido: semana (1 ou 2), modalidade, duração (s), distância (m), tipo, carga (pontos), carga pela PSE (UA), atalhos (`None` sem check-in) e as medidas da `linha_base@3`; a semana-padrão vigente na segunda de cada semana
 (lista de tipos previstos ou `None`); a forma do domingo e a do domingo anterior ([[metricas/serie-carga]]).
 
@@ -94,6 +96,7 @@ Regra própria do projeto, sem artigo (ADR 0013, "Fontes"; [[decisoes/0019-feedb
 
 ## Código e teste
 - Código: `services/api/app/explicacao/fatos_periodo.py`
+- Montagem do banco: `services/api/app/servicos/fatos_periodo_banco.py`; teste `services/api/tests/servicos/test_fatos_periodo_banco.py` (R01 a R08 semeadas no banco)
 - Teste: `services/api/tests/explicacao/test_fatos_periodo.py`, contra `fixtures/feedback_professor/resumos.json` (R01 a R08 e TP02, TP03, TP04, TP07, TP08, valores calculados à mão; R01: carga 30,0 + 60,0 + 35,5 + 90,0 + 20,5 = 236,0; UA 160 + 400 + 200 + 180 + 630 = 1570; TSB −13,0 − (−5,0) = 8,0 abaixo)
 
 ## Limitações e quando não usar
