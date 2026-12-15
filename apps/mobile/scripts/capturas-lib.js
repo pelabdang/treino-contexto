@@ -6,7 +6,7 @@ const { join, normalize, sep } = require("node:path");
 // Só dado sintético da API falsa (scripts/api-falsa.mjs). Os ids vêm do cabeçalho daquele arquivo.
 // Acesso (#502): o app só abre com sessão. Cada captura começa com um acesso sintético já guardado em sessionStorage (ver ACESSOS), sem passar
 // pela tela de entrar: `acesso: null` abre sem acesso; sem o campo, a caixa do dia usa o professor 1 e as demais telas o atleta 1.
-// `soCarregar` não espera a rede ficar ociosa (para ver um estado de carregando que dura segundos). `preencher` digita nos campos (testID, texto) antes dos `clicar`.
+// `soCarregar` não espera a rede ficar ociosa (para ver um estado de carregando que dura segundos). `preencher` digita nos campos (testID, texto) antes dos `clicar`; `preencherDepois` e `clicarDepois` fazem o mesmo depois deles.
 const SENHA_SINTETICA = "senha-sintetica-123";
 const ACESSOS = {
   atleta: "token-sintetico-atleta-1",
@@ -60,6 +60,9 @@ const ACESSOS = {
   atleta10: "token-sintetico-atleta-10",
 };
 const TEXTO_720 = "a".repeat(720); // acima do limite de 700 da API falsa
+const TEXTO_900 = "a".repeat(900); // 90% do limite de 1.000 do período
+const TEXTO_1000 = "a".repeat(1000); // no limite
+const TEXTO_1020 = "a".repeat(1020); // 20 acima
 const ENTRAR_ANA = [["campo-email", "atleta1@exemplo.com"], ["campo-senha", SENHA_SINTETICA]];
 const TROCAR_OK = [["campo-senha-atual", SENHA_SINTETICA], ["campo-senha-nova", "outra-senha-sintetica"], ["campo-senha-repetida", "outra-senha-sintetica"]];
 const ROTAS = [
@@ -241,6 +244,36 @@ const ROTAS = [
   { nome: "feedback-professor-dialogo-apagar", caminho: "/alunos/101/treino/111/feedback", acesso: "professor", clicar: ["apagar-feedback"] },
   { nome: "feedback-professor-dialogo-substituir", caminho: "/alunos/101/treino/107/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo do professor."]], clicar: ["usar-rascunho"] },
   { nome: "feedback-professor-erro-ao-enviar", caminho: "/alunos/101/treino/113/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo do professor."]], clicar: ["enviar"] }, // o PUT do treino 113 dá 500
+  // Feedback de semana e quinzena (#773, spec Parte 4). Períodos da API falsa (hoje fixo em 14/12/2026): ver scripts/api-falsa-feedback-professor.js.
+  // `preencherDepois` digita depois dos `clicar` (trocar de período limpa o campo); `periodo-<secao>-<periodo_inicio>` escolhe na folha.
+  { nome: "ficha-feedback-periodo", caminho: "/alunos/101", acesso: "professor", rolarAoFim: true },
+  { nome: "ficha-sem-treinos-feedback-periodo", caminho: "/alunos/102", acesso: "professor", rolarAoFim: true },
+  { nome: "feedback-periodo-semana", caminho: "/alunos/101/feedback/semana", acesso: "professor" },
+  { nome: "feedback-periodo-quinzena", caminho: "/alunos/101/feedback/quinzena", acesso: "professor" }, // a frase de 90 caracteres e a linha do plano B
+  { nome: "feedback-periodo-folha", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo"] },
+  { nome: "feedback-periodo-folha-quinzena", caminho: "/alunos/101/feedback/quinzena", acesso: "professor", clicar: ["botao-periodo"] },
+  { nome: "feedback-periodo-quinzena-cruza-ano", caminho: "/alunos/101/feedback/quinzena", acesso: "professor", clicar: ["botao-periodo", "periodo-enviado-2025-12-29"] }, // 31 caracteres
+  { nome: "feedback-periodo-sem-treinos", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo", "periodo-recente-2026-11-23"] },
+  { nome: "feedback-periodo-sem-treinos-quinzena", caminho: "/alunos/101/feedback/quinzena", acesso: "professor", clicar: ["botao-periodo", "periodo-recente-2026-11-16"] },
+  { nome: "feedback-periodo-fora-da-janela", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo", "periodo-enviado-2025-11-17"] },
+  { nome: "feedback-periodo-ja-enviado", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo", "periodo-recente-2026-11-30"] },
+  { nome: "feedback-periodo-da-ia", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["da-ia-alternar"] },
+  { nome: "feedback-periodo-contador-900", caminho: "/alunos/101/feedback/semana", acesso: "professor", preencher: [["campo-feedback", TEXTO_900]] },
+  { nome: "feedback-periodo-contador-1000", caminho: "/alunos/101/feedback/semana", acesso: "professor", preencher: [["campo-feedback", TEXTO_1000]] },
+  { nome: "feedback-periodo-excedeu", caminho: "/alunos/101/feedback/semana", acesso: "professor", preencher: [["campo-feedback", TEXTO_1020]] }, // 1.020/1.000
+  { nome: "feedback-periodo-rascunho", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["usar-rascunho"] },
+  { nome: "feedback-periodo-rascunho-429", caminho: "/alunos/104/feedback/semana", acesso: "professor", clicar: ["usar-rascunho"] },
+  { nome: "feedback-periodo-rascunho-recusado", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo", "periodo-recente-2026-10-26", "usar-rascunho"] },
+  { nome: "feedback-periodo-rascunho-sem-treino", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo", "periodo-recente-2026-10-05", "usar-rascunho"] },
+  { nome: "feedback-periodo-sem-exemplos", caminho: "/alunos/102/feedback/semana", acesso: "professor" },
+  { nome: "feedback-periodo-conexao-desfeita", caminho: "/alunos/103/feedback/semana", acesso: "professor" },
+  { nome: "feedback-periodo-carregando", caminho: "/alunos/101/feedback/semana", acesso: "professor", simular: "feedback-carregando", soCarregar: true, esperarPor: "estado-carregando" },
+  { nome: "feedback-periodo-erro", caminho: "/alunos/101/feedback/semana", acesso: "professor", simular: "feedback-erro" },
+  { nome: "feedback-periodo-dialogo-trocar", caminho: "/alunos/101/feedback/semana", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo ainda não enviado."]], clicar: ["botao-periodo", "periodo-recente-2026-11-30"] },
+  { nome: "feedback-periodo-dialogo-apagar", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo", "periodo-recente-2026-11-30", "apagar-feedback"] },
+  { nome: "feedback-periodo-dialogo-substituir", caminho: "/alunos/101/feedback/semana", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo do professor."]], clicar: ["usar-rascunho"] },
+  { nome: "feedback-periodo-periodo-invalido", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo", "periodo-recente-2026-10-12"], preencherDepois: [["campo-feedback", "Texto de exemplo do professor."]], clicarDepois: ["enviar"] }, // o PUT dá 422 periodo_invalido
+  { nome: "feedback-periodo-erro-ao-enviar", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo", "periodo-recente-2026-10-19"], preencherDepois: [["campo-feedback", "Texto de exemplo do professor."]], clicarDepois: ["enviar"] }, // o PUT dá 500
   // `textoUnico`: a captura acrescenta o tema e o tamanho ao texto, porque a API falsa guarda o envio e Enviar fica desligado para o mesmo texto.
   // Deve ficar depois das rotas do treino 111 do professor: o envio grava na memória da API falsa e o treino passa a mostrar "editado em 26/11".
   { nome: "treino-do-aluno-feedback-editado", caminho: "/alunos/101/treino/111/feedback", acesso: "professor", preencher: [["campo-feedback", "Texto de exemplo editado pelo professor."]], textoUnico: true, clicar: ["enviar"], esperarTexto: "editado em 26/11" },
