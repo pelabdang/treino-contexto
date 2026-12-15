@@ -2,7 +2,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
 import { ComSessao, criarSessaoFalsa, dentroProfessor } from "../__fixtures__/sessaoFalsa";
-import { LINHA_QUINZENA } from "../src/componentes/CartaoResumoPeriodo";
 import { TelaFicha } from "../src/componentes/TelaFicha";
 import { TEXTOS_PERIODO } from "../src/componentes/TelaFeedbackPeriodo";
 import { baseFeedbacks } from "../src/feedbackProfessor/api";
@@ -193,9 +192,8 @@ describe("tamanho das frases prontas (spec, Parte 3 e Parte 4)", () => {
     }
   });
 
-  it("textos fixos da tela de período: faixas e linhas até 90 caracteres; a linha do plano B cabe em 2 a 3 linhas", () => {
+  it("textos fixos da tela de período: faixas e linhas até 90 caracteres", () => {
     ate(90, Object.values(TEXTOS_PERIODO));
-    ate(100, [LINHA_QUINZENA]);
     ate(44, [FRASES.JA_ENVIADO.enviado_texto]);
   });
 

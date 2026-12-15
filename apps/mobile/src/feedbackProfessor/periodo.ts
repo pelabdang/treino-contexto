@@ -1,30 +1,22 @@
 // Feedback do professor de semana e quinzena (#773, adendo 25 da ADR 0004, spec docs/design/telas/feedback-professor.md, Parte 4).
-// TIPAGEM LOCAL E ISOLADA NESTE MÓDULO: o `schema.d.ts` já traz `TelaFeedbackOut` com os campos de período, mas o `GET` de período (#820), o
-// rascunho de período (#823) e o contrato do professor (#833) ainda não estão na API real; quando o cliente for regerado, é só trocar os tipos
-// daqui (ver a checagem de compatibilidade no fim). O app não calcula período, janela nem número: mostra o que a API manda.
+// Os tipos vêm do cliente regerado (#833): `TelaFeedbackOut`, `PeriodoOut` e `ResumoPeriodoOut`. O app não calcula período, janela nem número:
+// mostra o que o `GET .../feedbacks` manda.
 // Privacidade: o texto do professor, o rascunho e o texto da IA NUNCA vão para log, console, endereço, armazenamento nem mensagem de erro.
 import type { components, OpcoesCliente } from "@treino/api-client";
 
-import { baseFeedbacks, pedir, type DadosTelaFeedback, type Rascunho, type RetornoFeedback } from "./api";
+import { baseFeedbacks, pedir, type Rascunho, type RetornoFeedback } from "./api";
 
 export type EscopoPeriodo = "semana" | "quinzena";
 
 /** `PeriodoOut`: a chave é `periodo_inicio` (a segunda, `AAAA-MM-DD`); `periodo_texto` vem pronto ("Semana de 08/12 a 14/12"). */
-export type PeriodoItem = { periodo_inicio: string; periodo_texto: string };
+export type PeriodoItem = components["schemas"]["PeriodoOut"];
 
 /** `ResumoPeriodoOut`: frases neutras (até 90 caracteres cada), ou `frases = []` e `sem_treinos_texto`. */
-export type ResumoPeriodo = { frases: string[]; sem_treinos_texto?: string | null };
+export type ResumoPeriodo = components["schemas"]["ResumoPeriodoOut"];
 
-/** `TelaFeedbackOut` no escopo de período: o de treino mais o que o adendo 25 acrescenta. */
-export type DadosTelaPeriodo = DadosTelaFeedback & {
-  escopo?: "treino" | EscopoPeriodo;
-  periodo_inicio?: string | null;
-  periodos?: PeriodoItem[] | null;
-  periodos_enviados?: PeriodoItem[] | null;
-  resumo_periodo?: ResumoPeriodo | null;
-};
+/** `TelaFeedbackOut` lido no escopo de período. */
+export type DadosTelaPeriodo = components["schemas"]["TelaFeedbackOut"];
 
-/** O alvo: o escopo e, se o professor escolheu, o `periodo_inicio`; sem ele a API devolve o último período fechado. */
 export type AlvoPeriodo = { escopo: EscopoPeriodo; periodoInicio?: string | null };
 
 const consulta = (alvo: AlvoPeriodo) => {
@@ -55,6 +47,3 @@ export const milhar = (n: number): string => String(Math.trunc(n)).replace(/\B(?
 
 /** Códigos de `422` que a tela trata de forma própria (adendo 25). */
 export const CODIGOS_422 = { periodoInvalido: "periodo_invalido", semTreino: "periodo_sem_treino", textoLongo: "texto_longo", textoVazio: "texto_vazio" };
-
-// Checagem só de tipos: o `TelaFeedbackOut` gerado tem de caber no tipo local. Se o cliente regerado divergir, o `tsc` aponta aqui.
-export const _confereComOCliente = (g: components["schemas"]["TelaFeedbackOut"]): DadosTelaPeriodo => g;

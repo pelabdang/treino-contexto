@@ -73,7 +73,7 @@ const FRASES_QUINZENA = [
   "Semana 1, carga: 210,0 pontos.",
   "Semana 2, carga: 190,0 pontos.",
   FRASE_MAIS_LONGA,
-  "CTL: 1,0 abaixo do domingo anterior.",
+  "CTL: 1,0 abaixo do domingo anterior à quinzena.",
   "O aluno registrou dor em 1 treino.",
 ];
 const TEXTO_IA_PERIODO = "Texto de exemplo gerado pela IA para o período.\nSegunda linha do texto de exemplo.";
@@ -105,7 +105,8 @@ function leituraDoPeriodo(prof, aluno, nome, escopo, pedido) {
   const meu = meuDoPeriodo(prof, aluno, escopo, inicio);
   if (!naJanela && !meu) return null;
   const semTreinos = inicio === SEM_TREINOS[escopo];
-  const frases = semTreinos || !naJanela ? [] : escopo === "semana" ? FRASES_SEMANA : FRASES_QUINZENA;
+  // Como a API real (#849): fora da janela o resumo vem normalmente; só o rascunho some (`rascunho_disponivel = false`).
+  const frases = semTreinos ? [] : escopo === "semana" ? FRASES_SEMANA : FRASES_QUINZENA;
   return {
     escopo,
     atividade_id: null,
@@ -162,6 +163,9 @@ function atender({ req, pathname, searchParams, falar, lerJson, alunosDe }) {
     lerJson(req).then((c) => {
       if (aluno === 104) return falar(429, { detail: "muitos rascunhos", espere_s: 3599, espere_texto: ESPERE_TEXTO_MAXIMO });
       if (ESCOPOS_PERIODO.includes(c?.escopo)) {
+        // Como a API real (#852): o rascunho só vale para período fechado e dentro das 12 semanas; sem treino, `periodo_sem_treino`.
+        if (!recentes(c.escopo).some((p) => p.periodo_inicio === c.periodo_inicio)) return falar(422, PERIODO_INVALIDO);
+        if (c.periodo_inicio === SEM_TREINOS[c.escopo]) return falar(422, { detail: [{ loc: ["body", "periodo_inicio"], msg: "período sem treino", type: "periodo_sem_treino" }] });
         if (c.periodo_inicio === "2026-10-05") return falar(422, { detail: [{ loc: ["body", "periodo_inicio"], msg: "período sem treino", type: "periodo_sem_treino" }] });
         if (c.periodo_inicio === "2026-10-26") return falar(200, { texto: null, mensagem: "Não foi possível gerar o rascunho agora. Escreva o seu texto.", motivo: "texto_reprovado", sem_exemplos_texto: null });
         return falar(200, { texto: RASCUNHO_PERIODO, mensagem: null, motivo: null, sem_exemplos_texto: aluno === 102 ? SEM_EXEMPLOS : null });
