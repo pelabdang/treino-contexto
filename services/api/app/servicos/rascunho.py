@@ -1,4 +1,7 @@
-"""Rascunho da IA para o professor, de um treino (#754, ADR 0019, itens 3 a 5 e 7): exemplos -> pedido -> LLM -> checagens.
+"""Rascunho da IA para o professor, de um treino (#754) ou de uma semana ou quinzena (#823; ADR 0019, itens 3 a 5 e 7): exemplos -> pedido -> LLM -> checagens.
+
+O de periodo e o mesmo caminho do treino: so muda o pacote (`fatos_periodo@1`, da #818) e, por ele, o ramo de periodo da `checagens_rascunho`.
+Os exemplos sao os mesmos (10 ultimos de QUALQUER escopo, com o rotulo `treino`, `semana` ou `quinzena`).
 
 - Os exemplos sao os 10 ultimos feedbacks ENVIADOS do professor, so de aluno visivel AGORA (`atletas_do_professor`) e so os enviados desde
   o consentimento VIVO; calculados de novo antes de CADA chamada. So texto e rotulo: nada de pacote, id, nome ou data de outro aluno.
@@ -12,7 +15,7 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -24,6 +27,7 @@ from app.llm import limites_feedback as lim
 from app.llm import prompt_rascunho
 from app.llm.camada import Redator
 from app.servicos.checkin import elegivel
+from app.servicos.fatos_periodo_banco import fatos_do_periodo
 from app.servicos.feedback_fatos import fatos_da_atividade
 from app.servicos.professor import atletas_do_professor
 
@@ -129,10 +133,24 @@ def gerar_rascunho(session: Session, professor_id: int, atividade: Atividade, re
                    conferir_acesso: Callable[[], None], ao_chamar: Callable[[], None]) -> Rascunho:
     """Uma chamada, mais uma se as checagens reprovarem. `conferir_acesso` roda antes de cada chamada e depois da ultima (levanta
     se a conexao acabou); `ao_chamar` roda uma vez, antes da primeira chamada que vai de fato ao provedor (reserva do limite por hora; pode levantar)."""
-    atleta_id = atividade.atleta_id
     pacote = pacote_do_rascunho(session, atividade)
     if pacote is None:  # quem chama ja recusou o nao elegivel
         raise ValueError("treino sem rascunho")
+    return _gerar(session, professor_id, atividade.atleta_id, pacote, redator, agora, conferir_acesso, ao_chamar)
+
+
+def gerar_rascunho_de_periodo(session: Session, professor_id: int, atleta_id: int, escopo: str, periodo_inicio: date, redator: Redator,
+                              agora: Callable[[], datetime], conferir_acesso: Callable[[], None], ao_chamar: Callable[[], None]) -> Rascunho:
+    """O mesmo de `gerar_rascunho`, para uma semana ou quinzena FECHADA (quem chama ja validou o periodo e o acesso). O pacote e o
+    `fatos_periodo@1`: sem datas, sem a observacao do check-in, sem sono, VFC e FC de repouso."""
+    pacote = fatos_do_periodo(session, atleta_id, escopo, periodo_inicio)
+    if pacote is None:  # quem chama ja recusou o periodo sem treino
+        raise ValueError("periodo sem treino")
+    return _gerar(session, professor_id, atleta_id, pacote, redator, agora, conferir_acesso, ao_chamar)
+
+
+def _gerar(session: Session, professor_id: int, atleta_id: int, pacote: dict[str, Any], redator: Redator, agora: Callable[[], datetime],
+           conferir_acesso: Callable[[], None], ao_chamar: Callable[[], None]) -> Rascunho:
     motivos: tuple[str, ...] = ()
     chamadas = n_exemplos = 0
     for _ in range(TENTATIVAS):

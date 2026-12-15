@@ -1,6 +1,7 @@
-"""Tela de escrever do professor (#754 treino; #819 `PUT` e `DELETE` de semana e quinzena; ADR 0019; ADR 0004, adendo 25).
+"""Tela de escrever do professor (#754 treino; #819 `PUT` e `DELETE` de semana e quinzena; #823 rascunho de periodo; ADR 0019; ADR 0004, adendo 25).
 
-O rascunho de periodo ainda recusa com `alvo_invalido` (#823). O `GET` de periodo e da #820 (ver `tela`).
+O `GET` de periodo e da #820 (ver `tela`). O rascunho de periodo (#823) so vale em periodo FECHADO e DENTRO das 12 semanas, e com treino
+(`periodo_invalido`, `periodo_sem_treino`); gasta o mesmo contador de 10 por hora do rascunho de treino.
 
 `/professores/{professor_id}/alunos/{atleta_id}/feedbacks`: `GET` (a tela), `PUT` (enviar e editar), `DELETE` e `POST .../rascunho`.
 - O professor e o da SESSAO e o aluno passa por `atleta_visivel` (o `404` uniforme). Treino que nao e do aluno: `404` "atividade não encontrada".
@@ -38,7 +39,7 @@ from app.servicos.checkin import elegivel
 from app.servicos.conexoes_vivas import DIAS_CURTOS
 from app.explicacao.frases_periodo import resumo_periodo
 from app.servicos import periodo as per
-from app.servicos.fatos_periodo_banco import fatos_do_periodo
+from app.servicos.fatos_periodo_banco import fatos_do_periodo, tem_treino_no_periodo
 from app.servicos.carga_leitura import hoje_do_atleta
 from app.servicos.fuso import data_local
 from app.servicos.professor import agora_utc, atleta_visivel, professor_da_rota
@@ -268,10 +269,25 @@ def apagar(atleta_id: int, alvo: AlvoIn = Depends(_alvo_da_consulta), professor_
 def gerar_rascunho(atleta_id: int, corpo: AlvoIn, professor_id: int = Depends(professor_da_rota), conta: ContaAtual = Depends(conta_liberada),
                    session: Session = Depends(get_session), agora: datetime = Depends(agora_utc), redator: Redator = Depends(get_redator)):
     """O rascunho da IA, a pedido do professor. Nada e gravado nem enviado: o texto volta so para a tela dele."""
+    # Periodo (#823): `escopo` semana ou quinzena + `periodo_inicio`; `periodo_invalido` e `periodo_sem_treino`. Fora do docstring de proposito
+    # (ele vai ao `openapi.json`, e o cliente so se regera na #833).
     atleta_visivel(session, professor_id, atleta_id, agora)
-    a = _atividade_do_alvo(session, atleta_id, corpo, "body")
-    if not elegivel(a):
-        raise _422_("atividade_sem_rascunho", "este treino não tem rascunho", "atividade_id")
+    _alvo_valido(corpo, "body")
+    if corpo.escopo == "treino":
+        a = _atividade_do_alvo(session, atleta_id, corpo, "body")
+        if not elegivel(a):
+            raise _422_("atividade_sem_rascunho", "este treino não tem rascunho", "atividade_id")
+        gerar = lambda momento, conferir, reservar: rascunho.gerar_rascunho(session, professor_id, a, redator, momento, conferir, reservar)  # noqa: E731
+    else:
+        hoje = hoje_do_atleta(_fuso_do_aluno(session, atleta_id), agora)
+        try:
+            p = per.validar_periodo(corpo.escopo, corpo.periodo_inicio, hoje)  # fechado e dentro das 12 semanas, sem excecao
+        except per.ErroDePeriodo as e:
+            raise _422_(e.tipo, e.msg, "periodo_inicio") from None
+        if not tem_treino_no_periodo(session, atleta_id, p.escopo, p.inicio):
+            raise _422_("periodo_sem_treino", "este período não tem treinos", "periodo_inicio")
+        gerar = lambda momento, conferir, reservar: rascunho.gerar_rascunho_de_periodo(  # noqa: E731
+            session, professor_id, atleta_id, p.escopo, p.inicio, redator, momento, conferir, reservar)
     inicio = time.monotonic()
     primeiro = [agora]  # a primeira volta usa o instante do pedido; as seguintes, o relogio de agora
 
@@ -279,10 +295,8 @@ def gerar_rascunho(atleta_id: int, corpo: AlvoIn, professor_id: int = Depends(pr
         return primeiro.pop() if primeiro else datetime.now(timezone.utc)
 
     try:
-        r = rascunho.gerar_rascunho(
-            session, professor_id, a, redator, momento,
-            conferir_acesso=lambda: atleta_visivel(session, professor_id, atleta_id, datetime.now(timezone.utc)),
-            ao_chamar=lambda: uso_ia.reservar(session, conta.conta_id, "rascunho", agora))
+        r = gerar(momento, lambda: atleta_visivel(session, professor_id, atleta_id, datetime.now(timezone.utc)),
+                  lambda: uso_ia.reservar(session, conta.conta_id, "rascunho", agora))
     except uso_ia.LimiteDeUso as e:  # antes da primeira chamada: nada foi ao provedor
         return JSONResponse(status_code=429, headers={"Retry-After": str(e.espere_s)},
                             content={"detail": FRASE_LIMITE, "espere_s": e.espere_s, "espere_texto": uso_ia.espere_texto(e.espere_s)})

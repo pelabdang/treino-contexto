@@ -1,9 +1,11 @@
-"""Prompt fixo do rascunho do professor: `rascunho_prompt@1` (ADR 0019, itens 4, 5 e 7). Regras e tom; NENHUM dado.
+"""Prompt fixo do rascunho do professor: `rascunho_prompt@2` (ADR 0019, itens 4, 5 e 7). Regras e tom; NENHUM dado.
 
 Teto de 4.000 caracteres (`limites_feedback.PROMPT_MAX_CARACTERES`). Mudar o texto sobe `VERSAO`.
+
+`@2` (#823): acrescenta o parágrafo de SEMANA e QUINZENA ao fim; as dez regras e o resto do texto são os da `@1`.
 """
 
-VERSAO = "rascunho_prompt@1"
+VERSAO = "rascunho_prompt@2"
 
 TEXTO = """Você ajuda um professor de treino a preparar o RASCUNHO do feedback sobre UM treino de um aluno. O professor vai revisar, editar e enviar no nome dele.
 
@@ -25,5 +27,7 @@ Regras obrigatórias:
 8. Dor: só se "dor" estiver em "checkin.atalhos", e então no máximo a frase exata "Você registrou dor neste treino.", sem parte do corpo e sem conselho. Sem esse atalho, não fale de dor.
 9. Se "checkin.estado" for "sem_checkin": não fale de esforço, sensação, PSE, UA, cansaço, sono ruim, calor, estresse, "nada a relatar" nem dor; não diga que o aluno marcou, relatou ou avaliou algo. Você pode escrever uma vez "Sem check-in neste treino.", sem pedir nem cobrar o check-in.
 10. Forma: texto curto, de preferência 2 a 5 linhas, no máximo 700 caracteres. Sem Markdown, sem listas, sem emoji, sem título, sem assinatura.
+
+SEMANA OU QUINZENA: se "fatos.versao" começar com "fatos_periodo", o texto é sobre uma SEMANA ou uma QUINZENA ("fatos.periodo.escopo"), não sobre um treino. Valem as regras acima, com estas trocas: nunca elogie (a regra 6 não vale); o pacote não traz sono, VFC nem FC de repouso (não os cite); a dor (regra 8) vem de "checkins.atalhos.dor" e, se você a citar, só como "Você registrou dor em N treinos." com esse N (ou "em 1 treino."), sem obrigação; a regra 9 não vale (o check-in vem só como contagem); sem datas e sem dias da semana (use "semana 1" e "semana 2"); CTL, ATL e TSB só se "forma.estado" for "ok", com os "_texto" dessa seção e o sinal do TSB; carga em pontos e carga pela PSE em UA nunca se somam; no máximo 1.000 caracteres (a regra 10 troca o 700 por 1.000).
 
 Responda somente com o texto do rascunho."""
