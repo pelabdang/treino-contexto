@@ -1,8 +1,13 @@
-"""Checagens do rascunho do professor, so de treino: `checagens_rascunho@1` (ADR 0019, itens 2A e 7; ADR 0004, adendo 25).
+"""Checagens do rascunho do professor, de treino e de periodo: `checagens_rascunho@1` (ADR 0019, itens 2A e 7; ADR 0004, adendo 25).
 
 Funcao pura, sobre as funcoes e listas da `checagens_feedback` (mudar uma lista de la sobe as duas versoes): sem banco, rede, IA ou log.
 Menos estrita onde o texto e do professor (primeira pessoa e "professor" liberados, linhas livres) e igual onde a IA poderia inventar.
 O resultado so traz CODIGOS, nunca o texto, o termo ou o nome que reprovou. Nota: docs/metricas/checagens-rascunho.md.
+
+**Periodo (semana e quinzena, #815):** o pacote `fatos_periodo@1` leva ao ramo de periodo (`_checar_periodo`): ate 1.000 caracteres, sem Markdown nem
+emoji, o resto como no treino (copia de exemplo, nome de exemplo). Sem elogio; dor e atalhos lidos de `checkins.atalhos` (a frase da dor e opcional);
+CTL, ATL e TSB so com `forma.estado = ok`, com o sinal do `tsb_texto`. As pecas do periodo estao em `checagens_periodo`; a regra do treino nao muda,
+por isso a versao fica `@1` (nenhuma lista compartilhada mudou).
 
 Fonte: regra propria do projeto, sem artigo (ADR 0019).
 """
@@ -15,11 +20,13 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from app.explicacao import checagens as fb
+from app.explicacao import checagens_periodo as cp
 from app.llm import prompt_rascunho
 
 VERSAO = "checagens_rascunho@1"
 
 TEXTO_MAX_CARACTERES = 700  # treino (ADR 0019, item 5)
+TEXTO_MAX_CARACTERES_PERIODO = 1000  # semana e quinzena (ADR 0019, item 5)
 COPIA_PALAVRAS = 8  # palavras seguidas iguais a um exemplo (ADR 0019, item 7)
 FRASE_SEM_CHECKIN = "Sem check-in neste treino."  # a unica mencao permitida sem check-in, uma vez (item 2A)
 
@@ -183,8 +190,34 @@ def _sem_checkin(texto: str, pacote: Mapping[str, Any]) -> set[str]:
     return achados | fb.checkin_inexistente_citado(pacote, texto)
 
 
+def _checar_periodo(pacote: Mapping[str, Any], texto: str, exemplos: Sequence[str], nomes: Iterable[str]) -> fb.Resultado:
+    """O rascunho de uma SEMANA ou QUINZENA contra o `fatos_periodo@1` e os exemplos do pedido. A IA nao elogia nem prescreve; o professor fala em primeira pessoa."""
+    plano = fb._plano(texto)
+    linhas = [x for x in texto.split("\n") if x.strip()]
+    achados = (cp.numeros(pacote, texto, plano) | _linguagem(plano, pacote) | cp.sem_elogio(plano, pacote) | _recuperacao(linhas, pacote)
+               | cp.dor_e_atalhos(plano, pacote, False) | fb._clima_estado(fb._mascarar_rotulos(plano, pacote), pacote) | cp.siglas(texto, pacote))
+    if not texto.strip():
+        achados.add("forma_vazio")
+    if len(texto) > TEXTO_MAX_CARACTERES_PERIODO:
+        achados.add("forma_tamanho")
+    if re.search(r"[*`]|__", texto) or any(re.match(r"\s*(#|>|[-•]\s|\d+[.)]\s)", x) for x in linhas):
+        achados.add("forma_markdown")
+    if fb._emoji(texto):
+        achados.add("forma_emoji")
+    if copia_de_exemplo(texto, exemplos):
+        achados.add("copia_de_exemplo")
+    # CTL, ATL e TSB (so com a forma `ok`) nao sao nomes proprios, nem no texto nem nos exemplos
+    if _nome_fora_do_pacote(cp.trocar_siglas(texto, pacote), [cp.trocar_siglas(e, pacote) for e in exemplos], nomes):
+        achados.add("nome_fora_do_pacote")
+    motivos = tuple(m for m in MOTIVOS if m in achados)
+    return fb.Resultado(aprovado=not motivos, motivos=motivos)
+
+
 def checar_texto(pacote: Mapping[str, Any], texto: str, exemplos: Sequence[str] = (), nomes: Iterable[str] = ()) -> fb.Resultado:
-    """Confere o rascunho de um TREINO contra o pacote de fatos e os exemplos que foram no pedido. Aprovado so sem nenhum motivo."""
+    """Confere o rascunho de um TREINO (pacote `fatos_treino`) ou de um PERIODO (pacote `fatos_periodo`) contra o pacote de fatos e os
+    exemplos que foram no pedido. Aprovado so sem nenhum motivo."""
+    if cp.e_periodo(pacote):
+        return _checar_periodo(pacote, texto, exemplos, nomes)
     plano = fb._plano(texto)
     linhas = [x for x in texto.split("\n") if x.strip()]
     achados = (fb._numeros(pacote, texto, plano) | _linguagem(plano, pacote) | _recuperacao(linhas, pacote) | _dor_e_atalhos(plano, pacote)

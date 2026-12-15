@@ -38,7 +38,7 @@ O rascunho e o botão **não usam ferramentas** (só `completar`). As fixtures d
 ## Como a implementação se liga
 - Exemplos: o teste da API passa a própria montagem para `rodar_cenario(..., montar=...)`.
 - Caminhos: os testes da API parametrizam pelos `caminhos`. Hoje só se confere a coerência deles e, nas falhas do provedor, o motivo no `Redator` real.
-- Testes em `skip` até o módulo existir, com assinatura **proposta**: `checagens_rascunho.checar_texto(pacote, texto, exemplos)`, `checagens_periodo.checar_texto(pacote, texto)`, `checagens_feedback@7` e `fatos_treino@3`. Quem mudar a assinatura ou um código de motivo ajusta o teste no mesmo PR.
+- Testes em `skip` até o módulo existir: `checagens_feedback@7` e `fatos_treino@3`. `checagens_rascunho.checar_texto(pacote, texto, exemplos)` e `checagens_periodo.checar_texto(pacote, texto)` já existem (#754 e #815) e rodam, inclusive `test_checagens_periodo` e `test_checagens_periodo_forma_e_tsb_com_sinal`. Quem mudar a assinatura ou um código de motivo ajusta o teste no mesmo PR.
 - O formato do `fatos_periodo@1` das fixtures **segue os nomes do adendo 25** da [[decisoes/0004-contrato-tela-evolucao]] (`forma{versao, estado, ctl_texto, atl_texto, tsb_texto, diferenca_*_texto}`, `carga{carga_texto, carga_pse_texto, treinos_sem_carga}`, `semana_padrao` sem `tipos` quando não há semana-padrão). Os textos com a forma (`ia_boa_forma`, `ia_boa_forma_hifen`, `ruins_forma`) só rodam na `checagens_periodo` (`skip` até a #815): CTL, ATL e TSB só com a forma `ok` e o TSB com o sinal do pacote ("-" vale pelo "−"), senão `numero_fora_do_pacote`.
 
 ## Referência
@@ -51,9 +51,9 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 ## Limitações e quando não usar
 - **Não prova a API nem o modelo real.** Nenhuma chamada ao Groq foi feita; o ensaio curto da #757 pede o sim do Angelo na hora e fica para quando houver o pedido de verdade (#754 e #755).
 - **Nome no começo da frase:** a heurística da `checagens_feedback` não pega ("Zefirina, vi o seu..."), e a fixture marca `lacuna_de_hoje` para ela. A `checagens_rascunho@1` pega, com as limitações de [[metricas/checagens-rascunho]].
-- **Siglas CTL, ATL e TSB:** a `checagens_feedback` as trata como nome próprio e **não muda** (o adendo 25 manda uma lista local na `checagens_periodo`). Os textos `ia_boa` e `rascunho_boa` não as usam; os `ia_boa_forma` as usam e esperam a #815. Hoje o oráculo só prova que os números desses textos estão no pacote e que a sigla fora do `ok` é pega.
-- **Textos de forma no rascunho de período:** a fixture traz só o texto da IA; o texto do rascunho com a forma entra com o ramo de período da `checagens_rascunho` (#815).
-- **"Ausência não é zero" no texto:** "A carga foi 0 pontos" só é reprovada hoje por acaso (o 0 de `checkins.sem` muda o motivo para `unidade_trocada`); a regra própria é da #815.
+- **Siglas CTL, ATL e TSB:** a `checagens_feedback` as trata como nome próprio e **não muda** (o adendo 25 manda uma lista local na `checagens_periodo`). Os textos `ia_boa` e `rascunho_boa` não as usam; os `ia_boa_forma` as usam e passam na `checagens_periodo@1` ([[metricas/checagens-periodo]]) só com `forma.estado = ok`.
+- **Textos de forma no rascunho de período:** a fixture traz só o texto da IA; o ramo de período da `checagens_rascunho` (#815) confere a sigla e o TSB com sinal em `test_checagens_periodo.py`, com textos próprios.
+- **"Ausência não é zero" no texto:** "A carga foi 0 pontos" é reprovada pela regra própria da `checagens_periodo@1` (zero só se o pacote o traz medido), além do acaso do 0 de `checkins.sem` (`unidade_trocada`).
 - **"Julgamento" no rascunho:** inclui o elogio sem fato (adendo 25 da ADR 0004); as fixtures não o cobram, quem cobra é `test_checagens_rascunho.py`.
 - **Frase da dor no período com 1 treino:** a ADR só dá o plural; as fixtures usam 2.
 - O teto de 14.000 caracteres do pedido e o corte dos exemplos mais antigos estão em `tests/servicos/test_rascunho_pedido.py`.

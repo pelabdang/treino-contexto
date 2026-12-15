@@ -1,0 +1,52 @@
+---
+tipo: metrica
+status: em-uso
+dono: caio
+atualizado: 2026-12-14
+links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-rascunho]], [[metricas/fatos-periodo]], [[metricas/feedback-professor-oraculo]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
+---
+# Checagens do texto da IA de semana e quinzena (`checagens_periodo@1`)
+
+## O que mede
+Se o texto que a IA escreveu sobre uma **semana ou quinzena fechada** pode chegar ao atleta (ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência"). Não é uma métrica de treino: é a **guarda em código** entre o texto e o app,
+a mesma ideia da [[metricas/checagens-feedback]]. Função pura `checar_texto(pacote, texto)` em `services/api/app/explicacao/checagens_periodo.py`: sem banco, sem rede, sem IA, sem log. Devolve `Resultado(aprovado, motivos)` com só os **códigos**
+dos motivos (nunca o texto nem o termo). Texto reprovado não é gravado nem chega ao app. O rascunho do professor usa as mesmas peças no ramo de período da [[metricas/checagens-rascunho]]. Issue #815.
+
+## Fórmula
+Aprovado só se nenhum motivo aparecer. **Reusa** as funções e as listas da `checagens_feedback` (mudar uma lista de lá sobe as duas versões, a regra da 0017; a #815 não mudou nenhuma, então a `checagens_feedback@7` e a `checagens_rascunho@1` ficam):
+
+| Regra | Códigos |
+|---|---|
+| Número só do pacote [[metricas/fatos-periodo]], com a unidade; nada por extenso; **nenhuma data** (ISO ou dd/mm) | `numero_fora_do_pacote`, `numero_por_extenso`, `unidade_trocada` |
+| Diagnóstico, culpa, promessa, causa, conselho, quem fala (as listas da `checagens_feedback`; "fadiga" segue reprovando) | `linguagem_*` |
+| **Sem elogio**, com ou sem fato (o pacote de período não traz fato que sustente um) | `elogio_sem_fato` |
+| **Forma:** 3 a 6 linhas, até 140 caracteres cada, até **900** no total (treino: 3 a 5, 700); sem Markdown; linha com verbo; sem conclusão nem número repetido | `forma_linhas`, `forma_tamanho_linha`, `forma_markdown`, `forma_sem_verbo`, `conclusao_repetida`, `comparacao_mediana`, `numero_repetido` |
+| **Dor:** N é `checkins.atalhos.dor`. Com N, a frase "Você registrou dor em 1 treino." (N = 1) ou "em N treinos." é **obrigatória**, uma vez, sem parte do corpo e sem conselho; sem o atalho, nenhuma menção. Só se cita atalho marcado em `checkins.atalhos` | `dor_regra`, `dor_nao_marcada`, `atalho_nao_marcado`, `nome_fora_do_pacote` |
+| **CTL, ATL e TSB:** só com `forma.estado = ok`; com `poucos_dias`, `sem_serie` ou sem o bloco `forma`, reprovam, em qualquer caixa | `nome_fora_do_pacote` |
+| **TSB com o sinal:** o número depois da sigla TSB é o `tsb_texto` com o sinal (o "-" vale pelo "−"; zero é "0,0", sem sinal) ou o "N acima/abaixo" do `diferenca_tsb_texto`; sem sinal, com o sinal trocado ou outro valor reprova | `numero_fora_do_pacote` |
+| **Ausência não é zero:** "0 pontos" e "0 UA" só passam se o pacote traz esse zero medido; carga `null` não vira zero | `numero_fora_do_pacote` |
+| Sono, VFC e FC de repouso (o pacote não traz recuperação), clima (o pacote não traz), nome próprio | `recuperacao_sem_pacote`, `clima_estado`, `nome_fora_do_pacote` |
+
+As siglas CTL, ATL e TSB são uma **lista local** (`checagens_periodo.SIGLAS_DA_FORMA`, como o `_trocar_siglas` do chat): `checagens.SIGLAS_PERMITIDAS` **não muda**. Com a forma `ok` elas saem da conferência de nome próprio; fora do `ok` ficam e reprovam.
+
+**Ramo de período do rascunho** (`checagens_rascunho`): até 1.000 caracteres, sem Markdown nem emoji, primeira pessoa liberada, frase da dor opcional, o resto como no treino (cópia de exemplo, nome de exemplo). Ver [[metricas/checagens-rascunho]].
+
+**Sobre os 900 caracteres:** seis linhas de até 140 somam no máximo 845 com as quebras, então o teto só pega, na prática, o texto com linhas em branco a mais; vale pelo total do texto, como o adendo 25 manda.
+
+## Dados de entrada
+O pacote `fatos_periodo@1` ([[metricas/fatos-periodo]]; `checkins.atalhos` para dor e atalhos, `forma` para as siglas e o TSB) e o texto.
+
+## Referência
+Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-professor]], item 7, e [[decisoes/0004-contrato-tela-evolucao]], adendo 25 ("Regras da ciência"). Os tetos (3 a 6 linhas, 140, 900) e a lista de siglas são números e escolhas nossas.
+
+## Código e teste
+- Código: `services/api/app/explicacao/checagens_periodo.py` (e o ramo de período em `checagens_rascunho.py`)
+- Teste: `services/api/tests/explicacao/test_checagens_periodo.py` (textos sintéticos bons e ruins por código: elogio, dor ausente, dor com parte do corpo, N errado, CTL com `poucos_dias`, TSB sem sinal, TSB negativo, 7 linhas, 901 caracteres) e, sobre as fixtures, `test_oraculo_feedback_professor.py` (`test_checagens_periodo` e `test_checagens_periodo_forma_e_tsb_com_sinal`, antes em `skip`; textos `ia_boa` e `ruins` de TP02, TP03, TP04, TP07 e TP08)
+
+## Limitações e quando não usar
+- **Valor trocado entre as siglas:** o CTL escrito com o valor do ATL (e vice-versa) **passa**; só o TSB é conferido pelo sinal e pelo número, e só quando o número vem logo depois da sigla (até 30 caracteres, sem outro número no meio).
+- **Elogio fora da lista** ("gostei") passa. A lista é a da `checagens_feedback`.
+- **Conta nova no texto** (somar duas semanas, "caiu 75,0") é pega só quando o resultado não está no pacote; o número que por acaso existe no pacote passa.
+- **Número sem unidade** que existe em qualquer lugar do pacote passa ("2" de `semanas` vale para qualquer "2").
+- **Data por extenso** ("dia 18 de fevereiro") passa pelo número só se o número não estiver no pacote; dia da semana ("no domingo") passa, porque a forma é do domingo.
+- Não prova o modelo real: nenhuma chamada ao Groq foi feita.

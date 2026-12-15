@@ -5,8 +5,8 @@ Três camadas:
    (`prompt_feedback`) e as funções puras e listas da `checagens_feedback`.
 2. **Roda já, com a referência** (`oraculo_feedback.py`): os exemplos do professor, o corte, a cópia literal e as contas dos resumos; e a
    prova de que o oráculo REPROVA montagens erradas (a do aluno desconectado em primeiro lugar).
-3. **Espera a implementação (`skip`):** `checagens_rascunho` (#754), `checagens_periodo` (#756), `checagens_feedback@7` e
-   `fatos_treino@3` (#755). A assinatura usada aqui é uma PROPOSTA; quem implementar ajusta o teste no mesmo PR se mudar.
+3. **Espera a implementação (`skip`):** `checagens_feedback@7` e `fatos_treino@3` (#755). `checagens_rascunho` (#754) e `checagens_periodo` (#815)
+   já existem e rodam aqui. A assinatura usada é a deles; quem a mudar ajusta o teste no mesmo PR.
 
 Fonte: regra própria do projeto, sem artigo (ADR 0019). Valores esperados escritos à mão nas fixtures. Nota: docs/metricas/feedback-professor-oraculo.md.
 """
@@ -365,7 +365,7 @@ COM_FORMA_NO_TEXTO = [c for c in RE["textos"] if "ia_boa_forma" in c or "ruins_f
 @pytest.mark.parametrize("caso", COM_FORMA_NO_TEXTO, ids=_ids(COM_FORMA_NO_TEXTO))
 def test_textos_com_a_forma_com_as_pecas_de_hoje(caso):
     """Hoje: os números do texto bom estão no pacote, e as siglas CTL, ATL e TSB ainda são nome próprio para a `checagens_feedback`
-    (a regra de só valerem com a forma `ok` é da `checagens_periodo`, #815). O sinal do TSB e a sigla fora do `ok` ainda não são pegos."""
+    (a regra de só valerem com a forma `ok` e o sinal do TSB são da `checagens_periodo`, #815, e rodam em `test_checagens_periodo_forma_e_tsb_com_sinal`)."""
     p = caso["pacote"]
     for chave in ("ia_boa_forma", "ia_boa_forma_hifen"):
         if chave in caso:
@@ -398,7 +398,7 @@ def test_checagens_rascunho(caso):
 
 @pytest.mark.parametrize("caso", RE["textos"], ids=_ids(RE["textos"]))
 def test_checagens_periodo(caso):
-    """Proposta: `checagens_periodo.checar_texto(pacote, texto) -> fb.Resultado` (#756)."""
+    """`checagens_periodo.checar_texto(pacote, texto) -> fb.Resultado` (#815); a `ia_boa` passa e cada `ruins` reprova pelos motivos esperados."""
     cp = _espera("app.explicacao.checagens_periodo")
     r = cp.checar_texto(caso["pacote"], caso["ia_boa"])
     assert r.aprovado, r.motivos
@@ -410,7 +410,7 @@ def test_checagens_periodo(caso):
 @pytest.mark.parametrize("caso", COM_FORMA_NO_TEXTO, ids=_ids(COM_FORMA_NO_TEXTO))
 def test_checagens_periodo_forma_e_tsb_com_sinal(caso):
     """Adendo 25: CTL, ATL e TSB só com `forma.estado = ok`; o TSB com o `tsb_texto` do pacote (o "-" vale pelo "−"), senão
-    `numero_fora_do_pacote`; com TSB negativo (TP08) e positivo (TP02). Proposta de assinatura, como acima (#815)."""
+    `numero_fora_do_pacote`; com TSB negativo (TP08) e positivo (TP02) (#815)."""
     cp = _espera("app.explicacao.checagens_periodo")
     for chave in ("ia_boa_forma", "ia_boa_forma_hifen"):
         if chave in caso:
