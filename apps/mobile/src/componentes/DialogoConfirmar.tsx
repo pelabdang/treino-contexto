@@ -21,8 +21,11 @@ type Props = {
 
 export function DialogoConfirmar({ visivel, titulo, texto, rotuloManter, rotuloConfirmar, aoManter, aoConfirmar, focoNoManter = false }: Props) {
   const tema = useTema();
-  const computador = useWindowDimensions().width >= larguraMargemGrande;
-  const styles = useMemo(() => criarEstilos(tema, computador), [tema, computador]);
+  const { width, fontScale } = useWindowDimensions();
+  const computador = width >= larguraMargemGrande;
+  // Com fonte grande (a partir de 1,3x) os botões não cabem lado a lado: empilham, o seguro em cima. Nos tamanhos normais nada muda.
+  const empilhar = fontScale > 1.3;
+  const styles = useMemo(() => criarEstilos(tema, computador, empilhar), [tema, computador, empilhar]);
   const cabeca = useRef<ComponentRef<typeof Text>>(null);
   const manter = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
@@ -52,7 +55,7 @@ export function DialogoConfirmar({ visivel, titulo, texto, rotuloManter, rotuloC
   );
 }
 
-function criarEstilos({ cor }: Tema, computador: boolean) {
+function criarEstilos({ cor }: Tema, computador: boolean, empilhar: boolean) {
   return StyleSheet.create({
     fundo: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: computador ? "center" : "flex-end", alignItems: "center" },
     caixa: {
@@ -69,8 +72,8 @@ function criarEstilos({ cor }: Tema, computador: boolean) {
     },
     titulo: { ...fonte["titulo-secao"], color: cor.texto },
     texto: { ...fonte.corpo, color: cor["texto-2"] },
-    botoes: { flexDirection: "row", gap: espaco[3] },
-    botao: { flex: 1, minHeight: tamanho.botaoAltura, alignItems: "center", justifyContent: "center", borderRadius: raio.botao, paddingHorizontal: espaco[2] },
+    botoes: { flexDirection: empilhar ? "column" : "row", gap: espaco[3] },
+    botao: { ...(empilhar ? { alignSelf: "stretch" as const } : { flex: 1 }), minHeight: tamanho.botaoAltura, alignItems: "center", justifyContent: "center", borderRadius: raio.botao, paddingHorizontal: espaco[2] },
     primario: { backgroundColor: cor.botao },
     primarioTexto: { ...fonte.botao, color: cor["sobre-botao"], textAlign: "center" },
     secundario: { borderWidth: borda.fina, borderColor: cor["borda-forte"], backgroundColor: cor.superficie },
