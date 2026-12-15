@@ -342,10 +342,10 @@ Nenhuma fonte de literatura é nova: o pacote de período usa só o que as ADRs 
 5. Qual meta implementa e a redação final do `termo@2` com a recuperação: depende da P0 e do aceite dos alunos.
 6. Se o atleta sem professor (botão "Gerar feedback da IA" no período) segue o mesmo caminho do rascunho do professor: a decisão do Angelo não disse; fica para a P0.
 
-**Fonte:** decisão do Angelo de 08/12 (item 18 de "PRECISA DO ANGELO", [[produto/roadmap]]); issue #779. **Entrou no `main` pelo PR #781** (o merge não é o aceite). **Aceite do Theo: PENDENTE** (o Theo o registra aqui, no PR da #812, ao ler os dois adendos).
+**Fonte:** decisão do Angelo de 08/12 (item 18 de "PRECISA DO ANGELO", [[produto/roadmap]]); issue #779. **Entrou no `main` pelo PR #781** (o merge não é o aceite). **Aceite do Theo: ACEITO em 14/12/2026**, no PR da #812, depois de ler os adendos 2 e 3 (o princípio e o como).
 
 ## Adendo 3 (2026-12-14): como sono, VFC e FC de repouso entram nos resumos (#812)
-**Status: proposto pelo Caio, para o aceite do Theo.** **Aceite do Theo: PENDENTE.** Só texto: nenhuma linha de código, de teste ou de migração muda neste PR. Responde os itens 1 a 4 e 6 de "Em aberto" do adendo 2 (o item 5, qual meta implementa, fica com o Paulo: a lista de issues está no fim). Todos os números e textos abaixo são **sintéticos**.
+**Status: proposto pelo Caio; aceito pelo Theo em 14/12/2026.** **Aceite do Theo: ACEITO em 14/12/2026**, com as duas observações da seção 6 (frase explícita do rascunho de período no `termo@2` e a consulta de LGPD do atleta sem professor) como itens de redação e de consulta, sem `termo@3`. Só texto: nenhuma linha de código, de teste ou de migração muda neste PR. Responde os itens 1 a 4 e 6 de "Em aberto" do adendo 2 (o item 5, qual meta implementa, fica com o Paulo: a lista de issues está no fim). Todos os números e textos abaixo são **sintéticos**.
 
 **Em uma frase.** Cada medida vira **um valor do período** (a mediana das noites do período), comparado com o **normal do próprio atleta** (as 28 noites antes do período, a mesma conta da `recuperacao@1`), com **mínimo de noites**, sem causa, sem conselho e sem julgamento. A implementação segue fora da Meta 18; a P1.4 (#816) deixa o `fatos_periodo@1` sem o bloco, pronto para receber.
 
@@ -447,4 +447,4 @@ O `fatos_periodo@1` sai **sem** o bloco `recuperacao` (e sem a chave). Para rece
 | R7 | Rodada no Groq só com fixtures de período com recuperação, com o sim do Angelo na hora | Theo | R3, R6 |
 | R8 | Docs (nota da métrica, módulos, glossário) e QA do que vai à IA, com o `termo@2` conferido; decisão do texto da observação 1 da seção 6 | nina-docs, bia-qa | R5, R6 |
 
-**Fonte e fórmulas:** a mediana, o MAD e a constante 1,4826 são os da [[metricas/recuperacao]] (Leys et al., 2013; Rousseeuw e Croux, 1993; citações ainda a conferir nos textos). **Mínimo de 4 de 7 e 8 de 14, limite 2,0 sobre o desvio de uma noite e a janela de 28 noites: escolha nossa, sem artigo e sem calibração.** Issue #812. **Aceite do Theo: PENDENTE.**
+**Fonte e fórmulas:** a mediana, o MAD e a constante 1,4826 são os da [[metricas/recuperacao]] (Leys et al., 2013; Rousseeuw e Croux, 1993; citações ainda a conferir nos textos). **Mínimo de 4 de 7 e 8 de 14, limite 2,0 sobre o desvio de uma noite e a janela de 28 noites: escolha nossa, sem artigo e sem calibração.** Issue #812. **Aceite do Theo: ACEITO em 14/12/2026.**
