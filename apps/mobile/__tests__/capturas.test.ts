@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { ACESSOS, SENHA_SINTETICA, acessoDaRota, SIMULACOES, ALTURA_MAXIMA, alturaAlta, criarEncerramento, ROTAS, TAMANHOS, TEMAS, arquivoDaRota, nomeArquivo, planoDeCapturas, validarApiUrl } = require("../scripts/capturas-lib.js");
+const { ACESSOS, SENHA_SINTETICA, acessoDaRota, SIMULACOES, ALTURA_MAXIMA, alturaAlta, criarEncerramento, ROTAS, TAMANHOS, TAMANHO_360, TAMANHO_360_FONTE_2X, TEMAS, arquivoDaRota, nomeArquivo, planoDeCapturas, validarApiUrl } = require("../scripts/capturas-lib.js");
 
 describe("plano de capturas", () => {
   it("combina cada rota com os dois temas e os dois tamanhos (390 x 844 e 1280)", () => {
@@ -302,5 +302,17 @@ describe("rotas do feedback de semana e quinzena do professor (#773)", () => {
       expect(r.caminho).toMatch(/^\/alunos\/10[1-4](\/feedback\/(semana|quinzena))?$/);
       if (r.simular) expect(SIMULACOES[r.simular]).toBeDefined();
     }
+  });
+});
+
+describe("tamanhos 360 e fonte a 2x (opt-in, #773)", () => {
+  it("só entram com a opção; os tamanhos padrão não mudam", () => {
+    expect(planoDeCapturas(["treino-pronto"])).toHaveLength(4);
+    const plano = planoDeCapturas(["treino-pronto"], false, true);
+    expect(plano).toHaveLength(8);
+    expect(plano.map((p: any) => nomeArquivo(p.rota, p.tema, p.tamanho))).toEqual(
+      expect.arrayContaining(["treino-pronto-claro-360.png", "treino-pronto-escuro-360-fonte2x.png"]),
+    );
+    expect([TAMANHO_360.largura, TAMANHO_360_FONTE_2X.largura, TAMANHO_360_FONTE_2X.fonte]).toEqual([360, 360, 2]);
   });
 });
