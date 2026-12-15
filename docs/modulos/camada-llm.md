@@ -3,7 +3,7 @@ tipo: modulo
 status: em-uso
 dono: duda
 atualizado: 2026-12-14
-links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-rascunho]]
+links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-rascunho]]
 ---
 # Módulo: camada de LLM
 
@@ -121,6 +121,9 @@ Prompt fixo em `app/llm/prompt_rascunho.py` (regras e tom, nenhum dado; teto de 
 - **Sem check-in:** o pacote é o `fatos_treino@3`, com `checkin` e `carga_pse` em `sem_checkin` (o mesmo do botão da IA).
 - **Limite por hora:** `app/servicos/uso_ia.py`, com o teto `USOS_POR_HORA` de `app/llm/limites_feedback.py`.
 - Não houve chamada ao provedor de verdade: tamanhos em tokens e a qualidade do texto ficam para o ensaio, com o "sim" do Angelo.
+
+## Pacote de período: `fatos_periodo@1` (#816, [[metricas/fatos-periodo]])
+Função pura em `app/explicacao/fatos_periodo.py` (sem banco, rede nem IA), com a entrada em estrutura própria (`EntradaDoPeriodo`); a P1.6 a monta do banco. Serve ao rascunho do professor e ao botão da IA de semana e quinzena. Sem datas, observação, sono, VFC nem FC de repouso. Até 3 tipos de treino e `tipos_omitidos`; o teto de 3.500 caracteres (`limites_feedback.PACOTE_MAX_CARACTERES`) é medido por `fatos_periodo.cabe`, e quem chama responde `pedido_grande_demais` (o pacote nunca é cortado). Cada bloco tem a sua função em `BLOCOS`; o da recuperação entra depois de `checkins`, na `@2` (ADR 0019, adendo 3, seção 7).
 
 ## Limitações
 - `groq`, `openai` e `anthropic` são os provedores aceitos hoje; outro exige uma linha em `CHAVES`.

@@ -135,7 +135,7 @@
         "type": "object"
       },
       "AlvoIn": {
-        "description": "O alvo do feedback. Nesta versao so `treino` com `atividade_id` (semana e quinzena: #756).",
+        "description": "O alvo do feedback: `treino` com `atividade_id`, ou `semana`/`quinzena` com `periodo_inicio` (a segunda). `GET` e rascunho de periodo: #820 e #823.",
         "properties": {
           "atividade_id": {
             "anyOf": [
@@ -9452,7 +9452,7 @@
     },
     "/professores/{professor_id}/alunos/{atleta_id}/feedbacks": {
       "delete": {
-        "description": "Apaga o feedback do professor sobre o treino (o aluno deixa de ver). `204` tambem quando ja nao havia.",
+        "description": "Apaga o feedback do professor sobre o treino ou o periodo (o aluno deixa de ver). `204` tambem quando ja nao havia; sem prazo.",
         "operationId": "apagarFeedbackDoAluno",
         "parameters": [
           {
@@ -9536,7 +9536,7 @@
             "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
           },
           "422": {
-            "description": "`alvo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
           }
         },
         "security": [
@@ -9641,7 +9641,7 @@
             "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
           },
           "422": {
-            "description": "`alvo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
           }
         },
         "security": [
@@ -9655,7 +9655,7 @@
         ]
       },
       "put": {
-        "description": "Envia o feedback do treino, ou edita o ja enviado (o aluno passa a ver \"editado em dd/mm\"). O mesmo texto nao muda nada.",
+        "description": "Envia o feedback do treino ou do periodo (limite 700 e 1.000), ou edita o ja enviado (o aluno passa a ver \"editado em dd/mm\"). O mesmo texto nao muda nada; o primeiro texto de periodo so nas ultimas 12 semanas.",
         "operationId": "enviarFeedbackDoAluno",
         "parameters": [
           {
@@ -9709,7 +9709,7 @@
             "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
           },
           "422": {
-            "description": "`alvo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
           }
         },
         "security": [
@@ -9779,7 +9779,7 @@
             "description": "Aluno invisivel (`atleta_nao_encontrado`, uniforme) ou treino que nao e dele (`atividade não encontrada`)"
           },
           "422": {
-            "description": "`alvo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
+            "description": "`alvo_invalido`, `periodo_invalido`, `texto_vazio`, `texto_longo` ou, no rascunho, `atividade_sem_rascunho`. Nunca repete o enviado"
           },
           "429": {
             "content": {

@@ -180,13 +180,21 @@ def test_422_de_validacao_nao_repete_o_texto(client, m):
 
 
 @pytest.mark.parametrize("alvo", [
-    {"escopo": "treino"}, {"escopo": "semana", "periodo_inicio": "2026-11-16"}, {"escopo": "quinzena", "periodo_inicio": "2026-11-09"},
-    {"escopo": "treino", "atividade_id": 1, "periodo_inicio": "2026-11-16"},
-], ids=["incompleto", "semana_ainda_nao", "quinzena_ainda_nao", "misturado"])
+    {"escopo": "treino"}, {"escopo": "treino", "atividade_id": 1, "periodo_inicio": "2026-11-16"},
+], ids=["incompleto", "misturado"])
 def test_alvo_invalido_em_todas_as_rotas(client, m, prov, alvo):
     h = _h(client, "carlos")
     for r in (client.get(_url(m), params=alvo, headers=h), client.delete(_url(m), params=alvo, headers=h),
               client.put(_url(m), json={**alvo, "texto": "Oi."}, headers=h), client.post(_url(m) + "/rascunho", json=alvo, headers=h)):
+        assert r.status_code == 422 and r.json()["detail"][0]["type"] == "alvo_invalido", r.text
+    assert prov["falso"].pedidos == []
+
+
+@pytest.mark.parametrize("alvo", [{"escopo": "semana", "periodo_inicio": "2026-11-16"}, {"escopo": "quinzena", "periodo_inicio": "2026-11-09"}],
+                         ids=["semana", "quinzena"])
+def test_gets_e_rascunho_de_periodo_ainda_dao_alvo_invalido(client, m, prov, alvo):  # entram na #820 e na #823
+    h = _h(client, "carlos")
+    for r in (client.get(_url(m), params=alvo, headers=h), client.post(_url(m) + "/rascunho", json=alvo, headers=h)):
         assert r.status_code == 422 and r.json()["detail"][0]["type"] == "alvo_invalido", r.text
     assert prov["falso"].pedidos == []
 
