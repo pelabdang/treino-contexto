@@ -59,6 +59,28 @@ adendos 2 e 3). O atalho `sono_ruim` do check-in é contagem marcada pelo atleta
 - **Contador da carga pela PSE:** não existe, e **não entra na `@1`** (decisão do Theo, 14/12): o adendo 25 só nomeia `treinos_sem_carga` (pontos) e o contrato fica como está. A soma parcial da PSE (R01: 1570 UA com 2 treinos sem UA) não é sinalizada; `checkins.sem` dá só a pista dos treinos sem check-in. **Limitação conhecida e candidata a entrar na `fatos_periodo@2`**, junto com a recuperação, para um só salto de versão.
 - **Atalho repetido** no mesmo treino conta uma vez; só os cinco atalhos conhecidos entram, em ordem alfabética.
 
+## `resumo_periodo.frases` (#817)
+Função pura `frases_do_periodo(pacote)` e `resumo_periodo(pacote, escopo)` em `services/api/app/explicacao/frases_periodo.py` (sem banco, rede nem IA). Monta as frases que o professor vê na tela de escrever, **por código, a partir do mesmo `fatos_periodo@1`**: só os `*_texto` e as contagens do pacote, nenhuma conta nova. Frases do professor sobre o aluno: **sem segunda pessoa**, sem data, nome nem causa. Na ordem da tabela do adendo 25 da ADR 0004 (14 blocos), até **90 caracteres** cada; bloco sem dado não gera frase; o que passa de 90 vira **duas frases, sem cortar** (hoje só a semana-padrão pode crescer: repete "Semana N, feito/previsto:" e reparte os tipos).
+
+| Bloco | Frase (exemplo sintético) |
+|---|---|
+| totais | "3 treinos, 155 min e 26,00 km." ("1 treino"; sem distância, omite; modalidades misturadas, sem distância total) |
+| modalidade (só com mais de uma) | "Corrida: 5 treinos, 255 min e 44,00 km." |
+| semana-padrão (por semana) | "Semana 1, feito/previsto: leve 2/1, intervalado 0/1, longo 1/1." ou "Semana 1: sem semana-padrão." (também na semana, como na tabela) |
+| normal (por tipo) | "Leve, medidas: 5 no normal, 1 fora, 0 aprendendo." |
+| fora do normal (uma por item) | "Leve, fora do normal: 20 s/km mais lento." |
+| carga (por semana) | "Carga: 130,0 pontos." e "Carga pela PSE: 660 UA." (na quinzena: "Semana 1, carga: 210,0 pontos."); `null` não gera frase |
+| treinos sem carga | "1 treino sem carga calculada." (na quinzena: "Semana 2, 2 treinos sem carga calculada.") |
+| forma (`ok`) | "Condicionamento (CTL) 30,0, fadiga (ATL) 28,0, forma (TSB) +2,0." |
+| diferença da forma | "CTL: 1,0 abaixo do domingo anterior." (idem ATL e TSB; diferença zero: "CTL: sem diferença do domingo anterior."; `null`: nenhuma) |
+| forma sem número | `poucos_dias`: "Forma: poucos dias de histórico."; `sem_serie`: nenhuma frase |
+| check-ins | "Check-in em 2 de 3 treinos." ("de 1 treino") |
+| atalhos (um por frase, ordem alfabética, sem a dor) | "Calor marcado em 1 treino." |
+| dor | "O aluno registrou dor em 1 treino." / "em N treinos." |
+| tipos omitidos | "Há mais 2 tipos de treino fora deste resumo." ("1 tipo") |
+
+`sem_treinos_texto`: sem treino no período (sem pacote), `frases = []` e "Sem treinos nesta semana." (ou "nesta quinzena."); com treino, `null`. "fadiga" na frase da forma é do professor (a lista de linguagem proibida vale só para o texto da IA). Teste: `services/api/tests/explicacao/test_frases_periodo.py` (R01 a R07 com as frases escritas à mão, 90 caracteres em todas, nenhuma segunda pessoa nem data, divisão em duas frases).
+
 ## Porta aberta para a `@2`
 O bloco `recuperacao` (meta seguinte, ADR 0019, adendo 3, seção 7) entra **depois de `checkins`**: basta uma função nova em `BLOCOS` e uma chave em `ORDEM_DAS_CHAVES`; o pacote sobe para `fatos_periodo@2`, e os testes do `@1` trocam só a versão e a lista de
 chaves. Teste: `test_a_porta_fica_aberta_para_um_bloco_depois_de_checkins`.
