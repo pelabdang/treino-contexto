@@ -411,7 +411,10 @@ def test_semana_e_quinzena_nao_existem_ainda_e_nenhuma_entrada_de_periodo_aparec
         assert achados == [], (rota, achados)
     for escopo in ("semana", "quinzena"):
         r = _req(ctx, "get", f"/professores/1/alunos/1/feedbacks?escopo={escopo}&periodo_inicio=2026-01-05", "professor1")
-        assert r.status_code == 422 and r.json()["detail"][0]["type"] == "alvo_invalido"
+        # #820: o GET de periodo existe; 05/01/2026 esta fora das 12 semanas e o professor nao tem texto la: `periodo_invalido`
+        assert r.status_code == 422 and r.json()["detail"][0]["type"] == "periodo_invalido"
+        r = _req(ctx, "post", "/professores/1/alunos/1/feedbacks/rascunho", "professor1", json={"escopo": escopo, "periodo_inicio": "2026-01-05"})
+        assert r.status_code == 422 and r.json()["detail"][0]["type"] == "alvo_invalido"  # o rascunho de periodo e da #823
         assert _req(ctx, "post", "/atletas/1/feedback-ia", "atleta1", json={"escopo": escopo, "periodo_inicio": "2026-01-05"}).status_code == 422
     rotas = ctx["client"].get("/openapi.json").json()["paths"]
     assert not [p for p in rotas if "quinzena" in p or "resumo-visto" in p or "periodo" in p]

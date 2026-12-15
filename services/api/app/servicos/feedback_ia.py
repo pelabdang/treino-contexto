@@ -26,7 +26,6 @@ from sqlalchemy.orm import Session
 
 from app.db.models import FEEDBACK_TEXTO_MAX, Atividade, CheckinTreino, ClimaAtividade, FeedbackIaPeriodo, FeedbackTreino
 from app.explicacao import checagens
-from app.explicacao.fatos_periodo import VERSAO as VERSAO_FATOS_PERIODO
 from app.explicacao.fatos_treino import VERSAO as VERSAO_FATOS
 from app.llm.camada import PROVEDOR_FALSO, Redator
 from app.servicos.checkin import checkin_da_atividade, elegivel
@@ -101,6 +100,8 @@ def do_professor_periodo(session: Session, atleta_id: int, escopo: str, periodo_
     (mesma versão de fatos e mesma impressão do pacote de hoje); senão `None`. Período sem treino (`pacote is None`) não tem. Só lê."""
     if pacote is None:
         return None
+    from app.explicacao.fatos_periodo import VERSAO as VERSAO_FATOS_PERIODO  # lazy: `fatos_periodo` puxa `app.llm` e as leituras da caixa nao podem
+
     fb = session.scalars(select(FeedbackIaPeriodo).where(
         FeedbackIaPeriodo.atleta_id == atleta_id, FeedbackIaPeriodo.escopo == escopo,
         FeedbackIaPeriodo.periodo_inicio == periodo_inicio)).first()
