@@ -56,8 +56,7 @@ adendos 2 e 3). O atalho `sono_ruim` do check-in é contagem marcada pelo atleta
 - **Distância total de mais de uma modalidade:** `distancia_texto` do período é `null`; a distância de corrida, ciclismo e natação não se soma. Com uma modalidade só, é a dela. Cada modalidade traz a sua em `por_modalidade`.
   A distância soma só os treinos que a têm (o contrato não traz contador para distância).
 - **Forma `ok` sem o domingo anterior na série** (primeira semana depois do aprendizado): os três `diferenca_*_texto` são `null`; os números do domingo saem.
-- **Contador da carga pela PSE:** não existe. O adendo 25 só nomeia `treinos_sem_carga` (pontos), e criar `treinos_sem_carga_pse` muda o contrato; fica **pendente de decisão do Angelo e do Theo** (soma parcial da PSE, R01: 1570 UA com 2 treinos
-  sem UA, não é sinalizada; `checkins.sem` dá a pista dos treinos sem check-in, mas não é a mesma conta). Se vier, é campo novo e sobe para `fatos_periodo@2`.
+- **Contador da carga pela PSE:** não existe, e **não entra na `@1`** (decisão do Theo, 14/12): o adendo 25 só nomeia `treinos_sem_carga` (pontos) e o contrato fica como está. A soma parcial da PSE (R01: 1570 UA com 2 treinos sem UA) não é sinalizada; `checkins.sem` dá só a pista dos treinos sem check-in. **Limitação conhecida e candidata a entrar na `fatos_periodo@2`**, junto com a recuperação, para um só salto de versão.
 - **Atalho repetido** no mesmo treino conta uma vez; só os cinco atalhos conhecidos entram, em ordem alfabética.
 
 ## Porta aberta para a `@2`
@@ -76,6 +75,6 @@ Regra própria do projeto, sem artigo (ADR 0013, "Fontes"; [[decisoes/0019-feedb
 - Teste: `services/api/tests/explicacao/test_fatos_periodo.py`, contra `fixtures/feedback_professor/resumos.json` (R01 a R08 e TP02, TP03, TP04, TP07, TP08, valores calculados à mão; R01: carga 30,0 + 60,0 + 35,5 + 90,0 + 20,5 = 236,0; UA 160 + 400 + 200 + 180 + 630 = 1570; TSB −13,0 − (−5,0) = 8,0 abaixo)
 
 ## Limitações e quando não usar
-- Soma parcial da carga pela PSE não é sinalizada (acima). A distância soma só o que existe.
+- Soma parcial da carga pela PSE não é sinalizada (acima; candidata à `@2`). A distância soma só o que existe.
 - Os textos de `fora_textos` repetem os da linha de base por treino ("20 s/km mais lento"), sem dizer de qual treino.
 - Não diz nada de causa, de recuperação nem de dia da semana. Não serve a treino único (use `fatos_treino`).
