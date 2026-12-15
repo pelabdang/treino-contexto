@@ -21,6 +21,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from starlette.exceptions import HTTPException as HTTPExceptionStarlette
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -66,7 +67,7 @@ class RotaFeedback(RotaProfessor):
         async def handler(request: Request) -> Response:
             try:
                 resposta = await original(request)
-            except HTTPException as e:
+            except HTTPExceptionStarlette as e:
                 e.headers = {**(e.headers or {}), "Cache-Control": "no-store"}
                 raise
             resposta.headers["Cache-Control"] = "no-store"

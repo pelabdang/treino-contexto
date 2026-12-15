@@ -505,3 +505,23 @@ def test_tela_mostra_o_feedback_da_ia_so_depois_que_o_aluno_pede(client, m):
     assert pedido.status_code == 200 and pedido.json()["estado"] == "pronto", pedido.text
     lido = client.get(_url(m), params=_alvo(m), headers=prof).json()["feedback_ia"]
     assert lido["estado"] == "pronto" and lido["origem_texto"] == "ia" and lido["texto"] == pedido.json()["texto"]
+
+
+@pytest.mark.parametrize("conteudo", [
+    "Vi o seu treino, não foi nada MARCA-SINTETICA-856".encode("cp1252"),  # texto em cp1252: bytes invalidos em UTF-8
+    b'{"escopo": "treino", "texto": "MARCA-SINTETICA-856"',  # JSON malformado
+    b"",  # corpo vazio
+], ids=["bytes_invalidos", "json_malformado", "corpo_vazio"])
+@pytest.mark.parametrize("metodo,sufixo", [("put", ""), ("post", "/rascunho")])
+def test_corpo_ilegivel_responde_400_ou_422_e_nao_500(client, m, caplog, capsys, conteudo, metodo, sufixo):
+    """#856: corpo ilegivel nao e erro inesperado. Sem eco do corpo, `no-store` mantido e nada do corpo em log."""
+    caplog.set_level(logging.DEBUG)
+    h = {**_h(client, "carlos"), "Content-Type": "application/json"}
+    r = getattr(client, metodo)(_url(m) + sufixo, content=conteudo, headers=h)
+    assert r.status_code in (400, 422)  # nunca 500
+    assert "MARCA-SINTETICA-856" not in r.text and "MARCA-SINTETICA-856" not in caplog.text
+    assert r.headers["Cache-Control"] == "no-store"
+    assert "erro ao processar o pedido" not in r.text
+    assert "erro inesperado" not in caplog.text
+    saida = capsys.readouterr()
+    assert "MARCA-SINTETICA-856" not in saida.out + saida.err
