@@ -2,7 +2,7 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-14
+atualizado: 2026-12-15
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/fatos-treino]], [[metricas/feedback-professor-oraculo]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/serie-carga]], [[metricas/linha-base]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
 # Pacote de fatos `fatos_periodo@1`
@@ -103,3 +103,4 @@ Regra própria do projeto, sem artigo (ADR 0013, "Fontes"; [[decisoes/0019-feedb
 - Soma parcial da carga pela PSE não é sinalizada (acima; candidata à `@2`). A distância soma só o que existe.
 - Os textos de `fora_textos` repetem os da linha de base por treino ("20 s/km mais lento"), sem dizer de qual treino.
 - Não diz nada de causa, de recuperação nem de dia da semana. Não serve a treino único (use `fatos_treino`).
+- **Visto na tela, com a API de pé** ([[produto/meta-18-como-rodar]], passo 7, 15/12): as frases que saem desse pacote no `GET` da tela do professor (`resumo_periodo.frases`, até 90 caracteres), com dado sintético e sem carga calculada ("2 treinos sem carga calculada."). O que o pacote leva ao provedor, sem datas, observação, sono, VFC e FC de repouso, continua provado só pelos testes (passo 13 do guia).
