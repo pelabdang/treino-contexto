@@ -2,10 +2,10 @@
 tipo: roteiro
 status: arquivo
 dono: paulo
-atualizado: 2026-12-04
-links: [[produto/plano-mvp-execucao]], [[produto/metas/meta-16-leitura-do-professor]], [[produto/meta-16-como-rodar]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[produto/metas/meta-15-conexoes-por-convite]], [[produto/meta-15-como-rodar]], [[produto/termo-1-texto]], [[produto/metas/meta-14-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/telas/professor-e-conexoes]], [[design/telas/inicio-v5-direcoes]], [[produto/metas/meta-12-treino-inteiro]], [[produto/meta-12-como-rodar]], [[design/telas/treino]], [[produto/metas/meta-11-caixa-do-dia]], [[produto/meta-11-como-rodar]], [[decisoes/0015-caixa-do-dia-do-professor]], [[metricas/atencao]], [[design/telas/caixa-do-dia]], [[design/telas/conferencia-369]], [[produto/metas/meta-10-recuperacao]], [[produto/meta-10-como-rodar]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[diario/2026-11-12]], [[diario/2026-11-13]], [[diario/2026-11-16]], [[produto/metas/meta-9-feedback-automatico]], [[produto/meta-9-como-rodar]], [[decisoes/0013-feedback-automatico]], [[diario/2026-11-11]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0005-serie-de-tiros-o-que-entra]], [[produto/metas/meta-1-tiros-1km]], [[produto/metas/meta-2-evolucao-tiros-app]], [[produto/metas/meta-3-upload-fit]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0006-upload-de-fit]], [[decisoes/0003-fuso-da-atividade]], [[diario/2026-11-03]], [[00-inicio]], [[produto/metas/meta-4-clima-atividade]], [[decisoes/0007-clima-da-atividade]], [[produto/meta-4-como-rodar]], [[metricas/tiros-1km]], [[decisoes/0008-deteccao-de-esforcos]], [[diario/2026-11-04]], [[produto/metas/meta-5-deteccao-esforcos]], [[produto/meta-5-como-rodar]], [[decisoes/0009-treino-de-transicao]], [[metricas/esforcos]], [[metricas/transicao]], [[modulos/ingestao-garmin]], [[diario/2026-11-06]], [[produto/metas/meta-6-carga-treino]], [[produto/meta-6-como-rodar]], [[decisoes/0010-carga-de-treino]], [[metricas/carga-treino]], [[metricas/serie-carga]], [[metricas/conferencia-carga]], [[diario/2026-11-07]], [[diario/2026-11-08]], [[diario/2026-11-09]], [[produto/metas/meta-7-linha-de-base-semana-padrao]], [[produto/meta-7-como-rodar]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/linha-base]], [[metricas/tipo-treino]], [[design/tokens]], [[produto/metas/meta-8-check-in]], [[produto/meta-8-como-rodar]], [[decisoes/0012-check-in-pos-treino]], [[metricas/carga-pse]], [[design/telas/checkin]], [[diario/2026-11-10]]
+atualizado: 2026-12-14
+links: [[produto/plano-mvp-execucao]], [[produto/metas/meta-17-feedback-do-professor]], [[produto/meta-17-como-rodar]], [[produto/qa-meta-17]], [[produto/meta-17-busca-diaria-agendador]], [[produto/meta-17-esforco-garmin-como-conferir]], [[produto/termo-2-texto]], [[produto/metas/meta-16-leitura-do-professor]], [[produto/meta-16-como-rodar]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[produto/metas/meta-15-conexoes-por-convite]], [[produto/meta-15-como-rodar]], [[produto/termo-1-texto]], [[produto/metas/meta-14-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/telas/professor-e-conexoes]], [[design/telas/inicio-v5-direcoes]], [[produto/metas/meta-12-treino-inteiro]], [[produto/meta-12-como-rodar]], [[design/telas/treino]], [[produto/metas/meta-11-caixa-do-dia]], [[produto/meta-11-como-rodar]], [[decisoes/0015-caixa-do-dia-do-professor]], [[metricas/atencao]], [[design/telas/caixa-do-dia]], [[design/telas/conferencia-369]], [[produto/metas/meta-10-recuperacao]], [[produto/meta-10-como-rodar]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[diario/2026-11-12]], [[diario/2026-11-13]], [[diario/2026-11-16]], [[produto/metas/meta-9-feedback-automatico]], [[produto/meta-9-como-rodar]], [[decisoes/0013-feedback-automatico]], [[diario/2026-11-11]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0005-serie-de-tiros-o-que-entra]], [[produto/metas/meta-1-tiros-1km]], [[produto/metas/meta-2-evolucao-tiros-app]], [[produto/metas/meta-3-upload-fit]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0006-upload-de-fit]], [[decisoes/0003-fuso-da-atividade]], [[diario/2026-11-03]], [[00-inicio]], [[produto/metas/meta-4-clima-atividade]], [[decisoes/0007-clima-da-atividade]], [[produto/meta-4-como-rodar]], [[metricas/tiros-1km]], [[decisoes/0008-deteccao-de-esforcos]], [[diario/2026-11-04]], [[produto/metas/meta-5-deteccao-esforcos]], [[produto/meta-5-como-rodar]], [[decisoes/0009-treino-de-transicao]], [[metricas/esforcos]], [[metricas/transicao]], [[modulos/ingestao-garmin]], [[diario/2026-11-06]], [[produto/metas/meta-6-carga-treino]], [[produto/meta-6-como-rodar]], [[decisoes/0010-carga-de-treino]], [[metricas/carga-treino]], [[metricas/serie-carga]], [[metricas/conferencia-carga]], [[diario/2026-11-07]], [[diario/2026-11-08]], [[diario/2026-11-09]], [[produto/metas/meta-7-linha-de-base-semana-padrao]], [[produto/meta-7-como-rodar]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/linha-base]], [[metricas/tipo-treino]], [[design/tokens]], [[produto/metas/meta-8-check-in]], [[produto/meta-8-como-rodar]], [[decisoes/0012-check-in-pos-treino]], [[metricas/carga-pse]], [[design/telas/checkin]], [[diario/2026-11-10]]
 ---
-# Roteiro de metas: arquivo (Metas 0 a 16)
+# Roteiro de metas: arquivo (Metas 0 a 17)
 
 Metas já fechadas ou pausadas. Não leia inteiro: busque a meta pelo título (`### Meta N:`). O roteiro vivo está em [[produto/roadmap]].
 
@@ -28,6 +28,7 @@ Metas já fechadas ou pausadas. Não leia inteiro: busque a meta pelo título (`
 | 14 | Chat do atleta: perguntas sobre os próprios treinos, com ferramentas de consulta | **fechada em 29/11**, depois da rodada no Groq real de 29/11 (decisão 1 do Angelo): F01, C04, R01 e K02 passaram com o `prompt_chat@3`, a L01 com o `prompt_chat@4` (#674); o resto feito com dado sintético, sem rede, login de verdade nos e2e e tela viva contra a API; celular, leitor de tela e aluno real não verificados; [[produto/metas/meta-14-chat-do-atleta]] |
 | 15 | Conexões professor e atleta por convite, Início v5 com "Seu professor" e `termo@1` | **fechada em 29/11** (QA da Bia na #669 com 24 e2e, login de verdade, SQLite e Postgres, tela viva contra a API e design-ok da Lia; sem rede; celular, leitor de tela, aluno real, o passo 10 do Angelo e o Groq não verificados; [[produto/metas/meta-15-conexoes-por-convite]]) |
 | 16 | Leitura do professor: ficha do aluno, rotas de leitura, caixa do dia v3 e chat do professor (com a ADR 0019 e a spec do feedback em paralelo) | **fechada em 04/12** (QA da Bia na #711 com 28 e2e, login de verdade, SQLite e Postgres, tela viva contra a API e design-ok da Lia; rodada no Groq só com fixtures, 36 de 38 com a repetição, as 2 restantes da fixture, #750; celular, consulta de LGPD e exclusão de conta pelo comando à mão não verificados; [[produto/metas/meta-16-leitura-do-professor]]) |
+| 17 | Feedback escrito pelo professor por treino, rascunho e botão da IA, `termo@2` (paralelas: busca diária do Garmin e esforço do Garmin no check-in) | **fechada em 14/12** (QA da Bia na #762 com 26 e2e sem data fixa, SQLite e Postgres, clone limpo, sem bug de código; design-ok da Lia sobre capturas com a API falsa; rodada no Groq só com fixtures, 11 de 12, a reprovada no caso de dor do botão; celular, leitor de tela, tela contra a API real, `npm run gerar` com Node, a escala do Garmin nos FITs reais e a consulta de LGPD do `termo@2` não verificados; [[produto/metas/meta-17-feedback-do-professor]]) |
 
 Entre a Meta 13 e a Meta 14 (18 a 28/11, sem número): identidade e UX v3 (início, treino, selos do normal), Evolução v1 (catálogo,
 série, gráfico com a faixa do normal), Início v4 com "Seus números", clima em inteiro e "Verificar de novo" no feedback pendente. Pendências
@@ -1311,3 +1312,199 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
 - **Fora:** o feedback escrito pelo professor, o rascunho da IA, o semanal e o quinzenal (Meta 17); o feedback mensal; filtro de nomes;
   a IA mudar o plano ou prescrever treino; aviso por push; e-mail ou link de convite; aluno real e a revisão jurídica do termo; servidor e
   deploy (Meta 13 pausada).
+
+### Meta 17: feedback escrito pelo professor por treino, rascunho e botão da IA (fechada em 14/12)
+> **Fechada em 14/12.** Resultado em [[produto/metas/meta-17-feedback-do-professor]] (#764). Todas as issues do critério fechadas
+> (#752 a #755, #757 a #763; a #756 foi para a Meta 18 em 07/12). QA da Bia na #762 (PR #801, [[produto/qa-meta-17]]):
+> `tests/test_e2e_meta17.py` com 26 testes, sem data fixa, SQLite e Postgres, guia seguido num clone limpo, sem bug de código; **design-ok
+> da Lia** sobre as capturas com a API falsa (PRs #806 e #807). Rodada no Groq (#763, PR #845) com o sim do Angelo, só fixtures: 12
+> chamadas, 11 aprovadas, 1 reprovada (`forma_sem_verbo`, botão, caso com dor). Paralelas: busca diária do Garmin (#778, #783) feita;
+> #786 com as subtarefas P14 a P18 feitas e a conferência da escala nos FITs reais pendente. Não verificados: celular e leitor de tela
+> reais, a tela contra a API real, `npm run gerar` com Node (cliente ajustado à mão nos PRs #808 e #840), a repetição do caso de dor e a
+> consulta de LGPD do `termo@2`.
+> **Aprovada pelo Angelo em 29/11** (resposta 1A no PR #699); **meta atual desde o fechamento da Meta 16 (04/12)**. Revisada pelo Paulo na
+> #713 com o resultado da Meta 16 ([[produto/metas/meta-16-leitura-do-professor]]) e as respostas do Angelo de 30/11. A ADR 0019 está
+> **aceita** (Theo, 30/11) e o contrato fino é o **adendo 25 da ADR 0004** (aceito em 07/12, PR #770). A spec
+> [[design/telas/feedback-professor]] foi **reescrita em 07/12** (PR #765, alinhada à ADR 0019, `em-uso`); o design-ok dos PRs #717 e
+> #728 era da versão anterior, e a Lia confere a versão nova na tela rodando (#758, #759 e QA). **Issues #752 a #764**, abertas em 07/12
+> com o sim do Angelo. Toca **dados de alunos** e o que vai à IA: segue só com dado sintético e o do Angelo, sem aluno real; o `termo@2`
+> fica provisório e marcado até a consulta de LGPD.
+>
+> **Mudança de 07/12** (decisão do Angelo, "sim" à recomendação do item 14 de "PRECISA DO ANGELO", registrada pelo Theo): os **resumos
+> semanal e quinzenal saem desta meta e vão para a Meta 18** (#756 e as partes de período da #758 e da #759, que viraram #773 e #774). A
+> Meta 17 fecha com o feedback do professor por treino, o rascunho da IA, o botão da IA e o `termo@2`. O contrato não muda.
+>
+> **Também em 07/12** (decisões do Angelo, itens 17 e 18 de "PRECISA DO ANGELO", encaixadas pelo Paulo na #776): a **busca diária
+> automática do Garmin** (treinos e recuperação) com a conta dele entra como **paralela desta meta**, fora do critério de pronto (seção
+> "Busca diária do Garmin" abaixo); a **decisão sobre sono, VFC e FC de repouso nos resumos** vai para a Meta 18, antes da #756, mas
+> pesa no texto do `termo@2` desta meta (Risco 5).
+>
+> **08/12** (item 18 (b), registrado pelo Theo na #760): **sim de princípio**, a recuperação entra nos resumos. O `termo@2` já diz isso,
+> em vez de "sem sono", e o Caio ajusta por adendo o que a ADR 0019 diz do período **antes** de a Nina fechar o texto (Risco 5). A busca
+> diária do Garmin tem a G1 aberta como #778.
+>
+> **14/12** (ordem direta do Angelo na sessão de 14/12, resposta ao item 19 de "PRECISA DO ANGELO", encaixada pelo Paulo no PR #788):
+> o **esforço percebido e a sensação do Garmin no check-in (#786)** entram **nesta meta, como paralela**, e não depois da Meta 18. Ficam
+> fora do critério de pronto e do caminho crítico (seção "Esforço percebido e sensação do Garmin no check-in" abaixo, P14 a P18). Com a
+> meta na reta final (P10 a P13, #761 a #764), a #786 **não segura o resultado da meta**: a P13 (#764) pode fechar sem ela, e ela segue
+> como paralela até acabar.
+
+- **Decisões do Angelo que valem aqui** (detalhe na seção "Meta 16" do [[produto/roadmap-arquivo]] e na
+  [[decisoes/0019-feedback-escrito-pelo-professor]]):
+  - **29/11:** o professor escreve o feedback de cada treino; a IA aprende com os **10 últimos** feedbacks dele, de qualquer tipo, de
+    todos os alunos conectados, **só como exemplos no pedido**, sem treinar modelo; os de aluno desconectado **saem** dos exemplos; **sem
+    filtro de nomes**, com o aviso "O seu texto vai à IA como exemplo; evite nomes"; o rascunho da IA só sai **revisado e enviado pelo
+    professor**, no nome dele; o aluno vê o do professor **em cima** e o da IA só ao tocar **"Gerar feedback da IA"**, marcado "da IA";
+    o feedback automático por check-in **acaba** (os já gerados ficam e só aparecem no toque, sem nova chamada; o worker para; o atleta
+    sem professor também ganha o botão); uma rodada no Groq só com fixtures, com o sim na hora (5A). Semanal e quinzenal com a mesma
+    regra: **na Meta 18** (07/12).
+  - **30/11 (PR #719 e #728):** o professor **edita sempre**, e o aluno vê "editado em dd/mm"; o professor vê na ficha o feedback da IA
+    que o aluno gerou, marcado "da IA"; o botão da IA do atleta **não usa o estilo do professor**; o botão e o rascunho existem também em
+    **treino sem check-in**; depois de desconectar, o feedback do professor segue visível ao aluno até a exclusão da conta; **`termo@2`
+    com novo aceite nesta meta**. O cartão do resumo no Início e Conta → Resumos vão para a Meta 18 (desde 14/12, Meta 19: item 20).
+  - **07/12 (adendo 25 da ADR 0004):** escrita à mão em `multiesporte_pai` e `troca`, sem rascunho; a caixa do dia do professor e o
+    cartão do último treino do atleta mostram o feedback (com os dois, só o do professor); a aba Alunos basta como "menu de atletas";
+    depois de reconectar, o professor volta a ver e editar o que escreveu.
+- **Por que esta e não outra.** É a segunda metade da área do professor (resposta 1A). A ficha da Meta 16 é de onde o professor escreve.
+- **Objetivo:** o professor escreve, de dentro da ficha, o **feedback de cada treino**, podendo começar de um **rascunho da IA** que usa
+  os 10 últimos feedbacks dele como exemplos; o aluno vê o do professor em cima e o da IA só ao tocar "Gerar feedback da IA", marcado
+  "da IA". O feedback automático por check-in acaba. O `termo@2` pede o novo aceite.
+- **Entrega visível:** no app do professor, a tela de **escrever o feedback de um treino** com "Usar rascunho da IA", o aviso de nomes,
+  a edição e o apagar depois de enviar; na ficha e na caixa do dia, o feedback da IA que o aluno gerou, marcado "da IA". No app do
+  atleta, o **feedback do professor** no treino (com "editado em dd/mm") e o botão **"Gerar feedback da IA"** em todo treino elegível,
+  até sem check-in e sem professor. O **`termo@2`** com novo aceite. As rotas novas de treino no OpenAPI; o guia `meta-17-como-rodar`.
+  **Sem** entradas de semana ou quinzena no app.
+- **Critério de pronto:**
+  - migração `0023` com os itens 11 e 12 de "A confirmar" da ADR 0019 resolvidos e aprovada pelo Theo (**feito**, PR #769);
+  - **condição 1 do Caio:** o feedback do professor para aluno desconectado **sai do conjunto de exemplos**, **com teste** (oráculo que
+    reprova se o texto chegar ao `completar`); os exemplos são os 10 últimos do professor, de qualquer tipo, de todos os alunos conectados;
+  - **condição 2 do Caio:** a tela de escrever mostra o aviso de nomes (teste por estado e design-ok da Lia);
+  - nada sai em nome do professor sem o toque dele: o rascunho só vira feedback quando ele envia; o da IA só no toque do botão, marcado "da
+    IA"; o worker **não gera mais sozinho**; os automáticos já gerados aparecem só no toque, **sem nova chamada ao provedor** (teste);
+  - o botão da IA do atleta não leva texto do professor ao provedor (teste com o oráculo); o feedback do professor de aluno desconectado
+    continua visível ao aluno e some com a exclusão da conta;
+  - rascunho e feedback da IA passam pelas checagens da ADR 0019 (`checagens_feedback@7`, `checagens_rascunho@1`); texto reprovado não
+    chega ao app nem ao banco; nada do texto do professor, dos exemplos ou da resposta em log; os tetos da ADR 0019 (500 caracteres por
+    exemplo, 3.500 no pacote, 14.000 no pedido) com teste;
+  - **`termo@2`** no código e no texto, na mesma constante, com o `escopo` novo; vínculos na `@1` caem para "sem consentimento" até o
+    novo aceite (como na Meta 15); provisório e marcado até a consulta de LGPD; a Nina e o Caio conferem o texto contra o código no fim;
+    o `@2` **já fala dos resumos** (item 3 de "Consequências" da ADR 0019; resposta (a) do Angelo ao item 16, 07/12), um aceite só, e
+    diz que eles ainda vão chegar (proposta do Theo para a Nina);
+  - **com a API real, nenhuma entrada de semana ou quinzena aparece** no app do professor nem no do atleta (teste; o código de período
+    dos PRs #766 e #767 fica escondido ou sai do PR, escolha do Rafa com o Theo);
+  - **teste por papel no app** (aprendizado da Meta 16): nenhuma tela do professor com segunda pessoa nos textos fixos; toda frase pronta nova com tamanho máximo na spec e teste de comprimento;
+  - **e2e sem data fixa** (aprendizado da Meta 16): datas relativas ao dia do treino ou da carga;
+  - telas com teste por estado e design-ok da Lia na tela rodando; QA num clone limpo seguindo só o guia, provedor falso, sem rede;
+  - **uma rodada no Groq só com fixtures** do rascunho de treino e do botão da IA, com o sim do Angelo na hora (5A), assim que a P3 e a
+    P4 entrarem, com uma rodada curta de ensaio das fixtures antes (aprendizado da Meta 16).
+- **Issues** (cada uma até 1 dia; abertas em 07/12, #752 a #764; o critério curto de cada uma está na própria issue; escopo revisto
+  em 07/12 com um comentário em cada):
+
+  | Proposta | Issue | Título | Dono | Depende de |
+  |---|---|---|---|---|
+  | P1 | #752 | Roteiro da Meta 17 com os números das issues; spec de "rascunho" para "em-uso" (**fechada**, PR #765) | paulo-planejador com lia-design | PR da #713 |
+  | P2 | #753 | Migração `0023` (**fechada**, PR #769) | duda-dados (aprovação do Theo) | nenhuma |
+  | P3 | #754 | API: feedback do professor por treino (escrever, editar, apagar, "editado em") e o rascunho de treino com os 10 exemplos (sem aluno desconectado, com teste; tetos da ADR); em revisão no PR #771 | caio-ciencia com duda-dados | P2 |
+  | P4 | #755 | API: "Gerar feedback da IA" de treino sob pedido do atleta (sem o estilo do professor, também sem check-in e sem professor), os antigos só no toque sem chamada; o worker para de gerar sozinho; o professor vê o da IA na ficha e na caixa do dia (**fechada**, PR #772) | duda-dados com caio-ciencia | P2 |
+  | ~~P5~~ | #756 | **Foi para a Meta 18** (P1 de lá): API dos resumos semanal e quinzenal | caio-ciencia com duda-dados | P3, P4 |
+  | P6 | #757 | Fixtures sintéticas e oráculo do rascunho e do botão da IA (no `main`, PR #768; as de período ficam lá para a Meta 18); falta o ensaio curto no Groq só com as de treino, antes da P12 | caio-ciencia | nenhuma |
+  | P7 | #758 | App do professor: escrever o feedback de treino, "Usar rascunho da IA", aviso de nomes, editar e apagar, o da IA na ficha; sem entrada de período (a parte de período é a #773) | rafa-app (revisão da Lia) | spec; contra a API falsa (PR #767); liga na real com a P3 e a P4 |
+  | P8 | #759 | App do atleta: feedback do professor em cima com "editado em", "Gerar feedback da IA" em todo treino, marca "da IA"; sem cartão do resumo nem Conta → Resumos (são a #774) | rafa-app (revisão da Lia) | spec; contra a API falsa (PR #766); liga na real com a P4 |
+  | P9 | #760 | `termo@2`: texto (Nina), revisão do que vai à IA (Caio), constante e `escopo` no código, vínculos na `@1` sem consentimento até o novo aceite; já fala dos resumos, que ainda vão chegar (item 16, resposta (a)), **com sono, VFC e FC de repouso** neles (item 18, 08/12) | nina-docs com caio-ciencia e duda-dados | P3, P4; adendo do Caio à ADR 0019 sobre o período (Risco 5) antes de fechar o texto |
+  | P10 | #761 | Documentação: `meta-17-como-rodar` (sem resumos), módulos, glossário, diário | nina-docs | P3, P4, P7, P8 |
+  | P11 | #762 | QA de ponta a ponta: escrever, editar e enviar, rascunho, exemplos sem desconectado, aviso, botão da IA com e sem professor e sem check-in, antigos só no toque, nenhuma entrada de período, `termo@2`; tela viva e design-ok | bia-qa com lia-design | P9, P10 |
+  | P12 | #763 | Rodada no Groq só com fixtures do rascunho de treino e do botão da IA, com o sim do Angelo na hora | Theo | P3, P4, P6 |
+  | P13 | #764 | Resultado da meta e roteiro; Meta 18 passa a atual | paulo-planejador | P11, P12 |
+
+  **Ordem:** feitos P1, P2 e as fixtures da P6; P7 e P8 contra a API falsa (PRs #767 e #766) e P3 e P4 (PRs #771 e #772) em revisão.
+  Agora: P3 e P4 entram; P7 e P8 ligam na API real e escondem o período; P9 começa; o ensaio da P6 e a P12 rodam assim que a P3 e a P4
+  entram, sem esperar a QA. **Caminho crítico:** P3 e P4 → P7 e P8 na API real → P10 → P11 → P13; a P9 corre ao lado e também trava a
+  P11. **Risco 1:** o fim do automático mexe no worker, no treino, na caixa do dia e no Início do atleta (P4). **Risco 2:** o código de
+  período já escrito nos PRs #766 e #767 pode aparecer no app sem a API de período; o critério pede o teste. **Risco 3:** o `termo@2`
+  descreve os resumos antes de eles existirem (resposta (a) do item 16); o texto precisa dizer que eles ainda vão chegar. **Risco 4:** a P3 e a P4 mexem nos mesmos arquivos (`rotas/feedback_objetos.py`, `main.py` e três notas) e o cliente precisa ser
+  regerado por quem entrar por último (PR #771 e #772). **Risco 5 (#776, revisto em 08/12):** a ADR 0019 diz que os resumos vão à
+  IA **"sem sono"** (item 3 de "Consequências" e "Fora") e o item 16 de "PRECISA DO ANGELO" fechou em **um aceite só, sem `termo@3`**.
+  Com o **sim de princípio** do Angelo (item 18, 08/12), o `termo@2` (P9) já diz que os resumos levam também **sono, VFC e FC de
+  repouso**, e que ainda vão chegar. Para o termo bater com a decisão escrita, o **Caio ajusta por adendo** o que a ADR 0019 diz do
+  período (só o princípio: a recuperação entra no pacote do período; o **como** fica na P0 da Meta 18) **antes** de a Nina fechar o
+  texto. **Plano em volta:** o adendo é curto e o Caio já é par da P9; se ele atrasar, o texto da P9 **espera** e não sai com "sem sono"
+  (sair com "sem sono" traria o `termo@3` que o item 16 quis evitar). O adendo pode ir na própria #760 ou em issue própria, a critério
+  do Theo.
+- **Paralelas (fora do critério):** #750 (fixtures SC06 e NM01, Caio; entra junto da P6), #745 (decidir a `checagens_chat@3`, Caio),
+  #725 (fechar, Theo), #680 e #687 (eslint e `tsc` no CI); a **busca diária do Garmin** (abaixo); o **esforço percebido e a sensação
+  do Garmin no check-in** (#786, abaixo).
+- **Busca diária do Garmin (paralela, aprovada pelo Angelo em 07/12, item 17 de "PRECISA DO ANGELO"; fora do critério da Meta 17).**
+  - *Por quê:* a busca de treinos (`worker.buscar_garmin`) e a de recuperação (`worker.buscar_recuperacao`) são manuais, e dia esquecido
+    vira buraco de treinos e de noites, o que tira dado da carga e da comparação da recuperação. Não toca o feedback nem a API: fica fora
+    do caminho crítico.
+  - *Objetivo:* na máquina do Angelo, uma vez por dia e sem ele presente, buscar os treinos e a recuperação dos últimos dias da conta
+    Garmin dele, como no piloto local da #335 (biblioteca não oficial; credenciais e token só no `.env` ou em pasta local fora do git).
+  - *Entrega visível:* um comando único da busca diária e o guia para agendá-lo no Agendador de Tarefas do Windows.
+  - *Critério de pronto:* o comando roda em sequência a busca de treinos (janela curta, de 7 dias, com `--desde`) e depois a de
+    recuperação; rodar duas vezes seguidas não duplica nada; banco desligado ou falha do Garmin dão código de saída e mensagem claros;
+    duas execuções nunca rodam ao mesmo tempo (trava; o token é o mesmo); com MFA, login recusado ou limite de pedidos (429), para sem
+    repetir; o registro guarda só a hora da execução, contagens e códigos, **sem credenciais e sem dado de saúde**; testes com cliente
+    falso, sem rede (`pytest` no worker); guia do agendamento e notas [[modulos/ingestao-garmin]] e [[modulos/worker]] atualizadas, com o
+    aviso de que a busca de clima envia a posição arredondada ao Open-Meteo (ou o uso de `--sem-clima`). Nada da conta dele no repositório.
+  - *Tarefas* (G1 aberta em 08/12 como **#778**; G2 aberta como **#783**; as duas **fechadas**, PRs #782 e #784):
+
+    | Proposta | Issue | Título | Dono | Depende de |
+    |---|---|---|---|---|
+    | G1 | #778 | Busca diária: comando único (treinos e depois recuperação), trava, paradas em MFA, login recusado e 429, códigos de saída, registro sem dado de saúde; testes com cliente falso, sem rede, incluindo rodar duas vezes (**fechada**, PR #782) | duda-dados | começa depois do PR #771 (P3) |
+    | G2 | #783 | Busca diária: guia do Agendador de Tarefas do Windows e notas `ingestao-garmin` e `worker` (aviso do Open-Meteo) (**fechada**, PR #784) | nina-docs com duda-dados | G1 |
+
+  - *Ordem:* a Duda pega a G1 depois que o PR #771 (P3) entrar, nas folgas da P9; se a P9 apertar, a G1 espera (não trava nada da meta)
+    e pode passar para a Meta 18 como paralela. A G2 sai com a Nina depois da P10, ou junto dela se sobrar espaço.
+  - *Quem:* duda-dados, nina-docs; Angelo (cadastrar a tarefa na máquina dele seguindo o guia; não entra no critério).
+  - *Fora:* API oficial da Garmin (depende do CNPJ, item 1 de "Em aberto"); busca em servidor ou nuvem (Meta 13 pausada); vários
+    atletas; gerar feedback na busca; preencher buracos antigos, de antes da janela de 7 dias (se fizer falta, uma busca manual com
+    `--desde`, fora das issues).
+- **Esforço percebido e sensação do Garmin no check-in (#786) (paralela, decisão do Angelo de 14/12, item 19 de "PRECISA DO ANGELO";
+  fora do critério e do caminho crítico da Meta 17).**
+  - *Por quê:* o atleta que já respondeu esforço e sensação no relógio repete a resposta no check-in. A importação **só pré-preenche**:
+    nada é gravado sem o atleta confirmar, e "Nada a relatar", atalhos e texto continuam sendo resposta dele. Como só parte das
+    atividades traz os dois campos no Garmin, o **check-in manual continua sendo o caminho normal**; a sugestão é um atalho quando existe.
+    Enquanto a busca do Garmin for o piloto local da #335 (biblioteca não oficial, só a conta do Angelo), a sugestão só existe para ele;
+    para alunos, depende da API oficial (item 1 de "Em aberto").
+  - *Objetivo:* a busca do Garmin lê o esforço percebido e a sensação das atividades importadas e o check-in abre com essa sugestão,
+    gravando só quando o atleta confirma.
+  - *Entrega visível:* no app do atleta, o check-in de um treino vindo do Garmin abre com a PSE e a sensação sugeridas, marcadas como
+    "do Garmin", e só grava ao confirmar.
+  - *Critério de pronto (próprio, o da #786; não entra no da Meta 17):* decisão da P14 aceita pelo Theo em `docs/decisoes/`; testes com
+    cliente falso e valores **inventados** (campos presentes, ausentes e fora da escala), sem rede; rodar a busca duas vezes não altera
+    um check-in já respondido; a tela mostra a sugestão marcada "do Garmin" e só grava ao confirmar (teste por estado e design-ok da Lia
+    na tela rodando); contrato por adendo à ADR 0004 e cliente regerado; notas [[modulos/ingestao-garmin]] e [[modulos/checkin]]
+    atualizadas. Sem dado real no repositório.
+  - *Tarefas* (cada uma até 1 dia; numeração na sequência da tabela da Meta 17; a P14, **#789**, aberta e **fechada** em 14/12 com o
+    aceite do Theo no PR #790, que fixou a P15b como condicional, regra de modelo de dados do AGENTS.md; a P15 a P18 **abertas em 14/12
+    como #791 a #795**, a P15 **dividida em duas** por passar de 1 dia: P15.1, migração e modelo, e P15.2, leitor de FIT e gravação;
+    a P15b **não abre**: o Angelo respondeu em 14/12/2026 que o esforço do relógio vale só quando o FIT trouxer, e que sem ele o atleta preenche no check-in; roteiro atualizado na #796):
+
+    | Proposta | Issue | Título | Dono | Depende de |
+    |---|---|---|---|---|
+    | P14 (E0) | #789 (fechada) | Decisão sem código: onde guardar a sugestão (mudança no modelo, aprovação do Theo, adendo à ADR 0012 ou ADR nova); prioridade em relação à `pse_sugerida` do multiesporte (adendo 9 da ADR 0004); conversão das duas escalas conferida com a documentação e amostras **sintéticas**; atividades vindas de upload de FIT (casar com a do Garmin ou ficar sem sugestão); custo de uma chamada a mais por atividade no limite de pedidos; conferência contra o `termo@2` e a exclusão da conta | caio-ciencia com duda-dados (aceite do Theo) | nenhuma; corre já, sem código |
+    | P15.1 (E1) | #791 | Tabela `checkin_sugestao_garmin`: migração `0024`, modelo, `CHECK`s e `UNIQUE`, cascata; entra em `TABELAS_APAGADAS`, `excluir_atleta` e `worker.apagar_checkin`; testes de migração nos dois bancos | duda-dados | aceite do Theo na P14 (feito em 14/12, adendo 2 da ADR 0012, PR #790); #778 (já no `main`). **Feita:** PR #799 |
+    | P15.2 (E1) | #792 | Leitor de FIT lê `workout_rpe` e `workout_feel`; conversão `esforco_garmin@1` como função pura; `importar_fit` grava a sugestão (nunca em multiesporte, nunca com check-in); testes com cliente falso e valores inventados, sem rede, duas execuções | duda-dados (conversão com o Caio) | #791. **Feita:** PR #803 |
+    | P15b (E1, só se for preciso) | (não aberta) | Complemento por `get_activity`: até 10 pedidos por execução, depois da recuperação, parada no 429, conferência local da escala do servidor (só contagens) | duda-dados | **Não abre.** O Angelo decidiu em 14/12/2026: o esforço do relógio vale só quando o FIT trouxer; sem ele o atleta preenche no check-in |
+    | P16 (E2) | #793 | API: a sugestão no `GET` da atividade (contrato por adendo à ADR 0004) e cliente regerado | duda-dados | #792. **Feita:** PR #808 |
+    | P17 (E3) | #794 | App do atleta: check-in pré-preenchido, marcado "do Garmin", grava só ao confirmar; spec de [[design/telas/checkin]] atualizada pela Lia antes | rafa-app (revisão da Lia) | #793; P7 e P8 (#758 e #759) já fechadas. **Em revisão:** PR #809 (spec no #805; ajustes da spec no PR #810) |
+    | P18 (E4) | #795 | Notas `ingestao-garmin`, check-in, glossário e diário | nina-docs | #792, #794; depois da P10 (#761). **Em revisão:** guia [[produto/meta-17-esforco-garmin-como-conferir]] |
+
+  - *Ordem:* a P14 corre já (Caio e Duda, sem código), sem tirar ninguém do caminho crítico (P10 a P13). Com o aceite do Theo, o Paulo
+    abre a P15 a P18 (a P15b não abre, decisão do Angelo de 14/12/2026) com os números citados aqui (**feito em 14/12: #791 a #795**). A P15.1, a P15.2 e a P16 são da Duda, nas folgas; a P17 só depois que o Rafa e a Lia fecharem a
+    P7 e a P8; a P18 depois da P10. **A #786 não segura o resultado da Meta 17 (P13, #764):** a meta pode fechar sem ela, e ela segue
+    como paralela até acabar, também depois que a Meta 18 passar a atual, **sem entrar no critério da Meta 18**.
+  - *Risco:* a P17 disputa o Rafa e a Lia com a #773 da Meta 18 (a #774 foi para a Meta 19 em 14/12). **Plano em volta:** a Meta 18 tem prioridade; a P17 entra
+    nas folgas deles e, se não couber, espera sem travar nada. A P14 (PR #790) concluiu que o `termo@2` e a exclusão da conta cobrem esse
+    dado; se isso mudar, a P15 a P18 **não abrem** e o ponto volta ao Angelo ("PRECISA DO ANGELO").
+  - *Quem:* caio-ciencia, duda-dados, rafa-app, lia-design, nina-docs, Theo (aceite da P14).
+  - *Fora:* gravar sem o atleta confirmar; outros campos do Garmin no check-in (dor, sono, observação); vários atletas e a API oficial
+    (item 1 de "Em aberto"); busca em servidor (Meta 13 pausada); dado real no repositório.
+- **Quem:** caio-ciencia (também o adendo de período à ADR 0019, Risco 5, e a P14 da #786), duda-dados (também a P14 a P16 da #786),
+  lia-design, rafa-app (também a P17 da #786, nas folgas), nina-docs (também a P18 da #786), bia-qa, Theo (aceites, rodada no Groq,
+  aceite da P14), Angelo (sim da rodada no Groq; aceitar o `termo@2` no vínculo de teste dele, localmente).
+- **Fora:** os **resumos semanal e quinzenal** (Meta 18); **como** a recuperação entra nos resumos (Meta 18, P0) e a implementação dela
+  (meta depois da 18); a **#786 no critério de pronto** (é paralela, com critério próprio; o resultado da meta, #764, fecha sem ela);
+  o feedback mensal;
+  filtro de nomes; comparação com um **plano por data** (hoje o planejado é só a semana-padrão); aviso por push; aluno real e a revisão
+  jurídica do termo; servidor e deploy (Meta 13 pausada).
