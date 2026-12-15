@@ -2,7 +2,7 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-12-14
+atualizado: 2026-12-15
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/termo-1-texto]], [[produto/termo-2-texto]], [[produto/roadmap]], [[metricas/recuperacao]], [[metricas/checagens-feedback]], [[modulos/camada-llm]], [[glossario]]
 ---
 # ADR: 0019 Feedback escrito pelo professor, rascunho da IA e "Gerar feedback da IA"
@@ -120,7 +120,7 @@ Um segundo caso prova a **entrada**: com A e B conectados, os marcadores deles *
 
 ### 4. O que vai ao provedor e o que nunca vai
 **Rascunho do professor — vai:**
-- o **prompt fixo** `rascunho_prompt@1` (regras e guia de tom, **nenhum dado**);
+- o **prompt fixo** `rascunho_prompt@2` (regras e guia de tom, **nenhum dado**; o `@1` valeu até a #823, adendo 4);
 - o **pacote de fatos do alvo**: `fatos_treino@N` (a versão vigente da 0013) para um treino, ou `fatos_periodo@1` (item 6) para semana ou quinzena, **sem** a observação livre do check-in, sem nome, sem identificador, sem data nem hora reais, sem posição (as mesmas proibições da 0013, item 1);
 - os **exemplos** (item 3): só texto e rótulo, **como o professor escreveu, sem filtro de nomes** (decisão do Angelo; o termo diz isso).
 
@@ -140,7 +140,7 @@ Números **nossos, sem fonte**; os tokens são estimativa (cerca de **3,5 caract
 | Feedback do professor, **semana ou quinzena** | **1.000 caracteres** | idem |
 | **Cada exemplo** no pedido | **500 caracteres** | o texto guardado **não muda**; no pedido, corta-se no **fim da última frase inteira** que caiba (se nenhuma, na última palavra), sem reticências |
 | **Quantos exemplos** | **10** | o 11º e os mais antigos nunca entram |
-| **Prompt fixo** `rascunho_prompt@1` | **4.000 caracteres** | teste do repositório falha se passar (o `feedback_prompt@9` tem 7.800: não serve) |
+| **Prompt fixo** `rascunho_prompt@2` | **4.000 caracteres** | teste do repositório falha se passar (o `feedback_prompt@9` tem 7.800: não serve) |
 | **Pacote de fatos** (treino ou período) | **3.500 caracteres** em JSON compacto | passou: **não vai ao provedor** (`motivo = pedido_grande_demais`); o pacote **nunca** é cortado |
 | **Pedido inteiro** (prompt + pacote + exemplos) | **14.000 caracteres** (cerca de 4.000 tokens) | antes de chamar, tira-se os exemplos **mais antigos, um a um**, até caber; se prompt e pacote sozinhos passam, não chama |
 | **Saída** | `LLM_MAX_TOKENS` (1.200, adendo 2 da 0013) | como hoje |
@@ -170,7 +170,7 @@ sobre **qualquer** semana ou quinzena fechada das **últimas 12 semanas** (a jan
 - **Limite:** o pacote tem até 3.500 caracteres (item 5): se um período trouxer mais tipos do que cabem, entram os **3 tipos com mais treinos**, e o pacote diz `tipos_omitidos = N` (o texto pode dizer que há mais).
 - **Versão:** `fatos_periodo@1`. Sobe quando muda um campo, uma unidade, um estado ou o que fica de fora.
 - **Oráculo e testes (Meta 17, P4 e P5):** semana com treino em cada dia, semana com buraco, semana sem semana-padrão, semana que cruza uma mudança de vigência, quinzena que cruza o fim de um mês e de um ano, mudança de horário de verão do fuso, semana em curso (sem resumo), valores esperados **calculados à mão**.
-- **Quem gera:** o **rascunho** (professor) e o **"Gerar feedback da IA"** (atleta) usam o **mesmo** pacote; muda o prompt (rascunho tem exemplos e `rascunho_prompt@1`; a IA do atleta, `feedback_prompt` do período) e as checagens (item 7).
+- **Quem gera:** o **rascunho** (professor) e o **"Gerar feedback da IA"** (atleta) usam o **mesmo** pacote; muda o prompt (rascunho tem exemplos e `rascunho_prompt@2`; a IA do atleta, `feedback_prompt` do período) e as checagens (item 7).
 
 ### 7. Checagens e o aviso de nomes
 **Feedback da IA do atleta (treino).** As **mesmas** `checagens_feedback@N` da 0013, sem relaxar nada: texto reprovado **não é gravado** nem chega ao app.
@@ -230,7 +230,7 @@ Migração **`0023`**, aditiva e reversível. Esta é a **forma**, não o SQL fi
 - O atleta deixa de receber feedback sem pedir; o professor passa a ser o autor, e a IA fica **visível como IA** e **só por toque**.
 - Um dado novo de saúde (o texto do professor, `feedback_professor`) e um de IA por período (`feedback_ia_periodo`), com as regras de dado de saúde das Metas 6 e 9: só no banco, nunca em log, apagado com a conta.
 - Os textos de professor viajam ao provedor **como exemplo**, em pedidos sobre **outros** alunos. É risco **aceito** pelo Angelo (sem filtro de nomes) e **contido** pelo teto de 500 caracteres, pela regra de só alunos conectados, pela cópia literal reprovada e pelo `nome_fora_do_pacote`.
-- Nascem `rascunho_prompt@1`, `checagens_rascunho@1`, `checagens_periodo@1`, `fatos_periodo@1` e o módulo de limites. **Nenhuma `VERSAO` existente sobe** por esta ADR; mudar uma lista de linguagem sobe as versões ligadas (regra da 0017).
+- Nascem `rascunho_prompt@1` (hoje `@2`, adendo 4), `checagens_rascunho@1`, `checagens_periodo@1`, `fatos_periodo@1` e o módulo de limites. **Nenhuma `VERSAO` existente sobe** por esta ADR; mudar uma lista de linguagem sobe as versões ligadas (regra da 0017).
 - **`termo@2` com novo aceite, na Meta 17 (decisão do Angelo, 30/11).** O `termo@1` não diz tudo o que esta ADR faz. O `termo@2` precisa dizer, **em texto simples**, e só vale quando a Meta 17 for ao ar (para não prometer o que não existe; os vínculos na `@1` caem para "sem consentimento" até o novo aceite, como na 0018):
   1. **Rascunho pedido pelo professor:** quando o professor pede o rascunho, o **resumo do treino do aluno** (números, comparação com o normal, clima, carga e, quando existem, esforço, sensação, atalhos como a dor, sono, VFC e FC de repouso) vai ao serviço de IA **a pedido do professor**, e não do aluno; sem a observação escrita e sem datas.
   2. **Treino sem check-in:** o resumo vai sem a parte do check-in, e o feedback da IA e o rascunho existem mesmo assim.
@@ -448,3 +448,8 @@ O `fatos_periodo@1` sai **sem** o bloco `recuperacao` (e sem a chave). Para rece
 | R8 | Docs (nota da métrica, módulos, glossário) e QA do que vai à IA, com o `termo@2` conferido; decisão do texto da observação 1 da seção 6 | nina-docs, bia-qa | R5, R6 |
 
 **Fonte e fórmulas:** a mediana, o MAD e a constante 1,4826 são os da [[metricas/recuperacao]] (Leys et al., 2013; Rousseeuw e Croux, 1993; citações ainda a conferir nos textos). **Mínimo de 4 de 7 e 8 de 14, limite 2,0 sobre o desvio de uma noite e a janela de 28 noites: escolha nossa, sem artigo e sem calibração.** Issue #812. **Aceite do Theo: ACEITO em 14/12/2026.**
+
+## Adendo 4 (2026-12-15): `rascunho_prompt@2` (#823, #826)
+**Status: texto do Caio, registrado pela Nina na #826; a decisão de prompt é do PR #852 (revisão do Caio).** O `rascunho_prompt` sobe para `@2` na #823: é o `@1` (#754) mais um parágrafo final, "SEMANA OU QUINZENA", que vale quando `fatos.versao` começa com `fatos_periodo` (nunca elogiar; dor só como "Você registrou dor em N treinos.", opcional; CTL, ATL e TSB só com `forma.estado = ok`; pontos e UA nunca somados; sem datas, sono, VFC nem FC de repouso; até 1.000 caracteres). A mesma versão vale para treino e período; o texto das dez regras não mudou. A `checagens_rascunho@1` não muda.
+
+**O que as linhas antigas da ADR passam a dizer:** onde os itens 4, 5 e 6 e as "Consequências" citavam `rascunho_prompt@1`, vale o `@2` (o item 4, o quadro de tamanhos do item 5 e o "Quem gera" do item 6 foram ajustados; "Consequências" diz que o prompt nasceu `@1` e hoje é `@2`). O teto de 4.000 caracteres segue (o `@2` tem 3.491; [[modulos/camada-llm]]). Rodada no Groq do rascunho de período: #828, com o sim do Angelo na hora.
