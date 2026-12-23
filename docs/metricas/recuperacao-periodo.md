@@ -1,9 +1,9 @@
 ---
 tipo: metrica
-status: rascunho
+status: em-uso
 dono: caio
 atualizado: 2026-12-23
-links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/linha-base]], [[metricas/fatos-periodo]], [[produto/roadmap]], [[glossario]]
+links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/linha-base]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[produto/meta-20-como-rodar]], [[modulos/api]], [[produto/roadmap]], [[glossario]]
 ---
 # Recuperação do período (`recuperacao_periodo@1`)
 
@@ -14,8 +14,9 @@ do período (a **mediana** das noites do período) e é comparada com a mediana 
 É só direção ("abaixo" e "acima" nunca querem dizer bom ou ruim), sem causa, sem conselho e sem limiar clínico.
 
 Função pura em `services/api/app/metricas/recuperacao_periodo.py`: `recuperacao_periodo(primeira_segunda, semanas, noites, parametros)`. Sem banco, sem rede,
-sem IA. Quem chama passa as linhas de `recuperacao_dia` (as 28 noites antes e as do período; pode passar mais, a função filtra pela data). **Ainda não está
-ligada ao pacote**: isso é do `fatos_periodo@2` (#893) e da leitura do banco (#895).
+sem IA. Quem chama passa as linhas de `recuperacao_dia` (as 28 noites antes e as do período; pode passar mais, a função filtra pela data). **Ligada ao pacote** (23/12): o
+`fatos_periodo@2` (#893) leva o resultado ao pedido e a leitura do banco (#895, `recuperacao_periodo_banco`) a alimenta, nas 28 noites antes e nas 7 ou 14 do período, numa consulta só
+([[modulos/api]]). Passo a passo com noites sintéticas: [[produto/meta-20-como-rodar]].
 
 ## Fórmula
 - **Noites do período:** as noites cuja data local de acordar cai de `primeira_segunda` até o domingo do fim: 7 na semana (`semanas=1`), 14 na quinzena
@@ -76,6 +77,8 @@ mediana 435 min = 26.100 s, MAD 12,5 min, `desvio = max(18,53; 21,75) = 21,75 mi
 ## Código e teste
 - Código: `services/api/app/metricas/recuperacao_periodo.py`.
 - Teste: `services/api/tests/metricas/test_recuperacao_periodo.py` (32 testes: os exemplos 1 a 6 do adendo 3 e as bordas da tabela acima; valor esperado calculado à mão).
+- Leitura do banco (#895): `services/api/app/servicos/recuperacao_periodo_banco.py` (`recuperacao_do_periodo`, `janela_de_leitura`); teste em `services/api/tests/servicos/test_recuperacao_periodo_banco.py` (16 testes, nos dois bancos) com as noites sintéticas de `services/api/tests/noites_de_teste.py` (os números do adendo 3: normal de sono 435 min, VFC 48 ms, FC de repouso 52 bpm). A noite que chega depois muda o resultado (caso 18 da tabela) e, no pacote, deixa o "da IA" `desatualizado`.
+- Rodado de ponta a ponta com noites sintéticas, o pedido gravado e a noite que chega depois: [[produto/meta-20-como-rodar]] (semana do atleta 1: sono "7 h 3 min" `dentro`, VFC "43 ms" `abaixo`, FC de repouso "60 bpm" `acima`, os mesmos números dos casos 1, 3 e 4).
 
 ## Limitações e quando não usar
 - Os parâmetros são escolhas nossas, não calibradas; "abaixo" e "acima" são direção, nunca bom ou ruim.
