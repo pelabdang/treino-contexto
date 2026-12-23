@@ -26,7 +26,7 @@ export function rotasDeFeedback({ req, pathname, falar, lerJson }) {
   if (ia && req.method === "POST") {
     const atleta = Number(ia[1]);
     lerJson(req).then((c) => {
-      if (c?.escopo === "semana" || c?.escopo === "quinzena") return resumos.pedido(atleta, c, falar);
+      if (c?.escopo === "semana" || c?.escopo === "quinzena" || c?.periodo_inicio != null) return resumos.pedido(atleta, c, falar);
       const alvo = c?.atividade_id;
       if (alvo === 115) return falar(429, { detail: "limite", espere_s: 720, espere_texto: "Tente de novo em 12 minutos." });
       if (alvo === 114) return falar(200, INDISPONIVEL);

@@ -121,4 +121,29 @@ describe("API falsa: forma do adendo 25", () => {
     expect(pedir(1, "semana", "2026-11-02").corpo.estado).toBe("indisponivel");
     expect(pedir(1, "semana", "2026-01-05").status).toBe(422);
   });
+
+  it("os erros do OpenAPI real: `detail` em lista com `type`, sem repetir o enviado", () => {
+    const pedir = (corpo: unknown) => {
+      const { guarda, falar } = responder();
+      falsa.pedido(1, corpo, falar);
+      return guarda.saida as NonNullable<Saida>;
+    };
+    const tipo = (r: NonNullable<Saida>) => `${r.status}:${r.corpo.detail[0].type}`;
+    expect(tipo(pedir({ escopo: "semana" }))).toBe("422:alvo_invalido"); // sem `periodo_inicio`
+    expect(tipo(pedir({ escopo: "semana", periodo_inicio: "2026-12-07", atividade_id: 107 }))).toBe("422:alvo_invalido"); // misturado
+    expect(tipo(pedir({ escopo: "treino", atividade_id: 107, periodo_inicio: "2026-12-07" }))).toBe("422:alvo_invalido");
+    expect(tipo(pedir({ escopo: "semana", periodo_inicio: "2026-12-08" }))).toBe("422:periodo_invalido"); // terça
+    expect(tipo(pedir({ escopo: "quinzena", periodo_inicio: "2025-12-29" }))).toBe("422:periodo_invalido"); // fora da janela, sem o texto da IA em dia
+    expect(tipo(pedir({ escopo: "semana", periodo_inicio: "2026-11-23" }))).toBe("422:periodo_sem_treino");
+    expect(JSON.stringify(pedir({ escopo: "semana", periodo_inicio: "2026-12-08" }).corpo)).not.toContain("2026-12-08");
+    // fora da janela com o texto da IA em dia: volta o guardado
+    expect(pedir({ escopo: "semana", periodo_inicio: "2025-11-17" })).toMatchObject({ status: 200, corpo: { estado: "pronto" } });
+  });
+
+  it("o `429` traz `detail`, `espere_s` e `espere_texto`; o `PUT .../visto` de período que não existe dá 404", () => {
+    const { guarda, falar } = responder();
+    falsa.pedido(13, { escopo: "semana", periodo_inicio: "2026-12-07" }, falar);
+    expect(Object.keys(guarda.saida!.corpo).sort()).toEqual(["detail", "espere_s", "espere_texto"]);
+    expect(chamar(1, "/semana/2026-01-05/visto", "PUT").status).toBe(404);
+  });
 });

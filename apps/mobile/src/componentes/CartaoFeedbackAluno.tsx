@@ -131,7 +131,7 @@ export function CartaoFeedbackAluno({ professores, ia, gerar, convite, pedirAoAb
           <Text testID="texto-ia" selectable style={styles.texto}>
             {texto}
           </Text>
-          <Text style={styles.rotulo}>{TEXTO_RODAPE_IA}</Text>
+          <Text style={styles.rotulo}>{valor?.rodape_texto || TEXTO_RODAPE_IA}</Text>
         </View>
       ) : (
         valor && (

@@ -1,34 +1,18 @@
-// Resumos de semana e quinzena do atleta (#774, ADR 0019 item 6, adendo 25 da ADR 0004). Os tipos moram aqui até o cliente gerado trazer estas
-// rotas (#825); a API do atleta (#824) e o `POST` de período (#822) ainda não entraram, então o app roda contra a API falsa
-// (`scripts/api-falsa-resumos.mjs`) na forma do adendo.
+// Resumos de semana e quinzena do atleta (#774, ADR 0019 item 6, adendo 25 da ADR 0004): `GET /atletas/{id}/resumos`, um período e `PUT .../visto` (#824).
+// O `POST /feedback-ia` de período (#822) está em `src/feedbackAluno/api.ts`. A API falsa (`scripts/api-falsa-resumos.js`) segue o mesmo OpenAPI.
 // Privacidade: o texto do professor e o da IA são dado de saúde. Nada deles vai para log, console, URL, armazenamento nem mensagem de erro.
-import type { OpcoesCliente, Resultado } from "@treino/api-client";
+import type { components, OpcoesCliente, Resultado } from "@treino/api-client";
 
 import { chamar } from "../checkin/api";
-import type { LeituraFeedback } from "../feedbackAluno/api";
 
-export type Escopo = "semana" | "quinzena";
-
-/** Item da lista e `resumo_novo` (mesmo formato). `periodo_inicio` é a segunda-feira da primeira semana (AAAA-MM-DD). */
-export type ItemResumo = {
-  escopo: Escopo;
-  periodo_inicio: string;
-  /** "Semana de 17/11 a 23/11": vem pronto. */
-  periodo_texto: string;
-  /** Há texto de professor neste período. */
-  do_professor: boolean;
-};
-
-export type Resumos = { resumo_novo: ItemResumo | null; itens: ItemResumo[] };
-
-/** `GET /atletas/{id}/resumos/{escopo}/{periodo_inicio}`: o professor (lista) e a IA do período. */
-export type Resumo = LeituraFeedback & {
-  escopo: Escopo;
-  periodo_inicio: string;
-  periodo_texto: string;
-  /** "Sem treinos nesta semana.": só sem treino, e então `feedback_ia` é `null`. */
-  sem_treinos_texto?: string | null;
-};
+/** Os tipos vêm do cliente gerado (`packages/api-client`, #824 e #825); nada é redeclarado aqui. */
+export type ResumosOut = components["schemas"]["ResumosOut"];
+/** Item da lista e `resumo_novo` (mesmo formato). `periodo_inicio` é a segunda-feira da primeira semana (AAAA-MM-DD); `periodo_texto` vem pronto ("Semana de 17/11 a 23/11"). */
+export type ItemResumo = components["schemas"]["ResumoItemOut"];
+export type Resumos = ResumosOut;
+export type Escopo = ItemResumo["escopo"];
+/** `GET /atletas/{id}/resumos/{escopo}/{periodo_inicio}`: o professor (lista) e a IA do período; `sem_treinos_texto` só sem treino (e então `feedback_ia` é `null`). */
+export type Resumo = components["schemas"]["ResumoDoPeriodoOut"];
 
 export const TITULO_RESUMO: Record<Escopo, string> = { semana: "Resumo da semana", quinzena: "Resumo da quinzena" };
 
