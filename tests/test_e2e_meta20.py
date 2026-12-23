@@ -622,7 +622,7 @@ def test_rascunho_do_professor_leva_a_recuperacao_e_a_observacao_do_checkin_nao_
         assert r.status_code == 200 and r.json()["motivo"] is None and r.json()["texto"] == ctx["provedor"].TEXTO_BOM, r.text
         assert len(ctx["provedor"].pedidos) == n + 1
         sistema = _ultimo(ctx)[0]
-        assert sistema == prompt_rascunho.TEXTO and prompt_rascunho.VERSAO == "rascunho_prompt@3"
+        assert sistema == prompt_rascunho.TEXTO and prompt_rascunho.VERSAO == "rascunho_prompt@4"
         corpo = _confere_pedido(ctx, _ultimo(ctx), escopo, esperado[escopo], rascunho=True)
         assert corpo["exemplos"] == [] and corpo["fatos"] == _pacote(ctx, escopo, inicio)  # o pacote da camada, igual
         assert r.json()["sem_exemplos_texto"] and "ainda não tem feedbacks enviados" in r.json()["sem_exemplos_texto"]
@@ -652,7 +652,7 @@ def test_botao_do_atleta_leva_o_mesmo_pacote_da_recuperacao_e_so_ele(ctx):
         assert r.status_code == 200 and r.json()["estado"] == "pronto" and r.json()["origem_texto"] == "ia", r.text
         assert len(ctx["provedor"].pedidos) == n + 1 and _uso(ctx, "atleta1") == uso + 1
         sistema = _ultimo(ctx)[0]
-        assert sistema == prompt_periodo.TEXTO and prompt_periodo.VERSAO == "feedback_periodo_prompt@3"
+        assert sistema == prompt_periodo.TEXTO and prompt_periodo.VERSAO == "feedback_periodo_prompt@4"
         corpo = _confere_pedido(ctx, _ultimo(ctx), escopo, esperado[escopo])
         assert set(corpo) == {"fatos"} and corpo["fatos"] == _pacote(ctx, escopo, inicio)  # nem exemplos, nem texto do professor
         ctx[f"pedido_{escopo}"] = _ultimo(ctx)
@@ -680,7 +680,7 @@ def test_periodo_sem_noite_pede_a_ia_com_o_bloco_sem_dado_e_sem_citar_nada(ctx):
 
 
 def test_os_seis_estados_no_pedido_semana_e_quinzena_fora_da_semana_mais_recente(ctx):
-    # NAO COBRE: os seis estados com o dado ao vivo do Garmin; |z| exatamente no limite da VFC (ver o xfail do #917); mediana de numero par de noites na quinzena.
+    # NAO COBRE: os seis estados com o dado ao vivo do Garmin; |z| exatamente no limite da VFC (coberto no #917, abaixo); mediana de numero par de noites na quinzena.
     """`dentro`, `abaixo`, `acima`, `aprendendo`, `poucas_noites` e `sem_dado` ja apareceram acima (semana mais recente). Aqui os limites: 4 de 7 e 8 de 14
     chegam ao minimo (`ok`), 3 de 7 e 7 de 14 nao; uma medida sem nenhuma noite (`sem_dado`) some do pedido; a quinzena tem `dentro`, `abaixo`, `acima`.
     As noites ficam FORA da janela de 28 noites do normal da semana mais recente (o normal dela e `seg-28` a `seg-1`): senao o teste sujaria os outros."""
@@ -950,7 +950,6 @@ def test_a_semana_so_fecha_a_meia_noite_local_e_sem_horario_de_verao(ctx):
         _solta_relogio(ctx)
 
 
-@pytest.mark.xfail(strict=True, reason="#917: VFC exatamente em |z| = 2,0 sai `dentro` por ponto flutuante (o limite deveria pertencer ao estado)")
 def test_limite_de_z_igual_a_2_pertence_ao_estado_tambem_na_vfc(ctx):
     # NAO COBRE: a FC de repouso e o sono no limite (passam hoje); a `recuperacao@1` do dia e a linha de base do treino (podem ter o mesmo problema: nao conferi).
     """Achado desta QA (#917). Normal de VFC: 44 a 52 (mediana 48, desvio 2,4); semana de VFC 52,8 e 43,2: a conta exata e |z| = 2,0 (`acima` e `abaixo`)."""
