@@ -2,7 +2,7 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-15
+atualizado: 2026-12-23
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-rascunho]], [[metricas/fatos-periodo]], [[metricas/feedback-professor-oraculo]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
 # Checagens do texto da IA de semana e quinzena (`checagens_periodo@1`)
@@ -41,6 +41,7 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 
 ## Código e teste
 - Código: `services/api/app/explicacao/checagens_periodo.py` (e o ramo de período em `checagens_rascunho.py`)
+- **Quem as usa no botão do atleta (#821):** `services/api/app/servicos/feedback_ia_periodo.py` (`pedir`): `checagens_periodo.checar_texto` sobre o texto do provedor, mais o teto de 900 caracteres do `CHECK` da tabela; reprovou, uma nova tentativa só com os códigos; reprovou de novo, `sem_feedback` com `texto_reprovado` e nada gravado. O prompt do botão (`feedback_periodo_prompt@1`) manda as frases que estas checagens aceitam; teste em `services/api/tests/servicos/test_feedback_ia_periodo.py`, com o oráculo `resumos.json` (a `ia_boa` de TP02 a TP08 aprova e os `ruins` disparam a nova tentativa). Nota: [[modulos/camada-llm]].
 - Teste: `services/api/tests/explicacao/test_checagens_periodo.py` (textos sintéticos bons e ruins por código: elogio, dor ausente, dor com parte do corpo, N errado, CTL com `poucos_dias`, TSB sem sinal, TSB negativo, 7 linhas, 901 caracteres) e, sobre as fixtures, `test_oraculo_feedback_professor.py` (`test_checagens_periodo` e `test_checagens_periodo_forma_e_tsb_com_sinal`, antes em `skip`; textos `ia_boa` e `ruins` de TP02, TP03, TP04, TP07 e TP08)
 
 ## Limitações e quando não usar
@@ -49,5 +50,5 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 - **Conta nova no texto** (somar duas semanas, "caiu 75,0") é pega só quando o resultado não está no pacote; o número que por acaso existe no pacote passa.
 - **Número sem unidade** que existe em qualquer lugar do pacote passa ("2" de `semanas` vale para qualquer "2").
 - **Data por extenso** ("dia 18 de fevereiro") passa pelo número só se o número não estiver no pacote; dia da semana ("no domingo") passa, porque a forma é do domingo.
-- Não prova o modelo real: nenhuma chamada ao Groq foi feita.
+- Não prova o modelo real: nenhuma chamada ao Groq foi feita (a rodada do botão da IA de período é a #836, com o sim do Angelo na hora).
 - **Com a API de pé** ([[produto/meta-18-como-rodar]], passo 11): o provedor falso devolve um texto fixo de 3 linhas que passa nas checagens de período (a frase da dor é opcional), então o `texto_reprovado` **não** aparece no guia; só nos testes.
