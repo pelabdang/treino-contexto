@@ -423,8 +423,8 @@ const comCheckin = (a, atleta) => {
   };
 };
 const pendentesDe = (atleta, dias = 7, limite = 50, antesDe = null) => {
-  // O 7 está em dia; o 2 não tem treino nenhum, logo não tem pendência. Com `dias` grande entram os antigos (a lista "Sem check-in").
-  const todos = atleta === 7 || atleta === 2 ? [] : [...pendentesBase, ...(dias > 7 ? [108, ...antigos] : [])].filter((id) => !checkins.has(chaveCheckin(atleta, id)));
+  // O 7 está em dia, e os atletas 11 a 15 também (cartão do resumo no Início, #774, aparece sem o check-in grande na frente); o 2 não tem treino nenhum, logo não tem pendência. Com `dias` grande entram os antigos (a lista "Sem check-in").
+  const todos = atleta === 7 || atleta === 2 || (atleta >= 11 && atleta <= 15) ? [] : [...pendentesBase, ...(dias > 7 ? [108, ...antigos] : [])].filter((id) => !checkins.has(chaveCheckin(atleta, id)));
   const inicio = antesDe ? Number(antesDe) || 0 : 0;
   const ids = todos.slice(inicio, inicio + limite);
   const lista = ids.map((id) => {
