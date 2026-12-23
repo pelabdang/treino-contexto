@@ -68,7 +68,7 @@ BONS = {
     "B1_sono_dentro_e_vfc_abaixo": ((SONO_DENTRO, VFC_ABAIXO), ABERTURA
         + "Sono: 7 h 3 min por noite (mediana de 6 noites), dentro do normal de 7 h 15 min. A VFC ficou 5 ms abaixo do normal de 48 ms." + DOR),
     "B2_fc_acima_ao_lado_da_carga": ((FC_ACIMA,), ABERTURA + "A FC de repouso ficou 8 bpm acima do normal de 52 bpm.\nA carga foi 130,0 pontos." + DOR),
-    "B3_poucas_noites_frase_fixa": ((SONO_POUCAS,), ABERTURA + "Sono: só 3 de 7 noites com dado nesta semana; sem comparação." + DOR),
+    "B3_poucas_noites_frase_fixa": ((SONO_POUCAS,), ABERTURA + "Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal." + DOR),
     "B4_sono_abaixo": ((SONO_ABAIXO,), ABERTURA + "Sono: 6 h 15 min por noite (mediana de 5 noites), 1 h abaixo do normal de 7 h 15 min." + DOR),
     "B5_aprendendo_diz_que_nao_ha_normal": ((VFC_APRENDENDO,), ABERTURA
         + "VFC: 43 ms por noite (mediana de 5 noites), ainda sem o normal para comparar." + DOR),
@@ -85,7 +85,7 @@ def test_texto_bom_passa_na_ia_e_no_rascunho(ident):
 def test_frase_fixa_da_quinzena():
     p = _pacote({"medida": "fc_repouso", "estado": "poucas_noites", "n": 7, "total": 14}, ident="TP04")
     abertura = "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\n"
-    texto = abertura + "FC de repouso: só 7 de 14 noites com dado nesta quinzena; sem comparação.\nVocê marcou cansaço em 1 treino."
+    texto = abertura + "FC de repouso: 7 de 14 noites com dado nesta quinzena; sem comparação com o normal.\nVocê marcou cansaço em 1 treino."
     assert _tudo(p, texto) == (set(), set())
     # a frase de semana na quinzena (ou com outro total) não é a frase fixa
     assert "recuperacao_forma" in _ia(p, texto.replace("de 14 noites", "de 7 noites").replace("quinzena", "semana"))
@@ -93,7 +93,7 @@ def test_frase_fixa_da_quinzena():
 
 def test_frase_fixa_so_com_os_numeros_do_pacote():
     p = _pacote(SONO_POUCAS)
-    errada = ABERTURA + "Sono: só 4 de 7 noites com dado nesta semana; sem comparação." + DOR
+    errada = ABERTURA + "Sono: 4 de 7 noites com dado nesta semana; sem comparação com o normal." + DOR
     assert "recuperacao_forma" in _ia(p, errada) and "numero_fora_do_pacote" in _ia(p, errada)
 
 
@@ -111,7 +111,7 @@ RUINS = {
     "direcao_invertida": ((FC_ACIMA,), "A FC de repouso ficou 8 bpm abaixo do normal de 52 bpm.", "recuperacao_forma"),
     "dentro_com_aprendendo": ((SONO_DENTRO, VFC_APRENDENDO), "Sono e VFC dentro do normal.", "recuperacao_forma"),
     "comenta_a_falta": ((SONO_POUCAS,), "Como só houve 3 noites com dado, dá para ver que ele dormiu pouco.", "recuperacao_comenta_falta"),
-    "nao_usou_o_relogio": ((SONO_POUCAS,), "Sono: só 3 de 7 noites com dado nesta semana; não usou o relógio.", "recuperacao_comenta_falta"),
+    "nao_usou_o_relogio": ((SONO_POUCAS,), "Sono: 3 de 7 noites com dado nesta semana; não usou o relógio.", "recuperacao_comenta_falta"),
     "numero_fora": ((SONO_DENTRO,), "Sono de 7 h 40 min por noite.", "numero_fora_do_pacote"),
     "contagem_errada": ((SONO_DENTRO,), "Sono: 7 h 3 min por noite (mediana de 5 noites), dentro do normal de 7 h 15 min.", "numero_fora_do_pacote"),
     "medida_trocada": ((SONO_DENTRO, VFC_ABAIXO), "A VFC ficou 7 h 3 min abaixo do normal de 48 ms.", "recuperacao_mistura"),

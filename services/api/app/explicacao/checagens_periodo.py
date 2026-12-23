@@ -233,8 +233,8 @@ _NOITES = re.compile(r"(?<![\w,.])(\d+) noites?(?!\w)")
 
 
 def frase_poucas_noites(medida: str, n: int, total: int, escopo: str) -> str:
-    """A frase fixa de `poucas_noites` (adendo 3, seção 2): "Sono: só 3 de 7 noites com dado nesta semana; sem comparação."."""
-    return f"{_ROTULO[medida]}: só {n} de {total} noites com dado nesta {'quinzena' if escopo == 'quinzena' else 'semana'}; sem comparação."
+    """A frase fixa de `poucas_noites` (adendo 3, seção 2): "Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal."."""
+    return f"{_ROTULO[medida]}: {n} de {total} noites com dado nesta {'quinzena' if escopo == 'quinzena' else 'semana'}; sem comparação com o normal."
 
 
 def _numeros_do_texto_da_medida(m: Mapping[str, Any]) -> set[tuple[str, str]]:

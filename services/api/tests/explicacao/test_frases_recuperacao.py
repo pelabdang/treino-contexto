@@ -51,9 +51,9 @@ def test_sono_abaixo_exemplo_2():
 
 
 def test_poucas_noites_e_a_frase_fixa_da_semana_e_da_quinzena():
-    assert _rec(fr.frases_do_periodo(_pacote(_noites(sono=[400, 415, 420])))) == ["Sono: só 3 de 7 noites com dado nesta semana; sem comparação."]  # exemplo 5
+    assert _rec(fr.frases_do_periodo(_pacote(_noites(sono=[400, 415, 420])))) == ["Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal."]  # exemplo 5
     q = _pacote(_noites(vfc=[41, 43, 43, 44, 45, 45, 46]), semanas=2)
-    assert _rec(fr.frases_do_periodo(q)) == ["VFC: só 7 de 14 noites com dado nesta quinzena; sem comparação."]
+    assert _rec(fr.frases_do_periodo(q)) == ["VFC: 7 de 14 noites com dado nesta quinzena; sem comparação com o normal."]
 
 
 def test_aprendendo_traz_o_valor_e_diz_que_ainda_nao_ha_normal():
