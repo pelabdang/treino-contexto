@@ -84,7 +84,7 @@ Função pura `frases_do_periodo(pacote)` e `resumo_periodo(pacote, escopo)` em 
 O botão "Gerar feedback da IA" do atleta (`app/servicos/feedback_ia_periodo.py`) monta o pedido com este pacote, **inteiro e sem corte**, e o prompt `feedback_periodo_prompt@1` ([[modulos/camada-llm]]); acima de 3.500 caracteres não chama (`pedido_grande_demais`). A `pacote_visto` da linha gravada é `feedback_ia.impressao_do_pacote(pacote)` (SHA-256 do JSON canônico); o texto fica `desatualizado` quando o pacote de hoje tem outra impressão ou outra versão. Teste com o pacote do banco semeado com observação, nome, arquivo, sono, VFC e FC de repouso marcados: nenhum chega ao pedido, que também não traz data nem id.
 
 ## Bloco `recuperacao` (`fatos_periodo@2`, #893)
-Sono, VFC e FC de repouso do período, vindos da `recuperacao_periodo@1` ([[metricas/recuperacao-periodo]], adendo 3 da ADR 0019). Entra **depois de `checkins`** (última chave antes de `tipos_omitidos`). A entrada ganha o campo `recuperacao_periodo` (o resultado da função); **sem ele (`None`) o bloco nem a chave existem**, e é assim que a recuperação fica fora do pedido até a P4 (#895) ligá-la, depois da frase do `termo@2` (P8).
+Sono, VFC e FC de repouso do período, vindos da `recuperacao_periodo@1` ([[metricas/recuperacao-periodo]], adendo 3 da ADR 0019). Entra **depois de `checkins`** (última chave antes de `tipos_omitidos`). A entrada ganha o campo `recuperacao_periodo` (o resultado da função); **sem ele (`None`) o bloco nem a chave existem** (função pura). **O pacote a partir do banco (#895, P4) sempre o passa**: a recuperação vai ao pedido do rascunho do professor e do botão do atleta, agora que a frase do `termo@2` (P8, #898) está no `main`.
 
 Formato, de uma **lista fechada de campos** (`CAMPOS_DA_MEDIDA`): `{"estado": "ok" | "poucas_noites" | "sem_dado", "medidas": [ ... ]}`, e cada medida (na ordem `sono`, `vfc`, `fc_repouso`):
 
@@ -111,6 +111,8 @@ A P1.6 (#818) monta esta entrada do banco em `services/api/app/servicos/fatos_pe
 
 Por treino do período já escolhido: semana (1 ou 2), modalidade, duração (s), distância (m), tipo, carga (pontos), carga pela PSE (UA), atalhos (`None` sem check-in) e as medidas da `linha_base@3`; a semana-padrão vigente na segunda de cada semana
 (lista de tipos previstos ou `None`); a forma do domingo e a do domingo anterior ([[metricas/serie-carga]]).
+A recuperação (#895) vem da `recuperacao_dia`: as 28 noites antes da primeira segunda e as 7 ou 14 do período, numa consulta só, passadas à `recuperacao_periodo@1` ([[modulos/api]], "Pacote de período montado do banco"). Atleta sem noite: bloco `sem_dado`. A noite que chega depois muda o `n` ou o texto do bloco, e então o `pacote_visto` muda e o "da IA" do atleta fica `desatualizado`; noite do período seguinte ou de outro atleta não muda nada.
+O prompt do período ainda não tem a seção de recuperação (#897): o bloco já está no JSON do pedido e o prompt atual manda não citar a recuperação.
 
 ## Referência
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"; [[decisoes/0019-feedback-escrito-pelo-professor]], item 6; [[decisoes/0004-contrato-tela-evolucao]], adendo 25). O teto e os 3 tipos são números nossos.

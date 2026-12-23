@@ -1,4 +1,4 @@
-"""Adaptador do pacote de período: banco -> `EntradaDoPeriodo` de `fatos_periodo@1` (issue #818, P1.6; ADR 0019, item 6).
+"""Adaptador do pacote de período: banco -> `EntradaDoPeriodo` de `fatos_periodo@2` (issue #818, P1.6; ADR 0019, item 6).
 
 A função pura `app.explicacao.fatos_periodo.fatos_periodo` não lê o banco. Aqui o atleta, o escopo e a segunda-feira do período viram a entrada
 dela **com os serviços de leitura que a API já usa** (período, semana-padrão, linha de base, carga, série); nada é recalculado nem gravado.
@@ -10,7 +10,8 @@ dela **com os serviços de leitura que a API já usa** (período, semana-padrão
 - **Linha de base:** `linha_base@3` de todos os treinos do período com UMA consulta de histórico (`linha_base_resultados`).
 - **Check-in:** só a PSE e os 5 atalhos (colunas escolhidas na consulta). A observação (`texto`) **nunca é lida**; sem check-in, `atalhos = None`.
 - **Forma:** a `serie_carga@2` no domingo do período e no domingo anterior ao período (semana: 7 dias antes; quinzena: 14 dias antes).
-- **Recuperação:** nenhuma leitura (sono, VFC e FC de repouso ficam para a meta seguinte, ADR 0019, adendo 2).
+- **Recuperação (#895, adendo 3 da ADR 0019):** a `recuperacao_dia` lida em UMA consulta (as 28 noites antes da primeira segunda e as 7 ou 14 do
+  período, `recuperacao_periodo_banco`) e a `recuperacao_periodo@1`; o pacote leva só estado, `n`, total e `*_texto`. Sem migração.
 
 Quem chama valida o período fechado (`periodo.validar_periodo`) e o acesso (`atleta_visivel`); `professor_id` é uma segunda trava opcional.
 Dado de saúde: este módulo não registra nada em log.
@@ -34,6 +35,7 @@ from app.servicos.carga_leitura import serie_do_atleta
 from app.servicos.fuso import data_local
 from app.servicos.linha_base_leitura import diferenca_da_metrica, linha_base_resultados
 from app.servicos.professor import atletas_do_professor
+from app.servicos.recuperacao_periodo_banco import recuperacao_do_periodo
 from app.servicos.semana_padrao import vigente_em
 
 # Margem da janela em UTC: o fuso vai de UTC-12 a UTC+14 (ADR 0003); a data local exata é conferida depois, atividade por atividade.
@@ -162,12 +164,13 @@ def entrada_do_periodo(session: Session, atleta_id: int, escopo: str, periodo_in
             semana=t.semana, modalidade=a.modalidade, duracao_s=a.duracao_s, distancia_m=a.distancia_m, tipo=a.tipo_treino,
             carga=_carga_em_pontos(a), carga_pse=ua.valor if ua is not None and ua.estado == cpse.CALCULADA else None,
             atalhos=atalhos, medidas=medidas))
-    return fp.EntradaDoPeriodo(escopo, saida, planos, _forma(session, atleta_id, periodo))
+    return fp.EntradaDoPeriodo(escopo, saida, planos, _forma(session, atleta_id, periodo),
+                              recuperacao_do_periodo(session, atleta_id, escopo, periodo_inicio))
 
 
 def fatos_do_periodo(session: Session, atleta_id: int, escopo: str, periodo_inicio: date,
                      professor_id: int | None = None, agora: datetime | None = None) -> dict[str, Any] | None:
-    """O pacote `fatos_periodo@1` do atleta no período, ou `None` quando o período não tem treino (não há resumo)."""
+    """O pacote `fatos_periodo@2` do atleta no período, ou `None` quando o período não tem treino (não há resumo)."""
     return fp.fatos_periodo(entrada_do_periodo(session, atleta_id, escopo, periodo_inicio, professor_id, agora))
 
 
