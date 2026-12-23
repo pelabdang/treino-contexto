@@ -752,7 +752,7 @@ def test_o_pacote_leva_so_as_chaves_que_o_termo_2_descreve(ctx):
     assert "esses resumos ainda não existem" not in termo and "nada deles é enviado hoje" not in termo
     assert "o professor pode escrever o resumo de uma semana ou de uma quinzena" in termo and "junto com os textos dele de exemplo" in termo
     # cada exemplo de treino leva modalidade e tipo no pedido, e o termo diz isso; semana e quinzena levam so o escopo
-    assert "Junto de cada exemplo de treino vão a modalidade e o tipo daquele treino" in termo and "(de treino, de semana e de quinzena)" in termo
+    assert "Junto de cada exemplo de treino vão a modalidade e o tipo daquele treino, de um aluno dele (que pode ser você), sem nome, sem identificação e sem data" in termo and "(de treino, de semana e de quinzena)" in termo
     assert "Hoje o aplicativo ainda não mostra esses resumos a você" in termo  # sai quando a #774 ligar na API real (#834)
 
 
