@@ -9,6 +9,9 @@ import type { Papel } from "../sessao/destino";
 import { comFoco } from "../tema/foco";
 import { borda, espaco, fonte, raio, tamanho, useTema, type Tema } from "../tema";
 
+/** Teto da fonte do sistema nos rótulos das abas; os rótulos ficam numa linha e encolhem se ainda não couberem. A captura a 2x usa o mesmo teto. */
+export const TETO_ROTULO_ABA = 1.2;
+
 export type Aba = { rota: string; rotulo: string; icone: React.ComponentProps<typeof MaterialIcons>["name"] };
 
 export const ABAS_ATLETA: Aba[] = [
@@ -65,7 +68,7 @@ export function BarraDeAbas({ abas, ativa, aoEscolher, lateral, selos = {} }: Pr
                 </View>
               )}
             </View>
-            <Text style={[styles.rotulo, marcada && styles.rotuloMarcado]}>{a.rotulo}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={TETO_ROTULO_ABA} style={[styles.rotulo, marcada && styles.rotuloMarcado]}>{a.rotulo}</Text>
           </Pressable>
         );
       })}
@@ -80,9 +83,9 @@ function criarEstilos({ cor }: Tema, lateral: boolean) {
       : { flexDirection: "row", backgroundColor: cor.superficie, borderTopWidth: borda.fina, borderTopColor: cor.borda },
     aba: lateral
       ? { flexDirection: "row", alignItems: "center", gap: espaco[3], minHeight: tamanho.botaoAltura, paddingHorizontal: espaco[3], borderRadius: raio.botao }
-      : { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: espaco[1] },
+      : { flex: 1, minWidth: 0, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: espaco[1] },
     abaMarcada: { backgroundColor: cor["marca-suave"] },
-    rotulo: { ...fonte.rotulo, color: cor["texto-2"] },
+    rotulo: { ...fonte.rotulo, color: cor["texto-2"], ...(lateral ? {} : { textAlign: "center" as const, maxWidth: "100%" as const }) },
     rotuloMarcado: { color: cor.link, fontFamily: fonte["corpo-forte"].fontFamily },
     selo: { position: "absolute", top: -4, right: -10, minWidth: 18, height: 18, borderRadius: raio.pilula, paddingHorizontal: 4, alignItems: "center", justifyContent: "center", backgroundColor: cor.erro },
     seloTexto: { ...fonte.legenda, lineHeight: 16, color: cor["sobre-erro"], fontFamily: fonte["corpo-forte"].fontFamily },

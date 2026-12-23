@@ -383,6 +383,13 @@ const TAMANHOS = [
 const TAMANHO_ALTO = { nome: "390-alto", largura: 390, altura: 844, alto: true };
 // Opt-in (`--360`): o 360 da spec e o 360 com a fonte a 2x (aproximação: a captura multiplica o `font-size` e o `line-height` de cada elemento).
 const TAMANHO_360 = { nome: "360", largura: 360, altura: 780 };
+// Tetos da fonte do sistema que o app aplica (`maxFontSizeMultiplier`): a captura a 2x multiplica o `font-size` por no máximo isso nesses elementos, como um celular
+// faria. `__tests__/tetoDeFonte.test.tsx` confere que os componentes usam os mesmos valores.
+const TETOS_DE_FONTE = [
+  { seletor: '[data-testid="semana-valor"]', teto: 1.3 }, // BlocoSemana: TETO_NUMERO_HEROI
+  { seletor: '[data-testid^="dia-"]', teto: 1.2 }, // BlocoSemana: TETO_ROTULO_DIA
+  { seletor: '[data-testid^="aba-"]', teto: 1.2 }, // BarraDeAbas: TETO_ROTULO_ABA
+];
 const TAMANHO_360_FONTE_2X = { nome: "360-fonte2x", largura: 360, altura: 780, fonte: 2 };
 const ALTURA_MAXIMA = 3000;
 const TEMAS = ["claro", "escuro"];
@@ -455,4 +462,4 @@ function criarEncerramento(limpezas) {
   };
 }
 
-module.exports = { ACESSOS, SENHA_SINTETICA, acessoDaRota, SIMULACOES, TAMANHO_ALTO, TAMANHO_360, TAMANHO_360_FONTE_2X, ALTURA_MAXIMA, alturaAlta, criarEncerramento, ROTAS, TAMANHOS, TEMAS, PORTAS_PROIBIDAS, nomeArquivo, planoDeCapturas, validarApiUrl, arquivoDaRota };
+module.exports = { TETOS_DE_FONTE, ACESSOS, SENHA_SINTETICA, acessoDaRota, SIMULACOES, TAMANHO_ALTO, TAMANHO_360, TAMANHO_360_FONTE_2X, ALTURA_MAXIMA, alturaAlta, criarEncerramento, ROTAS, TAMANHOS, TEMAS, PORTAS_PROIBIDAS, nomeArquivo, planoDeCapturas, validarApiUrl, arquivoDaRota };

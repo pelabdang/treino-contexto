@@ -4,11 +4,16 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import type { CartaoInicio } from "@treino/api-client";
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { comFoco } from "../tema/foco";
 import { MODALIDADES } from "./modalidades";
 import { borda, espaco, fonte, raio, tamanho, useTema, type Tema } from "../tema";
+
+/** Teto da fonte do sistema no número do herói (o `maxFontSizeMultiplier` do token é só um campo de estilo e não vale como prop). A captura a 2x usa o mesmo teto (`TETOS_DE_FONTE`). */
+export const TETO_NUMERO_HEROI = 1.3;
+/** Teto da fonte do sistema nos rótulos dos 7 dias ("seg", "ter"...), que dividem a largura do cartão. */
+export const TETO_ROTULO_DIA = 1.2;
 
 type Props = { cartao: CartaoInicio; heroi: boolean; aoAbrir: (destino: CartaoInicio["destino"]) => void };
 type Dia = CartaoInicio["dias"][number];
@@ -28,7 +33,7 @@ export function BlocoSemana({ cartao, heroi, aoAbrir }: Props) {
         </View>
         {heroi ? (
           <>
-            <Text testID="semana-valor" style={styles.heroi}>{cartao.valor}</Text>
+            <Text testID="semana-valor" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={TETO_NUMERO_HEROI} style={styles.heroi}>{cartao.valor}</Text>
             {apoioHeroi ? <Text style={styles.apoio}>{apoioHeroi}</Text> : null}
           </>
         ) : (
@@ -58,7 +63,7 @@ function DiaDaSemana({ dia, styles, tema }: { dia: Dia; styles: Estilos; tema: T
   const comTreino = dia.estado === "feito" || (hoje && dia.modalidades.length > 0);
   return (
     <View testID={`dia-${dia.rotulo}`} accessible accessibilityLabel={dia.rotulo_acessivel} style={styles.dia}>
-      <Text style={styles.diaRotulo}>{dia.rotulo}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={TETO_ROTULO_DIA} style={styles.diaRotulo}>{dia.rotulo}</Text>
       <View style={[styles.marca, hoje && { borderColor: tema.cor.texto }]}>
         {comTreino ? (
           <View testID={`dia-${dia.rotulo}-feito`} style={[styles.circulo, { backgroundColor: mod ? tema.cor[mod.cor] : tema.cor["texto-2"] }]}>
@@ -78,7 +83,9 @@ function criarEstilos({ cor }: Tema) {
     topoToque: { gap: espaco[1] },
     topo: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     sobretitulo: { ...fonte.sobretitulo, color: cor["texto-2"] },
-    heroi: { ...fonte["numero-heroi"], color: cor.texto },
+    // Uma linha só: "treinos" nunca se parte. No celular `adjustsFontSizeToFit` encolhe o que não cabe; na web (sem essa propriedade) o tamanho acompanha a largura da janela,
+    // o que também vale para o zoom do navegador.
+    heroi: { ...fonte["numero-heroi"], color: cor.texto, ...(Platform.OS === "web" ? ({ fontSize: "min(76px, 17vw)", lineHeight: "1.05" } as object) : {}) },
     apoio: { ...fonte.corpo, color: cor.texto },
     linha: { ...fonte["corpo-forte"], color: cor.texto }, // "3 treinos" em destaque; o apoio logo abaixo mais leve
     linhaApoio: { ...fonte.corpo, color: cor["texto-2"] },
