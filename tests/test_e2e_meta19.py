@@ -959,11 +959,10 @@ def test_postgres_toques_ao_mesmo_tempo_reservam_exatamente_10(ctx):
 # O termo@2 contra o que vai a IA (Nina e Caio)
 # ---------------------------------------------------------------------------------------------------------------------------------
 
-def test_o_termo_2_vigente_diz_o_que_vai_a_ia_no_resumo_e_a_frase_dos_resumos_ficou_falsa(ctx):
-    """Confere o que o texto VIGENTE diz hoje. O `termo@2` nao muda nesta tarefa: a decisao e do Angelo (PR #881 e so proposta). Achados da QA (produto, media):
-    (1) "Hoje o aplicativo ainda não mostra esses resumos a você" ficou falsa: o atleta ve os resumos (#774, #875); (2) o termo descreve o resumo do periodo
-    como pedido DO PROFESSOR ("O pedido é do professor, não seu"), e o botao de periodo do ATLETA manda o mesmo pacote a IA, a pedido dele, sem esta
-    descricao. Quando o Angelo decidir a redacao nova, este teste muda junto (e o do e2e da Meta 18, que exige a frase de hoje)."""
+def test_o_termo_2_diz_o_que_vai_a_ia_no_resumo_e_que_o_atleta_ve_e_pede_o_resumo_de_periodo(ctx):
+    """Confere o texto do `termo@2` contra o que o botao do atleta faz. A redacao foi aplicada em 23/12/2026, decisao do Angelo (#888, "sim para as 3"),
+    sem `termo@3`: (1) sai "Hoje o aplicativo ainda não mostra esses resumos a você" (o atleta ve os resumos, #774, #875); (2) o termo diz que o atleta tambem
+    pede a IA de periodo, so no toque, com o mesmo pacote sem datas, sem observacao e sem texto de professor, e que o professor pode ver esse texto."""
     r = _req(ctx, "get", "/termo-de-consentimento", "atleta1")
     assert r.status_code == 200 and r.json()["versao"] == TERMO
     termo = r.json()["texto"]
@@ -979,14 +978,21 @@ def test_o_termo_2_vigente_diz_o_que_vai_a_ia_no_resumo_e_a_frase_dos_resumos_fi
     assert "sem datas e sem a observação que você escreveu" in termo  # e o pedido gravado nao tem datas nem observacao (teste do pedido)
     assert "Mais adiante o resumo também poderá incluir o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso" in termo
     assert "recuperacao" not in json.loads(ctx["pedido_quinzena"][1])["fatos"]
-    # o que o termo AINDA diz e a API ja desmente (achado de produto, media): o atleta ve os resumos e pede a IA de periodo
-    assert "Hoje o aplicativo ainda não mostra esses resumos a você" in termo
-    assert _lista(ctx).status_code == 200 and _um(ctx, "semana", ctx["seg"]).status_code == 200  # ... e mostra
-    assert "O pedido é do professor, não seu" in termo and 'Feedback da IA, quando você pede: ele só é gerado quando você toca em "Gerar feedback da IA"' in termo  # so o botao do TREINO
+    # a frase velha saiu: o atleta ve os resumos (a API mostra) e o termo diz isso
+    assert "Hoje o aplicativo ainda não mostra esses resumos a você" not in termo
+    assert _lista(ctx).status_code == 200 and _um(ctx, "semana", ctx["seg"]).status_code == 200
     trecho = termo.split("Resumos de vários treinos")[1].split("Chat do professor")[0]  # o bloco dos resumos de periodo
-    assert "você pede" not in trecho and "Gerar feedback" not in trecho and "quando você toca" not in trecho  # nada sobre o toque do ATLETA no periodo
-    # o texto do professor NAO vai ao pedido do atleta (o termo, no feedback do treino, diz o mesmo: "não usa os textos do professor como exemplo")
+    assert "e você vê no aplicativo o que ele escreveu" in trecho
+    assert "esse pedido é dele, não seu" in trecho and "O pedido é do professor, não seu. Nesse caso o resumo do período" not in trecho  # so vale para o rascunho
+    assert 'Você também pode tocar em "Gerar feedback da IA" no resumo de uma semana ou de uma quinzena. Esse pedido é seu e só acontece quando você toca' in trecho
+    assert 'sem datas, sem a observação que você escreveu e sem os textos do professor, e o texto volta marcado como "da IA". O professor pode ver esse texto.' in trecho
+    # o texto do professor NAO vai ao pedido do atleta: o termo diz, e o pedido gravado nao tem exemplo nem texto de professor
     assert "Esse feedback não usa os textos do professor como exemplo" in termo
+    for pedido in (ctx["pedido_semana"], ctx["pedido_quinzena"]):
+        assert "exemplos" not in json.loads(pedido[1]), pedido[1][:200]
+    # o escopo e o bloco "o que o professor ve" dizem que ele ve o "da IA" de semana e quinzena
+    assert "o feedback de cada treino, de cada semana e de cada quinzena (o que ele escreveu e o da IA" in termo
+    assert r.json()["escopo"]["ve"][2] == "O feedback de cada treino, semana e quinzena, o escrito por ele e o da IA que você gerou"
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------

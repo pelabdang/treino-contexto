@@ -32,8 +32,8 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 > - **Antes da #774 usar diálogos:** a Rafa faz a **#863** primeiro (ajuste 1 da Lia: botões do `DialogoConfirmar` empilhados com fonte
 >   grande, a 360), porque a tela do atleta reusa o diálogo. Os ajustes 2 e 3 vão no mesmo PR.
 > - **O termo antes do Groq e antes do ar.** A frase do `termo@2` sobre os resumos (item 23) tem de estar trocada **antes da #836**. A
->   frase da proposta "Hoje o aplicativo ainda não mostra esses resumos a você" **sai** quando o atleta passar a ver os resumos: a Nina
->   prepara a redação na #834 e ela entra no mesmo PR à parte do termo, depois do Angelo. Sem a resposta, a #836 espera e o resto segue.
+>   frase da proposta "Hoje o aplicativo ainda não mostra esses resumos a você" **saiu** em 23/12/2026, com a decisão do Angelo ("sim para as 3", #888): a redação
+>   da #834 entrou no PR da #888. Sem a resposta, a #836 espera e o resto segue.
 > - **Teste contra a API real sem nome nem dado fixo** (#858): a integração da #774 acha o aluno e o período pela própria API.
 > - **Corpo ilegível dá `400`, nunca `500`** (#856): as rotas novas do atleta (#822, #824) entram com o mesmo teste.
 > - **Postgres no e2e:** a QA da 18 só rodou no SQLite. A #835 roda o e2e também no Postgres (banco vazio e próprio, nunca a 5433), por
@@ -65,7 +65,7 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
     Lia na tela rodando; e2e sem data fixa; QA num clone limpo seguindo só o guia, provedor falso, sem rede;
   - uma rodada no Groq **do botão da IA de período**, só com fixtures de período, com o sim do Angelo na hora;
   - sem termo novo: o que o botão leva à IA está dentro do `termo@2` (a Nina e o Caio conferem na QA), **com a frase dos resumos já
-    trocada** (item 23) antes da #836 e sem o "ainda não mostra esses resumos a você" quando a tela do atleta for ao ar;
+    trocada** (item 23) antes da #836 e sem o "ainda não mostra esses resumos a você" (saiu em 23/12/2026, #888);
   - as rotas novas do atleta com o teste do corpo ilegível (`400`, #856) e o e2e verde também no Postgres.
 - **Issues** (labels `meta-19`; abertas ou movidas em 14/12; revistas em 15/12, #829):
 
@@ -463,7 +463,7 @@ Pendentes com o Angelo (o time segue em volta delas):
     o tipo do treino que acompanham cada exemplo **entram** no texto do termo, numa linha do item "Feedback do professor como exemplo",
     ou ficam de fora de forma explícita? *Recomendação do Paulo:* entram; é pouco e o termo passa a dizer tudo o que vai. **Precisa sair
     antes da #828 e de qualquer professor real.** Com o sim, o texto muda num PR à parte (Nina, revisão do Caio, aceite do Theo); a frase
-    "Hoje o aplicativo ainda não mostra esses resumos a você" sai depois, quando a Meta 19 for ao ar. **Sem resposta:** nada sai ao Groq
+    "Hoje o aplicativo ainda não mostra esses resumos a você" saiu em 23/12/2026, com a Meta 19 no ar (#888). **Sem resposta:** nada sai ao Groq
     com o rascunho de período (sem chave, ele responde `provedor_nao_configurado`); a #828 e a #836 esperam; o código da Meta 19 segue.
 24. **Fechar a Meta 18 com a #828 aberta? (resultado da Meta 18, #829)** O lado do professor está entregue e verificado (QA da Bia sem
     bug de código, 31 e2e, design-ok da Lia na tela viva com 3 ajustes, #863); só falta a rodada no Groq, que espera os itens 23 e 15.
