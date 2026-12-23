@@ -418,7 +418,9 @@ def test_semana_e_quinzena_nao_existem_ainda_e_nenhuma_entrada_de_periodo_aparec
         assert r.status_code == 422 and r.json()["detail"][0]["type"] == "periodo_invalido"
         assert _req(ctx, "post", "/atletas/1/feedback-ia", "atleta1", json={"escopo": escopo, "periodo_inicio": "2026-01-05"}).status_code == 422
     rotas = ctx["client"].get("/openapi.json").json()["paths"]
-    assert not [p for p in rotas if "quinzena" in p or "resumo-visto" in p or "periodo" in p]
+    # #824 (Meta 19): so as rotas dos resumos do atleta (ler um periodo e marcar visto) tem periodo no caminho; nenhuma outra
+    assert sorted(p for p in rotas if "quinzena" in p or "resumo-visto" in p or "periodo" in p) == [
+        "/atletas/{atleta_id}/resumos/{escopo}/{periodo_inicio}", "/atletas/{atleta_id}/resumos/{escopo}/{periodo_inicio}/visto"]
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------

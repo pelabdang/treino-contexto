@@ -573,12 +573,22 @@ def test_o_atleta_ainda_nao_ve_o_resumo_que_o_professor_escreveu(ctx):
     seg, ant = ctx["seg"], ctx["ant"]
     assert _envia(ctx, "MARCA-SEMANA-18 so o professor le (sintético).", inicio=seg).status_code == 200
     assert _envia(ctx, "MARCA-QUINZENA-18 so o professor le (sintético).", "quinzena", ant).status_code == 200
-    assert _req(ctx, "get", "/atletas/1/resumos", "atleta1").status_code == 404  # sem rota de resumo do atleta
+    # #824 (Meta 19): o atleta dono ve o texto do professor nos resumos; outro atleta recebe o 404 uniforme e nao ve nada
+    lista = _req(ctx, "get", "/atletas/1/resumos", "atleta1")
+    assert lista.status_code == 200 and lista.headers["cache-control"] == "no-store"
+    assert {(i["escopo"], i["periodo_inicio"]) for i in lista.json()["itens"]} == {("semana", str(seg)), ("quinzena", str(ant))}
+    assert all(i["do_professor"] for i in lista.json()["itens"]) and "MARCA-" not in lista.text  # a lista nao leva o texto
+    um = _req(ctx, "get", f"/atletas/1/resumos/semana/{seg}", "atleta1")
+    assert um.status_code == 200 and [f["texto"] for f in um.json()["feedback_professor"]] == ["MARCA-SEMANA-18 so o professor le (sintético)."]
     paths = ctx["client"].get("/openapi.json").json()["paths"]
-    assert not [p for p in paths if "resumo" in p.replace("resumo-visto", "x") and "/atletas/" in p]
-    assert not [p for p in paths if "resumo_visto" in p or "resumo-visto" in p]
-    assert _req(ctx, "post", "/atletas/1/feedback-ia", "atleta1", json={"escopo": "semana", "periodo_inicio": str(seg)}).status_code == 422
-    assert _req(ctx, "get", "/atletas/1/resumos", "atleta2").status_code == 404
+    assert sorted(p for p in paths if "resumo" in p and "/atletas/" in p) == [
+        "/atletas/{atleta_id}/resumos", "/atletas/{atleta_id}/resumos/{escopo}/{periodo_inicio}",
+        "/atletas/{atleta_id}/resumos/{escopo}/{periodo_inicio}/visto"]
+    assert not [p for p in paths if "/professores/" in p and "resumos" in p]  # nenhuma rota do professor devolve o resumo do atleta
+    assert _req(ctx, "post", "/atletas/1/feedback-ia", "atleta1", json={"escopo": "semana", "periodo_inicio": str(seg)}).status_code == 422  # ate a #822
+    for url in ("/atletas/1/resumos", f"/atletas/1/resumos/semana/{seg}"):
+        r = _req(ctx, "get", url, "atleta2")
+        assert r.status_code == 404 and "MARCA-" not in r.text
     # nenhuma resposta do atleta carrega o texto: nem a lista, nem o treino, nem o Inicio, nem a conta
     rotas = ["/atletas/1/atividades", "/atletas/1/inicio/cartoes", "/atletas/1/professores", "/atletas/1/carga", "/atletas/1/semana-padrao",
              "/atletas/1/checkins/pendentes", "/atletas/1/conversas", "/atletas/1/treinos-de-transicao"]
@@ -646,7 +656,7 @@ def test_rascunho_de_semana_e_de_quinzena_vem_do_provedor_falso_e_nao_grava_nem_
     assert ctx["provedor"].chamadas == antes_p + 2 and _uso(ctx) == antes_u + 2  # o provedor falso, em processo: nenhuma rede
     assert _sql(ctx, "select count(*) from feedback_professor") == [(0,)] and _sql(ctx, "select count(*) from feedback_ia_periodo") == [(0,)]
     assert _tela(ctx).json()["feedback_professor"] == [] and _sql(ctx, "select count(*) from feedback_treino") == [(0,)]
-    assert _req(ctx, "get", "/atletas/1/resumos", "atleta1").status_code == 404  # o atleta nao ve o rascunho
+    assert _req(ctx, "get", "/atletas/1/resumos", "atleta1").json()["itens"] == []  # o atleta nao ve o rascunho: nada foi gravado
 
 
 def test_sem_treino_e_periodo_invalido_no_rascunho_nao_gastam_a_cota(ctx):
