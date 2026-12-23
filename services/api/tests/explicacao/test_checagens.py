@@ -332,7 +332,7 @@ def test_o_modulo_e_puro_sem_rede_llm_banco_nem_log():
 
 
 def test_versao():
-    assert ck.VERSAO == "checagens_feedback@7"
+    assert ck.VERSAO == "checagens_feedback@8"
 
 
 def test_checar_devolve_none_se_aprovado_e_um_codigo_se_reprovado():
@@ -440,3 +440,34 @@ def test_sem_checkin_nao_se_fala_de_atalho(texto):
     assert "checkin_inexistente_citado" in ck.checar_texto(pacote, texto).motivos
     assert ck.checkin_inexistente_citado(pacote, texto) == {"checkin_inexistente_citado"}
     assert ck.checkin_inexistente_citado(O.PACOTES["F01"], texto) == set()  # com check-in a regra nao vale
+
+
+# --- checagens_feedback@8 (#880): verbos de ausência e o "há" de tempo --------------------------------------------------------------
+def test_versao_8_e_verbos_novos():
+    assert ck.VERSAO == "checagens_feedback@8"
+    assert {"há", "existe", "consta", "falta", "faltam", "traz", "possui", "inclui", "contém", "indica"} <= ck.VERBOS
+
+
+@pytest.mark.parametrize("linha", [
+    "Não há carga pela PSE.", "Não há check-in.", "Não existe carga do relógio.", "Não consta check-in neste treino.",
+    "Falta a carga pela PSE.", "Faltam 2 treinos de comparação.", "O treino traz 47 min e 8,20 km.", "O treino possui carga de 188 UA.",
+    "O pacote inclui a FC média.", "A noite contém sono e VFC.", "O dado indica 188 UA.",
+    "Há 3 treinos na semana.",  # o haver existencial com número: segue verbo
+    "Foi há 3 dias.",  # "foi" é o verbo; o "há" de tempo não atrapalha
+])
+def test_frases_de_ausencia_e_verbos_novos_tem_verbo(linha):
+    assert ck._tem_verbo(linha)
+
+
+@pytest.mark.parametrize("linha", [
+    "Última carga há 3 dias.", "Carga pela PSE de 188 UA há 2 semanas.", "Treino de há muito tempo.", "Há pouco tempo, carga de 188 UA.",
+    "Há mais de 3 dias, 47 min e 188 UA.", "Carga há 3 dias, 188 UA.", "Duração de 47 min há 1 hora.", "Treino de 8,20 km há alguns meses.",
+])
+def test_ha_de_tempo_nao_e_verbo(linha):
+    """O "há" que quer dizer "faz tanto tempo" não afirma nada sobre o dado: a linha só com ele continua sem verbo (o falso aceito a evitar)."""
+    assert not ck._tem_verbo(linha)
+
+
+def test_ha_de_tempo_reprova_no_texto_inteiro_e_o_haver_passa():
+    assert "forma_sem_verbo" in _ok(BASE + "Última carga há 3 dias.").motivos
+    assert "forma_sem_verbo" not in _ok(BASE + "Não há check-in.").motivos

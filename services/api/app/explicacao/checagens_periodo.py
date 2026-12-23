@@ -1,4 +1,4 @@
-"""Checagens do texto da IA de semana e quinzena: `checagens_periodo@1` (issue #815; ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência").
+"""Checagens do texto da IA de semana e quinzena: `checagens_periodo@2` (issue #815; ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência").
 
 Função pura: sem banco, sem rede, sem IA, sem log. Confere o texto contra o pacote `fatos_periodo@1` e devolve se foi aprovado e, se não, só os
 **códigos** dos motivos (nunca o texto nem o termo que reprovou). **Reusa** as funções e as listas da `checagens_feedback` (`checagens.py`):
@@ -29,7 +29,7 @@ from typing import Any
 
 from app.explicacao import checagens as fb
 
-VERSAO = "checagens_periodo@1"
+VERSAO = "checagens_periodo@2"
 PREFIXO_DO_PACOTE = "fatos_periodo@"
 
 LINHAS_MIN, LINHAS_MAX = 3, 6  # ADR 0019, item 7
