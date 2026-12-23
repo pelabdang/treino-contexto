@@ -232,7 +232,7 @@ def test_a_condicao_1_vale_tambem_na_segunda_tentativa(client, session, m, prov)
 
 
 # ------------------------------------------------------------------ o que nunca vai ao provedor
-def test_pedido_sem_datas_observacao_sono_vfc_e_fc_de_repouso(client, session, m, prov):
+def test_pedido_leva_a_recuperacao_so_com_os_campos_permitidos_e_nada_de_data_nem_observacao(client, session, m, prov):
     session.add(CheckinTreino(atividade_id=m["ativ_ana"], pse=4, sensacao=4, nada_a_relatar=False, dor=True, texto="OBSERVACAO-SINTETICA-823",
                               versao="checkin@1", registrado_em=HOJE, atualizado_em=HOJE))
     for dia in range(6, 14):
@@ -244,8 +244,12 @@ def test_pedido_sem_datas_observacao_sono_vfc_e_fc_de_repouso(client, session, m
     fatos = json.loads(usuario)["fatos"]
     assert "OBSERVACAO-SINTETICA-823" not in usuario
     assert fatos["checkins"]["atalhos"] == {"dor": 1}
-    assert "recuperacao" not in fatos
-    assert not re.search(r"27\d{3}|73[.,]37|137|vfc|repouso|\bsono\b", usuario, re.I)
+    # #895: a recuperacao vai ao pedido, de lista fechada (a semana tem 7 noites, 7 a 13/12; o normal tem 1 so: `aprendendo`, sem normal)
+    assert fatos["recuperacao"] == {"estado": "ok", "medidas": [
+        {"medida": "sono", "estado": "aprendendo", "n": 7, "total": 7, "valor_texto": "7 h 30 min"},
+        {"medida": "vfc", "estado": "aprendendo", "n": 7, "total": 7, "valor_texto": "73 ms"},
+        {"medida": "fc_repouso", "estado": "aprendendo", "n": 7, "total": 7, "valor_texto": "137 bpm"}]}
+    assert not re.search(r"27\d{3}|73[.,]37|sono_s|vfc_ms|fc_repouso_bpm|mediana|desvio|\"z\"|noite", usuario, re.I)  # nenhum valor cru, noite nem estatistica
     assert not re.search(r"\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}(?!\d)|\d{1,2}/\d{2}/\d{2,4}", usuario)  # nenhuma data (o "5:44/km" nao e data)
     assert not re.search(r"Ana|Modelo|Carlos|atleta|atividade|professor", usuario)
 

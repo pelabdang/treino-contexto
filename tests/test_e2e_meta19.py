@@ -548,6 +548,16 @@ def test_o_atleta_sem_texto_do_professor_tem_o_cartao_com_botao_e_pedir_a_ia_poe
 # Passo 9: o botao "Gerar feedback da IA" de periodo e o que vai ao provedor
 # ---------------------------------------------------------------------------------------------------------------------------------
 
+def _confere_recuperacao(fatos, escopo):
+    """O bloco `recuperacao` do pedido: so estado, `n`, total e `*_texto` (lista fechada); a quinzena tem 14 noites, a semana 7."""
+    bloco = fatos["recuperacao"]
+    assert list(fatos)[-1] == "recuperacao" and bloco["estado"] in ("ok", "poucas_noites", "sem_dado")
+    assert bloco["medidas"], "o teste semeia noites: o bloco nao e sem_dado"
+    for medida in bloco["medidas"]:
+        assert set(medida) <= {"medida", "estado", "n", "total", "valor_texto", "normal_texto", "diferenca_texto"}, medida
+        assert medida["total"] == (14 if escopo == "quinzena" else 7) and 0 < medida["n"] <= medida["total"]
+
+
 def test_o_pedido_de_periodo_nao_leva_datas_observacao_sono_vfc_fc_de_repouso_nem_texto_de_professor(ctx):
     from app.db.models import RecuperacaoDia
     from app.llm import limites_feedback as lim
@@ -576,11 +586,11 @@ def test_o_pedido_de_periodo_nao_leva_datas_observacao_sono_vfc_fc_de_repouso_ne
         corpo = json.loads(usuario)
         assert set(corpo) == {"fatos"} and corpo["fatos"] == _pacote(ctx, escopo, inicio)  # o pacote da camada, sem exemplos, sem mais nada
         assert corpo["fatos"]["versao"] == "fatos_periodo@2" and corpo["fatos"]["periodo"]["escopo"] == escopo
-        assert "recuperacao" not in corpo["fatos"]  # adendo 3 da ADR 0019: a recuperacao nao esta no pacote desta meta
+        _confere_recuperacao(corpo["fatos"], escopo)  # #895: a recuperacao vai ao pedido, de lista fechada de campos
         assert len(sistema) + len(usuario) <= lim.PEDIDO_MAX_CARACTERES and len(json.dumps(corpo["fatos"], separators=(",", ":"))) <= lim.PACOTE_MAX_CARACTERES
         tudo = sistema + usuario
         assert OBS not in tudo and "MARCA-" not in tudo and "texto do professor" not in tudo and "exemplos" not in usuario  # sem observacao, sem professor, sem exemplos
-        assert not re.search(r"29\d{3}|73[.,]37|\bvfc\b|variabilidade|repouso|\bsono\b|frequ[eê]ncia", usuario, re.I), re.findall(r"29\d{3}|73[.,]37", usuario)
+        assert not re.search(r"29\d{3}|73[.,]37|sono_s|vfc_ms|fc_repouso_bpm|variabilidade|frequ[eê]ncia|mediana|desvio|\"z\"|noite", usuario, re.I), re.findall(r"29\d{3}|73[.,]37", usuario)
         assert not re.search(r"\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}(?!\d)|\d{1,2}/\d{2}/\d{2,4}", usuario)  # nenhuma data
         assert not re.search(r"Fixture|Carlos|Marina|Chat A|Chat B|exemplo\.com|atleta_id|atividade_id|conta_id|professor_id|periodo_inicio", usuario)
         assert not re.search(r"\b(seg|ter|qua|qui|sex|s[aá]b|dom)\b,|janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro", usuario, re.I)
@@ -969,6 +979,7 @@ def test_o_termo_2_diz_o_que_vai_a_ia_no_resumo_e_que_o_atleta_ve_e_pede_o_resum
     frase_do_termo = {  # bloco do `fatos_periodo@1` -> o que o `@2` diz que o resumo leva
         "periodo": "os treinos feitos", "semana_padrao": "a comparação com a sua semana-padrão", "normal": "com o seu normal",
         "carga": "a carga", "forma": "a forma do dia", "checkins": "quantos check-ins e opções rápidas (como dor) você marcou",
+        "recuperacao": "o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período",
     }
     for pedido in (ctx["pedido_semana"], ctx["pedido_quinzena"]):  # o pedido do BOTAO DO ATLETA, gravado pelo provedor
         fatos = json.loads(pedido[1])["fatos"]
@@ -977,7 +988,8 @@ def test_o_termo_2_diz_o_que_vai_a_ia_no_resumo_e_que_o_atleta_ve_e_pede_o_resum
             assert frase in termo, (bloco, frase)
     assert "sem datas e sem a observação que você escreveu" in termo  # e o pedido gravado nao tem datas nem observacao (teste do pedido)
     assert "O resumo também leva o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período" in termo
-    assert "recuperacao" not in json.loads(ctx["pedido_quinzena"][1])["fatos"]
+    assert "poderá incluir" not in termo  # a frase no presente (#898): sem isso a recuperacao nao pode ir ao pedido
+    _confere_recuperacao(json.loads(ctx["pedido_quinzena"][1])["fatos"], "quinzena")  # #895: o pedido leva so a lista fechada
     # a frase velha saiu: o atleta ve os resumos (a API mostra) e o termo diz isso
     assert "Hoje o aplicativo ainda não mostra esses resumos a você" not in termo
     assert _lista(ctx).status_code == 200 and _um(ctx, "semana", ctx["seg"]).status_code == 200

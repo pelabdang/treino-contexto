@@ -557,17 +557,16 @@ def test_nada_sensivel_vai_ao_provedor_e_o_texto_bom_passa(session):
     r = feedback_ia_periodo.pedir(session, atleta.id, "semana", INICIO, redator(prov), lambda: AGORA)
     assert r.estado == "pronto", r
     tudo = prov.tudo
-    usuarios = "\n".join(u for _, u in prov.pedidos)  # o prompt fixo cita sono, VFC e recuperacao (#897); o pacote sem o bloco, nada
+    usuarios = "\n".join(u for _, u in prov.pedidos)  # o prompt fixo cita sono, VFC, mediana e noites (#897); o corpo do usuário (o pacote) não
     for marcador in (M_OBS, M_NOME, M_PROF, M_ARQUIVO, "23456", "73,7", "73.7", ".fit", "Professor Ficticio", "Outro Ficticio"):
         assert marcador not in tudo
-    for marcador in ("fc_repouso", "recuperacao", "sono_s"):
+    for marcador in ("fc_repouso_bpm", "vfc_ms", "sono_s", "mediana", "desvio", "noite"):  # a recuperacao vai (#895), so como estado, n, total e texto pronto
         assert marcador not in usuarios
     assert not re.search(r"\d{4}-\d{2}-\d{2}", tudo) and not re.search(r"(?<![\d,.])\d{1,2}/\d{1,2}(?![\d])", tudo)  # nenhuma data
     baixo = tudo.casefold()
     for palavra in ("observação", "exemplos"):
         assert palavra not in baixo
-    for palavra in ("sono", "vfc", "repouso"):
-        assert palavra not in usuarios.casefold()
+    assert "observação" not in usuarios.casefold()
     usuario = json.loads(prov.pedidos[0][1])
     assert set(usuario) == {"fatos"}  # sem exemplos, sem texto de professor
     chaves = set()
@@ -584,6 +583,11 @@ def test_nada_sensivel_vai_ao_provedor_e_o_texto_bom_passa(session):
     coletar(usuario)
     assert not (chaves & {"id", "atleta_id", "atividade_id", "nome", "email", "conta_id", "texto", "observacao", "posicao", "arquivo", "inicio", "data"})
     assert usuario["fatos"]["versao"] == "fatos_periodo@2" and usuario["fatos"]["periodo"]["treinos"] == 2
+    # as 60 noites iguais (23456 s, 73,7 ms, 41 bpm) viram so o texto pronto; o normal e o periodo sao iguais: tudo `dentro`
+    assert usuario["fatos"]["recuperacao"] == {"estado": "ok", "medidas": [
+        {"medida": "sono", "estado": "dentro", "n": 7, "total": 7, "valor_texto": "6 h 31 min", "normal_texto": "6 h 31 min"},
+        {"medida": "vfc", "estado": "dentro", "n": 7, "total": 7, "valor_texto": "74 ms", "normal_texto": "74 ms"},
+        {"medida": "fc_repouso", "estado": "dentro", "n": 7, "total": 7, "valor_texto": "41 bpm", "normal_texto": "41 bpm"}]}
 
 
 def test_a_nova_tentativa_tambem_nao_leva_nada_sensivel(session):

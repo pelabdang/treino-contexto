@@ -4,7 +4,9 @@ Relógio injetado: hoje é quarta 20/03/2030 (última semana fechada: segunda 11
 Nenhuma chamada ao Groq: a rodada real é a #836.
 """
 
+import json
 import logging
+import re
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -14,6 +16,7 @@ from app.llm.camada import ErroProvedor, ProvedorFalso, Redator
 from app.main import criar_app
 from app.rotas.feedback_ia import get_redator, relogio
 from app.servicos import conta as svc
+from app.servicos.consentimento import TERMO_TEXTO
 from app.servicos.exclusao import excluir_atleta
 from app.servicos.fatos_periodo_banco import fatos_do_periodo
 from app.servicos.feedback_ia import impressao_do_pacote
@@ -21,6 +24,7 @@ from app.servicos.professor import agora_utc
 from app.servicos.uso_ia import USOS_POR_HORA
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from tests import noites_de_teste as nt
 
 SENHA = "senha-de-teste-123"
 HOJE = datetime(2030, 3, 20, 15, 0, tzinfo=timezone.utc)
@@ -260,6 +264,63 @@ def test_o_atleta_so_pede_o_proprio_e_o_404_e_uniforme(client, session, m, estad
     assert r.status_code == 404 and r.json() == {"detail": "atleta não encontrado"} and r.headers["Cache-Control"] == "no-store"
     assert estado["prov"].pedidos == [] and _usos(session) == 0 and _linhas(session) == []
     assert client.post(f"/atletas/{m['ana']}/feedback-ia", json={"escopo": "semana", "periodo_inicio": str(S11)}).status_code == 401
+
+
+# ------------------------------------------------------------------ a recuperacao do periodo (#895)
+def _noites_da_semana(session, m, vfc=(41, 43, 43, 44, 45)):
+    nt.normal(session, m["ana"], S11)
+    nt.periodo(session, m["ana"], S11, sono=nt.SONO_DENTRO, vfc=list(vfc), fc=nt.FC_ACIMA)
+
+
+def test_o_pedido_do_botao_leva_o_bloco_da_recuperacao_e_nada_proibido(client, session, m, estado):
+    """O pedido leva `recuperacao` so com estado, `n`, total e `*_texto`; nenhum valor cru, mediana, desvio, `z`, data nem noite individual."""
+    assert "poderá incluir" not in TERMO_TEXTO  # #898: a frase da recuperacao esta no presente; sem isso a recuperacao nao vai ao pedido
+    _noites_da_semana(session, m)
+    assert _pedir(client, m).status_code == 200
+    sistema, usuario = estado["prov"].pedidos[0]
+    fatos = json.loads(usuario)["fatos"]
+    assert fatos == fatos_do_periodo(session, m["ana"], "semana", S11) and fatos["versao"] == "fatos_periodo@2"
+    assert list(fatos)[-1] == "recuperacao"
+    assert fatos["recuperacao"]["estado"] == "ok"
+    assert [(x["medida"], x["estado"], x["n"], x["total"]) for x in fatos["recuperacao"]["medidas"]] == [
+        ("sono", "dentro", 6, 7), ("vfc", "abaixo", 5, 7), ("fc_repouso", "acima", 6, 7)]
+    assert fatos["recuperacao"]["medidas"][1] == {"medida": "vfc", "estado": "abaixo", "n": 5, "total": 7, "valor_texto": "43 ms",
+                                                  "normal_texto": "48 ms", "diferenca_texto": "5 ms abaixo"}
+    for x in fatos["recuperacao"]["medidas"]:
+        assert set(x) <= {"medida", "estado", "n", "total", "valor_texto", "normal_texto", "diferenca_texto"}
+    assert not re.search(r"sono_s|vfc_ms|fc_repouso_bpm|\"z\"|\"valor\"|observa|\d{4}-\d{2}-\d{2}", sistema + usuario, re.I)
+    assert not re.search(r"mediana|desvio|noite", usuario, re.I)  # o prompt `@3` (#897) fala de "mediana de N noites"; o pacote nunca
+    assert not re.search(r"(segunda|terça|quarta|quinta|sexta|sábado|domingo)", usuario, re.I)
+
+
+def test_sem_nenhuma_noite_o_pedido_leva_so_o_estado_sem_dado(client, session, m, estado):
+    assert _pedir(client, m).status_code == 200
+    assert json.loads(estado["prov"].pedidos[0][1])["fatos"]["recuperacao"] == {"estado": "sem_dado", "medidas": []}
+
+
+def test_a_noite_que_chega_depois_deixa_o_da_ia_desatualizado(client, session, m, estado):
+    """A noite de quinta chega depois do fim da semana (busca do Garmin): o `n` da VFC muda, o pacote muda e o texto guardado fica `desatualizado`."""
+    _noites_da_semana(session, m)
+    assert _pedir(client, m).json()["estado"] == "pronto"
+    resumo = lambda: client.get(f"/atletas/{m['ana']}/resumos/semana/{S11}", headers=_h(client)).json()["feedback_ia"]  # noqa: E731
+    assert resumo()["estado"] == "pronto"
+    antes = impressao_do_pacote(fatos_do_periodo(session, m["ana"], "semana", S11))
+    nt.gravar(session, m["ana"], S11 + timedelta(days=6), vfc=44)  # a noite de domingo, chegou na segunda
+    depois = fatos_do_periodo(session, m["ana"], "semana", S11)
+    assert [x["n"] for x in depois["recuperacao"]["medidas"] if x["medida"] == "vfc"] == [6]
+    assert impressao_do_pacote(depois) != antes
+    ia = resumo()
+    assert ia["estado"] == "desatualizado" and ia["texto"] is None
+    assert _pedir(client, m).json()["estado"] == "pronto" and len(estado["prov"].pedidos) == 2  # gera de novo, com o pacote novo
+    assert resumo()["estado"] == "pronto"
+
+
+def test_noite_do_periodo_seguinte_ou_de_outro_atleta_nao_desatualiza(client, session, m, estado):
+    _noites_da_semana(session, m)
+    _pedir(client, m)
+    nt.gravar(session, m["ana"], S18, vfc=10)  # a noite de segunda e do periodo seguinte
+    nt.gravar(session, m["bia"], S11 + timedelta(days=2), vfc=10, sono_min=300)  # outro atleta
+    assert client.get(f"/atletas/{m['ana']}/resumos/semana/{S11}", headers=_h(client)).json()["feedback_ia"]["estado"] == "pronto"
 
 
 # ------------------------------------------------------------------ pedido, log, exclusão

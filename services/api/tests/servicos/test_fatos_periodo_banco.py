@@ -51,6 +51,7 @@ AGORA = datetime(2030, 4, 20, 12, 0, tzinfo=UTC)
 MARCADOR = "MARCADOR-OBSERVACAO-SINTETICO"
 MARCADOR_NOME = "MARCADOR-NOME-SINTETICO"
 MARCADOR_ARQUIVO = "MARCADOR-ARQUIVO-SINTETICO"
+SEM_NOITES = {"estado": "sem_dado", "medidas": []}
 FORMA_ESPERADA = {"R01": "poucos_dias", "R02": "ok", "R03": "sem_serie", "R04": "poucos_dias", "R05": "poucos_dias",
                   "R06": "poucos_dias", "R07": "poucos_dias", "R08": "poucos_dias"}
 
@@ -182,6 +183,7 @@ def test_banco_reproduz_o_pacote_das_fixtures(session, ident):
     else:
         assert [(n["tipo"], n["dentro"], n["fora"], n["aprendendo"]) for n in do_banco["normal"]] == [("leve", 6, 0, 0), ("longo", 0, 0, 3)]
     do_banco["normal"] = esperado["normal"]
+    assert do_banco.pop("recuperacao") == SEM_NOITES  # sem noite no banco: o bloco existe e so diz `sem_dado` (fixtures sem recuperacao)
     if ident in ("R03", "R04", "R07"):
         assert do_banco["forma"] == esperado["forma"]  # a forma da fixture é sem número: igual também
     do_banco["forma"] = esperado["forma"]  # os números da forma (`ok`) são conferidos em `test_forma_do_banco_bate_com_a_serie`
@@ -194,7 +196,8 @@ def test_pacote_do_banco_igual_ao_das_fixtures_de_texto(session, ident):
     caso = PERIODOS[ident]
     atleta, _, _ = _semear_caso(session, caso)
     do_banco, da_fixture = _pacote(session, atleta, caso), TEXTOS[ident]["pacote"]
-    assert {k: v for k, v in do_banco.items() if k not in ("forma", "normal")} == {k: v for k, v in da_fixture.items() if k not in ("forma", "normal")}
+    fora = ("forma", "normal", "recuperacao")
+    assert {k: v for k, v in do_banco.items() if k not in fora} == {k: v for k, v in da_fixture.items() if k not in fora}
 
 
 def _cenario_normal(session):
@@ -418,7 +421,7 @@ def _cenario_sensivel(session, caso, com_dados_sensiveis):
         for a in session.scalars(select(Atividade).where(Atividade.atleta_id == atleta.id)):
             a.arquivo_bruto = f"/dados/{MARCADOR_ARQUIVO}/{a.id}.fit"
         for k in range(60):  # sono, VFC e FC de repouso em todas as noites, do período e de antes
-            session.add(RecuperacaoDia(atleta_id=atleta.id, origem="garmin_connect", noite=date(2030, 1, 15) + timedelta(days=k), sono_s=23456,
+            session.add(RecuperacaoDia(atleta_id=atleta.id, origem="garmin_connect", noite=date.fromisoformat(caso["inicio"]) - timedelta(days=35) + timedelta(days=k), sono_s=23456,
                                        vfc_ms=73.7, fc_repouso_bpm=41, versao_leitura="recuperacao_leitura@1", importado_em=AGORA))
     session.commit()
     return atleta
@@ -426,32 +429,38 @@ def _cenario_sensivel(session, caso, com_dados_sensiveis):
 
 @pytest.mark.parametrize("ident", ["R01", "R02", "R04", "R05"])
 def test_nada_sensivel_chega_ao_pacote(session, ident):
-    """Observação, nome, arquivo, sono, VFC e FC de repouso: o pacote é igual com e sem eles, e o JSON não traz marcador, data nem ID."""
+    """Observação, nome, arquivo e as noites cruas: o pacote só muda no bloco `recuperacao`, que leva só estado, `n`, total e `*_texto`; o JSON não
+    traz marcador, valor cru, data nem ID."""
     caso = PERIODOS[ident]
     sem = _pacote(session, _cenario_sensivel(session, caso, False), caso)
     atleta = _cenario_sensivel(session, caso, True)
     assert session.scalar(select(RecuperacaoDia.id).where(RecuperacaoDia.atleta_id == atleta.id).limit(1)) is not None
     assert session.scalar(select(CheckinTreino.id).where(CheckinTreino.texto == MARCADOR).limit(1)) is not None
     com = _pacote(session, atleta, caso)
-    assert com == sem
-    texto = fp.compacto(com)
-    for proibido in (MARCADOR, MARCADOR_NOME, MARCADOR_ARQUIVO, "23456", "73,7", "73.7", "vfc", "fc_repouso", "recuperacao", "sono_s", ".fit"):
+    assert sem.pop("recuperacao") == SEM_NOITES
+    bloco = com.pop("recuperacao")
+    assert com == sem  # fora a recuperação, nada muda com os dados sensíveis
+    # 60 noites, de 35 dias antes do período em diante: o período tem noites (23456 s = 6 h 31 min, 74 ms, 41 bpm), todas iguais
+    assert bloco["estado"] == "ok"
+    for m in bloco["medidas"]:
+        assert set(m) <= set(fp.CAMPOS_DA_MEDIDA)
+    texto = fp.compacto({**com, "recuperacao": bloco})
+    for proibido in (MARCADOR, MARCADOR_NOME, MARCADOR_ARQUIVO, "23456", "73,7", "73.7", "fc_repouso_bpm", "vfc_ms", "sono_s", ".fit", "mediana", "desvio"):
         assert proibido not in texto
-    assert not re.search(r"\d{4}-\d{2}-\d{2}", texto) and not re.search(r"\d{1,2}/\d{2}(/\d{2,4})?", texto)  # nenhuma data (ISO ou dd/mm)
-    assert "sono" not in texto.replace("sono_ruim", "")
+    assert not re.search(r"\d{4}-\d{2}-\d{2}", texto) and not re.search(r"\d{1,2}/\d{2}(/\d{2,4})?", texto)  # nenhuma data (ISO ou dd/mm)
 
 
-def test_a_observacao_nem_e_lida_e_a_recuperacao_nem_e_consultada(session):
-    """Nenhum comando SQL do pacote lê `checkin_treino.texto` ou `sensacao`, nem toca `recuperacao_dia`; a entrada não carrega o objeto do check-in."""
+def test_a_observacao_nem_e_lida_e_a_recuperacao_e_uma_consulta_so(session):
+    """Nenhum comando SQL do pacote lê `checkin_treino.texto` ou `sensacao`; a `recuperacao_dia` é lida em UMA consulta (e só dela)."""
     caso = PERIODOS["R01"]
     atleta = _cenario_sensivel(session, caso, True)
     session.expire_all()
     comandos, e = _consultas(session, lambda: fb.entrada_do_periodo(session, atleta.id, "semana", date(2030, 3, 4)))
-    juntos = "\n".join(comandos).lower()
+    juntos = " ".join(comandos).lower()
     assert "checkin_treino" in juntos  # o check-in é lido (PSE e atalhos)...
     assert "checkin_treino.texto" not in juntos and "checkin_treino.sensacao" not in juntos  # ...mas só as colunas que o pacote usa
-    assert "recuperacao_dia" not in juntos
-    assert MARCADOR not in repr(e) and MARCADOR_NOME not in repr(e)
+    assert sum("recuperacao_dia" in c.lower() for c in comandos) == 1
+    assert MARCADOR not in repr(e.treinos) and MARCADOR_NOME not in repr(e.treinos)
     assert all(isinstance(t.atalhos, list) or t.atalhos is None for t in e.treinos)
 
 
@@ -540,7 +549,7 @@ def test_o_pacote_cabe_no_teto_e_nao_traz_nada_fora_dos_blocos(session):
     caso = PERIODOS["R01"]
     atleta, _, _ = _semear_caso(session, caso)
     p = _pacote(session, atleta, caso)
-    assert fp.cabe(p) and tuple(p) == tuple(k for k in fp.ORDEM_DAS_CHAVES[:-1] if k != "recuperacao")  # a recuperação só entra quando a P4 a liga
+    assert fp.cabe(p) and tuple(p) == fp.ORDEM_DAS_CHAVES[:-1]  # com a `recuperacao` (sem noite: `sem_dado`), depois de `checkins`
     assert p["versao"] == fb.VERSAO == "fatos_periodo@2"
 
 
