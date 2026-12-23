@@ -1,9 +1,9 @@
 """`resumo_periodo.frases` (issue #817; adendo 25 da ADR 0004, tabela das frases): as frases neutras que o professor vê na tela de escrever.
 
-Função pura: sem banco, sem rede, sem IA. Monta as frases **por código** a partir do mesmo pacote `fatos_periodo@1` que vai à IA: só os `*_texto`
+Função pura: sem banco, sem rede, sem IA. Monta as frases **por código** a partir do mesmo pacote `fatos_periodo@2` que vai à IA: só os `*_texto`
 e as contagens que o pacote já traz, nenhuma conta nova. As frases são do professor sobre o aluno, **sem segunda pessoa** ("O aluno registrou dor
 em 2 treinos."), sem datas, nomes nem causa. Ordem da tabela, até 90 caracteres cada; bloco sem dado não gera frase; o que passa de 90 vira duas
-frases, **sem cortar**. Frases aprovadas pela Lia (comentário no #770). Nota: docs/metricas/fatos-periodo.md.
+frases, **sem cortar**. Frases aprovadas pela Lia (comentário no #770). A recuperação (#896, adendo 3 da ADR 0019, seção 4) tem uma linha por medida com dado. Nota: docs/metricas/fatos-periodo.md.
 
 Fonte: regra própria do projeto, sem artigo.
 """
@@ -147,18 +147,49 @@ def _dor(p: Mapping[str, Any]) -> list[str]:
     return [f"O aluno registrou dor em {_treinos(n)}."] if n > 0 else []
 
 
+_ROTULO_REC = {"sono": "Sono", "vfc": "VFC", "fc_repouso": "FC de repouso"}
+
+
+def frase_poucas_noites(medida: str, n: int, total: int, escopo: str) -> str:
+    """A frase fixa de `poucas_noites` (adendo 3, seção 2): "Sono: só 3 de 7 noites com dado nesta semana; sem comparação."."""
+    return f"{_ROTULO_REC[medida]}: só {n} de {total} noites com dado nesta {'quinzena' if escopo == 'quinzena' else 'semana'}; sem comparação."
+
+
+def _recuperacao(p: Mapping[str, Any]) -> list[str]:
+    """Uma linha por medida do bloco `recuperacao` (adendo 3 da ADR 0019, seção 4), na ordem sono, VFC, FC de repouso, só com os `*_texto` do pacote:
+    `dentro` "Sono: 7 h 3 min por noite, dentro do normal."; `abaixo` e `acima` "VFC: 43 ms, 5 ms abaixo do normal de 48 ms."; `aprendendo` "ainda sem o normal
+    para comparar"; `poucas_noites` a frase fixa (a mesma que a IA pode usar). Medida `sem_dado` não está no bloco e bloco sem bloco ou `sem_dado` não gera linha.
+    Direção, nunca bom ou ruim; sem segunda pessoa, data ou noite individual."""
+    escopo = p["periodo"]["escopo"]
+    frases = []
+    for m in (p.get("recuperacao") or {}).get("medidas", []):
+        chave, estado = m["medida"], m["estado"]
+        rotulo = _ROTULO_REC[chave]
+        if estado == "poucas_noites":
+            frases.append(frase_poucas_noites(chave, m["n"], m["total"], escopo))
+            continue
+        valor = f"{m['valor_texto']} por noite" if chave == "sono" else m["valor_texto"]
+        if estado == "dentro":
+            frases.append(f"{rotulo}: {valor}, dentro do normal.")
+        elif estado == "aprendendo":
+            frases.append(f"{rotulo}: {valor}, ainda sem o normal para comparar.")
+        else:  # abaixo | acima
+            frases.append(f"{rotulo}: {valor}, {m['diferenca_texto']} do normal de {m['normal_texto']}.")
+    return frases
+
+
 def _omitidos(p: Mapping[str, Any]) -> list[str]:
     n = p.get("tipos_omitidos", 0)
     return [f"Há mais {n} {'tipo' if n == 1 else 'tipos'} de treino fora deste resumo."] if n > 0 else []
 
 
-# A ordem da tabela do adendo 25 (14 blocos).
+# A ordem da tabela do adendo 25 (14 blocos) com a recuperação (#896) depois da dor.
 BLOCOS = (_totais, _modalidades, _semana_padrao, _normal, _fora_do_normal, _carga, _sem_carga, _forma, _diferenca, _forma_sem_numero,
-          _checkins, _atalhos, _dor, _omitidos)
+          _checkins, _atalhos, _dor, _recuperacao, _omitidos)
 
 
 def frases_do_periodo(pacote: Mapping[str, Any]) -> list[str]:
-    """As frases do `fatos_periodo@1`, na ordem da tabela."""
+    """As frases do `fatos_periodo@2` (e do `@1`, sem recuperação), na ordem da tabela."""
     return [f for bloco in BLOCOS for f in bloco(pacote)]
 
 

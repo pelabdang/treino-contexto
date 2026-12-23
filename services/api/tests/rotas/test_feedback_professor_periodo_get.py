@@ -4,6 +4,7 @@
 """
 
 import logging
+import re
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -18,6 +19,7 @@ from app.servicos.fatos_periodo_banco import fatos_do_periodo
 from app.servicos.feedback_ia import RODAPE_PROFESSOR, impressao_do_pacote
 from app.servicos.professor import agora_utc
 from fastapi.testclient import TestClient
+from tests import noites_de_teste as nt
 
 SENHA = "senha-de-teste-123"
 HOJE = datetime(2026, 12, 14, 15, 0, tzinfo=timezone.utc)
@@ -268,3 +270,29 @@ def test_nada_do_texto_vai_a_log(client, session, m, caplog):
         assert _get(client, m).status_code == 200
         _get(client, m, inicio=SEMANA_FORA)
     assert "MARCA-SINTETICA-LOG" not in caplog.text and SEMANA not in caplog.text
+
+
+# ------------------------------------------------------------------ a recuperacao nas frases (#896)
+def _rec(frases):
+    return [f for f in frases if f.split(":")[0] in ("Sono", "VFC", "FC de repouso")]
+
+
+def test_frases_da_recuperacao_na_tela_do_professor(client, session, m):
+    """Uma linha por medida com dado, na voz do professor (sem segunda pessoa), ate 90 caracteres; so as noites do proprio aluno."""
+    seg = date.fromisoformat(SEMANA)
+    nt.normal(session, m["ana"], seg)
+    nt.periodo(session, m["ana"], seg, sono=nt.SONO_DENTRO, vfc=nt.VFC_ABAIXO, fc=nt.FC_ACIMA)
+    nt.normal(session, m["bia"], seg, vfc=[100] * 14)  # outro aluno: nada disso aparece
+    nt.periodo(session, m["bia"], seg, sono=[300] * 7, vfc=[10] * 7, fc=[90] * 7)
+    frases = _get(client, m).json()["resumo_periodo"]["frases"]
+    assert _rec(frases) == ["Sono: 7 h 3 min por noite, dentro do normal.", "VFC: 43 ms, 5 ms abaixo do normal de 48 ms.",
+                            "FC de repouso: 60 bpm, 8 bpm acima do normal de 52 bpm."]
+    assert all(0 < len(f) <= 90 for f in frases) and not any(re.search(r"(?<!\w)(você|seu|sua)(?!\w)", f, re.I) for f in frases)
+    assert not any(re.search(r"\d{4}-\d{2}-\d{2}", f) for f in frases)
+
+
+def test_frases_da_recuperacao_na_quinzena_e_sem_noite_sem_linha(client, session, m):
+    assert _rec(_get(client, m, "quinzena", QUINZENA).json()["resumo_periodo"]["frases"]) == []  # sem noite: nenhuma linha, nenhum "falta"
+    seg = date.fromisoformat(QUINZENA)
+    nt.periodo(session, m["ana"], seg, vfc=[41, 43, 43, 44, 45, 45, 46])  # 7 de 14 noites: abaixo do minimo de 8
+    assert _rec(_get(client, m, "quinzena", QUINZENA).json()["resumo_periodo"]["frases"]) == ["VFC: só 7 de 14 noites com dado nesta quinzena; sem comparação."]

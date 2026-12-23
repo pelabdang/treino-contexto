@@ -59,7 +59,7 @@ Datas (só "semana 1" e "semana 2"; o dia e o horário nunca), nomes, ids, posi�
 - **Atalho repetido** no mesmo treino conta uma vez; só os cinco atalhos conhecidos entram, em ordem alfabética.
 
 ## `resumo_periodo.frases` (#817)
-Função pura `frases_do_periodo(pacote)` e `resumo_periodo(pacote, escopo)` em `services/api/app/explicacao/frases_periodo.py` (sem banco, rede nem IA). Monta as frases que o professor vê na tela de escrever, **por código, a partir do mesmo `fatos_periodo@1`**: só os `*_texto` e as contagens do pacote, nenhuma conta nova. Frases do professor sobre o aluno: **sem segunda pessoa**, sem data, nome nem causa. Na ordem da tabela do adendo 25 da ADR 0004 (14 blocos), até **90 caracteres** cada; bloco sem dado não gera frase; o que passa de 90 vira **duas frases, sem cortar** (hoje só a semana-padrão pode crescer: repete "Semana N, feito/previsto:" e reparte os tipos).
+Função pura `frases_do_periodo(pacote)` e `resumo_periodo(pacote, escopo)` em `services/api/app/explicacao/frases_periodo.py` (sem banco, rede nem IA). Monta as frases que o professor vê na tela de escrever, **por código, a partir do mesmo `fatos_periodo@2`**: só os `*_texto` e as contagens do pacote, nenhuma conta nova. Frases do professor sobre o aluno: **sem segunda pessoa**, sem data, nome nem causa. Na ordem da tabela do adendo 25 da ADR 0004 (14 blocos), até **90 caracteres** cada; bloco sem dado não gera frase; o que passa de 90 vira **duas frases, sem cortar** (hoje só a semana-padrão pode crescer: repete "Semana N, feito/previsto:" e reparte os tipos).
 
 | Bloco | Frase (exemplo sintético) |
 |---|---|
@@ -76,7 +76,10 @@ Função pura `frases_do_periodo(pacote)` e `resumo_periodo(pacote, escopo)` em 
 | check-ins | "Check-in em 2 de 3 treinos." ("de 1 treino") |
 | atalhos (um por frase, ordem alfabética, sem a dor) | "Calor marcado em 1 treino." |
 | dor | "O aluno registrou dor em 1 treino." / "em N treinos." |
+| recuperação (#896; uma por medida do bloco `recuperacao`, ordem sono, VFC, FC de repouso) | `dentro`: "Sono: 7 h 3 min por noite, dentro do normal."; `abaixo` e `acima`: "VFC: 43 ms, 5 ms abaixo do normal de 48 ms." e "FC de repouso: 60 bpm, 8 bpm acima do normal de 52 bpm."; `aprendendo`: "Sono: 7 h 3 min por noite, ainda sem o normal para comparar."; `poucas_noites`: a frase fixa "Sono: só 3 de 7 noites com dado nesta semana; sem comparação." (na quinzena "de 14" e "nesta quinzena"); `sem_dado` e período sem bloco: nenhuma linha |
 | tipos omitidos | "Há mais 2 tipos de treino fora deste resumo." ("1 tipo") |
+
+As linhas da recuperação usam só os `*_texto` e `n`/`total` do bloco (nunca valor, mediana, `z`, data nem noite), dizem direção e nunca bom ou ruim, ficam até 90 caracteres (pior caso medido em teste) e não têm segunda pessoa; o contrato não muda (`frases` continua lista de texto, só com mais itens). Testes: `tests/explicacao/test_frases_recuperacao.py` e `tests/rotas/test_feedback_professor_periodo_get.py`.
 
 `sem_treinos_texto`: sem treino no período (sem pacote), `frases = []` e "Sem treinos nesta semana." (ou "nesta quinzena."); com treino, `null`. "fadiga" na frase da forma é do professor (a lista de linguagem proibida vale só para o texto da IA). Teste: `services/api/tests/explicacao/test_frases_periodo.py` (R01 a R07 com as frases escritas à mão, 90 caracteres em todas, nenhuma segunda pessoa nem data, divisão em duas frases).
 
