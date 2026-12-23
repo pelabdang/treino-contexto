@@ -194,7 +194,7 @@ def test_nao_altera_o_pacote_e_a_ordem_e_a_da_tabela():
     p = T.TEXTOS["R02"]["pacote"]
     antes = copy.deepcopy(p)
     fr.frases_do_periodo(p)
-    assert p == antes and len(fr.BLOCOS) == 14
+    assert p == antes and len(fr.BLOCOS) == 15
 
 
 def test_diferenca_da_forma_na_quinzena_diz_domingo_anterior_a_quinzena():
