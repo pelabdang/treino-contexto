@@ -1,4 +1,4 @@
-"""Pacote de fatos `fatos_periodo@1` (issue #816; ADR 0019, item 6; adendo 25 da ADR 0004): a única coisa que o provedor de LLM recebe
+"""Pacote de fatos `fatos_periodo@2` (issues #816 e #893; ADR 0019, item 6; adendo 25 da ADR 0004): a única coisa que o provedor de LLM recebe
 sobre uma semana ou uma quinzena fechada. Serve ao rascunho do professor e ao "Gerar feedback da IA" do atleta.
 
 Função pura: sem banco, sem rede, sem IA, sem relógio. Recebe o que o código **já calculou** (os treinos do período já com a `carga@2`, a
@@ -7,11 +7,12 @@ fatos e os textos prontos (`*_texto`), com as mesmas funções de texto que a AP
 entrada a partir do banco é a P1.6; quem decide o `pedido_grande_demais` é quem chama (o pacote nunca é cortado).
 
 **Nunca entra no pacote:** datas (só "semana 1" e "semana 2"), nomes, ids, posição, arquivo, a observação do check-in (nem o fato de
-existir), sono, VFC e FC de repouso (a recuperação nos resumos só entra na meta seguinte, ADR 0019, adendos 2 e 3). Por construção: a função lê
+existir), a mediana numérica, o MAD, o `z`, o desvio, a série das noites, a data de qualquer noite e os estágios do sono. A recuperação (sono, VFC e FC
+de repouso do período, adendo 3 da ADR 0019) entra só pelo bloco `recuperacao`, de uma **lista fechada de campos** (ver `_recuperacao`). Por construção: a função lê
 da entrada só os atributos listados nas dataclasses abaixo (como `fatos_treino`); o resto do objeto é ignorado.
 
-**Blocos independentes** (ADR 0019, adendo 3, seção 7): cada bloco tem a sua função em `BLOCOS`, e a ordem das chaves é `ORDEM_DAS_CHAVES`. Um bloco
-novo (a `recuperacao`) entra depois de `checkins`, o pacote sobe a `fatos_periodo@2` e os blocos existentes não mudam.
+**Blocos independentes** (ADR 0019, adendo 3, seção 7): cada bloco tem a sua função em `BLOCOS`, e a ordem das chaves é `ORDEM_DAS_CHAVES`. A
+`recuperacao` (`fatos_periodo@2`) entra depois de `checkins`; os blocos existentes não mudaram.
 
 Fonte: regra própria do projeto, sem artigo (ADR 0013, "Fontes"; ADR 0019, item 6). Mudar campo, unidade, estado ou o que fica de fora
 exige subir ``VERSAO``. Campos, ordem das chaves e exemplos em docs/metricas/fatos-periodo.md.
@@ -26,12 +27,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.llm.limites_feedback import PACOTE_MAX_CARACTERES
+from app.metricas import recuperacao_periodo as rp
 from app.metricas import serie_carga as sc
 from app.servicos.carga_pse_leitura import duracao_pt, numero_pt
 from app.servicos.carga_textos import numero_texto, tsb_texto
 from app.servicos.distancia_texto import distancia_da_atividade
 
-VERSAO = "fatos_periodo@1"
+VERSAO = "fatos_periodo@2"
 TIPOS_MAX = 3  # ADR 0019, item 6: entram os 3 tipos com mais treinos
 SEMANA = "semana"
 QUINZENA = "quinzena"
@@ -93,6 +95,7 @@ class EntradaDoPeriodo:
     treinos: Sequence[TreinoDoPeriodo]
     semana_padrao: Sequence[Sequence[str] | None]  # por semana: os tipos previstos (um por dia previsto, com repetição) ou `None`
     forma: FormaDoPeriodo | None = None  # `None` = como `sem_serie`
+    recuperacao_periodo: rp.RecuperacaoPeriodo | None = None  # a `recuperacao_periodo@1`; `None` = sem o bloco (nada de recuperação vai ao pedido)
 
 
 # ------------------------------------------------------------------ tipos que entram
@@ -226,7 +229,32 @@ def _checkins(ctx: Contexto) -> dict[str, Any]:
             "atalhos": {a: contagem[a] for a in sorted(contagem)}}
 
 
-# Cada bloco com a sua função; a ordem das chaves do pacote é a desta lista. O bloco novo da meta seguinte entra depois de `checkins`.
+# Campos que a recuperação leva ao pedido, em lista fechada: nunca `valor`, `mediana`, `desvio`, `z` nem data (adendo 3, seção 1).
+CAMPOS_DA_MEDIDA = ("medida", "estado", "n", "total", "valor_texto", "normal_texto", "diferenca_texto")
+
+
+def _recuperacao(ctx: Contexto) -> dict[str, Any] | None:
+    """Sono, VFC e FC de repouso do período (adendo 3 da ADR 0019). Por medida só `CAMPOS_DA_MEDIDA`: o estado, `n` (noites com valor), `total`
+    (noites do período) e os `*_texto` que o estado comporta; campo sem texto é omitido. A medida `sem_dado` **não aparece** (citá-la é proibido);
+    `poucas_noites` traz só `n` e `total` (sem valor nem comparação); `aprendendo` traz o `valor_texto`; `dentro`, o `valor_texto` e o `normal_texto`;
+    `abaixo` e `acima`, também a `diferenca_texto`. Bloco `sem_dado` (calculado, sem nenhuma noite): `{"estado": "sem_dado", "medidas": []}`.
+    **Sem a entrada (`None`) o bloco não existe**: nem a chave vai ao pedido (é assim que a recuperação fica de fora até a P4 ligá-la)."""
+    r = ctx[0].recuperacao_periodo
+    if r is None:
+        return None
+    if r.estado == rp.SEM_DADO:
+        return {"estado": rp.SEM_DADO, "medidas": []}
+    medidas = []
+    for m in r.medidas:
+        if m.estado == rp.SEM_DADO:
+            continue
+        bruto = {"medida": m.chave, "estado": m.estado, "n": m.n, "total": m.total, "valor_texto": m.valor_texto,
+                 "normal_texto": m.normal_texto, "diferenca_texto": m.diferenca_texto}
+        medidas.append({c: bruto[c] for c in CAMPOS_DA_MEDIDA if bruto[c] is not None})
+    return {"estado": r.estado, "medidas": medidas}
+
+
+# Cada bloco com a sua função; a ordem das chaves do pacote é a desta lista.
 BLOCOS: tuple[tuple[str, Callable[[Contexto], Any]], ...] = (
     ("periodo", _periodo),
     ("semana_padrao", _semana_padrao),
@@ -234,6 +262,7 @@ BLOCOS: tuple[tuple[str, Callable[[Contexto], Any]], ...] = (
     ("carga", _carga),
     ("forma", _forma),
     ("checkins", _checkins),
+    ("recuperacao", _recuperacao),
 )
 ORDEM_DAS_CHAVES = ("versao", *(nome for nome, _ in BLOCOS), "tipos_omitidos")
 
@@ -244,6 +273,8 @@ def _validar(entrada: EntradaDoPeriodo) -> None:
     n = SEMANAS[entrada.escopo]
     if len(entrada.semana_padrao) != n:
         raise ValueError("a semana-padrão precisa de uma entrada por semana do período")
+    if entrada.recuperacao_periodo is not None and entrada.recuperacao_periodo.total_noites != rp.DIAS_POR_SEMANA * n:
+        raise ValueError("a recuperação precisa ser do mesmo escopo do período (7 noites na semana, 14 na quinzena)")
     if any(not 1 <= t.semana <= n for t in entrada.treinos):
         raise ValueError("treino fora das semanas do período")
 
@@ -257,7 +288,7 @@ def fatos_periodo(entrada: EntradaDoPeriodo) -> dict[str, Any] | None:
         return None
     entram, omitidos = _tipos_que_entram(entrada)
     ctx: Contexto = (entrada, entram)
-    pacote: dict[str, Any] = {"versao": VERSAO, **{nome: funcao(ctx) for nome, funcao in BLOCOS}}
+    pacote: dict[str, Any] = {"versao": VERSAO, **{nome: v for nome, funcao in BLOCOS if (v := funcao(ctx)) is not None}}
     if omitidos > 0:
         pacote["tipos_omitidos"] = omitidos
     return pacote
@@ -278,5 +309,5 @@ def cabe(pacote: dict[str, Any]) -> bool:
     return tamanho(pacote) <= PACOTE_MAX_CARACTERES
 
 
-__all__ = ["ATALHOS", "BLOCOS", "ORDEM_DAS_CHAVES", "VERSAO", "DiaDaForma", "EntradaDoPeriodo", "FormaDoPeriodo",
+__all__ = ["ATALHOS", "CAMPOS_DA_MEDIDA", "BLOCOS", "ORDEM_DAS_CHAVES", "VERSAO", "DiaDaForma", "EntradaDoPeriodo", "FormaDoPeriodo",
            "MedidaNormal", "TreinoDoPeriodo", "cabe", "compacto", "diferenca_texto", "fatos_periodo", "tamanho"]

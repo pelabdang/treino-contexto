@@ -85,7 +85,7 @@ def _ia(session, m, escopo, inicio, atleta="ana", pronto=False, exibido=True, pa
         extra = dict(estado="pronto", texto="Foram 1 treino.", provedor="falso", modelo="m", exibido_em=HOJE if exibido else None, pacote_visto=p)
     else:
         extra = dict(estado="sem_feedback", motivo="provedor_erro", pacote_visto="0" * 64)
-    session.add(FeedbackIaPeriodo(atleta_id=m[atleta], escopo=escopo, periodo_inicio=inicio, versao_fatos="fatos_periodo@1",
+    session.add(FeedbackIaPeriodo(atleta_id=m[atleta], escopo=escopo, periodo_inicio=inicio, versao_fatos="fatos_periodo@2",
                                   versao_prompt="feedback_periodo_prompt@1", versao_checagens="checagens_periodo@1", tentativas=1, tentado_em=HOJE, **extra))
     session.commit()
 

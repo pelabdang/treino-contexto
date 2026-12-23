@@ -5,7 +5,7 @@ dono: caio
 atualizado: 2026-12-23
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/fatos-treino]], [[metricas/feedback-professor-oraculo]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/serie-carga]], [[metricas/linha-base]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
-# Pacote de fatos `fatos_periodo@1`
+# Pacote de fatos `fatos_periodo@2`
 
 ## O que mede
 Não é uma métrica nova: é o **pacote de fatos** que o provedor de LLM recebe sobre uma **semana ou quinzena fechada** (ADR 0019, item 6). Reúne o que o código **já calcula**
@@ -21,7 +21,7 @@ Chaves na ordem (lista `ORDEM_DAS_CHAVES`; cada bloco tem a sua função em `BLO
 
 | Chave | Conteúdo |
 |---|---|
-| `versao` | `fatos_periodo@1` |
+| `versao` | `fatos_periodo@2` |
 | `periodo` | `escopo`, `semanas`, `treinos`, `duracao_texto` ("155 min"), `distancia_texto`, `por_modalidade[{modalidade, treinos, duracao_texto, distancia_texto}]` (mais treinos primeiro, empate pelo nome) |
 | `semana_padrao` | por semana: `{semana, estado: ok, tipos[{tipo, previsto, feito}]}` ou `{semana, estado: sem_semana_padrao}` (sem `tipos`); os tipos na ordem da semana-padrão; `previsto` conta as repetições do plano |
 | `normal` | por tipo: `{tipo, dentro, fora, aprendendo, fora_textos[]}`; **conta medidas**, não treinos; treino sem tipo e tipo sem nenhuma medida não entram; `sem_valor` não é medida |
@@ -48,8 +48,7 @@ soma parcial não parecer total (R01: 236,0 pontos com 2 de 7 sem carga). Um zer
 teste (quinzena, 3 modalidades, 3 tipos com 3 medidas `fora` cada, forma `ok`, 5 atalhos) tem **2.005 caracteres**, e sobram 500 para o bloco `recuperacao` da meta seguinte.
 
 ## O que nunca entra
-Datas (só "semana 1" e "semana 2"; o dia e o horário nunca), nomes, ids, posição, arquivo, a **observação** do check-in (nem o fato de existir), **sono, VFC e FC de repouso** (a recuperação nos resumos só depois desta meta, ADR 0019,
-adendos 2 e 3). O atalho `sono_ruim` do check-in é contagem marcada pelo atleta, como no `fatos_treino`, e **não** é a medida de sono. Teste: o pacote é igual com e sem esses dados na entrada, e o JSON não tem data (ISO ou dd/mm).
+Datas (só "semana 1" e "semana 2"; o dia e o horário nunca), nomes, ids, posição, arquivo, a **observação** do check-in (nem o fato de existir), **sono, VFC e FC de repouso** fora do bloco `recuperacao` (e dele, só os campos da lista fechada acima: nunca valor, mediana, MAD, `z`, noite individual, dia da semana nem estágio do sono; ADR 0019, adendos 2 e 3). O atalho `sono_ruim` do check-in é contagem marcada pelo atleta, como no `fatos_treino`, e **não** é a medida de sono. Teste: o pacote é igual com e sem esses dados na entrada, e o JSON não tem data (ISO ou dd/mm).
 
 ## Decisões da #816 (onde o adendo 25 não diz)
 - **Diferença zero** (depois de arredondar) de CTL, ATL ou TSB: o `*_texto` é **"sem diferença"**. Não é "0,0 acima" (sugere direção) nem `null` (parece dado ausente). Não tem número, então a `checagens_periodo` não o confunde com um fato numérico.
@@ -84,9 +83,28 @@ Função pura `frases_do_periodo(pacote)` e `resumo_periodo(pacote, escopo)` em 
 ## Quem leva o pacote ao provedor (#821)
 O botão "Gerar feedback da IA" do atleta (`app/servicos/feedback_ia_periodo.py`) monta o pedido com este pacote, **inteiro e sem corte**, e o prompt `feedback_periodo_prompt@1` ([[modulos/camada-llm]]); acima de 3.500 caracteres não chama (`pedido_grande_demais`). A `pacote_visto` da linha gravada é `feedback_ia.impressao_do_pacote(pacote)` (SHA-256 do JSON canônico); o texto fica `desatualizado` quando o pacote de hoje tem outra impressão ou outra versão. Teste com o pacote do banco semeado com observação, nome, arquivo, sono, VFC e FC de repouso marcados: nenhum chega ao pedido, que também não traz data nem id.
 
-## Porta aberta para a `@2`
-O bloco `recuperacao` (meta seguinte, ADR 0019, adendo 3, seção 7) entra **depois de `checkins`**: basta uma função nova em `BLOCOS` e uma chave em `ORDEM_DAS_CHAVES`; o pacote sobe para `fatos_periodo@2`, e os testes do `@1` trocam só a versão e a lista de
-chaves. Teste: `test_a_porta_fica_aberta_para_um_bloco_depois_de_checkins`.
+## Bloco `recuperacao` (`fatos_periodo@2`, #893)
+Sono, VFC e FC de repouso do período, vindos da `recuperacao_periodo@1` ([[metricas/recuperacao-periodo]], adendo 3 da ADR 0019). Entra **depois de `checkins`** (última chave antes de `tipos_omitidos`). A entrada ganha o campo `recuperacao_periodo` (o resultado da função); **sem ele (`None`) o bloco nem a chave existem**, e é assim que a recuperação fica fora do pedido até a P4 (#895) ligá-la, depois da frase do `termo@2` (P8).
+
+Formato, de uma **lista fechada de campos** (`CAMPOS_DA_MEDIDA`): `{"estado": "ok" | "poucas_noites" | "sem_dado", "medidas": [ ... ]}`, e cada medida (na ordem `sono`, `vfc`, `fc_repouso`):
+
+| Campo | Quando |
+|---|---|
+| `medida` | `sono`, `vfc` ou `fc_repouso` |
+| `estado` | `poucas_noites`, `aprendendo`, `dentro`, `abaixo` ou `acima` |
+| `n` | noites do período com valor da medida |
+| `total` | noites do período (7 na semana, 14 na quinzena) |
+| `valor_texto` | `aprendendo`, `dentro`, `abaixo`, `acima` ("7 h 3 min", "43 ms", "60 bpm") |
+| `normal_texto` | `dentro`, `abaixo`, `acima` |
+| `diferenca_texto` | só `abaixo` e `acima` ("1 h abaixo", "5 ms abaixo", "8 bpm acima") |
+
+Campo sem texto é omitido (não vai `null`). Medida `sem_dado` **não aparece** (citá-la é proibido); bloco `sem_dado` é `{"estado": "sem_dado", "medidas": []}`. `poucas_noites` leva só `n` e `total`: a frase fixa ("Sono: só 3 de 7 noites com dado nesta semana; sem comparação.") se monta com `n`, `total` e `periodo.escopo`. **Nunca** vão `valor`, `mediana`, `desvio`, `z`, o mínimo, o `n` do normal, data, dia da semana, noite individual nem estágio do sono. Se o `total_noites` da recuperação não bate com o escopo do período, `ValueError`.
+
+Exemplo (sintético, semana): `{"estado":"ok","medidas":[{"medida":"sono","estado":"dentro","n":6,"total":7,"valor_texto":"7 h 3 min","normal_texto":"7 h 15 min"},{"medida":"vfc","estado":"abaixo","n":5,"total":7,"valor_texto":"43 ms","normal_texto":"48 ms","diferenca_texto":"5 ms abaixo"}]}`.
+
+**Tamanho medido** (`test_tamanho_do_bloco_e_do_pacote_no_pior_caso_cabe_em_3500`): o pior bloco (as três medidas com normal e diferença) tem **437 caracteres** em JSON compacto (a estimativa do adendo era ~500); uma quinzena sintética cheia (12 treinos, 3 tipos, forma `ok`, check-ins com 5 atalhos) com o bloco dá **2.684** de 3.500. Os tipos de treino já são cortados em 3 (`tipos_omitidos`); a recuperação nunca é cortada, e o pacote não é cortado no meio (quem chama decide `pedido_grande_demais`).
+
+**Mudança de versão:** a `@2` muda a chave `versao` de **todo** pacote de período (com ou sem recuperação), então o `pacote_visto` (SHA-256) muda e os "da IA" já gravados com a `@1` passam a `desatualizado` no primeiro acesso. As fixtures `resumos.json` só trocam a versão.
 
 ## Dados de entrada
 A P1.6 (#818) monta esta entrada do banco em `services/api/app/servicos/fatos_periodo_banco.py` (detalhes em [[modulos/api]], "Pacote de período montado do banco"): o treino entra pela data local, a forma é a da `serie_carga@2` no domingo do período e no **domingo anterior ao período** (semana: 7 dias antes; quinzena: 14 dias antes), a observação do check-in não é lida.
