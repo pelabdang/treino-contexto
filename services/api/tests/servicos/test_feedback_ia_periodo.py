@@ -413,6 +413,33 @@ def test_gravar_sem_feedback_do_429_tem_tentativas_zero_e_nao_apaga_pronto(sessi
     assert linha(session, atleta).estado == "pronto"
 
 
+def test_gravar_sem_feedback_nao_mexe_em_sem_feedback_existente(session, atleta, pacote_de):
+    pacote = pacote_de("TP03")["p"]
+    pedir(session, atleta, Roteiro(ruim_de("TP03")["texto"], ruim_de("TP03", 1)["texto"]))
+    antes = colunas(linha(session, atleta))
+    assert "texto_reprovado" in antes and linha(session, atleta).tentativas == 2
+    assert feedback_ia_periodo.gravar_sem_feedback(session, atleta.id, "semana", INICIO, pacote, "limite_de_chamadas", AGORA + timedelta(hours=1)) is False
+    assert colunas(linha(session, atleta)) == antes
+
+
+def test_duplo_toque_o_texto_que_chegou_primeiro_fica(session, atleta, pacote_de):
+    pacote = pacote_de("TP02")["p"]
+    primeiro = "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nA carga foi 130,0 pontos.\nVocê registrou dor em 2 treinos."
+    prov = Roteiro(CASOS["TP02"]["ia_boa"])
+
+    def outro_toque():
+        session.add(FeedbackIaPeriodo(
+            atleta_id=atleta.id, escopo="semana", periodo_inicio=INICIO, estado="pronto", texto=primeiro, versao_fatos="fatos_periodo@1",
+            versao_prompt="feedback_periodo_prompt@1", versao_checagens="checagens_periodo@1", provedor="falso", modelo="m", tentativas=1,
+            pacote_visto=feedback_ia.impressao_do_pacote(pacote), exibido_em=AGORA, tentado_em=AGORA))
+        session.commit()
+
+    prov.antes = outro_toque
+    r = pedir(session, atleta, prov)
+    assert (r.estado, r.texto) == ("pronto", primeiro)
+    assert linha(session, atleta).texto == primeiro and len(todas(session, atleta)) == 1
+
+
 # ------------------------------------------------------------------ o limite por hora (`ao_chamar`)
 def test_ao_chamar_roda_uma_vez_antes_da_primeira_chamada_e_nao_na_nova_tentativa(session, atleta, pacote_de):
     pacote_de("TP03")

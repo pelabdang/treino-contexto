@@ -102,8 +102,10 @@ def _indisponivel(motivo: str) -> FeedbackIa:
 
 def gravar_sem_feedback(session: Session, atleta_id: int, escopo: str, periodo_inicio: date, pacote: dict[str, Any], motivo: str,
                         agora: datetime, tentativas: int = 0, provedor: str | None = None, modelo: str | None = None) -> bool:
-    """Registra o pedido que falhou (`sem_feedback`, só o código; nunca texto). `False` e nada muda se já há um `pronto` (a falha não o apaga).
+    """Registra o pedido que falhou (`sem_feedback`, só o código; nunca texto). `False` e nada muda se já há uma linha, de qualquer estado.
     Serve ao `429` da #822 (`tentativas = 0`) e ao pacote grande demais. Faz o commit."""
+    if _linha(session, atleta_id, escopo, periodo_inicio) is not None:  # linha existente, de qualquer estado, não muda
+        return False
     return _gravar(session, atleta_id, escopo, periodo_inicio, pacote, motivo=motivo, texto=None, tentativas=tentativas, provedor=provedor,
                    modelo=modelo, agora=agora)
 
@@ -118,10 +120,13 @@ def _versoes() -> tuple[str, str, str]:
 
 def _gravar(session: Session, atleta_id: int, escopo: str, periodo_inicio: date, pacote: dict[str, Any], *, motivo: str | None, texto: str | None,
             tentativas: int, provedor: str | None, modelo: str | None, agora: datetime) -> bool:
-    """Grava ou troca a linha do período. Com falha e um `pronto` guardado: nada muda (`False`). Duas gravações ao mesmo tempo: a segunda
+    """Grava ou troca a linha do período. Com falha e um `pronto` guardado, ou com sucesso e um `pronto` já em dia (duplo toque): nada muda (`False`). Duas gravações ao mesmo tempo: a segunda
     desiste (a primeira venceu) e o commit que falhou é desfeito."""
     atual = _linha(session, atleta_id, escopo, periodo_inicio)
     if motivo is not None and atual is not None and atual.estado == "pronto":
+        session.rollback()
+        return False
+    if motivo is None and atual is not None and _em_dia(atual, pacote):  # duplo toque: o texto que chegou primeiro fica
         session.rollback()
         return False
     fatos, prompt, checagens = _versoes()
