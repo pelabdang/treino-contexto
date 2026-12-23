@@ -27,9 +27,11 @@ type Props = {
   convite: string;
   /** Resumo aberto pelo botão do cartão do Início (#774): o pedido sai sozinho ao abrir, uma vez, se o botão está na tela. */
   pedirAoAbrir?: boolean;
+  /** Tela que já tem título próprio (resumo): "Feedback" segue só para o leitor de tela. */
+  tituloOculto?: boolean;
 };
 
-export function CartaoFeedbackAluno({ professores, ia, gerar, convite, pedirAoAbrir = false }: Props) {
+export function CartaoFeedbackAluno({ professores, ia, gerar, convite, pedirAoAbrir = false, tituloOculto = false }: Props) {
   const tema = useTema();
   const styles = useMemo(() => criarEstilos(tema), [tema]);
   const [gerando, setGerando] = useState(false);
@@ -107,7 +109,7 @@ export function CartaoFeedbackAluno({ professores, ia, gerar, convite, pedirAoAb
       <Text testID="feedback-anuncio" accessibilityLiveRegion="polite" style={styles.anuncio}>
         {anuncio}
       </Text>
-      <Text accessibilityRole="header" style={styles.titulo}>
+      <Text accessibilityRole="header" style={[styles.titulo, tituloOculto && styles.anuncio]}>
         Feedback
       </Text>
       {professores.map((p, i) => (

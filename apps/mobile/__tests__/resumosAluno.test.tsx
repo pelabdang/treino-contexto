@@ -45,9 +45,6 @@ describe("cartão do resumo (componente)", () => {
     expect(abrir).toHaveBeenCalledWith(true);
   });
 
-  it("o texto fixo não tem segunda pessoa", () => {
-    expect(TEXTO_RESUMO_DO_PROFESSOR).not.toMatch(/\b(você|seu|sua|seus|suas)\b/i);
-  });
 });
 
 describe("cartão do resumo no Início", () => {
@@ -210,6 +207,13 @@ describe("um resumo, aberto pela lista ou pelo 'Ler resumo'", () => {
     expect(screen.queryByTestId("gerar-feedback-ia")).toBeNull();
     expect(screen.queryByTestId("sem-treinos")).toBeNull();
     await waitFor(() => expect(metodo(f, "PUT")).toHaveLength(1));
+  });
+
+  it("o título 'Feedback' não aparece como texto visível, mas segue para o leitor de tela", async () => {
+    await render(montar(api({ feedback_professor: [PROF], feedback_ia: NAO_PEDIDO })));
+    const titulo = await screen.findByText("Feedback");
+    expect(JSON.stringify(titulo.props.style)).toContain('"width":1');
+    expect(titulo.props.accessibilityRole).toBe("header");
   });
 
   it("sem professor, antes do toque: o convite e o botão", async () => {

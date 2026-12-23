@@ -13,7 +13,7 @@ import { borda, espaco, fonte, larguraConteudoMax, raio, tamanho, useMargemTela,
 import { CartaoFeedbackAluno } from "./CartaoFeedbackAluno";
 import { EsqueletoPendentes } from "./Esqueleto";
 
-export const TEXTO_SEM_RESUMOS = "Os resumos aparecem aqui quando o professor escrever ou quando um da IA for pedido.";
+export const TEXTO_SEM_RESUMOS = "Os resumos aparecem aqui quando seu professor escrever ou quando você pedir um à IA.";
 export const TEXTO_RESUMO_AUSENTE = "Este resumo não está mais disponível.";
 export const TEXTO_CONVITE_RESUMO = "Peça um resumo da IA.";
 export const TEXTO_SEM_INTERNET = "Sem conexão com a internet. Confira o sinal e tente de novo.";
@@ -150,6 +150,7 @@ export function TelaResumo({ apiUrl, atletaId, fetchFn, escopo, periodoInicio, g
             convite={TEXTO_CONVITE_RESUMO}
             gerar={gerar}
             pedirAoAbrir={gerarAoAbrir}
+            tituloOculto
           />
         </View>
       )}
@@ -195,7 +196,7 @@ function Situacao<T>({ estado, tentarDeNovo, styles, tema }: { estado: Estado<T>
       <Text accessibilityRole="alert" style={styles.erro}>
         {rede ? TEXTO_SEM_INTERNET : TEXTO_NAO_CARREGOU}
       </Text>
-      <Pressable testID="tentar-de-novo" accessibilityRole="button" onPress={tentarDeNovo} style={comFoco(styles.voltar, styles.foco)}>
+      <Pressable testID="tentar-de-novo" accessibilityRole="button" onPress={tentarDeNovo} style={comFoco([styles.voltar, styles.centro], styles.foco)}>
         <Text style={styles.voltarTexto}>Tentar de novo</Text>
       </Pressable>
     </View>
@@ -208,6 +209,7 @@ function criarEstilos({ cor }: Tema, margem: number) {
     coluna: { width: "100%", maxWidth: larguraConteudoMax, gap: espaco[3] },
     corpo: { gap: espaco[2] },
     voltar: { flexDirection: "row", alignItems: "center", gap: espaco[2], minHeight: tamanho.alvoMinimo, alignSelf: "flex-start" },
+    centro: { alignSelf: "center" },
     voltarTexto: { ...fonte.botao, color: cor.link },
     titulo: { ...fonte["titulo-tela"], color: cor.texto },
     periodo: { ...fonte["titulo-secao"], color: cor.texto },

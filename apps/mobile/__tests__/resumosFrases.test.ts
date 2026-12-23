@@ -55,13 +55,12 @@ describe("frases prontas dos resumos: comprimento", () => {
     expect(falsa.INDISPONIVEL_TEXTO.length).toBeLessThanOrEqual(MAXIMO.faixa);
   });
 
-  it("os textos fixos do app cabem (faixa 90, linha do cartão 44) e os do atleta não têm segunda pessoa", () => {
+  it("os textos fixos do app cabem (faixa 90, linha do cartão 44)", () => {
     for (const t of [TEXTO_SEM_RESUMOS, TEXTO_RESUMO_AUSENTE, TEXTO_SEM_INTERNET, TEXTO_ERRO, TEXTO_INDISPONIVEL, TEXTO_RODAPE_IA, `${TEXTO_LIMITE} ${falsa.ESPERE_TEXTO}`]) {
       expect(t.length).toBeLessThanOrEqual(MAXIMO.faixa);
     }
     expect(TEXTO_RESUMO_DO_PROFESSOR.length).toBeLessThanOrEqual(MAXIMO.cartao_linha);
     expect(TEXTO_CONVITE_RESUMO.length).toBeLessThanOrEqual(MAXIMO.cartao_linha);
-    for (const t of [TEXTO_SEM_RESUMOS, TEXTO_RESUMO_AUSENTE, TEXTO_RESUMO_DO_PROFESSOR, TEXTO_CONVITE_RESUMO]) expect(t).not.toMatch(/\b(você|seu|sua|seus|suas)\b/i);
   });
 
   it("a API falsa só tem texto sintético: nenhum e-mail, telefone ou número longo", () => {

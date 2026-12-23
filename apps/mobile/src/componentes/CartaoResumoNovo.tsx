@@ -9,7 +9,7 @@ import { TITULO_RESUMO, type ItemResumo } from "../resumos/api";
 import { comFoco } from "../tema/foco";
 import { borda, espaco, fonte, raio, tamanho, useTema, type Tema } from "../tema";
 
-export const TEXTO_RESUMO_DO_PROFESSOR = "O professor escreveu um resumo.";
+export const TEXTO_RESUMO_DO_PROFESSOR = "Seu professor escreveu um resumo.";
 
 export function CartaoResumoNovo({ resumo, aoAbrir }: { resumo: ItemResumo; aoAbrir: (gerar: boolean) => void }) {
   const tema = useTema();
