@@ -6,6 +6,9 @@ import { periodoValido, rotaDoResumo } from "../src/resumos/api";
 
 jest.mock("@expo/vector-icons", () => require("../__fixtures__/iconesFalsos"));
 
+// O primeiro teste leva cerca de 14 s no Docker do Windows (carga fria dos módulos); 60 s dá folga sem esconder um travamento de verdade.
+jest.setTimeout(60000);
+
 let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({
   useFocusEffect: (cb: () => void) => require("react").useEffect(cb, [cb]),

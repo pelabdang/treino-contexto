@@ -15,7 +15,7 @@ import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import lib from "./capturas-lib.js";
 
-const { SIMULACOES, acessoDaRota, arquivoDaRota, nomeArquivo, planoDeCapturas, validarApiUrl, alturaAlta, criarEncerramento } = lib;
+const { TETOS_DE_FONTE, SIMULACOES, acessoDaRota, arquivoDaRota, nomeArquivo, planoDeCapturas, validarApiUrl, alturaAlta, criarEncerramento } = lib;
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pasta = resolve(process.env.CAPTURAS_PASTA ?? join(app, "capturas"));
@@ -214,14 +214,16 @@ async function principal() {
     await pagina.waitForTimeout(300);
     if (tamanho.fonte) {
       // Fonte a 2x: multiplica o tamanho e a altura de linha de cada elemento com texto (o resto do layout reflui sozinho).
-      await pagina.evaluate((k) => {
+      // Onde o app limita a fonte do sistema (`maxFontSizeMultiplier`, ver TETOS_DE_FONTE), o fator é o teto, como num celular.
+      await pagina.evaluate(({ k0, tetos }) => {
         for (const e of document.querySelectorAll("*")) {
           const c = getComputedStyle(e);
           if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+          const k = Math.min(k0, ...tetos.filter((t) => e.closest(t.seletor)).map((t) => t.teto));
           e.style.fontSize = `${parseFloat(c.fontSize) * k}px`;
           if (c.lineHeight !== "normal") e.style.lineHeight = `${parseFloat(c.lineHeight) * k}px`;
         }
-      }, tamanho.fonte);
+      }, { k0: tamanho.fonte, tetos: TETOS_DE_FONTE });
       await pagina.waitForTimeout(300);
     }
     if (tamanho.alto) {

@@ -195,6 +195,11 @@ Spec [[design/telas/feedback-professor]] ("Resumos semanal e quinzenal no app do
 - **Não feito:** celular, fonte grande de verdade e leitor de tela; a QA da tela viva (#835).
 - **Guia:** [[produto/meta-19-como-rodar]] (API de pé com o provedor falso e os testes do app no Docker; a tela não foi aberta num navegador).
 
+## Fonte grande no Início e nas abas (#868)
+- O `maxFontSizeMultiplier` dos tokens de fonte é só um campo de estilo e não limita nada; o teto vale como **propriedade** do `Text`. `BlocoSemana`: o número do herói ("3 treinos") tem `numberOfLines={1}`, `adjustsFontSizeToFit` (`minimumFontScale` 0,5) e teto 1,3 (`TETO_NUMERO_HEROI`); os rótulos dos 7 dias, uma linha e teto 1,2 (`TETO_ROTULO_DIA`). `BarraDeAbas`: rótulos numa linha, `adjustsFontSizeToFit` (0,7) e teto 1,2 (`TETO_ROTULO_ABA`). Na web, que não tem `adjustsFontSizeToFit`, o número do herói usa `min(76px, 17vw)` (acompanha a janela e o zoom do navegador; abaixo de 422 de largura fica menor que 76).
+- A captura a 2x (`--360`) repete esses tetos (`TETOS_DE_FONTE` em `scripts/capturas-lib.js`; `tetoDeFonte` confere que o app e a captura usam os mesmos valores). O `fontScale` real só se confere no celular.
+- Fora desta correção, ainda quebra a 2x: a linha "Pergunte ao seu treino / Conversas" e os outros números grandes do Início (`CartaoComoFoi`, `CartaoUltimoTreino`).
+
 ## Entrar, sair e trocar a senha (#502)
 - Código: `src/sessao/` (`SessaoProvider`, `api`, `armazenamento`, `destino`) e `src/componentes/` (`TelaEntrar`, `TelaTrocarSenha`, `TelaAcesso`, `TelaConta` (antes `BarraConta`, removida na #532), `CampoTexto`, `Faixa`). Testes em `__tests__/` (`TelaEntrar`, `TelaTrocarSenha`, `SessaoProvider`, `BarraConta`, `rotasDeAcesso`, `integracaoSessao`, `sessaoApi`, `sessaoArmazenamento`, `sessaoDestino`).
 - **API falsa com login** (`npm run api-falsa`, dados sintéticos): contas `atleta<N>@exemplo.com` e `professor<N>@exemplo.com` (N de 1 a 30; N é o antigo id de teste) com a senha sintética do cabeçalho do `scripts/api-falsa.mjs`; `primeiro-acesso@exemplo.com` (troca obrigatória), `muitas@exemplo.com` (sempre `429`, `espere_s` 300), `servidor@exemplo.com` (sempre `500`) e `desativada@exemplo.com` (`401`, o mesmo corpo). Todas as rotas de dado pedem o `Bearer` (`401`) e o id do caminho tem de ser o da conta (`404`).
