@@ -126,7 +126,7 @@ def ruim_de(ident, n=0):
 # ------------------------------------------------------------------ o prompt
 def test_prompt_dentro_do_teto_e_sem_nada_de_professor():
     assert len(prompt_periodo.TEXTO) <= lim.PROMPT_MAX_CARACTERES
-    assert prompt_periodo.VERSAO == "feedback_periodo_prompt@3"
+    assert prompt_periodo.VERSAO == "feedback_periodo_prompt@4"
     baixo = prompt_periodo.TEXTO.casefold()
     for proibido in ("exemplo", "feedbacks antigos", "estilo do professor"):
         assert proibido not in baixo
@@ -192,7 +192,7 @@ def test_texto_aprovado_do_oraculo_e_gravado_com_tudo(session, atleta, pacote_de
     assert len(prov.pedidos) == 1
     fb = linha(session, atleta)
     assert (fb.estado, fb.motivo, fb.texto, fb.provedor, fb.modelo, fb.tentativas) == ("pronto", None, CASOS[ident]["ia_boa"], "falso", "falso-1", 1)
-    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@2", "feedback_periodo_prompt@3", "checagens_periodo@3")
+    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@2", "feedback_periodo_prompt@4", "checagens_periodo@4")
     assert fb.pacote_visto == feedback_ia.impressao_do_pacote(pacote) and len(fb.pacote_visto) == 64
     assert fb.exibido_em is not None and fb.tentado_em is not None and fb.exibido_em.replace(tzinfo=UTC) == AGORA
     assert (fb.escopo, fb.periodo_inicio) == (pacote["periodo"]["escopo"], INICIO)

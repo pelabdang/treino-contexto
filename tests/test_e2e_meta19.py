@@ -582,7 +582,7 @@ def test_o_pedido_de_periodo_nao_leva_datas_observacao_sono_vfc_fc_de_repouso_ne
         assert r.status_code == 200 and r.json()["estado"] == "pronto", r.text
         assert len(ctx["provedor"].pedidos) == n + 1 and _uso(ctx) == uso + 1
         sistema, usuario = ctx["provedor"].pedidos[-1]
-        assert sistema == prompt_periodo.TEXTO and prompt_periodo.VERSAO == "feedback_periodo_prompt@3"
+        assert sistema == prompt_periodo.TEXTO and prompt_periodo.VERSAO == "feedback_periodo_prompt@4"
         corpo = json.loads(usuario)
         assert set(corpo) == {"fatos"} and corpo["fatos"] == _pacote(ctx, escopo, inicio)  # o pacote da camada, sem exemplos, sem mais nada
         assert corpo["fatos"]["versao"] == "fatos_periodo@2" and corpo["fatos"]["periodo"]["escopo"] == escopo
