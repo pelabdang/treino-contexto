@@ -756,8 +756,8 @@ def test_o_pacote_leva_so_as_chaves_que_o_termo_2_descreve(ctx):
         for bloco, frase in frase_do_termo.items():
             assert frase in termo, (bloco, frase)
     assert "sem datas e sem a observação que você escreveu" in termo  # e o pedido gravado nao tem datas nem observacao (teste anterior)
-    # sono, VFC e FC de repouso: o termo diz "mais adiante poderá incluir"; o pedido NAO os leva nesta meta (adendo 3 da ADR 0019)
-    assert "Mais adiante o resumo também poderá incluir o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso" in termo and "recuperacao" not in json.loads(ctx["pedido_quinzena"][1])["fatos"]
+    # sono, VFC e FC de repouso: o termo ja diz que o resumo leva (#898); o pedido ainda NAO os leva ate a P4 (#895; adendo 3 da ADR 0019)
+    assert "O resumo também leva o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período" in termo and "recuperacao" not in json.loads(ctx["pedido_quinzena"][1])["fatos"]
     # os exemplos: o termo diz 10, 500 caracteres, so depois da conexao atual, nunca de aluno desconectado (provado no teste dos exemplos)
     for trecho in ("os 10 últimos feedbacks", "até 500 caracteres", "Só entram textos escritos depois da sua conexão atual", "nunca os de aluno desconectado"):
         assert trecho in termo, trecho
