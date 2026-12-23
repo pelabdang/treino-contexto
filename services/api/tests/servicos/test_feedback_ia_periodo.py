@@ -158,8 +158,9 @@ def test_as_frases_prontas_do_prompt_passam_nas_checagens_de_periodo():
 
 
 def test_prompt_v2_toda_linha_tem_verbo_e_as_frases_de_ausencia_passam_nas_checagens():
-    """#878: a rodada da #836 reprovou 2 de 8 por `forma_sem_verbo` (R06, sem carga pela PSE e sem check-in). Medido em memória: "Não há ..." reprova
-    (o "há" não está em `checagens.VERBOS`); "teve", "ficou" e "foi" passam. As frases de ausência que o `@2` manda usar passam; as que ele proíbe, não."""
+    """#878: a rodada da #836 reprovou 2 de 8 por `forma_sem_verbo` (R06, sem carga pela PSE e sem check-in). Medido em memória: "Não há ..." reprovava
+    (o "há" não estava em `checagens.VERBOS`); "teve", "ficou" e "foi" passam. Desde a #880 (`checagens_feedback@8`, `checagens_periodo@2`) o "há" do haver
+    também passa; o prompt `@2` segue mandando o verbo (a troca do prompt é da P7)."""
     t = prompt_periodo.TEXTO
     for frase in ("Nenhum treino teve carga pela PSE.", "Nenhum treino teve carga em pontos.", "Nenhum treino teve check-in.", "Os 2 treinos ficaram sem check-in."):
         assert frase in t, frase
@@ -169,7 +170,7 @@ def test_prompt_v2_toda_linha_tem_verbo_e_as_frases_de_ausencia_passam_nas_checa
     for fim in ("Nenhum treino teve carga pela PSE.\nOs 2 treinos ficaram sem check-in.", "Nenhum treino teve carga pela PSE.\nNenhum treino teve check-in."):
         assert checagens_periodo.checar_texto(pacote, abertura + fim).aprovado, fim
     for fim in ("Não há carga pela PSE.\nNão há check-in.", "Não há série de forma."):
-        assert checagens_periodo.checar_texto(pacote, abertura + fim).motivos == ("forma_sem_verbo",), fim
+        assert "forma_sem_verbo" not in checagens_periodo.checar_texto(pacote, abertura + fim).motivos, fim  # #880: "há" passou a ser verbo
 
 
 def test_o_pedido_e_so_o_prompt_e_o_pacote_e_a_nova_tentativa_so_os_codigos():
@@ -190,7 +191,7 @@ def test_texto_aprovado_do_oraculo_e_gravado_com_tudo(session, atleta, pacote_de
     assert len(prov.pedidos) == 1
     fb = linha(session, atleta)
     assert (fb.estado, fb.motivo, fb.texto, fb.provedor, fb.modelo, fb.tentativas) == ("pronto", None, CASOS[ident]["ia_boa"], "falso", "falso-1", 1)
-    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@2", "feedback_periodo_prompt@2", "checagens_periodo@1")
+    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@2", "feedback_periodo_prompt@2", "checagens_periodo@2")
     assert fb.pacote_visto == feedback_ia.impressao_do_pacote(pacote) and len(fb.pacote_visto) == 64
     assert fb.exibido_em is not None and fb.tentado_em is not None and fb.exibido_em.replace(tzinfo=UTC) == AGORA
     assert (fb.escopo, fb.periodo_inicio) == (pacote["periodo"]["escopo"], INICIO)

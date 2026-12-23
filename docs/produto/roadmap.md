@@ -22,9 +22,9 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 ### Meta 20: sono, VFC e FC de repouso nos resumos semanal e quinzenal (atual desde 23/12)
 > Nasce do "sim" de princípio do Angelo (08/12, item 18 (b)) e do adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]] (aceito
 > pelo Theo em 14/12), com a lista R1 a R8. O `fatos_periodo@1` já saiu pronto para receber o bloco (`fatos_periodo@2`); o banco já tem a
-> `recuperacao_dia` (**sem migração**). O `termo@2` vigente (redação de 23/12, #888) diz "Mais adiante o resumo também poderá incluir o
-> sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período": o conteúdo cabe (adendo 3, seção 6), mas
-> a frase fica errada no dia em que a recuperação for ao pedido. **Atual desde 23/12**, com o resultado da Meta 19 (#837,
+> `recuperacao_dia` (**sem migração**). O `termo@2` (redação de 23/12, #888) dizia "Mais adiante o resumo também poderá incluir o
+> sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período"; a P8 (#898, PR #904) a trocou por uma frase
+> no presente, sem números (o conteúdo cabe: adendo 3, seção 6), antes de a recuperação ir ao pedido. **Atual desde 23/12**, com o resultado da Meta 19 (#837,
 > [[produto/metas/meta-19-resumos-do-atleta]]).
 >
 > **Revisão com o que as Metas 18 e 19 ensinaram (23/12, #837):**
