@@ -8,6 +8,7 @@ na leitura do atleta, na ficha do professor, na caixa do dia e na resposta do bo
 from __future__ import annotations
 
 from dataclasses import asdict
+from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -49,3 +50,17 @@ def do_professor(session: Session, a: Atividade, professor_id: int) -> dict:
     """Os dois campos na leitura do professor: só o texto dele, e o da IA que o aluno já pediu (em dia)."""
     return {"feedback_professor": textos_do_professor(session, a.atleta_id, a.id, professor_id),
             "feedback_ia": ia_out(feedback_ia.do_professor(session, a))}
+
+
+def textos_do_periodo(session: Session, atleta_id: int, escopo: str, periodo_inicio: date) -> list[FeedbackProfessorOut]:
+    """Os textos de semana ou quinzena, na leitura do atleta (#824): todos os professores que escreveram, inclusive os desconectados, o
+    `enviado_em` mais recente primeiro (editar não muda a ordem)."""
+    linhas = session.execute(
+        select(FeedbackProfessor, Professor.nome).join(Professor, Professor.id == FeedbackProfessor.professor_id)
+        .where(FeedbackProfessor.atleta_id == atleta_id, FeedbackProfessor.escopo == escopo, FeedbackProfessor.periodo_inicio == periodo_inicio)
+        .order_by(FeedbackProfessor.enviado_em.desc(), FeedbackProfessor.id.desc())).all()
+    if not linhas:
+        return []
+    fuso_min = session.scalar(select(Atividade.fuso_min).where(Atividade.atleta_id == atleta_id)
+                              .order_by(Atividade.inicio.desc(), Atividade.id.desc()).limit(1))
+    return [item_do_professor(f, nome, fuso_min, para_o_autor=False) for f, nome in linhas]
