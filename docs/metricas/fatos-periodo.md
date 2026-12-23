@@ -2,7 +2,7 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-15
+atualizado: 2026-12-23
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/fatos-treino]], [[metricas/feedback-professor-oraculo]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/serie-carga]], [[metricas/linha-base]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
 # Pacote de fatos `fatos_periodo@1`
@@ -80,6 +80,9 @@ Função pura `frases_do_periodo(pacote)` e `resumo_periodo(pacote, escopo)` em 
 | tipos omitidos | "Há mais 2 tipos de treino fora deste resumo." ("1 tipo") |
 
 `sem_treinos_texto`: sem treino no período (sem pacote), `frases = []` e "Sem treinos nesta semana." (ou "nesta quinzena."); com treino, `null`. "fadiga" na frase da forma é do professor (a lista de linguagem proibida vale só para o texto da IA). Teste: `services/api/tests/explicacao/test_frases_periodo.py` (R01 a R07 com as frases escritas à mão, 90 caracteres em todas, nenhuma segunda pessoa nem data, divisão em duas frases).
+
+## Quem leva o pacote ao provedor (#821)
+O botão "Gerar feedback da IA" do atleta (`app/servicos/feedback_ia_periodo.py`) monta o pedido com este pacote, **inteiro e sem corte**, e o prompt `feedback_periodo_prompt@1` ([[modulos/camada-llm]]); acima de 3.500 caracteres não chama (`pedido_grande_demais`). A `pacote_visto` da linha gravada é `feedback_ia.impressao_do_pacote(pacote)` (SHA-256 do JSON canônico); o texto fica `desatualizado` quando o pacote de hoje tem outra impressão ou outra versão. Teste com o pacote do banco semeado com observação, nome, arquivo, sono, VFC e FC de repouso marcados: nenhum chega ao pedido, que também não traz data nem id.
 
 ## Porta aberta para a `@2`
 O bloco `recuperacao` (meta seguinte, ADR 0019, adendo 3, seção 7) entra **depois de `checkins`**: basta uma função nova em `BLOCOS` e uma chave em `ORDEM_DAS_CHAVES`; o pacote sobe para `fatos_periodo@2`, e os testes do `@1` trocam só a versão e a lista de
