@@ -14,7 +14,7 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 | Meta | Tema | Situação |
 |---|---|---|
 | 0 a 19 | Fundação, tiros, upload FIT, clima, esforços, carga, linha de base, check-in, feedback, recuperação, caixa do dia, treino inteiro, chat, conexões, leitura do professor, feedback do professor por treino, resumos de semana e quinzena (professor e atleta) | feitas, fechadas ou pausadas (a 13). Tabela e detalhes em [[produto/roadmap-arquivo]]. **18 e 19 fechadas em 23/12** ([[produto/metas/meta-18-resumos-semanal-quinzenal]], [[produto/metas/meta-19-resumos-do-atleta]]) |
-| **20** | **Sono, VFC e FC de repouso nos resumos semanal e quinzenal** | **atual desde 23/12** (sim de princípio do Angelo em 08/12, item 18; o **como** no adendo 3 da ADR 0019, aceito pelo Theo em 14/12; issues propostas abaixo, P1 a P12; pergunta da largada: item 25) |
+| **20** | **Sono, VFC e FC de repouso nos resumos semanal e quinzenal** | **atual desde 23/12** (sim de princípio do Angelo em 08/12, item 18; o **como** no adendo 3 da ADR 0019, aceito pelo Theo em 14/12; issues #892 a #902 e a #880 como P2, abertas em 23/12; item 25 respondido em 23/12, "sim para as duas") |
 | 21 | A definir no resultado da 20 | candidatas abaixo |
 
 ---
@@ -30,9 +30,9 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 > **Revisão com o que as Metas 18 e 19 ensinaram (23/12, #837):**
 > - **O termo antes do ar, no mesmo passo.** Nas duas metas a frase do termo ficou falsa por causa de um PR de código. Aqui a troca do
 >   "mais adiante poderá incluir" (P8) entra **antes** do PR que liga a recuperação ao pedido a partir do banco (P4); a P4 só entra no
->   `main` depois da P8. Sem a resposta do Angelo (item 25), a P4 fica pronta na branch e nada de recuperação vai ao provedor.
-> - **A pergunta e a sessão do Groq na largada.** A 18 e a 19 esperaram 8 dias por respostas e entraram num dia de PRs. O item 25 sai
->   hoje, com as duas perguntas juntas, e o Theo marca com o Angelo a sessão da rodada (P11) para quando a P7 entrar.
+>   `main` depois da P8. A resposta veio em 23/12 (item 25); a P4 ainda espera o merge da P8.
+> - **A pergunta e a sessão do Groq na largada.** A 18 e a 19 esperaram 8 dias por respostas e entraram num dia de PRs. O item 25 saiu
+>   e foi respondido em 23/12 ("sim para as duas"), com as duas perguntas juntas, e o Theo marca com o Angelo a sessão da rodada (P11) para quando a P7 entrar.
 > - **A rodada confirma o que ficou sem Groq.** O `feedback_periodo_prompt@2` (#879) e a #880 não rodaram; a P7 sobe os prompts de
 >   período de novo, e a P11 roda as versões novas (que já trazem o `@2`) e, se a P2 mudar a lista de verbos, 3 a 4 chamadas do F05 do
 >   botão de treino (#873). Um sim só.
@@ -45,8 +45,8 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 >   o último PR de código** e **tela viva** com a Lia a 360 com fonte a 2x valem como nas Metas 18 e 19. Esta meta não cria rota nova; se
 >   alguma surgir, entra com o teste do `400`.
 > - **Estimativa:** cerca de **5 dias úteis**; a trilha do Caio é o caminho crítico (P1, P3, P5 e P7, mais meio dia da P2). Para
->   aliviar, a P6 (frases da tela) vai para a Duda com revisão do Caio, ao contrário da lista R1 a R8. O risco principal segue sendo a
->   decisão (item 25), não o tamanho.
+>   aliviar, a P6 (frases da tela) vai para a Duda com revisão do Caio, ao contrário da lista R1 a R8. Com o item 25 respondido, o risco
+>   principal passa a ser a trilha do Caio.
 
 - **Objetivo:** os resumos semanal e quinzenal passam a levar o sono, a VFC e a FC de repouso **do período**: a mediana das noites,
   comparada com o normal do próprio atleta (as 28 noites antes), com mínimo de noites, sem causa, sem conselho e sem julgamento. Vale para
@@ -72,35 +72,35 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
   - e2e sem data fixa, verde no **SQLite e no Postgres**; QA num clone limpo seguindo só o guia, provedor falso, sem rede; design-ok da
     Lia na **tela viva** (professor com as linhas novas; atleta com o "da IA" que cita a recuperação), a 360 com fonte a 2x;
   - uma rodada no Groq só com fixtures de período com recuperação, rascunho e botão, com o sim do Angelo na hora (P11).
-- **Issues propostas** (abertas pelo Paulo com o label `meta-20` quando este roteiro entrar no `main`; cada uma até 1 dia):
+- **Issues** (label `meta-20`, abertas pelo Paulo em 23/12 depois do merge do PR #891; cada uma até 1 dia; a #880 foi movida para a meta como P2):
 
-  | Proposta | Lista do adendo | O quê | Dono | Depende de |
+  | Proposta | Issue | O quê (lista do adendo) | Dono | Depende de |
   |---|---|---|---|---|
-  | P0 | (sem issue) | Item 25 de "PRECISA DO ANGELO": a frase do termo e o sim da rodada | Theo leva ao Angelo | (na largada) |
-  | P1 | R1 | `recuperacao_periodo@1`: função pura em `app/metricas/`, nota em `docs/metricas/`, oráculo à mão com os exemplos 1 a 6 e as bordas | caio-ciencia | adendo 3 (aceito) |
-  | P2 | (#880) | Lista de verbos da `forma_sem_verbo`: decidir com o Theo (ampliar `VERBOS` com "há", "existe", "consta"... ou manter); registrar em [[modulos/camada-llm]]; se ampliar, nova versão da checagem de treino com frases de ausência e o oráculo revisto, sem quebrar as aprovadas | caio-ciencia (com o Theo) | (nenhuma) |
-  | P3 | R2 | `fatos_periodo@2` com o bloco `recuperacao` (função pura); provedor falso: nenhum pedido leva data, dia, noite individual nem observação; tamanho do bloco medido contra os 3.500 | caio-ciencia | P1 |
-  | P4 | R5 | Pacote a partir do banco: `recuperacao_dia` das 28 noites antes e das 7 ou 14 do período, sem migração; fixtures de banco com noites sintéticas; a noite que chega depois deixa o "da IA" `desatualizado` | duda-dados (revisão do Caio) | P1, P3; **entra no `main` só depois da P8** |
-  | P5 | R3 | `checagens_periodo@2` e `checagens_rascunho@2` (período): as sete regras da seção 4 e as de forma e mistura da `recuperacao@1`; fixtures de textos bons e ruins com valores à mão | caio-ciencia | P3, P2 |
-  | P6 | R4 | `resumo_periodo.frases` com a linha de cada medida (até 90 caracteres, sem segunda pessoa), teste de comprimento e a rota de captura da tela do professor com as linhas novas | duda-dados (revisão do Caio; captura com a Rafa) | P3 |
-  | P7 | R6 | Prompts de período (rascunho e botão da IA) com a seção de recuperação, versão nova de cada um, dentro de 4.000; frases candidatas passadas nas checagens em memória antes | caio-ciencia (revisão da Duda) | P5 |
-  | P8 | (termo) | `termo@2`: a frase da recuperação no presente e os arquivos que mudam juntos (`consentimento.py`, [[produto/termo-2-texto]], teste de consentimento, e2e das Metas 18 e 19, glossário) | nina-docs (revisão do Caio, aceite do Theo) | resposta do Angelo (item 25) |
-  | P9 | R8 (docs) | Guia `meta-20-como-rodar`, notas de módulo, glossário, diário; números conferidos contra o último PR de código antes da QA | nina-docs | P4, P6, P7, P8 |
-  | P10 | R8 (QA) | QA de ponta a ponta: e2e da Meta 20 (SQLite e Postgres), o que vai ao provedor, o termo contra o pedido, a noite que chega depois; tela viva e design-ok | bia-qa com lia-design | P9 |
-  | P11 | R7 | Rodada no Groq: fixtures de período com recuperação, rascunho e botão (versões da P7), mais 3 a 4 do F05 de treino se a P2 mudar a lista; trecho reprovado só em memória; só contagens | Theo | P7, P8 e o sim na hora |
-  | P12 | (resultado) | Resultado da meta e roteiro | paulo-planejador | P10, P11 |
+  | P0 | (sem issue) | Item 25 de "PRECISA DO ANGELO": **respondido em 23/12, "sim para as duas"** | Angelo | (feito) |
+  | P1 | #892 | (R1) `recuperacao_periodo@1`: função pura em `app/metricas/`, nota em `docs/metricas/`, oráculo à mão com os exemplos 1 a 6 e as bordas | caio-ciencia | adendo 3 (aceito) |
+  | P2 | #880 | Lista de verbos da `forma_sem_verbo`: decidir com o Theo (ampliar `VERBOS` com "há", "existe", "consta"... ou manter); registrar em [[modulos/camada-llm]]; se ampliar, nova versão da checagem de treino com frases de ausência e o oráculo revisto, sem quebrar as aprovadas | caio-ciencia (com o Theo) | (nenhuma) |
+  | P3 | #893 | (R2) `fatos_periodo@2` com o bloco `recuperacao` (função pura); provedor falso: nenhum pedido leva data, dia, noite individual nem observação; tamanho do bloco medido contra os 3.500 | caio-ciencia | #892 |
+  | P4 | #895 | (R5) Pacote a partir do banco: `recuperacao_dia` das 28 noites antes e das 7 ou 14 do período, sem migração; fixtures de banco com noites sintéticas; a noite que chega depois deixa o "da IA" `desatualizado` | duda-dados (revisão do Caio) | #892, #893; **entra no `main` só depois da #898** |
+  | P5 | #894 | (R3) `checagens_periodo@2` e `checagens_rascunho@2` (período): as sete regras da seção 4 e as de forma e mistura da `recuperacao@1`; fixtures de textos bons e ruins com valores à mão | caio-ciencia | #893, #880 |
+  | P6 | #896 | (R4) `resumo_periodo.frases` com a linha de cada medida (até 90 caracteres, sem segunda pessoa), teste de comprimento e a rota de captura da tela do professor com as linhas novas | duda-dados (revisão do Caio; captura com a Rafa) | #893 |
+  | P7 | #897 | (R6) Prompts de período (rascunho e botão da IA) com a seção de recuperação, versão nova de cada um, dentro de 4.000; frases candidatas passadas nas checagens em memória antes | caio-ciencia (revisão da Duda) | #894 |
+  | P8 | #898 | `termo@2`: a frase da recuperação no presente e os arquivos que mudam juntos (`consentimento.py`, [[produto/termo-2-texto]], teste de consentimento, e2e das Metas 18 e 19, glossário) | nina-docs (revisão do Caio, aceite do Theo) | (resposta do Angelo veio em 23/12) |
+  | P9 | #899 | (R8, docs) Guia `meta-20-como-rodar`, notas de módulo, glossário, diário; números conferidos contra o último PR de código antes da QA | nina-docs | #895, #896, #897, #898 |
+  | P10 | #900 | (R8, QA) QA de ponta a ponta: e2e da Meta 20 (SQLite e Postgres), o que vai ao provedor, o termo contra o pedido, a noite que chega depois; tela viva e design-ok | bia-qa com lia-design | #899 |
+  | P11 | #901 | (R7) Rodada no Groq: fixtures de período com recuperação, rascunho e botão (versões da P7), mais 3 a 4 do F05 de treino se a P2 mudar a lista; trecho reprovado só em memória; só contagens | Theo | #897, #898 (sim do Angelo dado em 23/12) |
+  | P12 | #902 | Resultado da meta e roteiro | paulo-planejador | #900, #901 |
 
   **Ordem:** *Caio:* P1 → P3 → P5 → P7, com a P2 no primeiro dia junto da P1 (meio dia). *Duda:* prepara as fixtures de banco enquanto a
-  P1 sai, depois P4 (pronta na branch até a P8) e P6. *Nina:* P8 assim que o Angelo responder, depois P9. *Theo:* item 25 hoje; P11 na
+  P1 sai, depois P4 (pronta na branch até a P8) e P6. *Nina:* P8 (#898) já, depois P9. *Theo:* a P2 com o Caio; P11 na
   sessão marcada, quando a P7 entrar. **Caminho crítico:** P1 → P3 → P5 → P7 → P9 → P10 → P12, cerca de **5 dias úteis**. **Risco 1
-  (termo):** sem resposta ao item 25, a P4 não entra e a meta não fecha; o resto segue. **Risco 2 (tamanho do pacote):** o bloco foi
+  (termo):** respondido em 23/12; a P4 (#895) ainda espera a P8 (#898) para o merge. **Risco 2 (tamanho do pacote):** o bloco foi
   estimado em ~500 caracteres; a P3 mede, e se estourar os 3.500 corta os tipos de treino (`tipos_omitidos`), nunca a recuperação.
   **Risco 3 (Caio):** a trilha dele tem 4,5 dias; se escorregar, a P6 e as fixtures de texto da P5 passam para a Duda.
 - **Paralelas, fora do critério:** **#884** (Rafa, com a Lia: "Pergunte ao seu treino", Conversas e números grandes do Início com fonte
   grande; a Rafa não tem código nesta meta); **#873** (fecha com a P2 e a P11 se a rodada confirmar); **#786** (escala do esforço do
   Garmin nos FITs reais, item 22).
 - **Quem:** caio-ciencia, duda-dados, nina-docs, bia-qa, lia-design, rafa-app (só a captura da P6 e a paralela #884), Theo (P2 com o
-  Caio, aceite da P8, rodada), Angelo (item 25).
+  Caio, aceite da P8, rodada), Angelo (item 25, respondido em 23/12).
 - **Fora:** comparação com o período anterior (volta ao Angelo como mudança do pacote); estágios do sono, prontidão e outras métricas
   proprietárias do Garmin; a série das noites no pedido; o feedback mensal; plano por data; aviso por push; aluno real.
 
@@ -179,20 +179,9 @@ de sempre; os resolvidos (das Metas 1 a 19, inclusive os itens 2, 7, 8, 9, 12, 1
 em 23/12, o **"sim para as 3"** à redação da Meta 19 (#888, PR #890): sem `termo@3`; o professor vê o "da IA" de semana e quinzena; o
 atleta sem professor fica para a consulta de LGPD.
 
+**Respondido em 23/12, depois do resultado da Meta 19:** o **item 25** (Meta 20, na largada), **"sim para as duas"**: (1) a frase "Mais adiante o resumo também poderá incluir o sono..." do `termo@2` passa ao presente, como **redação**, sem `termo@3` e sem novo aceite (#898); (2) sim na hora para **uma** rodada no Groq da Meta 20, **até 12 chamadas numa sessão só** (#901), que confirma também o prompt de período e a #880.
+
 Abertos (o time segue em volta deles):
-- **Item 25.** **Meta 20, na largada (novo, 23/12).** Duas perguntas juntas:
-    1. **A frase da recuperação no `termo@2`.** Hoje: "Mais adiante o resumo também poderá incluir o sono, a variabilidade da frequência
-       cardíaca e a frequência cardíaca de repouso do período." Com a Meta 20 a recuperação passa a ir no resumo. **Pergunta:** aceita
-       trocar por uma frase no presente (por exemplo, "O resumo também leva o sono, a variabilidade da frequência cardíaca e a frequência
-       cardíaca de repouso do período: o valor típico das noites e a comparação com o seu normal, sem datas e sem a noite de cada dia")
-       como **redação**, sem `termo@3` e sem novo aceite? *Recomendação:* sim (Caio, adendo 3, seção 6: o conteúdo já está coberto e
-       anunciado; muda o tempo verbal). A redação final é da Nina com o Caio (P8). **Sem resposta:** a P4 não entra no `main`, nada de
-       recuperação vai ao provedor e a meta não fecha; o resto segue.
-    2. **O sim na hora para a rodada no Groq da Meta 20 (P11)**, só fixtures sintéticas, até 12 chamadas numa sessão: rascunho e botão de
-       período com recuperação nas versões novas dos prompts (que substituem o `feedback_periodo_prompt@2`, ainda sem rodada) e, se a P2
-       mudar a lista de verbos (#880), 3 a 4 chamadas do F05 do botão de treino (#873). *Recomendação:* sim, numa sessão só, marcada com o
-       Theo quando a P7 entrar. *Alternativa:* uma rodada curta agora, só do `@2` e da #880, e outra no fim; são dois momentos seus para
-       medir quase a mesma coisa.
 - **Item 22.** **Conferir a escala do esforço do Garmin nos FITs reais (#786):** passo manual, na sua máquina ou na do Theo, seguindo
   [[produto/meta-17-esforco-garmin-como-conferir]]; o comando imprime **só contagens** (`distintos` e `fora` por campo) e só esses
   números vão para a #795 ou o diário. É o que falta para fechar a #786. Se `fora` passar de zero, a regra sobe para `esforco_garmin@2`
