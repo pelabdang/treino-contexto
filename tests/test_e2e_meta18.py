@@ -737,24 +737,23 @@ def test_o_pacote_leva_so_as_chaves_que_o_termo_2_descreve(ctx):
         fatos = json.loads(pedido[1])["fatos"]
         frase_do_termo = {  # bloco do `fatos_periodo@1` -> o que o `@2` diz que o resumo leva
             "periodo": "os treinos feitos", "semana_padrao": "a comparação com a sua semana-padrão", "normal": "com o seu normal",
-            "carga": "a carga", "forma": "a forma do dia", "checkins": "quantos check-ins e opções rápidas você marcou",
+            "carga": "a carga", "forma": "a forma do dia", "checkins": "quantos check-ins e opções rápidas (como dor) você marcou",
         }
         assert set(fatos) - {"versao"} == set(frase_do_termo), set(fatos)  # nenhum bloco sem frase no termo, nenhuma frase sem bloco
         for bloco, frase in frase_do_termo.items():
             assert frase in termo, (bloco, frase)
     assert "sem datas e sem a observação que você escreveu" in termo  # e o pedido gravado nao tem datas nem observacao (teste anterior)
-    # sono, VFC e FC de repouso: o termo diz "pode incluir"; o pedido NAO os leva nesta meta (adendo 3 da ADR 0019)
-    assert "pode incluir" in termo and "recuperacao" not in json.loads(ctx["pedido_quinzena"][1])["fatos"]
+    # sono, VFC e FC de repouso: o termo diz "mais adiante poderá incluir"; o pedido NAO os leva nesta meta (adendo 3 da ADR 0019)
+    assert "Mais adiante o resumo também poderá incluir o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso" in termo and "recuperacao" not in json.loads(ctx["pedido_quinzena"][1])["fatos"]
     # os exemplos: o termo diz 10, 500 caracteres, so depois da conexao atual, nunca de aluno desconectado (provado no teste dos exemplos)
     for trecho in ("os 10 últimos feedbacks", "até 500 caracteres", "Só entram textos escritos depois da sua conexão atual", "nunca os de aluno desconectado"):
         assert trecho in termo, trecho
-    # A divergencia conhecida (#826): o `@2` diz que os resumos "nao existem e nada deles e enviado", e o rascunho de periodo existe.
-    antiga = "esses resumos ainda não existem e nada deles é enviado hoje"
-    nota = (RAIZ / "docs" / "produto" / "termo-2-texto.md").read_text(encoding="utf-8")
-    if antiga in termo:
-        assert "Proposta de redação da Meta 18" in nota  # a divergencia esta registrada, com a redacao proposta; a decisao e do Angelo e do Theo
-    else:  # a frase foi trocada: o termo tem de dizer que o resumo do periodo vai a IA a pedido do professor
-        assert "o professor pode escrever o resumo de uma semana ou de uma quinzena" in termo
+    # A frase velha saiu (#826, #869): o termo diz que o resumo do periodo vai a IA a pedido do professor, com os textos de exemplo
+    assert "esses resumos ainda não existem" not in termo and "nada deles é enviado hoje" not in termo
+    assert "o professor pode escrever o resumo de uma semana ou de uma quinzena" in termo and "junto com os textos dele de exemplo" in termo
+    # cada exemplo de treino leva modalidade e tipo no pedido, e o termo diz isso; semana e quinzena levam so o escopo
+    assert "Junto de cada exemplo de treino vão a modalidade e o tipo daquele treino, de um aluno dele (que pode ser você), sem nome, sem identificação e sem data" in termo and "(de treino, de semana e de quinzena)" in termo
+    assert "Hoje o aplicativo ainda não mostra esses resumos a você" in termo  # sai quando a #774 ligar na API real (#834)
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------

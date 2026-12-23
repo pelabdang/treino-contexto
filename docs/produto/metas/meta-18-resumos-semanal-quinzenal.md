@@ -51,7 +51,7 @@ sintético.
 | Tela do professor com teste por estado e por papel, frases com tamanho máximo, ligada na API real, design-ok da Lia na tela rodando | #773, #827, #829 | **ok, com ressalvas.** PRs #851 e #854; integração contra a API de pé verde depois do #859 (6 de 6). Design-ok da Lia na **tela viva** a 390 e 360, claro e escuro, fonte a 2x, com 3 ajustes (#863, nenhum bloqueia) |
 | e2e sem data fixa; QA num clone limpo seguindo só o guia, provedor falso, sem rede | #827 | **ok**. 31 testes; 7 divergências baixas do guia corrigidas no PR #862 (#860) |
 | **Rodada no Groq do rascunho de período**, só fixtures, com o sim do Angelo na hora | #828 | **aberto.** Não rodou: falta o sim do Angelo e, antes dele, a troca da frase do `termo@2` (achado 1 da QA, item 23) |
-| Sem termo novo: o que o rascunho de período leva à IA está dentro do `termo@2` (Nina e Caio) | #826, #827 | **ok no conteúdo, com uma frase a trocar.** O Caio conferiu (comentário no PR #855): o conteúdo cabe no `@2`, sem `termo@3`. Mas a frase "esses resumos ainda não existem e nada deles é enviado hoje" ficou falsa com o rascunho de período (achado 1 da QA, severidade média). Proposta em [[produto/termo-2-texto]]; a troca é do Angelo com o Theo |
+| Sem termo novo: o que o rascunho de período leva à IA está dentro do `termo@2` (Nina e Caio) | #826, #827 | **ok.** O Caio conferiu (comentário no PR #855): o conteúdo cabe no `@2`, sem `termo@3`. A frase "esses resumos ainda não existem e nada deles é enviado hoje" (achado 1 da QA) foi trocada em 23/12/2026, com o aceite do Angelo (#869); ver [[produto/termo-2-texto]] |
 | **P0 fechada** antes de a P1.4 começar, com a lista das issues da meta da recuperação | #812 | **ok**. Adendo 3 da ADR 0019 (PR #831), aceito pelo Theo em 14/12, com a lista R1 a R8 |
 | Testes | todos | `tests/test_e2e_meta18.py`: 31 verdes no SQLite (QA, e de novo no PR desta nota, no `main` `0110eaf`, em 20 s). Testes da API do passo 13 do guia: `690 passed, 1 skipped`. App (Node 22 no Docker): as 5 suítes do guia, `169 passed`; integração contra a API do guia, 6 de 6 com o #859 |
 
@@ -146,7 +146,7 @@ a R8, meta depois da 19); o feedback mensal; plano por data; aviso por push; alu
 
 ## Limitações conhecidas
 Detalhes em [[modulos/api]], [[modulos/mobile]], [[modulos/camada-llm]], [[metricas/fatos-periodo]] e no guia.
-- **O `termo@2` diz que os resumos "ainda não existem e nada deles é enviado hoje"**, e o rascunho de período existe. Sem chave do Groq o
+- **(Resolvido em 23/12/2026, #869: a frase foi trocada.) O `termo@2` dizia que os resumos "ainda não existem e nada deles é enviado hoje"**, e o rascunho de período existe. Sem chave do Groq o
   rascunho responde `provedor_nao_configurado` e nada sai; com dado sintético e só o Angelo, não há aluno enganado. Mas a frase tem de
   estar trocada **antes** da #828 e de qualquer professor ou aluno reais.
 - **O pedido leva, com cada exemplo de treino, a modalidade e o tipo** daquele treino do outro aluno; o termo não diz isso (decisão 3 da
@@ -179,7 +179,7 @@ Todos genéricos; nada do dado real.
 
 ## PRECISA DO ANGELO
 Na volta dele (o time segue em volta; itens no [[produto/roadmap]]):
-1. **Item 23, a frase do `termo@2` e as 3 decisões da proposta** ([[produto/termo-2-texto]], "Proposta de redação da Meta 18"): aceitar
+1. **(Aceito pelo Angelo em 23/12/2026, #869.) Item 23, a frase do `termo@2` e as 3 decisões da proposta** ([[produto/termo-2-texto]], "Proposta de redação da Meta 18"): aceitar
    a troca como redação, sem `termo@3`; "mais adiante poderá incluir" ou "pode incluir" para a recuperação; a modalidade e o tipo do
    exemplo no texto ou fora dele. **Precisa sair antes da #828 e de qualquer professor real.**
 2. **Item 15, o sim na hora para a #828** (rascunho de período no Groq, só fixtures), **depois** do item 23.
