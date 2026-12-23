@@ -540,8 +540,8 @@ def test_o_pacote_cabe_no_teto_e_nao_traz_nada_fora_dos_blocos(session):
     caso = PERIODOS["R01"]
     atleta, _, _ = _semear_caso(session, caso)
     p = _pacote(session, atleta, caso)
-    assert fp.cabe(p) and tuple(p) == fp.ORDEM_DAS_CHAVES[:-1]
-    assert p["versao"] == fb.VERSAO == "fatos_periodo@1"
+    assert fp.cabe(p) and tuple(p) == tuple(k for k in fp.ORDEM_DAS_CHAVES[:-1] if k != "recuperacao")  # a recuperação só entra quando a P4 a liga
+    assert p["versao"] == fb.VERSAO == "fatos_periodo@2"
 
 
 # ------------------------------------------------------------------ consultas

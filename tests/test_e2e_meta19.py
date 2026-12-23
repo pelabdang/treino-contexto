@@ -575,7 +575,7 @@ def test_o_pedido_de_periodo_nao_leva_datas_observacao_sono_vfc_fc_de_repouso_ne
         assert sistema == prompt_periodo.TEXTO and prompt_periodo.VERSAO == "feedback_periodo_prompt@2"
         corpo = json.loads(usuario)
         assert set(corpo) == {"fatos"} and corpo["fatos"] == _pacote(ctx, escopo, inicio)  # o pacote da camada, sem exemplos, sem mais nada
-        assert corpo["fatos"]["versao"] == "fatos_periodo@1" and corpo["fatos"]["periodo"]["escopo"] == escopo
+        assert corpo["fatos"]["versao"] == "fatos_periodo@2" and corpo["fatos"]["periodo"]["escopo"] == escopo
         assert "recuperacao" not in corpo["fatos"]  # adendo 3 da ADR 0019: a recuperacao nao esta no pacote desta meta
         assert len(sistema) + len(usuario) <= lim.PEDIDO_MAX_CARACTERES and len(json.dumps(corpo["fatos"], separators=(",", ":"))) <= lim.PACOTE_MAX_CARACTERES
         tudo = sistema + usuario
