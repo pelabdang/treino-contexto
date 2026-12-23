@@ -22,9 +22,9 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 ### Meta 20: sono, VFC e FC de repouso nos resumos semanal e quinzenal (atual desde 23/12)
 > Nasce do "sim" de princípio do Angelo (08/12, item 18 (b)) e do adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]] (aceito
 > pelo Theo em 14/12), com a lista R1 a R8. O `fatos_periodo@1` já saiu pronto para receber o bloco (`fatos_periodo@2`); o banco já tem a
-> `recuperacao_dia` (**sem migração**). O `termo@2` vigente (redação de 23/12, #888) diz "Mais adiante o resumo também poderá incluir o
-> sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período": o conteúdo cabe (adendo 3, seção 6), mas
-> a frase fica errada no dia em que a recuperação for ao pedido. **Atual desde 23/12**, com o resultado da Meta 19 (#837,
+> `recuperacao_dia` (**sem migração**). O `termo@2` (redação de 23/12, #888) dizia "Mais adiante o resumo também poderá incluir o
+> sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período"; a P8 (#898, PR #904) a trocou por uma frase
+> no presente, sem números (o conteúdo cabe: adendo 3, seção 6), antes de a recuperação ir ao pedido. **Atual desde 23/12**, com o resultado da Meta 19 (#837,
 > [[produto/metas/meta-19-resumos-do-atleta]]).
 >
 > **Revisão com o que as Metas 18 e 19 ensinaram (23/12, #837):**
@@ -180,7 +180,7 @@ em 23/12, o **"sim para as 3"** à redação da Meta 19 (#888, PR #890): sem `te
 atleta sem professor fica para a consulta de LGPD.
 
 Abertos (o time segue em volta deles):
-- **Item 25.** **Meta 20, na largada (novo, 23/12).** Duas perguntas juntas:
+- **Item 25.** **Meta 20, na largada (novo, 23/12). Respondido em 23/12 ("sim para as duas" e "eu aprovo tudo"); a frase foi para o PR #904 (P8), redação sem números conferida pelo Caio, sem `termo@3`.** Duas perguntas juntas:
     1. **A frase da recuperação no `termo@2`.** Hoje: "Mais adiante o resumo também poderá incluir o sono, a variabilidade da frequência
        cardíaca e a frequência cardíaca de repouso do período." Com a Meta 20 a recuperação passa a ir no resumo. **Pergunta:** aceita
        trocar por uma frase no presente (por exemplo, "O resumo também leva o sono, a variabilidade da frequência cardíaca e a frequência

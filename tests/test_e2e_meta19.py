@@ -976,7 +976,7 @@ def test_o_termo_2_diz_o_que_vai_a_ia_no_resumo_e_que_o_atleta_ve_e_pede_o_resum
         for bloco, frase in frase_do_termo.items():
             assert frase in termo, (bloco, frase)
     assert "sem datas e sem a observação que você escreveu" in termo  # e o pedido gravado nao tem datas nem observacao (teste do pedido)
-    assert "Mais adiante o resumo também poderá incluir o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso" in termo
+    assert "O resumo também leva o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período" in termo
     assert "recuperacao" not in json.loads(ctx["pedido_quinzena"][1])["fatos"]
     # a frase velha saiu: o atleta ve os resumos (a API mostra) e o termo diz isso
     assert "Hoje o aplicativo ainda não mostra esses resumos a você" not in termo
