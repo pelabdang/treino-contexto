@@ -193,6 +193,24 @@ def test_z_exatamente_mais_2_e_acima():  # mediana (477+480)/2 = 478,5 min = 287
     assert m.diferenca_texto == "44 min acima"  # 479 - 435
 
 
+def test_vfc_exatamente_em_mais_ou_menos_2_com_o_piso_decimal_do_normal_do_exemplo_3():  # #917
+    # normal 48, desvio = max(1,4826 x 1,5; 0,05 x 48) = 2,4 (em float 2,4000000000000004); (52,8 - 48) / 2,4 = +2,0 e (43,2 - 48) / 2,4 = -2,0 na conta exata
+    for valor, estado, diferenca in ((52.8, "acima", "5 ms acima"), (43.2, "abaixo", "5 ms abaixo")):
+        m = _med(recuperacao_periodo(SEG, 1, _normal("vfc", VFC) + _periodo("vfc", [valor] * 5)), "vfc")
+        assert (m.estado, m.diferenca_texto) == (estado, diferenca), valor
+        assert abs(m.z) == pytest.approx(2.0, abs=1e-9)
+
+
+def test_vfc_logo_antes_do_limite_continua_dentro():  # (52,7 - 48) / 2,4 = 1,9583; (43,3 - 48) / 2,4 = -1,9583
+    for valor in (52.7, 43.3):
+        assert _med(recuperacao_periodo(SEG, 1, _normal("vfc", VFC) + _periodo("vfc", [valor] * 5)), "vfc").estado == "dentro"
+
+
+def test_fc_de_repouso_exatamente_no_limite_nos_dois_sentidos():  # normal 52, desvio 2,6 (0,05 x 52); 52 +- 5,2 = 57,2 e 46,8
+    for valor, estado in ((57.2, "acima"), (46.8, "abaixo")):
+        assert _med(recuperacao_periodo(SEG, 1, _normal("fc_repouso", FC) + _periodo("fc_repouso", [valor] * 5)), "fc_repouso").estado == estado, valor
+
+
 def test_logo_dentro_do_limite_e_dentro():  # mediana 392 min (ímpar de noites); z = (23520 - 26100) / 1305 = -1,977
     r = recuperacao_periodo(SEG, 1, _normal("sono", SONO_MIN) + _periodo("sono", [380, 391, 392, 392, 400]))
     m = _med(r, "sono")
