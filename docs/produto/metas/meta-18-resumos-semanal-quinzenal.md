@@ -164,7 +164,7 @@ Todos genéricos; nada do dado real.
 - **O termo ficou para trás do código.** A frase do `@2` foi escrita para "os resumos ainda vão chegar" e o rascunho de período a tornou
   falsa no meio da meta; só a documentação (#826) e a QA (#827) viram. **Daqui em diante:** a issue que põe no ar um envio novo à IA
   confere a frase do termo no mesmo PR e, se ela ficar falsa, abre o "PRECISA DO ANGELO" na hora. Na Meta 19, a frase "Hoje o
-  aplicativo ainda não mostra esses resumos a você" sai quando o atleta passar a ver os resumos.
+  aplicativo ainda não mostra esses resumos a você" saiu em 23/12/2026 (decisão do Angelo, #888), quando o atleta passou a ver os resumos.
 - **Teste de integração com nome e dado fixos** (#858): a integração do app supunha o aluno "Ana" e "só a semana mais recente com
   treino", e falhava contra a API do guia. **Daqui em diante:** teste contra a API real acha o aluno e o período pela própria API.
 - **Corpo ilegível dava `500`** (#856): o `curl` do Git Bash manda acento em cp1252. Corrigido nas rotas de feedback com teste; as rotas

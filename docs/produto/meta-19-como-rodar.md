@@ -169,7 +169,7 @@ Os passos 1 a 15 foram rodados de verdade, numa worktree do `main` (`a234f19`, o
 - **Contrato completo** (#825, PR #877, fecha a #756): `test_contrato_atleta.py` e o cliente regerado ([[modulos/api-client]]).
 - **App do atleta** (#774, PR #867 e #875): o cartão do resumo no Início, Conta → Resumos e a tela de um resumo, na API real, com a exceção do "visto" do cartão com botão ([[modulos/mobile]]).
 - **Rodada no Groq do botão de período** (#836, PR #876): só contagens ([[modulos/camada-llm]]).
-- **Sem migração nova** e sem `termo@3`. A frase do `termo@2` "Hoje o aplicativo ainda não mostra esses resumos a você" **deixou de ser verdadeira** com o #875; a proposta de redação está em [[produto/termo-2-texto]] ("Proposta de redação da Meta 19", PR #881, rascunho), **aguardando o Angelo**. O texto vigente não mudou.
+- **Sem migração nova** e sem `termo@3`. A frase do `termo@2` "Hoje o aplicativo ainda não mostra esses resumos a você" **deixou de ser verdadeira** com o #875 e **saiu em 23/12/2026**, com a decisão do Angelo ("sim para as 3", #888): o termo agora diz que o atleta vê o que o professor escreveu, que ele também pede o "da IA" de período (só no toque) e que o professor pode ver esse texto. A redação está em [[produto/termo-2-texto]] ("Proposta de redação da Meta 19", aplicada; o PR #881 ficou substituído). O termo segue `termo@2`.
 
 ## Achados do guia
 - **O `resumo_novo` sem professor** é a última semana fechada com treino (condição 2): o atleta 1 e o atleta 2 o têm antes de qualquer texto. Não é erro.

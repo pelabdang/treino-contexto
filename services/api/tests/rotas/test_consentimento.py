@@ -262,7 +262,8 @@ def test_termo_2_texto_e_escopo_dizem_o_que_a_meta_17_faz_e_o_que_ainda_nao_exis
     assert "hoje ele é gerado sozinho" not in t  # a frase da @1 sai: o da IA so nasce no toque
     for trecho in ("Gerar feedback da IA", "da IA", "editado em", "sem a parte do check-in", "quando o professor pede",
                    "Nenhuma rotina do aplicativo gera esse feedback sozinha",
-                   "o professor pode escrever o resumo de uma semana ou de uma quinzena sua", "Mais adiante o resumo também poderá incluir", "Hoje o aplicativo ainda não mostra esses resumos a você",
+                   "o professor pode escrever o resumo de uma semana ou de uma quinzena sua", "Mais adiante o resumo também poderá incluir", "e você vê no aplicativo o que ele escreveu", "esse pedido é dele, não seu",
+                   'Você também pode tocar em "Gerar feedback da IA" no resumo de uma semana ou de uma quinzena. Esse pedido é seu e só acontece quando você toca', "sem os textos do professor, e o texto volta marcado como \"da IA\". O professor pode ver esse texto.", "de cada semana e de cada quinzena (o que ele escreveu e o da IA",
                    "Junto de cada exemplo de treino vão a modalidade e o tipo daquele treino, de um aluno dele (que pode ser você), sem nome, sem identificação e sem data", "(de treino, de semana e de quinzena)", "você recebe um novo aviso e precisa aceitar de novo",
                    "os 10 últimos feedbacks", "500 caracteres", "nunca os de aluno desconectado", "(o do professor e o da IA)",
                    "variabilidade da frequência cardíaca e a frequência cardíaca de repouso"):
@@ -270,7 +271,8 @@ def test_termo_2_texto_e_escopo_dizem_o_que_a_meta_17_faz_e_o_que_ainda_nao_exis
     assert "opções rápidas" in t and "atalhos" not in t and "sem filtro de nomes" not in t
     assert "sem sono" not in t
     assert "esses resumos ainda não existem" not in t and "Ele pode incluir" not in t and "quando existirem" not in t  # a frase velha saiu
-    assert TERMO_ESCOPO["ve"][2] == "O feedback de cada treino, o escrito por ele e o da IA que você gerou"
+    assert "Hoje o aplicativo ainda não mostra esses resumos a você" not in t and "O pedido é do professor, não seu. Nesse caso o resumo do período" not in t  # #888: a frase saiu
+    assert TERMO_ESCOPO["ve"][2] == "O feedback de cada treino, semana e quinzena, o escrito por ele e o da IA que você gerou"
     assert (len(TERMO_ESCOPO["ve"]), len(TERMO_ESCOPO["nao_ve"])) == (7, 4)
 
 
