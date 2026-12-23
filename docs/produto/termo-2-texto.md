@@ -162,3 +162,42 @@ Aceites do `@2` já gravados em desenvolvimento valem para o texto antigo (sem a
 1. **Sim.** Aceitar a troca como redação, sem `termo@3` (o conteúdo que vai à IA é o do pacote do rascunho; o que muda é quem pede e que o atleta vê o resumo). Se o Theo ou o Angelo entenderem que muda o contrato com o atleta, é `termo@3` e todos aceitam de novo.
 2. **Sim.** Dizer no termo e no `escopo` que o professor vê o "da IA" de semana e quinzena.
 3. **Sim.** O atleta sem professor (usa o botão sem aceitar termo nenhum): a observação 2 do adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]] segue valendo para a consulta de LGPD; esta proposta não a resolve.
+
+## Proposta de redação da Meta 20 (#898, Nina, 23/12; rascunho, aguarda o Caio)
+**Status: rascunho. Não aplicada.** Os blocos 2 e 3 acima, o código e os testes **não** mudam neste commit. A troca só vale quando o código REALMENTE enviar a recuperação ao provedor (P4, #895), e a P4 só entra no `main` **depois** deste PR (roteiro da Meta 20 em [[produto/roadmap]]). **Aplicar só depois da conferência do Caio e do aceite do Theo.** O Angelo já aceitou a troca como redação, sem `termo@3` e sem novo aceite (item 25, "sim para as duas", 23/12). O termo continua `termo@2`; sem migração.
+
+**O problema, em uma frase.** O texto vigente diz "**Mais adiante** o resumo também **poderá** incluir o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período". No dia em que a P4 for ao ar, isso é falso: a recuperação vai, não "poderá ir".
+
+**O que a recuperação leva ao pedido** (adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]], seções 1 a 4; [[metricas/fatos-periodo]]):
+| O que vai | Como a redação diz |
+|---|---|
+| Sono (duração), VFC e FC de repouso **do período** | "o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período" |
+| Um valor por medida: a **mediana** das noites do período | "o valor típico das suas noites (a mediana)" |
+| Comparação com o **normal do atleta**: as 28 noites anteriores ao período; só **direção** (dentro, abaixo, acima) e diferença | "a comparação com o seu normal, das 28 noites anteriores" |
+| Só com noites suficientes: **4 de 7** na semana, **8 de 14** na quinzena; abaixo disso, só quantas noites têm dado, sem valor e sem comparação; sem noite nenhuma, nada | "só entra se houver noites com dado: pelo menos 4 de 7 na semana e 8 de 14 na quinzena; com menos, o resumo diz só quantas noites têm dado" |
+| Normal com menos de 14 noites com dado nas 28 ("aprendendo") | "a comparação só aparece quando há noites suficientes para o seu normal" |
+| **Nunca**: datas, dia da semana, noite individual, série das noites, mediana numérica, MAD, `z`, estágios do sono, qual noite faltou, a observação do check-in | "sem datas" (já no item), "sem a noite de cada dia", "sem a observação que você escreveu" (já no item) |
+
+**Redação proposta** (troca só o item "Resumos de vários treinos" do bloco 2; o resto do item fica como está; a frase "Hoje o resumo leva ..." perde o "Hoje", porque agora há duas frases no presente):
+```
+- Resumos de vários treinos (semanal e quinzenal): o professor pode escrever o resumo de uma semana ou de uma quinzena sua, e você vê no aplicativo o que ele escreveu. Se quiser, o professor pode pedir à IA um rascunho dele: esse pedido é dele, não seu. Nesse caso o resumo do período vai ao serviço de IA, sem datas e sem a observação que você escreveu, junto com os textos dele de exemplo (descritos acima). Você também pode tocar em "Gerar feedback da IA" no resumo de uma semana ou de uma quinzena. Esse pedido é seu e só acontece quando você toca: o mesmo resumo do período vai ao serviço, sem datas, sem a observação que você escreveu e sem os textos do professor, e o texto volta marcado como "da IA". O professor pode ver esse texto. O resumo leva os treinos feitos, a comparação com a sua semana-padrão e com o seu normal, a carga, a forma do dia (uma estimativa de quanto você está descansado ou cansado hoje, pela carga dos últimos dias) e quantos check-ins e opções rápidas (como dor) você marcou. O resumo também leva o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período: o valor típico das suas noites (a mediana) e a comparação com o seu normal das 28 noites anteriores. Isso só entra quando há noites com dado em número suficiente (pelo menos 4 de 7 na semana e 8 de 14 na quinzena); com menos, o resumo diz só quantas noites têm dado. O resumo não leva a data de nenhuma noite nem a noite de cada dia. Se o que vai nos resumos mudar além disso, você recebe um novo aviso e precisa aceitar de novo.
+```
+**Conferência frase a frase pedida ao Caio** (adendo 3, seção 6):
+1. "o valor típico (a mediana)" e "28 noites anteriores": é a conta da `recuperacao@1` (o período não entra no próprio normal). Basta para o aluno, ou "mediana" assusta?
+2. "4 de 7 e 8 de 14" no termo: o número é escolha nossa, "a rever" na ADR. Se mudar, o termo muda junto? Alternativa sem número: "só quando há noites com dado em número suficiente". Recomendação da Nina: **com o número**, que é o que o código faz hoje; se o Caio preferir sem, a frase fica menos exata, mas não errada.
+3. Nada promete mais que a ADR: sem causa, sem conselho, sem comparação com o período anterior, sem noite individual.
+4. "a comparação com o seu normal" já aparece na frase anterior (treino, semana-padrão); a repetição é de propósito, porque aqui o normal é o das noites.
+5. O `escopo` **não muda**: `ve[4]` já diz "a sua recuperação: sono, variabilidade da frequência cardíaca e frequência cardíaca de repouso", e "O que o professor vê" também. O professor passa a ver, em `resumo_periodo.frases`, uma linha por medida; isso cabe nessa frase.
+
+**Itens que mudam juntos quando o Caio e o Theo derem o aceite** (mesmo PR, `termo@2` mantido; mexer no texto sem subir a versão é a prática do `@2` provisório):
+1. `services/api/app/servicos/consentimento.py`: `TERMO_TEXTO` (o item dos resumos). `TERMO_ESCOPO` só se o Caio pedir (a proposta não o muda).
+2. **Bloco 2** deste arquivo, copiado do código; **bloco 3** só se o escopo mudar. Conferido por script (o texto do código igual ao do bloco).
+3. `services/api/tests/rotas/test_consentimento.py` (linha 265: o trecho "Mais adiante o resumo também poderá incluir" vira `not in`, e entram trechos da frase nova, como "o valor típico das suas noites" e "pelo menos 4 de 7 na semana e 8 de 14 na quinzena").
+4. `tests/test_e2e_meta18.py` (linhas 759 e 760: a frase "Mais adiante ..." e o `"recuperacao" not in` do pedido; o segundo só pode mudar quando a P4 estiver no `main`, então o teste da Meta 18 passa a conferir a frase nova e deixa o pedido para o e2e da Meta 20, P10).
+5. `tests/test_e2e_meta19.py` (linha 979: o mesmo; a linha seguinte, o `"recuperacao" not in` do pedido da quinzena, fica para a P4/P10).
+6. `docs/glossario.md`: a linha do `termo@2` (87) e o verbete de recuperação, se citarem "mais adiante".
+7. Notas que citam a frase: [[produto/roadmap]] (linhas 25, 32 e o item 25 "Abertos" passa a "Respondido"), `docs/produto/metas/meta-19-resumos-do-atleta.md` (linhas 128, 183, 201), `docs/produto/metas/meta-18-resumos-semanal-quinzenal.md`, `docs/produto/meta-19-qa.md` (linha 36), `docs/design/telas/semana-padrao.md` (linha 30, conferir se é a mesma frase), e a seção "Para a conferência" deste arquivo (a frase do Caio sobre "pode incluir").
+8. `docs/_grafo/` (gerado): regenerar com o Graphify, sem editar.
+9. Os blocos 2 e 3 viram "aplicada" aqui, com a data; o aviso no cabeçalho "o texto abaixo é o mesmo do código" continua verdadeiro.
+
+**Ordem no roteiro.** P8 (este PR) entra no `main` **antes** da P4 (#895). Se a P8 atrasar, a P4 espera: a recuperação não vai ao provedor com o termo dizendo "poderá". O conteúdo cabe no `@2` (adendo 3, seção 6); se o Caio ou o Theo entenderem que a frase muda o contrato com o atleta, é `termo@3` e volta ao Angelo.
