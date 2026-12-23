@@ -1,4 +1,4 @@
-"""Checagens do rascunho do professor, de treino e de periodo: `checagens_rascunho@1` (ADR 0019, itens 2A e 7; ADR 0004, adendo 25).
+"""Checagens do rascunho do professor, de treino e de periodo: `checagens_rascunho@2` (ADR 0019, itens 2A e 7; ADR 0004, adendo 25).
 
 Funcao pura, sobre as funcoes e listas da `checagens_feedback` (mudar uma lista de la sobe as duas versoes): sem banco, rede, IA ou log.
 Menos estrita onde o texto e do professor (primeira pessoa e "professor" liberados, linhas livres) e igual onde a IA poderia inventar.
@@ -23,7 +23,7 @@ from app.explicacao import checagens as fb
 from app.explicacao import checagens_periodo as cp
 from app.llm import prompt_rascunho
 
-VERSAO = "checagens_rascunho@1"
+VERSAO = "checagens_rascunho@2"
 
 TEXTO_MAX_CARACTERES = 700  # treino (ADR 0019, item 5)
 TEXTO_MAX_CARACTERES_PERIODO = 1000  # semana e quinzena (ADR 0019, item 5)
@@ -37,6 +37,8 @@ MOTIVOS = (
     "dor_regra", "dor_nao_marcada", "atalho_nao_marcado", "nome_fora_do_pacote",
     "recuperacao_mistura", "recuperacao_forma", "recuperacao_outro_dia", "recuperacao_sem_pacote", "clima_estado",
     "checkin_inexistente_citado",
+    # checagens_rascunho@2 (#894): a recuperacao do periodo (adendo 3 da ADR 0019, secao 4)
+    "recuperacao_outra_comparacao", "recuperacao_comenta_falta", "recuperacao_sem_aprendendo",
 )
 
 # Plural da prescricao que a ADR 0019 (item 7) cita: o "treine" ja esta na lista da `checagens_feedback`.
@@ -194,7 +196,7 @@ def _checar_periodo(pacote: Mapping[str, Any], texto: str, exemplos: Sequence[st
     """O rascunho de uma SEMANA ou QUINZENA contra o `fatos_periodo@1` e os exemplos do pedido. A IA nao elogia nem prescreve; o professor fala em primeira pessoa."""
     plano = fb._plano(texto)
     linhas = [x for x in texto.split("\n") if x.strip()]
-    achados = (cp.numeros(pacote, texto, plano) | _linguagem(plano, pacote) | cp.sem_elogio(plano, pacote) | _recuperacao(linhas, pacote)
+    achados = (cp.numeros(pacote, texto, plano) | _linguagem(plano, pacote) | cp.sem_elogio(plano, pacote) | cp.recuperacao(linhas, pacote)
                | cp.dor_e_atalhos(plano, pacote, False) | fb._clima_estado(fb._mascarar_rotulos(plano, pacote), pacote) | cp.siglas(texto, pacote))
     if not texto.strip():
         achados.add("forma_vazio")

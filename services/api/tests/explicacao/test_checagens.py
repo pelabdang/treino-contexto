@@ -332,7 +332,7 @@ def test_o_modulo_e_puro_sem_rede_llm_banco_nem_log():
 
 
 def test_versao():
-    assert ck.VERSAO == "checagens_feedback@8"
+    assert ck.VERSAO == "checagens_feedback@9"
 
 
 def test_checar_devolve_none_se_aprovado_e_um_codigo_se_reprovado():
@@ -442,9 +442,9 @@ def test_sem_checkin_nao_se_fala_de_atalho(texto):
     assert ck.checkin_inexistente_citado(O.PACOTES["F01"], texto) == set()  # com check-in a regra nao vale
 
 
-# --- checagens_feedback@8 (#880): verbos de ausência e o "há" de tempo --------------------------------------------------------------
+# --- checagens_feedback@9 (#880): verbos de ausência e o "há" de tempo --------------------------------------------------------------
 def test_versao_8_e_verbos_novos():
-    assert ck.VERSAO == "checagens_feedback@8"
+    assert ck.VERSAO == "checagens_feedback@9"
     assert {"há", "existe", "consta", "falta", "faltam", "traz", "possui", "inclui", "contém", "indica"} <= ck.VERBOS
 
 
@@ -471,3 +471,17 @@ def test_ha_de_tempo_nao_e_verbo(linha):
 def test_ha_de_tempo_reprova_no_texto_inteiro_e_o_haver_passa():
     assert "forma_sem_verbo" in _ok(BASE + "Última carga há 3 dias.").motivos
     assert "forma_sem_verbo" not in _ok(BASE + "Não há check-in.").motivos
+
+
+# --- checagens_feedback@9 (#894, sugestão da Duda): o "há" de tempo com unidade abreviada, número por extenso e quantificadores -----
+@pytest.mark.parametrize("linha", [
+    "Treino há 47 min.", "Carga de 188 UA há três dias.", "Última carga há 1,5 hora.", "Carga de 188 UA há uns 3 dias.", "Carga de 188 UA há pouco.",
+    "Carga de 188 UA há algum tempo.", "Carga de 188 UA há 3 d.", "Treino de 8,20 km há mais de 2 semanas.", "Duração de 47 min há cerca de 1 h.",
+])
+def test_ha_de_tempo_da_duda_nao_e_verbo(linha):
+    assert not ck._tem_verbo(linha)
+
+
+@pytest.mark.parametrize("linha", ["Há pouco dado de clima.", "Há 3 treinos na semana.", "Não há carga pela PSE.", "Há dados de 3 dias.", "Não há 188 UA."])
+def test_ha_do_haver_segue_verbo(linha):
+    assert ck._tem_verbo(linha)

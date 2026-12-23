@@ -109,7 +109,7 @@ Camada do `main`, 65 s entre as chamadas, pacotes sintéticos (F01, F09 e F10 da
 - `indoor` (2 chamadas): as duas disseram "O treino foi indoor, sem dados de clima." (a segunda reprovou por tamanho da linha da recuperação, não pelo clima). `pendente`: "O clima ainda está pendente." `ok`: sem frase de clima, o texto cortou o clima para caber em 5 linhas.
 - `sem_posicao` e `falha`: o modelo **omitiu o clima** nos dois (para caber em 5 linhas com a recuperação), então a frase pronta desses dois estados não foi exercitada pelo provedor; só pelas fixtures. Fica sem verificar.
 
-## Checagens de período: `checagens_periodo@2` (#815, #880, [[metricas/checagens-periodo]])
+## Checagens de período: `checagens_periodo@3` (#815, #880, #894, [[metricas/checagens-periodo]])
 Função pura em `app/explicacao/checagens_periodo.py` para o texto da IA de semana e quinzena (3 a 6 linhas, 140 por linha, 900 no total, sem elogio, dor lida de `checkins.atalhos`, CTL, ATL e TSB só com `forma.estado = ok` e o TSB com o sinal). Reusa as funções e as listas da `checagens_feedback`. O rascunho do professor de período usa as mesmas peças no ramo de período de `checagens_rascunho.checar_texto` (até 1.000 caracteres; a frase da dor é opcional). Nenhuma lista compartilhada mudou: `checagens_feedback@7` e `checagens_rascunho@1` ficam.
 
 ## Rascunho do professor: `rascunho_prompt@2` (#754 treino, #823 período, [[decisoes/0019-feedback-escrito-pelo-professor]] itens 3 a 5)
@@ -145,7 +145,7 @@ Resposta à rodada da #836 (2 de 8 chamadas reprovadas por `forma_sem_verbo`, as
 
 ## Decisão da #880: ampliar a lista de verbos (`checagens_feedback@8`, `checagens_periodo@2`)
 **Decisão do Theo, 23/12/2026: ampliar `checagens.VERBOS`**, em vez de manter a lista e deixar o prompt mandar o verbo. A lista ganha "há", "existe", "consta", "falta", "faltam", "traz", "possui", "inclui", "contém", "indica" e os plurais. "há" só conta como verbo quando é o haver: o "há" de tempo ("Última carga há 3 dias.") é retirado da linha antes da conferência, para não aceitar uma lista de valores por causa dele (regra mínima e exemplos em [[metricas/checagens-feedback]], "Versão `@8`").
-- **Versões:** `checagens_feedback@8` (treino) e `checagens_periodo@2` (período, que reusa a mesma forma). `checagens_rascunho@1` **não muda**: o rascunho do professor não tem `forma_sem_verbo`. A #894 (P5) herda a `@2` do período como base e sobe para `@3` com as sete regras de recuperação; ver [[metricas/checagens-periodo]].
+- **Versões:** `checagens_feedback@8` (treino) e `checagens_periodo@2` (período, que reusa a mesma forma); a #894 subiu para `checagens_feedback@9`, `checagens_periodo@3` e `checagens_rascunho@2` (recuperação do período e o "há" de tempo ampliado). A `@8` da #880 **não** mexeu no rascunho (o rascunho do professor não tem `forma_sem_verbo`); a `checagens_rascunho@2` é só da recuperação do período. Ver [[metricas/checagens-periodo]].
 - **O que muda nas aprovações:** frases de ausência com "há", "existe", "consta", "falta" e os outros verbos passam a ser aprovadas na forma; as fixtures aprovadas e reprovadas existentes seguem com o mesmo resultado (suíte inteira). O prompt `feedback_periodo_prompt@2` continua mandando o verbo ("nunca há"): a troca do texto do prompt é da P7 (#897).
 - **Não rodou no Groq.** A rodada que confirma o efeito (3 a 4 chamadas do F05 do botão de treino, #873, e do botão de período) é a P11 (#901), com o sim do Angelo na hora; só contagens no repositório.
 

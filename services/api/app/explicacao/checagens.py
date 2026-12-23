@@ -1,4 +1,4 @@
-"""Checagens do texto do feedback (issues #325 e #755; ADR 0013, item 4, e ADR 0019, item 2A): `checagens_feedback@8`.
+"""Checagens do texto do feedback (issues #325 e #755; ADR 0013, item 4, e ADR 0019, item 2A): `checagens_feedback@9`.
 
 Função pura: sem banco, sem rede, sem IA, sem log. Confere um texto contra o pacote de fatos (`fatos_treino@3`) e devolve se foi aprovado e, se não,
 os **códigos** dos motivos. Texto reprovado é descartado pelo chamador (nunca gravado nem mostrado) e a nova tentativa fica para a próxima execução
@@ -18,7 +18,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-VERSAO = "checagens_feedback@8"
+VERSAO = "checagens_feedback@9"
 
 LINHAS_MIN, LINHAS_MAX = 3, 5  # ADR 0013, item 4.3
 LINHAS_MIN_SEM_CHECKIN = 2  # ADR 0019, item 2A: o treino mais magro sem check-in fecha em 2 linhas (só no treino)
@@ -157,11 +157,15 @@ VERBOS = frozenset({
     "há", "existe", "existem", "consta", "constam", "falta", "faltam", "traz", "trazem", "possui", "possuem", "inclui", "incluem",
     "contém", "contêm", "indica", "indicam",
 })
+# checagens_feedback@9 (#894, sugestão da Duda): unidades abreviadas, número por extenso, decimal, até dois quantificadores e "há pouco" sozinho.
 # "há" de tempo decorrido ("Última corrida há 3 dias.", "há muito tempo", "há poucas semanas"): não afirma nada sobre o dado e NÃO conta como
 # verbo. Regra mínima (#880): "há" seguido, com no máximo um quantificador antes, de uma unidade de tempo. "Há 3 treinos" e "Há carga" seguem verbo.
+_HA_QUANTIFICADOR = (r"(?:mais de|menos de|cerca de|quase|aproximadamente|uns|umas|alguns|algumas|algum|alguma|poucos|poucas|pouco|muitos|muitas|"
+                     r"muito|vários|várias|um|uma|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|\d+(?:[.,]\d+)?)")
+_HA_UNIDADE = r"(?:dias?|d|semanas?|mês|meses|anos?|horas?|h|minutos?|min|segundos?|s|tempo|instantes?|momentos?)"
 _HA_DE_TEMPO = re.compile(
-    r"(?<![\wà-ÿ])há\s+(?:(?:mais de|menos de|cerca de|quase)\s+)?(?:\d+|um|uma|dois|duas|alguns|algumas|poucos|poucas|muitos|muitas|vários|várias|uns|umas|muito|pouco)?\s*"
-    r"(?:dias?|semanas?|mês|meses|anos?|horas?|minutos?|tempo)(?![\wà-ÿ])")
+    rf"(?<![\wà-ÿ])há\s+(?:{_HA_QUANTIFICADOR}\s+){{0,2}}{_HA_UNIDADE}(?![\wà-ÿ])"  # "há 3 dias", "há 47 min", "há uns 3 dias", "há algum tempo"
+    r"|(?<![\wà-ÿ])há\s+(?:pouco|muito)(?=\s*(?:[,.;:!?]|$))")  # "há pouco." (sem substantivo depois); "Há pouco dado" segue o haver
 _PRETERITO = re.compile(r"^[a-zà-ÿ]{3,}(ou|eu|iu|aram|eram|iram)$")  # "percorreu", "nadou", "pedalaram"; "seu" e "meu" não entram (3 letras)
 # Frases curtas sem verbo que os exemplos aprovados usam: "Sem comparação ...", o gerúndio de "Ainda aprendendo o seu normal..." e a
 # abertura descritiva do exemplo 6 ("Natação de 1.600 m em 40 min, com FC média de 128 bpm."). Uma lista de valores sem isso reprova.
