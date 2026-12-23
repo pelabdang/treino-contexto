@@ -11,6 +11,8 @@ Issue #760, Meta 17. Texto conferido pela Nina e pelo Caio no PR #785 e revisado
 
 > **Provisório e marcado.** Vale até a consulta de LGPD. Não é aconselhamento jurídico. Só dado sintético e o dado do Angelo; nenhum aluno real.
 
+> **Proposta em aberto (Meta 19, #834):** a seção "Proposta de redação da Meta 19", no fim, propõe tirar "Hoje o aplicativo ainda não mostra esses resumos a você" e dizer que o atleta também pede a IA de período. **Aguarda o Angelo.** O texto vigente (blocos 1 a 3) **não mudou**.
+
 ## O que muda em relação ao `termo@1`
 - Feedback escrito pelo professor, com edição depois de enviar ("editado em") e feedback da IA do aluno visível ao professor, marcado "da IA" (ADR 0019, itens 4 e 5 de "Consequências").
 - Feedback da IA só no toque do botão (a frase "hoje ele é gerado sozinho" sai; nenhuma rotina do aplicativo o gera sozinha, só o comando do operador, que não é recurso do app); vale também para treino sem check-in; não usa os textos do professor como exemplo.
@@ -120,3 +122,43 @@ Se algum aceite do `@2` já foi gravado em desenvolvimento, ele vale para o text
 3. **A modalidade e o tipo do exemplo entram no texto do termo** (uma linha no item "Feedback do professor como exemplo") **ou ficam de fora** de forma explícita.
 
 Para o atleta **sem professor** (que usa o botão sem aceitar termo nenhum), a observação 2 do adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]] segue valendo para a consulta de LGPD.
+
+## Proposta de redação da Meta 19 (#834, Nina, 23/12; aguarda o Angelo)
+**Status: proposta, não aplicada.** Nada do código nem do texto vigente muda neste PR. A troca do texto de consentimento é decisão do Angelo, que ainda não aprovou esta redação; o Theo pede. Conferência do Caio: pendente neste PR (o que o botão leva ao provedor foi lido no código, abaixo).
+
+**O problema, em duas frases.** O atleta passou a ver os resumos (#875, app do atleta na API real; rotas #824), então "Hoje o aplicativo ainda não mostra esses resumos a você" **deixou de ser verdadeira**. E o item diz "O pedido é do professor, não seu", mas o atleta agora também pede o "da IA" de período (#822, #875), e o resumo que ele vê traz o texto do professor. As duas mudam juntas (indicação do Caio).
+
+**O que o botão do atleta leva ao provedor, conferido no código** (`feedback_ia_periodo.montar_pedido`; [[modulos/camada-llm]], [[metricas/fatos-periodo]]):
+| O que vai | O que o `@2` diz | Cabe? |
+|---|---|---|
+| O prompt fixo (`feedback_periodo_prompt@1`) e o pacote `fatos_periodo@1`: treinos, semana-padrão e normal, carga, forma, quantos check-ins e opções rápidas (inclui dor) | "Hoje o resumo leva os treinos feitos, a comparação com a sua semana-padrão ..., a carga, a forma do dia ... e quantos check-ins e opções rápidas (como dor) você marcou" | Sim, é o mesmo pacote do rascunho do professor |
+| Sem datas, sem a observação do check-in, sem sono, VFC e FC de repouso, sem nome nem id | "sem datas e sem a observação que você escreveu"; sono, VFC e FC de repouso só "mais adiante" | Sim |
+| **Nenhum texto de professor e nenhum exemplo** (diferente do rascunho) | o `@2` diz que os exemplos vão no rascunho do professor; para o botão do atleta, a frase "Esse feedback não usa os textos do professor como exemplo" já vale ao treino | Sim, e a proposta o diz também para o período |
+| Na nova tentativa, só os códigos da checagem que reprovou (`reprovado_antes_por`) | não é dado do atleta | Sim |
+| O texto aprovado volta ao app marcado "da IA"; o reprovado não é gravado nem devolvido; o professor lê o aprovado | `ve[]` item 3 diz "o feedback de cada treino, o escrito por ele e o da IA que você gerou" | **Falta** semana e quinzena (decisão 2) |
+
+Não é conteúdo novo que sai do aparelho: é o **mesmo** pacote do rascunho, a pedido de outra pessoa (o atleta). Por isso a proposta é **redação**, sem `termo@3`, no mesmo raciocínio da troca de 23/12 (#869).
+
+**Redação proposta** (troca só o item "Resumos de vários treinos" do bloco 2; o resto do item, "Hoje o resumo leva ..." e "Mais adiante ...", fica como está):
+```
+- Resumos de vários treinos (semanal e quinzenal): o professor pode escrever o resumo de uma semana ou de uma quinzena sua, e você vê esses resumos no aplicativo, com o texto dele em cima. Se quiser, o professor pode pedir à IA um rascunho do resumo dele: esse pedido é dele, não seu. Nesse caso o resumo do período vai ao serviço de IA, sem datas e sem a observação que você escreveu, junto com os textos dele de exemplo (descritos acima). Você também pode tocar em "Gerar feedback da IA" no resumo de uma semana ou de uma quinzena. Esse pedido é seu: o mesmo resumo do período vai ao serviço de IA, sem datas, sem a observação que você escreveu e sem os textos do professor, e o texto volta marcado como "da IA". O professor vê o texto da IA que você pediu. Hoje o resumo leva os treinos feitos, a comparação com a sua semana-padrão e com o seu normal, a carga, a forma do dia (uma estimativa de quanto você está descansado ou cansado hoje, pela carga dos últimos dias) e quantos check-ins e opções rápidas (como dor) você marcou. Mais adiante o resumo também poderá incluir o sono, a variabilidade da frequência cardíaca e a frequência cardíaca de repouso do período. Se o que vai nos resumos mudar além disso, você recebe um novo aviso e precisa aceitar de novo.
+```
+O que mudou em relação ao texto vigente: (1) sai "Hoje o aplicativo ainda não mostra esses resumos a você"; (2) entra "e você vê esses resumos no aplicativo, com o texto dele em cima"; (3) "O pedido é do professor, não seu" vira "esse pedido é dele, não seu" e passa a valer só para o rascunho; (4) entram as frases do pedido do atleta, com "sem os textos do professor" e "O professor vê o texto da IA que você pediu".
+
+**Junto, o `escopo` e o item "O que o professor vê"** (decisão 2, recomendada): `ve[]` item 3 passa de "O feedback de cada treino, o escrito por ele e o da IA que você gerou" para **"O feedback de cada treino, semana e quinzena, o escrito por ele e o da IA que você gerou"**, e no bloco 2, em "O que o professor vê", "o feedback de cada treino (o que ele escreveu e o da IA ...)" ganha "e de cada semana e quinzena". O professor já lê esse "da IA" na tela do período ([[design/telas/feedback-professor]], Parte 4); o `@2` hoje só o diz do treino.
+
+**Arquivos que mudam juntos** (no PR da troca, **depois** do Angelo; mexer no texto sem subir a versão é a prática do `@2` provisório):
+1. `services/api/app/servicos/consentimento.py`: `TERMO_TEXTO` (o item dos resumos e, na decisão 2, "O que o professor vê") e `TERMO_ESCOPO["ve"][2]`;
+2. o **bloco 2** (e o bloco 3, se a decisão 2 for sim) deste arquivo, copiados do código;
+3. o **teste de consentimento** (`services/api/tests/rotas/test_consentimento.py`): `test_termo_2_texto_e_escopo_...` confere o trecho "Hoje o aplicativo ainda não mostra esses resumos a você" (tem de virar `not in`) e o `ve[2]` por igualdade;
+4. o **e2e da Meta 18** (`tests/test_e2e_meta18.py`, a linha que confere a frase "sai quando a #774 ligar na API real (#834)");
+5. a linha do `termo@2` em `docs/glossario.md` ("O aplicativo do atleta ainda não mostra esses resumos"; passa a dizer que mostra e que o atleta pode pedir a IA do período);
+6. os guias que citam a frase ([[produto/meta-18-como-rodar]], "Achados") e o roteiro ([[produto/roadmap]], que fala em "sai quando a Meta 19 for ao ar").
+Aceites do `@2` já gravados em desenvolvimento valem para o texto antigo (sem aluno real, sem problema).
+
+**Pode ficar como está até o aceite?** Sim, enquanto o termo é provisório e não há aluno real (só dado sintético e o do Angelo). **Antes** de qualquer atleta ou professor reais, a frase tem de estar trocada: com a tela no ar, o texto vigente afirma uma coisa que o app já não faz. A rodada no Groq do botão (#836) já rodou só com fixtures, sem aluno.
+
+**Decisões do Angelo:**
+1. **Aceitar a troca como redação**, sem `termo@3` (o conteúdo que vai à IA é o do pacote do rascunho; o que muda é quem pede e que o atleta vê o resumo). Se o Theo ou o Angelo entenderem que muda o contrato com o atleta, é `termo@3` e todos aceitam de novo.
+2. **Dizer no termo e no `escopo` que o professor vê o "da IA" de semana e quinzena** (recomendado) **ou** deixar só "de cada treino".
+3. **O atleta sem professor** (usa o botão sem aceitar termo nenhum): a observação 2 do adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]] segue valendo para a consulta de LGPD; esta proposta não a resolve.
