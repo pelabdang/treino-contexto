@@ -1,6 +1,6 @@
 // Leitura do atleta: feedback do professor e "Gerar feedback da IA" no treino (#759, ADR 0019). Contrato da API real (PR #771 e #772):
 // `feedback_professor` (lista) e `feedback_ia` no treino, e `POST /atletas/{id}/feedback-ia` só com `escopo: "treino"`. Os tipos moram aqui até o
-// cliente gerado (packages/api-client) trazer estes corpos. Resumos de semana e quinzena: #774, depois da #756.
+// cliente gerado (packages/api-client) trazer estes corpos. Resumos de semana e quinzena: `src/resumos/api.ts` (#774).
 // Privacidade: o texto do professor e o da IA são dado de saúde. Nada deles vai para log, console, URL, armazenamento nem mensagem de erro.
 import type { OpcoesCliente } from "@treino/api-client";
 
@@ -47,8 +47,8 @@ export const temLeituraNova = (corpo: object): boolean => "feedback_ia" in corpo
 const atleta = (id: number) => `/atletas/${encodeURIComponent(String(id))}`;
 const json = { Accept: "application/json" };
 
-/** O `PedidoFeedbackIaIn` real só aceita `escopo: "treino"` nesta versão (semana e quinzena: #756 e #774). */
-export type AlvoIa = { escopo: "treino"; atividade_id: number };
+/** O alvo do pedido (adendo 25 da ADR 0004): um treino, ou um período pela segunda-feira da primeira semana. O `PedidoFeedbackIaIn` do cliente gerado só tem `treino` até a #825. */
+export type AlvoIa = { escopo: "treino"; atividade_id: number } | { escopo: "semana" | "quinzena"; periodo_inicio: string };
 
 export type ResultadoIa =
   | { ok: true; dados: FeedbackIa }

@@ -38,6 +38,12 @@ const ACESSOS = {
   atleta37: "token-sintetico-atleta-37",
   // Início v5: o atleta 7 não tem check-in pendente (check-ins em dia).
   atleta7: "token-sintetico-atleta-7",
+  // Resumos do atleta (#774): 11 e 12 têm cartão no Início; 13 pedido dá 429, 14 indisponível, 15 erro 500; 2 sem resumos; 28 a lista dá 500; 29 derruba a conexão; 39 demora 6 s.
+  atleta11: "token-sintetico-atleta-11",
+  atleta12: "token-sintetico-atleta-12",
+  atleta13: "token-sintetico-atleta-13",
+  atleta14: "token-sintetico-atleta-14",
+  atleta15: "token-sintetico-atleta-15",
   // Conexões (#665): 41 dois professores ativos, 42 três, 43 o GET dá 500, 44 o GET derruba a conexão, 45 o DELETE derruba a conexão, 46 o DELETE dá 500.
   atleta41: "token-sintetico-atleta-41",
   atleta42: "token-sintetico-atleta-42",
@@ -74,6 +80,31 @@ const ROTAS = [
   { nome: "atleta-feedback-sem-professor", caminho: "/treino/101" },
   { nome: "atleta-feedback-indisponivel", caminho: "/treino/114", clicar: ["gerar-feedback-ia"] },
   { nome: "atleta-feedback-limite", caminho: "/treino/115", clicar: ["gerar-feedback-ia"] },
+  // Resumos do atleta (#774; ids e períodos em scripts/api-falsa-resumos.js). Uma rota por estado da spec; os acessos 11 a 15 têm o `resumo_novo` do Início.
+  // "?": a API falsa lembra o pedido, então a segunda captura já abre com o texto da IA (o mesmo resultado).
+  { nome: "resumo-inicio-professor", caminho: "/", acesso: "atleta11" }, // cartão "Ler resumo"
+  { nome: "resumo-inicio-ia", caminho: "/", acesso: "atleta12" }, // cartão com o botão "Gerar feedback da IA"
+  { nome: "resumo-inicio-ia-pedido", caminho: "/resumos/semana/2026-12-07?gerar=1", acesso: "atleta12" }, // aberto pelo botão do cartão: o pedido sai ao abrir
+  { nome: "resumo-inicio-ia-limite", caminho: "/resumos/semana/2026-12-07?gerar=1", acesso: "atleta13" }, // 429
+  { nome: "resumo-inicio-ia-indisponivel", caminho: "/resumos/semana/2026-12-07?gerar=1", acesso: "atleta14" },
+  { nome: "resumo-inicio-ia-erro", caminho: "/resumos/semana/2026-12-07?gerar=1", acesso: "atleta15" }, // 500: o cartão continua no Início
+  { nome: "resumo-conta", caminho: "/conta" }, // a linha "Resumos"
+  { nome: "resumos-lista", caminho: "/resumos" },
+  { nome: "resumos-vazio", caminho: "/resumos", acesso: "atleta2" },
+  { nome: "resumos-erro", caminho: "/resumos", acesso: "atleta28" },
+  { nome: "resumos-sem-internet", caminho: "/resumos", acesso: "atleta29" },
+  { nome: "resumos-carregando", caminho: "/resumos", acesso: "atleta39", soCarregar: true, esperarPor: "estado-carregando" },
+  { nome: "resumo-quinzena-ia-gerado", caminho: "/resumos/quinzena/2026-11-30", clicar: ["?gerar-feedback-ia"] }, // o toque no botão da IA; o professor segue em cima
+  { nome: "resumo-quinzena-antes-do-toque", caminho: "/resumos/quinzena/2026-11-30", acesso: "atleta11" },
+  { nome: "resumo-semana-editado", caminho: "/resumos/semana/2026-12-07" }, // "editado em"
+  { nome: "resumo-sem-treino", caminho: "/resumos/semana/2026-11-23" }, // frase da API, sem botão; o texto do professor fica
+  { nome: "resumo-ia-pronta", caminho: "/resumos/semana/2026-11-16" }, // só "Da IA", sem botão
+  { nome: "resumo-desatualizado", caminho: "/resumos/semana/2026-11-09" }, // sem o texto antigo; o botão volta
+  { nome: "resumo-sem-professor", caminho: "/resumos/semana/2026-11-02" }, // convite e botão
+  { nome: "resumo-indisponivel", caminho: "/resumos/semana/2026-11-02", clicar: ["gerar-feedback-ia"] },
+  { nome: "resumo-limite", caminho: "/resumos/semana/2026-10-26", clicar: ["gerar-feedback-ia"] }, // 429 com a frase de espera
+  { nome: "resumo-so-professor-frase-longa", caminho: "/resumos/quinzena/2025-12-29" }, // fora da janela, sem botão; o período mais longo (31 caracteres)
+  { nome: "resumo-nao-encontrado", caminho: "/resumos/semana/2026-01-05" }, // 404
   { nome: "treino-pronto-clima", caminho: "/treino/107", rolarAoFim: true }, // rola até o fim: o cartão Clima (último) aparece inteiro
   { nome: "treino-feedback-pendente", caminho: "/treino/112" },
   { nome: "treino-feedback-desatualizado", caminho: "/treino/113" },

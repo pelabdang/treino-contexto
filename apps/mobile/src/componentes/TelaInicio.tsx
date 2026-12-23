@@ -17,6 +17,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { usePerguntasProntas } from "../chat/prontas";
 import { buscarConexoes, type Conexoes } from "../conexoes/lista";
 import { buscarCheckinsPendentes } from "../checkin/api";
+import { buscarResumos, type Escopo, type Resumos } from "../resumos/api";
 import { comFoco } from "../tema/foco";
 import { buscarTreinos, type ItemTreino } from "../treinos/api";
 import { BotaoEnviarFit } from "./BotaoEnviarFit";
@@ -24,6 +25,7 @@ import { CartaoQuinzena } from "./CartaoQuinzena";
 import { CartaoTreino } from "./CartaoTreino";
 import { BlocoSemana } from "./BlocoSemana";
 import { CartaoCheckinGrande } from "./CartaoCheckinGrande";
+import { CartaoResumoNovo } from "./CartaoResumoNovo";
 import { ChatNoInicio } from "./ChatNoInicio";
 import { diaCurto, hojePorExtenso } from "./datasInicio";
 import { EsqueletoCartoes, EsqueletoPendentes } from "./Esqueleto";
@@ -51,6 +53,8 @@ type Props = {
   /** "Seu professor" (#665, Meta 15): a linha vem pronta da API (`seu_professor`). Com conexão, `aoAbrirConexoes` abre Conta, Conexões; sem conexão, `aoDigitarCodigo` abre o campo do código. Sem `aoAbrirConexoes` a linha não aparece nem busca. */
   aoAbrirConexoes?: () => void;
   aoDigitarCodigo?: () => void;
+  /** Cartão do resumo (#774): só aparece com `resumo_novo` da API. `gerar` é o toque no botão "Gerar feedback da IA" do cartão. Sem `aoAbrirResumo` o cartão não aparece nem busca. */
+  aoAbrirResumo?: (escopo: Escopo, periodoInicio: string, gerar: boolean) => void;
   /** Muda quando a aba volta ao foco: tudo é buscado de novo. */
   atualizar?: number;
   fetchFn?: typeof fetch;
@@ -90,7 +94,7 @@ function useBusca<T>(buscar: () => Promise<Resultado<T>>, entidade: string, refr
 
 const IDS_NO_TOPO = ["esta_semana", "hoje_na_semana"];
 
-export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderCheckin, aoVerTodos, aoVerPendentes, aoAbrirDestino, aoAbrirChat, aoPerguntar, aoAbrirConversas, aoAbrirConexoes, aoDigitarCodigo, atualizar = 0, fetchFn, agora = () => new Date() }: Props) {
+export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderCheckin, aoVerTodos, aoVerPendentes, aoAbrirDestino, aoAbrirChat, aoPerguntar, aoAbrirConversas, aoAbrirConexoes, aoDigitarCodigo, aoAbrirResumo, atualizar = 0, fetchFn, agora = () => new Date() }: Props) {
   const tema = useTema();
   const margem = useMargemTela();
   const styles = useMemo(() => criarEstilos(tema, margem), [tema, margem]);
@@ -110,6 +114,14 @@ export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderC
     atualizar,
   );
   const seuProfessor = aoAbrirConexoes && conexoes.tipo === "ok" ? conexoes.dados.seu_professor : null;
+
+  // Cartão do resumo: extra. Se a busca falha, a rota ainda não existe ou o corpo não tem o formato, ele some em silêncio.
+  const [resumos] = useBusca<Resumos>(
+    () => (aoAbrirResumo ? buscarResumos(atletaId, opcoes) : Promise.resolve({ ok: false, erro: { tipo: "http", status: 0 } } as Resultado<Resumos>)),
+    `resumos-${atletaId}-${opcoes.baseUrl}-${aoAbrirResumo ? "sim" : "nao"}`,
+    atualizar,
+  );
+  const resumoNovo = aoAbrirResumo && resumos.tipo === "ok" ? (resumos.dados.resumo_novo ?? null) : null;
 
   const todosCartoes = aoAbrirDestino && numeros.tipo === "ok" && Array.isArray(numeros.dados.cartoes) ? numeros.dados.cartoes : [];
   const semana = todosCartoes.find((c) => c.id === "esta_semana");
@@ -174,6 +186,8 @@ export function TelaInicio({ apiUrl, atletaId, nome, aoAbrirTreino, aoResponderC
         )}
 
         {semana && aoAbrirDestino && <BlocoSemana cartao={semana} heroi={emDia} aoAbrir={aoAbrirDestino} />}
+
+        {resumoNovo && aoAbrirResumo && <CartaoResumoNovo resumo={resumoNovo} aoAbrir={(gerar) => aoAbrirResumo(resumoNovo.escopo, resumoNovo.periodo_inicio, gerar)} />}
 
         {aoAbrirChat && aoPerguntar && aoAbrirConversas && (
           <ChatNoInicio perguntas={perguntas} aoAbrirChat={aoAbrirChat} aoPerguntar={aoPerguntar} aoAbrirConversas={aoAbrirConversas} semProntas={semTreinos} />
