@@ -1,4 +1,4 @@
-"""Checagens do texto da IA de semana e quinzena: `checagens_periodo@2` (issue #815; ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência").
+"""Checagens do texto da IA de semana e quinzena: `checagens_periodo@3` (issue #815; ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência").
 
 Função pura: sem banco, sem rede, sem IA, sem log. Confere o texto contra o pacote `fatos_periodo@1` e devolve se foi aprovado e, se não, só os
 **códigos** dos motivos (nunca o texto nem o termo que reprovou). **Reusa** as funções e as listas da `checagens_feedback` (`checagens.py`):
@@ -29,7 +29,7 @@ from typing import Any
 
 from app.explicacao import checagens as fb
 
-VERSAO = "checagens_periodo@2"
+VERSAO = "checagens_periodo@3"
 PREFIXO_DO_PACOTE = "fatos_periodo@"
 
 LINHAS_MIN, LINHAS_MAX = 3, 6  # ADR 0019, item 7
@@ -39,11 +39,13 @@ TEXTO_MAX_CARACTERES = 900
 SIGLAS_DA_FORMA = frozenset({"CTL", "ATL", "TSB"})  # lista local: `checagens.SIGLAS_PERMITIDAS` não muda
 MENOS = "−"
 
-MOTIVOS = fb.MOTIVOS  # os mesmos códigos da `checagens_feedback`
+# Os códigos da `checagens_feedback` mais os dois da recuperação do período (`@3`, #894, adendo 3 da ADR 0019, seção 4, itens 5 e 7).
+MOTIVOS = (*fb.MOTIVOS, "recuperacao_outra_comparacao", "recuperacao_comenta_falta")
 
 _SIGLA = re.compile(r"(?<!\w)(?:CTL|ATL|TSB)(?!\w)", re.IGNORECASE)
 _TSB = re.compile(r"(?<!\w)tsb(?!\w)[^\d\n]{0,30}?([+-])?(\d+,\d)(?:\s+(acima|abaixo)(?!\w))?")
 _DATA = re.compile(r"\d{4}-\d{2}-\d{2}|(?<![\d,.])\d{1,2}/\d{1,2}(?:/\d{2,4})?(?![\d])")
+_LINHA_DE_RECUPERACAO = re.compile(r"\s*(sono|vfc|fc de repouso):")
 _DOR = re.compile(r"(?<!\w)(dor|dores|doer|doi|doloroso|dolorosa|dolorido|dolorida)(?!\w)")
 
 
@@ -151,6 +153,10 @@ def sem_elogio(plano: str, pacote: Mapping[str, Any]) -> set[str]:
 def forma(texto: str, linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
     """3 a 6 linhas de até 140 caracteres, 900 no total; o resto (Markdown, linha sem verbo, conclusão e número repetidos) é o da `checagens_feedback`."""
     motivos = fb._forma(texto, linhas, pacote) - {"forma_linhas", "forma_tamanho_linha"}
+    # A linha da recuperação no formato do adendo 3 ("Sono: 7 h 3 min por noite (...), dentro do normal de 7 h 15 min.", a frase fixa de poucas
+    # noites) é um rótulo seguido de valores, sem verbo, por desenho: não reprova por `forma_sem_verbo` (`@3`, #894). As outras linhas, sim.
+    if "forma_sem_verbo" in motivos and all(fb._tem_verbo(x) or _LINHA_DE_RECUPERACAO.match(fb._plano(x)) for x in linhas):
+        motivos.discard("forma_sem_verbo")
     if not LINHAS_MIN <= len(linhas) <= LINHAS_MAX:
         motivos.add("forma_linhas")
     if len(texto) > TEXTO_MAX_CARACTERES or any(len(x) > LINHA_MAX_CARACTERES for x in linhas):
@@ -169,7 +175,7 @@ def checar_texto(pacote: Mapping[str, Any], texto: str) -> fb.Resultado:
     """
     linhas = [x for x in texto.split("\n") if x.strip()]
     plano = fb._plano(texto)
-    achados = (forma(texto, linhas, pacote) | fb._recuperacao(linhas, pacote) | fb._concordancia(plano)
+    achados = (forma(texto, linhas, pacote) | recuperacao(linhas, pacote) | fb._concordancia(plano)
                | fb._clima_estado(fb._mascarar_rotulos(plano, pacote), pacote) | numeros(pacote, texto, plano)
                | fb._linguagem(texto, plano, pacote) | sem_elogio(plano, pacote) | dor_e_atalhos(plano, pacote, True)
                | siglas(texto, pacote))
@@ -183,3 +189,132 @@ def checar(pacote: Mapping[str, Any], texto: str) -> str | None:
     """Forma injetável como a `checagens.checar`: ``None`` se aprovado; senão **um** código (o primeiro de MOTIVOS). Nunca o texto."""
     r = checar_texto(pacote, texto)
     return None if r.aprovado else r.motivos[0]
+
+
+# ------------------------------------------------------------------ recuperação do período (`@3`, #894; adendo 3 da ADR 0019, seção 4)
+# Todas as listas abaixo valem só nas frases que falam de sono, VFC ou FC de repouso (as demais frases do texto não são tocadas), comparadas sem
+# acento e sem diferença de maiúscula, como palavra inteira. Escolha nossa, sem artigo. Mudar uma lista sobe `VERSAO`.
+REC_JULGAMENTO_PERIODO = (
+    "boa recuperacao", "ma recuperacao", "recuperacao boa", "recuperacao ruim", "ruim", "ruins", "boa", "bom", "otimo", "otima", "excelente",
+    "preocupante", "ideal", "insuficiente", "saudavel", "fadiga", "estresse", "doenca", "overtraining", "sobretreino", "melhor", "pior",
+    "mal dormido", "mal dormiu", "dormiu mal", "dormiu bem", "noite ruim", "noite boa", "sono ruim", "sono bom", "bem recuperado", "mal recuperado",
+    "recuperado", "descansado", "cansado", "vfc baixa", "vfc alta", "fc de repouso alta", "fc de repouso baixa",
+)
+REC_CAUSA_PERIODO = (
+    "por causa", "porque", "explica", "explicam", "explicou", "reflexo", "reflete", "refletiu", "consequencia", "por isso", "devido", "efeito",
+    "influenciou", "influencia", "afetou", "impactou", "pesou", "contribuiu", "resultado de", "gracas a", "se deve", "pois", "ja que",
+)
+# Uma noite só ou um dia: o período não tem datas, dias da semana nem noite individual.
+REC_OUTRO_DIA_PERIODO = (
+    "ontem", "anteontem", "hoje", "noite anterior", "ultima noite", "na noite", "numa noite", "uma noite", "essa noite", "esta noite", "dormiu",
+    "dormiram", "segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo", "segunda-feira", "terca-feira", "quarta-feira",
+    "quinta-feira", "sexta-feira", "fim de semana",
+)
+REC_OUTRA_COMPARACAO = (
+    "semana passada", "semana anterior", "quinzena passada", "quinzena anterior", "periodo anterior", "mes passado", "em relacao a",
+    "em relacao ao", "comparado com", "comparada com", "comparado a", "melhorou", "piorou", "subiu", "caiu", "aumentou", "diminuiu", "cresceu",
+    "recuperou", "mais que", "menos que", "mais do que", "menos do que", "tendencia",
+)
+REC_COMENTA_FALTA = (
+    "dormiu pouco", "pouco sono", "nao usou", "sem usar", "esqueceu", "nao colocou", "relogio", "aparelho", "nao dormiu", "como so", "so houve",
+    "houve so", "poucas noites", "dados insuficientes", "falta de dado", "faltaram", "faltou",
+)
+# Vocabulário de outra medida na mesma frase: a recuperação não divide a frase com o resultado do treino nem com a carga (o "reflexo" é causa).
+REC_MISTURA_PERIODO = (
+    *fb.REC_MISTURA, "treino", "treinos", "corrida", "corridas", "natacao", "ciclismo", "longo", "longos", "leve", "leves", "intervalado",
+    "intervalados", "ctl", "atl", "tsb", "forma", "check-in", "checkin", "dor", "tipo", "tipos",
+)
+_MEDIDA_DA_PALAVRA = {"fc de repouso": "fc_repouso", "vfc": "vfc", "sono": "sono", "dormiu": "sono", "dormiram": "sono"}
+_ROTULO = {"sono": "Sono", "vfc": "VFC", "fc_repouso": "FC de repouso"}
+_UNIDADES = {"sono": ("h", "min"), "vfc": ("ms",), "fc_repouso": ("bpm",)}
+_COMPARACAO_DO_PERIODO = re.compile(r"(?<!\w)(abaixo|acima|dentro) d[oa] (?:seu )?normal(?!\w)")
+_NUMERO_COM_UNIDADE = re.compile(r"(?<![\w,.])(\d+(?:,\d+)?)\s?(h|min|ms|bpm)(?!\w)")
+_NOITES = re.compile(r"(?<![\w,.])(\d+) noites?(?!\w)")
+
+
+def frase_poucas_noites(medida: str, n: int, total: int, escopo: str) -> str:
+    """A frase fixa de `poucas_noites` (adendo 3, seção 2): "Sono: só 3 de 7 noites com dado nesta semana; sem comparação."."""
+    return f"{_ROTULO[medida]}: só {n} de {total} noites com dado nesta {'quinzena' if escopo == 'quinzena' else 'semana'}; sem comparação."
+
+
+def _numeros_do_texto_da_medida(m: Mapping[str, Any]) -> set[tuple[str, str]]:
+    achados: set[tuple[str, str]] = set()
+    for chave in ("valor_texto", "normal_texto", "diferenca_texto"):
+        achados |= set(_NUMERO_COM_UNIDADE.findall(m.get(chave) or ""))
+    return achados
+
+
+def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
+    """Sono, VFC e FC de repouso do período no texto (adendo 3 da ADR 0019, seção 4; `checagens_periodo@3`). Só as frases que falam das
+    três medidas são tocadas; o pacote é o bloco `recuperacao` do `fatos_periodo@2` (`medidas[]` com `medida`, `estado`, `n`, `total`, `*_texto`).
+
+    1. Sem o bloco, ou com ele `sem_dado`, ou medida que o bloco não traz (`sem_dado`): citar reprova (`recuperacao_sem_pacote`).
+    2. Causa, julgamento (e termo clínico), outra comparação, uma noite ou um dia, comentar a falta e outra medida na mesma frase: um código cada.
+    3. Número e direção do pacote: o valor, o normal e a diferença são os `*_texto` **da própria medida** (a duração do sono não pode ser dita
+       como VFC) e a contagem de noites é `n` ou `total`; a direção só "abaixo/acima/dentro do normal" e igual ao estado; `aprendendo` e
+       `poucas_noites` não comparam. `poucas_noites` só pela frase fixa; `aprendendo` diz que ainda não há o normal.
+    A frase fixa de `poucas_noites` é conferida palavra por palavra e vale uma vez por medida."""
+    bloco = pacote.get("recuperacao") or {}
+    medidas = {m.get("medida"): m for m in bloco.get("medidas") or []}
+    escopo = (pacote.get("periodo") or {}).get("escopo", "semana")
+    fixas = {fb._plano(frase_poucas_noites(c, m["n"], m["total"], escopo)).rstrip("."): c
+             for c, m in medidas.items() if m.get("estado") == "poucas_noites"}
+    motivos: set[str] = set()
+    citou_aprendendo = False
+    frases = [x for linha in linhas for x in re.split(r"(?<=[.!?])\s+", linha) if x.strip()]
+    for frase in frases:
+        plano = fb._plano(frase)
+        if not fb._e_linha_rec(frase, pacote):
+            continue
+        sem_ponto = plano.strip().rstrip(".")
+        if sem_ponto in fixas:
+            fixas.pop(sem_ponto)  # a frase fixa vale uma vez; o que sobra dela é conferido abaixo
+            continue
+        mascarada = fb._mascarar_rotulos(plano, pacote)
+        if not medidas:
+            motivos.add("recuperacao_sem_pacote")  # sem recuperação no pacote, sem recuperação no texto
+            continue
+        if fb._tem_termo(mascarada, REC_CAUSA_PERIODO):
+            motivos.add("linguagem_causa")
+        if fb._tem_termo(mascarada, REC_JULGAMENTO_PERIODO):
+            motivos.add("linguagem_julgamento")
+        if fb._tem_termo(mascarada, REC_OUTRO_DIA_PERIODO) or _DATA.search(frase):
+            motivos.add("recuperacao_outro_dia")
+        if fb._tem_termo(mascarada, REC_OUTRA_COMPARACAO):
+            motivos.add("recuperacao_outra_comparacao")
+        if fb._tem_termo(mascarada, REC_COMENTA_FALTA):
+            motivos.add("recuperacao_comenta_falta")
+        sobra = mascarada.replace("fc de repouso", " ")
+        if fb._tem_termo(sobra, REC_MISTURA_PERIODO) or re.search(r"\d\s?°\s?c|/km|pontos|\bua\b", sobra):
+            motivos.add("recuperacao_mistura")
+        if len(fb._COMPARACAO.findall(mascarada)) != len(_COMPARACAO_DO_PERIODO.findall(mascarada)):
+            motivos.add("recuperacao_forma")  # só "abaixo/acima/dentro do normal"
+        marcas = list(fb._MEDIDA_NA_FRASE.finditer(mascarada))
+        for i, mt in enumerate(marcas):
+            fim = marcas[i + 1].start() if i + 1 < len(marcas) else len(mascarada)
+            trecho = mascarada[mt.start():fim]
+            chave = _MEDIDA_DA_PALAVRA[mt.group(1)]
+            m = medidas.get(chave)
+            if m is None:  # medida sem_dado (ou fora do pacote): nem se cita
+                motivos.add("recuperacao_sem_pacote")
+                continue
+            estado = m.get("estado")
+            achadas = set(fb._COMPARACAO.findall(trecho))
+            if estado in ("abaixo", "acima", "dentro"):
+                if achadas - {estado}:
+                    motivos.add("recuperacao_forma")  # direção invertida
+            else:  # aprendendo e poucas_noites não comparam; poucas_noites nem tem o que dizer fora da frase fixa
+                if achadas or estado == "poucas_noites":
+                    motivos.add("recuperacao_forma")
+            citou_aprendendo = citou_aprendendo or estado == "aprendendo"
+            permitidos = _numeros_do_texto_da_medida(m)
+            for numero, unidade in _NUMERO_COM_UNIDADE.findall(trecho):
+                if unidade not in _UNIDADES[chave]:
+                    motivos.add("recuperacao_mistura")  # a duração do sono dita como VFC, a VFC em bpm...
+                elif (numero, unidade) not in permitidos:
+                    motivos.add("numero_fora_do_pacote")
+            if any(int(n) not in (m.get("n"), m.get("total")) for n in _NOITES.findall(trecho)):
+                motivos.add("numero_fora_do_pacote")
+    if citou_aprendendo and not re.search(r"aprendendo|sem o normal|sem normal", fb._plano(" ".join(linhas))):
+        motivos.add("recuperacao_sem_aprendendo")  # citou medida aprendendo: tem de dizer que ainda não há o normal
+    return motivos

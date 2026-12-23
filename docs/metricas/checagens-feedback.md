@@ -5,15 +5,18 @@ dono: caio
 atualizado: 2026-12-23
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-chat]]
 ---
-# Checagens do texto do feedback (`checagens_feedback@8`) e lista de linguagem proibida
+# Checagens do texto do feedback (`checagens_feedback@9`) e lista de linguagem proibida
 
-> **Semana e quinzena** têm a `checagens_periodo@2` ([[metricas/checagens-periodo]]), que reusa as funções e as listas daqui: mudar uma lista daqui sobe as duas versões (a regra da 0017). A **`@8`** (#880) ampliou `VERBOS` e criou a regra do "há" de tempo (ver `forma_sem_verbo`); por isso o período foi para a `@2`. O rascunho do professor não tem `forma_sem_verbo`: a `checagens_rascunho@1` não muda.
+> **Semana e quinzena** têm a `checagens_periodo@3` ([[metricas/checagens-periodo]]), que reusa as funções e as listas daqui: mudar uma lista daqui sobe as duas versões (a regra da 0017). A **`@8`** (#880) ampliou `VERBOS` e criou a regra do "há" de tempo (ver `forma_sem_verbo`); por isso o período foi para a `@2`. O rascunho do professor não tem `forma_sem_verbo`: a `checagens_rascunho@1` não muda.
 
 ## O que mede
 Se um texto escrito pela camada de LLM pode chegar ao atleta (ADR 0013, item 4). Não é uma métrica de treino: é a **guarda em código** entre o texto e o app. Função pura
 `checar_texto(pacote, texto)` em `services/api/app/explicacao/checagens.py`: sem banco, sem rede, sem IA, sem log. Devolve `Resultado(aprovado, motivos)`, com os **códigos** dos motivos
 (nunca o texto nem o termo que reprovou, para nada de dado de saúde ir parar em log). **Qualquer reprovação descarta o texto** (decisão 8): ele não é gravado, não chega ao app, e o feedback do
 treino fica `sem_feedback` com `motivo = texto_reprovado`; a nova tentativa é um novo toque no botão "Gerar feedback da IA" (#755) ou uma execução do operador. Não há texto de reserva escrito por regra.
+
+## Versão `@9` (23/12, #894): o "há" de tempo, ampliado (sugestão da Duda)
+O `_HA_DE_TEMPO` da `@8` deixava passar como verbo o "há" de tempo escrito de outro jeito: "há 47 min" (unidade abreviada), "há três dias" (número por extenso), "há 1,5 hora" (decimal), "há uns 3 dias" (dois quantificadores), "há algum tempo" e "há pouco". A `@9` aceita unidades abreviadas (h, min, s, d), números por extenso, decimal, até **dois** quantificadores (algum, uns, pouco, muito, mais de, cerca de...) e "há pouco"/"há muito" **sozinhos** (seguidos de pontuação ou do fim da linha). "Há pouco dado de clima.", "Há 3 treinos na semana." e "Não há carga pela PSE." seguem com verbo. Ambígua de propósito: "Há 3 dias sem treino." e "Há 47 min de treino." reprovam (lidas como tempo). Muda o treino (`@9`) e o período; testes em `test_checagens.py`. Nenhuma rodada no Groq.
 
 ## Versão `@8` (23/12, #880): verbos de ausência e o "há" de tempo
 Decisão do Theo (23/12): **ampliar `VERBOS`**, em vez de deixar só o prompt mandar o verbo. Motivo medido na #879: frases de ausência corretas ("Não há carga pela PSE.", "Não há check-in.", "Não existe carga do relógio.") reprovavam só por `forma_sem_verbo`, porque a lista não tinha o verbo (causa provável do R06 da rodada da #836 e possível causa do F05 do botão de treino, #873; não confirmado no provedor, a rodada é a P11, #901).
@@ -126,7 +129,7 @@ Ponto de partida: a lista da ADR 0013 (item 4.2), ampliada. Mudar qualquer lista
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). Decisões do Angelo de 10/11: tom aprovado como está, observação positiva só quando um fato a sustenta, clima e check-in lado a lado, dor em uma frase neutra.
 
 ## Código e teste
-- Código: `services/api/app/explicacao/checagens.py` (`VERSAO = "checagens_feedback@8"`; as listas são constantes nomeadas no topo).
+- Código: `services/api/app/explicacao/checagens.py` (`VERSAO = "checagens_feedback@9"`; as listas são constantes nomeadas no topo).
 - Teste: `services/api/tests/explicacao/test_checagens.py`. **Os 13 textos bons passam e os 84 ruins reprovam com o motivo certo** (listas da #323, [[metricas/fatos-treino-oraculo]], escritas à mão contra os pacotes do oráculo;
   cada ruim tem exatamente um motivo). Mais casos pequenos de cada regra: unidade, número por extenso, acento e maiúscula, palavra inteira, "nós" e "nos", "sono ruim", rótulos da sensação, rótulos da sensação do pacote e de fora dele, "quente" e "frio", um ruim por termo novo da revisão da Nina, elogio com e sem fato, limites de linhas e de
   caracteres, Markdown, dor marcada e não marcada, atalhos, nome próprio e siglas, ordem dos motivos, pureza do módulo.

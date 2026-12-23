@@ -2,10 +2,10 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-12-14
+atualizado: 2026-12-23
 links: [[metricas/checagens-periodo]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/checagens-feedback]], [[metricas/feedback-professor-oraculo]], [[metricas/fatos-treino]], [[modulos/api]], [[modulos/camada-llm]]
 ---
-# Checagens do rascunho do professor (`checagens_rascunho@1`)
+# Checagens do rascunho do professor (`checagens_rascunho@2`)
 
 ## O que mede
 Se o rascunho que a IA preparou para o professor pode ir à tela dele. **Treino** e, desde a #815, **semana e quinzena** (ramo de período, abaixo). Texto reprovado não sai da API nem é gravado. O texto que o **professor** escreve não passa por aqui: só o tamanho e o formato.
@@ -67,3 +67,6 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 - **Conselho fora da lista:** "Corra mais leve amanhã.", "Faça um leve amanhã.", "Seria bom treinar leve.".
 
 - Prova só em parte o modelo real. Meta 17 (14/12, #763, `openai/gpt-oss-120b`, só fixtures): 6 chamadas do rascunho de treino com o `@1`, **6 aprovadas, nenhum falso positivo visto**. Meta 18 (23/12, #828, mesmo modelo): **5 chamadas do `rascunho_prompt@2`** (semana 2, quinzena 2, treino 1), **4 aprovadas e 1 reprovada** (`numero_por_extenso`, quinzena); o treino com o `@2` passou (1 chamada). Pouco para concluir (1 chamada por caso, sem rascunho de dois passos). Contagens em [[modulos/camada-llm]], "Rodada com o provedor de verdade, Meta 17" e "Meta 18".
+
+## Versão `@2` (23/12, #894): a recuperação do período
+O ramo de **período** passa a usar a regra `checagens_periodo.recuperacao` (sono, VFC e FC de repouso do bloco `recuperacao` do `fatos_periodo@2`), a mesma da IA: sem o bloco ou com ele `sem_dado`, citar reprova; causa, julgamento e termo clínico, conselho, uma noite ou um dia, outra comparação, comentar a falta e outra medida na mesma frase reprovam; número e direção só os do pacote; `poucas_noites` só pela frase fixa; `aprendendo` diz que ainda não há o normal. Códigos novos `recuperacao_outra_comparacao` e `recuperacao_comenta_falta` (e `recuperacao_sem_aprendendo` agora também no ramo de período). O professor fala em primeira pessoa e a frase da dor segue opcional; o ramo de **treino** não muda. Detalhe das regras em [[metricas/checagens-periodo]]. O rascunho continua sem `forma_sem_verbo`.

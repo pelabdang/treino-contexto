@@ -5,7 +5,23 @@ dono: caio
 atualizado: 2026-12-23
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-rascunho]], [[metricas/fatos-periodo]], [[metricas/feedback-professor-oraculo]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
-# Checagens do texto da IA de semana e quinzena (`checagens_periodo@2`)
+# Checagens do texto da IA de semana e quinzena (`checagens_periodo@3`)
+
+> **`@3` (#894, 23/12): a recuperação do período** (sono, VFC e FC de repouso do bloco `recuperacao` do `fatos_periodo@2`, [[metricas/fatos-periodo]]). Função `checagens_periodo.recuperacao`, também usada pelo ramo de período da `checagens_rascunho@2`. Só as frases que falam das três medidas são tocadas:
+>
+> | Regra (adendo 3 da ADR 0019, seção 4) | Código |
+> |---|---|
+> | Causa ("explica", "reflexo de", "consequência", "por causa"...) | `linguagem_causa` |
+> | Conselho ("durma mais", "reduza", "priorize"...), em qualquer parte do texto | `linguagem_conselho` |
+> | Julgamento e termo clínico ("recuperação ruim", "preocupante", "ideal", "insuficiente", "saudável", "fadiga", "estresse", "doença", "overtraining"; "abaixo" e "acima" são só direção) | `linguagem_julgamento` (e `linguagem_diagnostico`) |
+> | Uma noite só ou um dia ("na noite anterior", "ontem", "na quarta", "numa noite", "dormiu", data) | `recuperacao_outro_dia` |
+> | Outra comparação ("semana passada", "em relação a", "melhorou", "subiu"...) | `recuperacao_outra_comparacao` (novo) |
+> | Número ou direção que o pacote não traz: valor, normal e diferença são os `*_texto` **da própria medida**, a contagem de noites é `n` ou `total`, direção só "abaixo/acima/dentro do normal" e igual ao estado; `dentro` com `aprendendo` ou `poucas_noites` reprova | `numero_fora_do_pacote`, `recuperacao_forma`, `recuperacao_mistura` (medida trocada, outra medida ou carga na mesma frase) |
+> | Citar medida `sem_dado` (ou a recuperação sem o bloco) | `recuperacao_sem_pacote` |
+> | Comentar a falta ("dormiu pouco", "não usou o relógio", "como só houve 3 noites"); `poucas_noites` só pela frase fixa "Sono: só 3 de 7 noites com dado nesta semana; sem comparação." | `recuperacao_comenta_falta` (novo), `recuperacao_forma` |
+> | `aprendendo` citada sem dizer que ainda não há o normal | `recuperacao_sem_aprendendo` |
+>
+> A linha da recuperação no formato do adendo ("Sono: 7 h 3 min por noite (...), dentro do normal de 7 h 15 min.") não reprova por `forma_sem_verbo`; qualquer outra linha sem verbo, sim. Listas e códigos são escolhas nossas, sem artigo; os textos bons e ruins da seção 4 estão em `tests/explicacao/test_checagens_periodo_recuperacao.py`. Com a `checagens_feedback@9` o "há" de tempo cobre unidades abreviadas, números por extenso e quantificadores (sugestão da Duda; ver [[metricas/checagens-feedback]]). **Limite:** a checagem é por lista de palavras e não entende a frase; uma conclusão sobre a falta ou uma causa com palavras fora das listas passa. A regra de verbo exime a linha inteira que começa com "Sono:", "VFC:" ou "FC de repouso:". **Não rodou no Groq** (P11, #901).
 
 > **`@2` (#880, 23/12):** a `forma_sem_verbo` reconhece "há", "existe", "consta", "falta", "faltam", "traz", "possui", "inclui", "contém" e "indica" (e os plurais) como verbos, e o "há" de tempo ("há 3 dias") não conta. Vem da `checagens_feedback@8` ([[metricas/checagens-feedback]], "Versão `@8`"); o resto das regras é o da `@1`. **O que a #894 (P5, as sete regras de recuperação do adendo 3) herda:** a `@2` já está tomada por esta mudança, então a #894 deve subir para `checagens_periodo@3` (e a `checagens_rascunho@2`, que esta mudança não tocou, fica para ela); o roteiro da Meta 20 chama as duas de `@2` e precisa ser lido assim. Frases de ausência como "Não há carga pela PSE." não precisam mais de prompt que mande o verbo.
 

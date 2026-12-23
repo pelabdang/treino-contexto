@@ -56,8 +56,8 @@ TSB_NEGATIVO = "Foram 3 treinos de corrida na semana.\nNo domingo, o TSB era {ts
 def test_siglas_permitidas_da_checagens_feedback_nao_mudam():
     """CTL, ATL e TSB são uma lista local: a lista compartilhada fica como estava (a `VERSAO` do treino sobe por `VERBOS`, #880)."""
     assert fb.SIGLAS_PERMITIDAS == frozenset({"FC", "PSE", "UA", "C", "VFC"})
-    assert fb.VERSAO == "checagens_feedback@8" and cr.VERSAO == "checagens_rascunho@1" and cp.VERSAO == "checagens_periodo@2"
-    assert cp.SIGLAS_DA_FORMA == {"CTL", "ATL", "TSB"} and cp.MOTIVOS == fb.MOTIVOS
+    assert fb.VERSAO == "checagens_feedback@9" and cr.VERSAO == "checagens_rascunho@2" and cp.VERSAO == "checagens_periodo@3"
+    assert cp.SIGLAS_DA_FORMA == {"CTL", "ATL", "TSB"} and cp.MOTIVOS[: len(fb.MOTIVOS)] == fb.MOTIVOS
 
 
 def test_textos_bons_das_fixtures_passam_na_ia_e_no_rascunho():
@@ -392,4 +392,4 @@ def test_frases_de_ausencia_com_ha_passam_na_forma_do_periodo_e_o_ha_de_tempo_na
 
 def test_o_rascunho_nao_tem_a_regra_de_verbo_e_nao_muda_com_a_lista():
     assert "forma_sem_verbo" not in cr.MOTIVOS
-    assert cr.VERSAO == "checagens_rascunho@1"
+    assert cr.VERSAO == "checagens_rascunho@2"
