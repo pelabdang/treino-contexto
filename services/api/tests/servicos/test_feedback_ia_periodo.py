@@ -126,13 +126,14 @@ def ruim_de(ident, n=0):
 # ------------------------------------------------------------------ o prompt
 def test_prompt_dentro_do_teto_e_sem_nada_de_professor():
     assert len(prompt_periodo.TEXTO) <= lim.PROMPT_MAX_CARACTERES
-    assert prompt_periodo.VERSAO == "feedback_periodo_prompt@2"
+    assert prompt_periodo.VERSAO == "feedback_periodo_prompt@3"
     baixo = prompt_periodo.TEXTO.casefold()
     for proibido in ("exemplo", "feedbacks antigos", "estilo do professor"):
         assert proibido not in baixo
-    # o prompt não cita o que o pacote não traz: sono, VFC, FC de repouso, observação, data
-    for proibido in ("sono", "vfc", "repouso", "observação", "dd/mm", "aaaa"):
+    # o prompt não cita o que o pacote não traz: observação, data (sono, VFC e FC de repouso entram na `@3`, #897, só com o bloco `recuperacao`)
+    for proibido in ("observação", "dd/mm", "aaaa"):
         assert proibido not in baixo
+    assert 'só se "fatos.recuperacao" existir' in prompt_periodo.TEXTO
 
 
 def test_prompt_e_pacote_maximo_cabem_no_limite_por_minuto_do_provedor():
@@ -160,11 +161,11 @@ def test_as_frases_prontas_do_prompt_passam_nas_checagens_de_periodo():
 def test_prompt_v2_toda_linha_tem_verbo_e_as_frases_de_ausencia_passam_nas_checagens():
     """#878: a rodada da #836 reprovou 2 de 8 por `forma_sem_verbo` (R06, sem carga pela PSE e sem check-in). Medido em memória: "Não há ..." reprovava
     (o "há" não estava em `checagens.VERBOS`); "teve", "ficou" e "foi" passam. Desde a #880 (`checagens_feedback@8`, `checagens_periodo@2`) o "há" do haver
-    também passa; o prompt `@2` segue mandando o verbo (a troca do prompt é da P7)."""
+    também passa; o prompt `@3` (#897) já não proíbe o "há"."""
     t = prompt_periodo.TEXTO
     for frase in ("Nenhum treino teve carga pela PSE.", "Nenhum treino teve carga em pontos.", "Nenhum treino teve check-in.", "Os 2 treinos ficaram sem check-in."):
         assert frase in t, frase
-    assert 'nunca "há", "existe" ou "consta"' in t and len(t) <= lim.PROMPT_MAX_CARACTERES
+    assert 'nunca "há"' not in t and "Não há série de forma." in t and len(t) <= lim.PROMPT_MAX_CARACTERES
     abertura = "Foram 2 treinos na semana, com 60 min e 10,00 km.\nA carga foi 40,0 pontos.\n"
     pacote = fatos_periodo.fatos_periodo(FP_ENTRADA(PERIODOS_R["R06"]))  # sem_serie, sem carga pela PSE, sem check-in
     for fim in ("Nenhum treino teve carga pela PSE.\nOs 2 treinos ficaram sem check-in.", "Nenhum treino teve carga pela PSE.\nNenhum treino teve check-in."):
@@ -191,7 +192,7 @@ def test_texto_aprovado_do_oraculo_e_gravado_com_tudo(session, atleta, pacote_de
     assert len(prov.pedidos) == 1
     fb = linha(session, atleta)
     assert (fb.estado, fb.motivo, fb.texto, fb.provedor, fb.modelo, fb.tentativas) == ("pronto", None, CASOS[ident]["ia_boa"], "falso", "falso-1", 1)
-    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@2", "feedback_periodo_prompt@2", "checagens_periodo@3")
+    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@2", "feedback_periodo_prompt@3", "checagens_periodo@3")
     assert fb.pacote_visto == feedback_ia.impressao_do_pacote(pacote) and len(fb.pacote_visto) == 64
     assert fb.exibido_em is not None and fb.tentado_em is not None and fb.exibido_em.replace(tzinfo=UTC) == AGORA
     assert (fb.escopo, fb.periodo_inicio) == (pacote["periodo"]["escopo"], INICIO)
@@ -556,12 +557,16 @@ def test_nada_sensivel_vai_ao_provedor_e_o_texto_bom_passa(session):
     r = feedback_ia_periodo.pedir(session, atleta.id, "semana", INICIO, redator(prov), lambda: AGORA)
     assert r.estado == "pronto", r
     tudo = prov.tudo
-    for marcador in (M_OBS, M_NOME, M_PROF, M_ARQUIVO, "23456", "73,7", "73.7", "fc_repouso_bpm", "vfc_ms", "sono_s", "mediana", "desvio", ".fit", "Professor Ficticio", "Outro Ficticio"):
+    usuarios = "\n".join(u for _, u in prov.pedidos)  # o prompt fixo cita sono, VFC, mediana e noites (#897); o corpo do usuário (o pacote) não
+    for marcador in (M_OBS, M_NOME, M_PROF, M_ARQUIVO, "23456", "73,7", "73.7", ".fit", "Professor Ficticio", "Outro Ficticio"):
         assert marcador not in tudo
+    for marcador in ("fc_repouso_bpm", "vfc_ms", "sono_s", "mediana", "desvio", "noite"):  # a recuperacao vai (#895), so como estado, n, total e texto pronto
+        assert marcador not in usuarios
     assert not re.search(r"\d{4}-\d{2}-\d{2}", tudo) and not re.search(r"(?<![\d,.])\d{1,2}/\d{1,2}(?![\d])", tudo)  # nenhuma data
     baixo = tudo.casefold()
-    for palavra in ("observação", "exemplos", "noite"):  # a recuperacao vai (#895), so como estado, n, total e texto pronto; a noite individual nunca
+    for palavra in ("observação", "exemplos"):
         assert palavra not in baixo
+    assert "observação" not in usuarios.casefold()
     usuario = json.loads(prov.pedidos[0][1])
     assert set(usuario) == {"fatos"}  # sem exemplos, sem texto de professor
     chaves = set()

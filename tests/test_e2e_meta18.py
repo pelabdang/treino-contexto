@@ -733,7 +733,7 @@ def test_o_pedido_de_periodo_nao_leva_datas_observacao_sono_vfc_nem_fc_de_repous
         assert _rascunho(ctx, escopo, inicio).status_code == 200
         assert len(ctx["provedor"].pedidos) == n + 1
         sistema, usuario = ctx["provedor"].pedidos[-1]
-        assert sistema == prompt_rascunho.TEXTO and prompt_rascunho.VERSAO == "rascunho_prompt@2"
+        assert sistema == prompt_rascunho.TEXTO and prompt_rascunho.VERSAO == "rascunho_prompt@3"
         corpo = json.loads(usuario)
         assert set(corpo) == {"fatos", "exemplos"} and corpo["fatos"] == _pacote_do_banco(ctx, escopo, inicio)  # o pacote da camada, sem mais nada
         assert corpo["fatos"]["versao"] == "fatos_periodo@2" and corpo["fatos"]["periodo"]["escopo"] == escopo

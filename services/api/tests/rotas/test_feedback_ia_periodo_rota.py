@@ -288,7 +288,8 @@ def test_o_pedido_do_botao_leva_o_bloco_da_recuperacao_e_nada_proibido(client, s
                                                   "normal_texto": "48 ms", "diferenca_texto": "5 ms abaixo"}
     for x in fatos["recuperacao"]["medidas"]:
         assert set(x) <= {"medida", "estado", "n", "total", "valor_texto", "normal_texto", "diferenca_texto"}
-    assert not re.search(r"sono_s|vfc_ms|fc_repouso_bpm|mediana|desvio|\"z\"|\"valor\"|noite|observa|\d{4}-\d{2}-\d{2}", sistema + usuario, re.I)
+    assert not re.search(r"sono_s|vfc_ms|fc_repouso_bpm|\"z\"|\"valor\"|observa|\d{4}-\d{2}-\d{2}", sistema + usuario, re.I)
+    assert not re.search(r"mediana|desvio|noite", usuario, re.I)  # o prompt `@3` (#897) fala de "mediana de N noites"; o pacote nunca
     assert not re.search(r"(segunda|terça|quarta|quinta|sexta|sábado|domingo)", usuario, re.I)
 
 
