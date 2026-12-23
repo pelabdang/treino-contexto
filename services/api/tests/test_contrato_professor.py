@@ -3,8 +3,8 @@
 Confere o OpenAPI de `app.main` (não o dado): rota, método, `operationId`, parâmetros, corpo, campos das respostas e erros.
 Só o lado do PROFESSOR: `GET` da tela, `PUT`, `DELETE` e o rascunho, com alvo de treino, semana ou quinzena.
 
-Para a #825 (Meta 19) estender com as rotas do atleta (`/resumos`, `/feedback-ia`): acrescente entradas em `ROTAS` e
-os esquemas novos em `ESQUEMAS`; os testes percorrem as duas tabelas e não mudam. O comportamento de cada erro
+As rotas do ATLETA (`/resumos`, `/feedback-ia`) têm o teste irmão `test_contrato_atleta.py` (#825): acrescente entradas em `ROTAS` e
+os esquemas novos em `ESQUEMAS` de cada arquivo; os testes percorrem as tabelas e não mudam. O comportamento de cada erro
 (`periodo_invalido`, `periodo_sem_treino`, `429`) já tem teste de rota em `tests/rotas/`; aqui se confere que o contrato o declara.
 """
 
