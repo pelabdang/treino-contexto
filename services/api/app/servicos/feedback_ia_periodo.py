@@ -96,6 +96,20 @@ def do_atleta_periodo(session: Session, atleta_id: int, escopo: str, periodo_ini
     return _pronto(fb, RODAPE_ATLETA)
 
 
+def pacote_do_periodo(session: Session, atleta_id: int, escopo: str, periodo_inicio: date) -> dict[str, Any] | None:
+    """O pacote de hoje do período (`None`: sem treino). Para a rota gravar o pedido que falhou antes do provedor (o `429`)."""
+    return _fatos_do_periodo(session, atleta_id, escopo, periodo_inicio)
+
+
+def guardado_em_dia(session: Session, atleta_id: int, escopo: str, periodo_inicio: date) -> bool:
+    """Há um `pronto` em dia (mesma versão de fatos e mesmo pacote de hoje)? É o que deixa pedir um período fora das 12 semanas. Só lê."""
+    fb = _linha(session, atleta_id, escopo, periodo_inicio)
+    if fb is None or fb.estado != "pronto":
+        return False
+    pacote = _fatos_do_periodo(session, atleta_id, escopo, periodo_inicio)
+    return pacote is not None and _em_dia(fb, pacote)
+
+
 def _indisponivel(motivo: str) -> FeedbackIa:
     return FeedbackIa("indisponivel", motivo=motivo, mensagem=MSG_SEM_PROVEDOR if motivo == MOTIVO_SEM_PROVEDOR else MSG_INDISPONIVEL)
 

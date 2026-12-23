@@ -270,7 +270,7 @@ def test_atividade_inexistente_ou_fora_do_intervalo(m, atividade_id):
     assert r.status_code == 404 and r.json() == {"detail": "atividade não encontrada"} and m.pedidos == []
 
 
-def test_periodo_fica_para_a_756_e_o_422_nao_repete_o_enviado(m):
+def test_periodo_fora_da_janela_e_o_422_nao_repete_o_enviado(m):  # o periodo de verdade: test_feedback_ia_periodo_rota.py (#822)
     r = m.client.post(f"/atletas/{m.atleta.id}/feedback-ia", json={"escopo": "semana", "periodo_inicio": "2026-11-02"})
     assert r.status_code == 422 and "2026-11-02" not in r.text and "input" not in r.json()["detail"][0]
 

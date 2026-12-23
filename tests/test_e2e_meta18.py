@@ -585,7 +585,10 @@ def test_o_atleta_ainda_nao_ve_o_resumo_que_o_professor_escreveu(ctx):
         "/atletas/{atleta_id}/resumos", "/atletas/{atleta_id}/resumos/{escopo}/{periodo_inicio}",
         "/atletas/{atleta_id}/resumos/{escopo}/{periodo_inicio}/visto"]
     assert not [p for p in paths if "/professores/" in p and "resumos" in p]  # nenhuma rota do professor devolve o resumo do atleta
-    assert _req(ctx, "post", "/atletas/1/feedback-ia", "atleta1", json={"escopo": "semana", "periodo_inicio": str(seg)}).status_code == 422  # ate a #822
+    r = _req(ctx, "post", "/atletas/1/feedback-ia", "atleta1", json={"escopo": "semana", "periodo_inicio": str(seg)})
+    assert r.status_code == 200 and r.json()["estado"] == "pronto" and r.json()["origem_texto"] == "ia"  # #822: o botao de periodo existe (provedor falso)
+    _sql(ctx, "delete from feedback_ia_periodo")  # o ctx e compartilhado: os testes seguintes partem sem pedido da IA
+    _sql(ctx, "delete from uso_ia")
     for url in ("/atletas/1/resumos", f"/atletas/1/resumos/semana/{seg}"):
         r = _req(ctx, "get", url, "atleta2")
         assert r.status_code == 404 and "MARCA-" not in r.text

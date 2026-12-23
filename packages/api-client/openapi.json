@@ -4324,7 +4324,7 @@
         "type": "object"
       },
       "PedidoFeedbackIaIn": {
-        "description": "O alvo do botao (adendo 25). So treino nesta versao.",
+        "description": "O alvo do botao (adendo 25): `treino` com `atividade_id`, ou `semana`/`quinzena` com `periodo_inicio` (a segunda). Incompleto ou misturado: `alvo_invalido`.",
         "properties": {
           "atividade_id": {
             "anyOf": [
@@ -4338,13 +4338,18 @@
             "title": "Atividade Id"
           },
           "escopo": {
-            "const": "treino",
+            "enum": [
+              "treino",
+              "semana",
+              "quinzena"
+            ],
             "title": "Escopo",
             "type": "string"
           },
           "periodo_inicio": {
             "anyOf": [
               {
+                "format": "date",
                 "type": "string"
               },
               {
@@ -8326,7 +8331,7 @@
             "description": "Atleta ou treino não encontrados (treino de outro atleta também)"
           },
           "422": {
-            "description": "`alvo_invalido` ou `atividade_sem_feedback_ia` (multiesporte_pai e troca). Nunca repete o enviado"
+            "description": "`alvo_invalido`, `atividade_sem_feedback_ia` (multiesporte_pai e troca), `periodo_invalido` (em curso, fora da segunda, ou fora das 12 semanas sem texto guardado em dia) ou `periodo_sem_treino`. Nunca repete o enviado"
           },
           "429": {
             "content": {
