@@ -139,7 +139,7 @@
  "textos": [
   {"id": "TP02", "periodo": "R02",
    "pacote": {
-    "versao": "fatos_periodo@1",
+    "versao": "fatos_periodo@2",
     "periodo": {"escopo": "semana", "semanas": 1, "treinos": 3, "duracao_texto": "155 min", "distancia_texto": "26,00 km", "por_modalidade": [{"modalidade": "corrida", "treinos": 3, "duracao_texto": "155 min", "distancia_texto": "26,00 km"}]},
     "semana_padrao": [{"semana": 1, "estado": "ok", "tipos": [{"tipo": "leve", "previsto": 1, "feito": 2}, {"tipo": "intervalado", "previsto": 1, "feito": 0}, {"tipo": "longo", "previsto": 1, "feito": 1}]}],
     "normal": [{"tipo": "leve", "dentro": 5, "fora": 1, "aprendendo": 0, "fora_textos": ["20 s/km mais lento"]}, {"tipo": "longo", "dentro": 0, "fora": 0, "aprendendo": 3, "fora_textos": []}],
@@ -163,7 +163,7 @@
    ]},
   {"id": "TP04", "periodo": "R04",
    "pacote": {
-    "versao": "fatos_periodo@1",
+    "versao": "fatos_periodo@2",
     "periodo": {"escopo": "quinzena", "semanas": 2, "treinos": 6, "duracao_texto": "365 min", "distancia_texto": "63,00 km", "por_modalidade": [{"modalidade": "corrida", "treinos": 6, "duracao_texto": "365 min", "distancia_texto": "63,00 km"}]},
     "semana_padrao": [{"semana": 1, "estado": "ok", "tipos": [{"tipo": "leve", "previsto": 1, "feito": 2}, {"tipo": "intervalado", "previsto": 1, "feito": 1}]}, {"semana": 2, "estado": "ok", "tipos": [{"tipo": "leve", "previsto": 1, "feito": 1}, {"tipo": "intervalado", "previsto": 1, "feito": 0}, {"tipo": "longo", "previsto": 1, "feito": 1}]}],
     "normal": [],
@@ -182,7 +182,7 @@
    ]},
   {"id": "TP03", "periodo": "R03",
    "pacote": {
-    "versao": "fatos_periodo@1",
+    "versao": "fatos_periodo@2",
     "periodo": {"escopo": "semana", "semanas": 1, "treinos": 1, "duracao_texto": "40 min", "distancia_texto": "1.600 m", "por_modalidade": [{"modalidade": "natacao", "treinos": 1, "duracao_texto": "40 min", "distancia_texto": "1.600 m"}]},
     "semana_padrao": [{"semana": 1, "estado": "sem_semana_padrao"}],
     "normal": [],
@@ -198,7 +198,7 @@
    ]},
   {"id": "TP07", "periodo": "R07",
    "pacote": {
-    "versao": "fatos_periodo@1",
+    "versao": "fatos_periodo@2",
     "periodo": {"escopo": "quinzena", "semanas": 2, "treinos": 5, "duracao_texto": "225 min", "distancia_texto": "39,00 km", "por_modalidade": [{"modalidade": "corrida", "treinos": 5, "duracao_texto": "225 min", "distancia_texto": "39,00 km"}]},
     "semana_padrao": [{"semana": 1, "estado": "sem_semana_padrao"}, {"semana": 2, "estado": "sem_semana_padrao"}],
     "normal": [],
@@ -214,7 +214,7 @@
    ]},
   {"id": "TP08", "periodo": "R08",
    "pacote": {
-    "versao": "fatos_periodo@1",
+    "versao": "fatos_periodo@2",
     "periodo": {"escopo": "semana", "semanas": 1, "treinos": 3, "duracao_texto": "170 min", "distancia_texto": "29,00 km", "por_modalidade": [{"modalidade": "corrida", "treinos": 3, "duracao_texto": "170 min", "distancia_texto": "29,00 km"}]},
     "semana_padrao": [{"semana": 1, "estado": "ok", "tipos": [{"tipo": "leve", "previsto": 1, "feito": 1}, {"tipo": "intervalado", "previsto": 1, "feito": 1}, {"tipo": "longo", "previsto": 1, "feito": 1}]}],
     "normal": [],

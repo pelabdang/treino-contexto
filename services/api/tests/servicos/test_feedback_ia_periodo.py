@@ -191,7 +191,7 @@ def test_texto_aprovado_do_oraculo_e_gravado_com_tudo(session, atleta, pacote_de
     assert len(prov.pedidos) == 1
     fb = linha(session, atleta)
     assert (fb.estado, fb.motivo, fb.texto, fb.provedor, fb.modelo, fb.tentativas) == ("pronto", None, CASOS[ident]["ia_boa"], "falso", "falso-1", 1)
-    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@1", "feedback_periodo_prompt@2", "checagens_periodo@3")
+    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@2", "feedback_periodo_prompt@2", "checagens_periodo@3")
     assert fb.pacote_visto == feedback_ia.impressao_do_pacote(pacote) and len(fb.pacote_visto) == 64
     assert fb.exibido_em is not None and fb.tentado_em is not None and fb.exibido_em.replace(tzinfo=UTC) == AGORA
     assert (fb.escopo, fb.periodo_inicio) == (pacote["periodo"]["escopo"], INICIO)
@@ -341,7 +341,7 @@ def test_guardado_em_dia_volta_sem_chamar_e_sem_contar_no_limite(session, atleta
 
 def test_guardado_sem_exibido_em_ganha_o_instante_ao_ser_mostrado_sem_chamar(session, atleta, pacote_de):
     pacote = pacote_de("TP02")["p"]
-    versoes = ("fatos_periodo@1", "feedback_periodo_prompt@1", "checagens_periodo@1")
+    versoes = ("fatos_periodo@2", "feedback_periodo_prompt@1", "checagens_periodo@1")
     session.add(FeedbackIaPeriodo(atleta_id=atleta.id, escopo="semana", periodo_inicio=INICIO, estado="pronto", texto="Foi 1 treino.",
                                   versao_fatos=versoes[0], versao_prompt=versoes[1], versao_checagens=versoes[2], provedor="falso", modelo="m",
                                   tentativas=1, pacote_visto=feedback_ia.impressao_do_pacote(pacote), tentado_em=AGORA))
@@ -451,7 +451,7 @@ def test_duplo_toque_o_texto_que_chegou_primeiro_fica(session, atleta, pacote_de
 
     def outro_toque():
         session.add(FeedbackIaPeriodo(
-            atleta_id=atleta.id, escopo="semana", periodo_inicio=INICIO, estado="pronto", texto=primeiro, versao_fatos="fatos_periodo@1",
+            atleta_id=atleta.id, escopo="semana", periodo_inicio=INICIO, estado="pronto", texto=primeiro, versao_fatos="fatos_periodo@2",
             versao_prompt="feedback_periodo_prompt@1", versao_checagens="checagens_periodo@1", provedor="falso", modelo="m", tentativas=1,
             pacote_visto=feedback_ia.impressao_do_pacote(pacote), exibido_em=AGORA, tentado_em=AGORA))
         session.commit()
@@ -577,7 +577,7 @@ def test_nada_sensivel_vai_ao_provedor_e_o_texto_bom_passa(session):
 
     coletar(usuario)
     assert not (chaves & {"id", "atleta_id", "atividade_id", "nome", "email", "conta_id", "texto", "observacao", "posicao", "arquivo", "inicio", "data"})
-    assert usuario["fatos"]["versao"] == "fatos_periodo@1" and usuario["fatos"]["periodo"]["treinos"] == 2
+    assert usuario["fatos"]["versao"] == "fatos_periodo@2" and usuario["fatos"]["periodo"]["treinos"] == 2
 
 
 def test_a_nova_tentativa_tambem_nao_leva_nada_sensivel(session):

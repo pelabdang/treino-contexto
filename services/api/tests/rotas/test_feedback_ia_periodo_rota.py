@@ -220,7 +220,7 @@ def test_periodo_invalido(client, session, m, estado, escopo, inicio):
 
 def test_fora_da_janela_com_texto_guardado_em_dia_so_mostra(client, session, m, estado):
     pacote = impressao_do_pacote(fatos_do_periodo(session, m["ana"], "semana", FORA))
-    session.add(FeedbackIaPeriodo(atleta_id=m["ana"], escopo="semana", periodo_inicio=FORA, estado="pronto", texto="Foi 1 treino.", versao_fatos="fatos_periodo@1",
+    session.add(FeedbackIaPeriodo(atleta_id=m["ana"], escopo="semana", periodo_inicio=FORA, estado="pronto", texto="Foi 1 treino.", versao_fatos="fatos_periodo@2",
                                   versao_prompt="feedback_periodo_prompt@1", versao_checagens="checagens_periodo@1", provedor="falso", modelo="m",
                                   tentativas=1, pacote_visto=pacote, exibido_em=HOJE, tentado_em=HOJE))
     session.commit()

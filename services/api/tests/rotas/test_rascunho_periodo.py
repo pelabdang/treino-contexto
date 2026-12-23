@@ -137,7 +137,7 @@ def test_rascunho_de_semana_e_de_quinzena(client, session, m, prov, escopo, inic
     assert sistema == prompt_rascunho.TEXTO and prompt_rascunho.VERSAO == "rascunho_prompt@2"
     corpo = json.loads(usuario)
     pacote = fatos_do_periodo(session, m["ana"], escopo, date.fromisoformat(inicio))
-    assert corpo == {"fatos": pacote, "exemplos": []} and pacote["versao"] == "fatos_periodo@1" and pacote["periodo"]["escopo"] == escopo
+    assert corpo == {"fatos": pacote, "exemplos": []} and pacote["versao"] == "fatos_periodo@2" and pacote["periodo"]["escopo"] == escopo
     assert len(sistema) + len(usuario) <= lim.PEDIDO_MAX_CARACTERES
     # nada gravado, so um uso do contador
     session.expire_all()
