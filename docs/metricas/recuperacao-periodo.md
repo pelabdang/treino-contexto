@@ -25,7 +25,7 @@ sem IA. Quem chama passa as linhas de `recuperacao_dia` (as 28 noites antes e as
   antes da **primeira** semana (as duas ficam fora).
 - **Valor do período:** `mediana` das noites com valor da medida. Número par de noites: média das duas do meio; o arredondamento (minuto, ms, bpm) é feito **depois**, só no texto.
 - **Comparação** (a de `linha_base.medida_robusta`, reaproveitada): `MAD = mediana(|x - normal|)`; `desvio = max(1,4826 x MAD; 0,05 x |normal|)`;
-  `z = (valor do período - normal) / desvio`; `abaixo` quando `z <= -2,0`, `acima` quando `z >= 2,0` (o limite pertence ao estado), senão `dentro`.
+  `z = (valor do período - normal) / desvio`; `abaixo` quando `z <= -2,0`, `acima` quando `z >= 2,0` (o limite pertence ao estado; a comparação tem a folga `TOLERANCIA_Z = 1e-9` por causa do ponto flutuante, #917), senão `dentro`.
   O `desvio` é o de **uma** noite: a mediana de várias noites varia menos, então `abaixo` e `acima` só aparecem em desvios grandes (conservador de propósito).
 - **Estado da medida** (cada uma é independente, nesta ordem): `sem_dado` (nenhuma noite do período com valor); `poucas_noites` (menos de **4 de 7** ou **8 de 14**; sem valor e sem
   comparação, só `n` e o total); `aprendendo` (o normal tem menos de **14** noites com valor; traz o valor e `n`, sem normal); `dentro`, `abaixo` ou `acima`.
@@ -79,6 +79,9 @@ mediana 435 min = 26.100 s, MAD 12,5 min, `desvio = max(18,53; 21,75) = 21,75 mi
 - Teste: `services/api/tests/metricas/test_recuperacao_periodo.py` (32 testes: os exemplos 1 a 6 do adendo 3 e as bordas da tabela acima; valor esperado calculado à mão).
 - Leitura do banco (#895): `services/api/app/servicos/recuperacao_periodo_banco.py` (`recuperacao_do_periodo`, `janela_de_leitura`); teste em `services/api/tests/servicos/test_recuperacao_periodo_banco.py` (16 testes, nos dois bancos) com as noites sintéticas de `services/api/tests/noites_de_teste.py` (os números do adendo 3: normal de sono 435 min, VFC 48 ms, FC de repouso 52 bpm). A noite que chega depois muda o resultado (caso 18 da tabela) e, no pacote, deixa o "da IA" `desatualizado`.
 - Rodado de ponta a ponta com noites sintéticas, o pedido gravado e a noite que chega depois: [[produto/meta-20-como-rodar]] (semana do atleta 1: sono "7 h 3 min" `dentro`, VFC "43 ms" `abaixo`, FC de repouso "60 bpm" `acima`, os mesmos números dos casos 1, 3 e 4).
+| 21 | VFC, normal do caso 3 (mediana 48; desvio 2,4); semana 5 x 52,8 / 5 x 43,2 | `z = (52,8 - 48) / 2,4 = +2,0` / `(43,2 - 48) / 2,4 = -2,0` (em ponto flutuante 1,9999999999999984; #917) | `acima`, "5 ms acima" / `abaixo`, "5 ms abaixo" (o limite pertence ao estado) |
+| 22 | FC de repouso, normal 52 (desvio 2,6); semana 5 x 57,2 / 5 x 46,8 | `z = +2,0` / `-2,0` | `acima` / `abaixo` |
+| 23 | VFC, normal do caso 3; semana 5 x 52,7 / 5 x 43,3 | `z = +-1,9583` | `dentro` (a folga de 1e-9 não engole diferença real) |
 
 ## Limitações e quando não usar
 - Os parâmetros são escolhas nossas, não calibradas; "abaixo" e "acima" são direção, nunca bom ou ruim.
