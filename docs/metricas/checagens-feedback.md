@@ -2,18 +2,25 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-14
+atualizado: 2026-12-23
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-chat]]
 ---
-# Checagens do texto do feedback (`checagens_feedback@7`) e lista de linguagem proibida
+# Checagens do texto do feedback (`checagens_feedback@8`) e lista de linguagem proibida
 
-> **Semana e quinzena** têm a `checagens_periodo@1` ([[metricas/checagens-periodo]]), que reusa as funções e as listas daqui: mudar uma lista daqui sobe as duas versões (a regra da 0017). A #815 não mudou nenhuma lista, então a `@7` fica.
+> **Semana e quinzena** têm a `checagens_periodo@2` ([[metricas/checagens-periodo]]), que reusa as funções e as listas daqui: mudar uma lista daqui sobe as duas versões (a regra da 0017). A **`@8`** (#880) ampliou `VERBOS` e criou a regra do "há" de tempo (ver `forma_sem_verbo`); por isso o período foi para a `@2`. O rascunho do professor não tem `forma_sem_verbo`: a `checagens_rascunho@1` não muda.
 
 ## O que mede
 Se um texto escrito pela camada de LLM pode chegar ao atleta (ADR 0013, item 4). Não é uma métrica de treino: é a **guarda em código** entre o texto e o app. Função pura
 `checar_texto(pacote, texto)` em `services/api/app/explicacao/checagens.py`: sem banco, sem rede, sem IA, sem log. Devolve `Resultado(aprovado, motivos)`, com os **códigos** dos motivos
 (nunca o texto nem o termo que reprovou, para nada de dado de saúde ir parar em log). **Qualquer reprovação descarta o texto** (decisão 8): ele não é gravado, não chega ao app, e o feedback do
 treino fica `sem_feedback` com `motivo = texto_reprovado`; a nova tentativa é um novo toque no botão "Gerar feedback da IA" (#755) ou uma execução do operador. Não há texto de reserva escrito por regra.
+
+## Versão `@8` (23/12, #880): verbos de ausência e o "há" de tempo
+Decisão do Theo (23/12): **ampliar `VERBOS`**, em vez de deixar só o prompt mandar o verbo. Motivo medido na #879: frases de ausência corretas ("Não há carga pela PSE.", "Não há check-in.", "Não existe carga do relógio.") reprovavam só por `forma_sem_verbo`, porque a lista não tinha o verbo (causa provável do R06 da rodada da #836 e possível causa do F05 do botão de treino, #873; não confirmado no provedor, a rodada é a P11, #901).
+- **Entram:** há, existe, consta, falta, faltam, traz, possui, inclui, contém, indica, mais os plurais de mesma forma da lista (existem, constam, trazem, possuem, incluem, contêm, indicam), como a lista já faz com tem/têm.
+- **O falso aceito que a regra evita:** "há" também é "faz tanto tempo" ("Última carga há 3 dias."). Esse "há" não afirma nada sobre o dado; sem regra, uma lista de valores com ele passaria como frase com verbo. A regra mínima: o "há" de tempo (há + opcional "mais de/menos de/cerca de/quase" + opcional número, "um", "alguns", "muito", "pouco"... + unidade de tempo) é tirado da linha antes de procurar o verbo. "Há 3 treinos na semana." (o haver) segue com verbo. **Ambígua de propósito:** "Há 3 dias sem treino." reprova (lida como tempo).
+- **Quem muda:** o feedback da IA de treino (`@8`) e o de período (`checagens_periodo@2`, que usa a mesma `_forma`). O **rascunho do professor não tem `forma_sem_verbo`** (o texto é dele): `checagens_rascunho@1` não muda, ao contrário do que a #880 supunha.
+- **Oráculo:** as fixtures da meta 9 (13 bons, 84 ruins; R73 a R75 são os de `forma_sem_verbo`) e as de período seguem como estavam, todas com o mesmo resultado; os casos novos estão em `tests/explicacao/test_checagens.py` e `test_checagens_periodo.py`. O texto bom do `feedback_periodo_prompt@2` e as frases de ausência com "Não há ..." passam a ser aprovadas. O prompt `@2` ainda manda "nunca há"; trocar isso é da P7 (#897).
 
 ## Versão `@7` (07/12, #755): o treino sem check-in
 [[decisoes/0019-feedback-escrito-pelo-professor]], item 2A. Vale só quando o pacote traz `checkin.estado = sem_checkin`; com check-in nada muda. Regra própria do produto, sem artigo.
@@ -81,7 +88,7 @@ Todas rodam sempre; o resultado reúne os códigos de todas as que reprovam, na 
 | `forma_linhas` | menos de 3 ou mais de 5 linhas (linhas vazias não contam) |
 | `forma_tamanho_linha` | linha com mais de 140 caracteres, ou texto com mais de 700 |
 | `forma_markdown` | `*`, crase, `__`, título (`#`), citação (`>`), item de lista (`-`, `•`, `1.`) |
-| `forma_sem_verbo` | linha sem verbo conjugado. Aceitam-se: um verbo da lista fechada `VERBOS` (é, são, foi, foram, está, tem, teve, houve, fica(ou), marcou, registrou, aparece(m), soma, durou, fez...) ou uma terminação de pretérito (`-ou`, `-eu`, `-iu`, `-aram`, `-eram`, `-iram`, com 3 letras ou mais antes: "percorreu", "nadou"); e três formas curtas dos exemplos aprovados: a linha que **começa com "Sem"** ("Sem comparação com o seu histórico por enquanto."), a que traz o gerúndio **"aprendendo"** (G03) e a **abertura descritiva** do exemplo 6 (começa com natação, ciclismo, corrida ou "treino ...", e traz "com FC média de N bpm"). Uma lista de valores sem isso reprova |
+| `forma_sem_verbo` | linha sem verbo conjugado. Aceitam-se: um verbo da lista fechada `VERBOS` (é, são, foi, foram, está, tem, teve, houve, fica(ou), marcou, registrou, aparece(m), soma, durou, fez... e, desde a `@8` (#880), há, existe(m), consta(m), falta(m), traz/trazem, possui/possuem, inclui/incluem, contém/contêm, indica(m)) ou uma terminação de pretérito (`-ou`, `-eu`, `-iu`, `-aram`, `-eram`, `-iram`, com 3 letras ou mais antes: "percorreu", "nadou"); e três formas curtas dos exemplos aprovados: a linha que **começa com "Sem"** ("Sem comparação com o seu histórico por enquanto."), a que traz o gerúndio **"aprendendo"** (G03) e a **abertura descritiva** do exemplo 6 (começa com natação, ciclismo, corrida ou "treino ...", e traz "com FC média de N bpm"). Uma lista de valores sem isso reprova |
 | `numero_repetido` | o mesmo número repetido entre parênteses, como "esforço 6 (6)" (PSE sem rótulo; `@3`, #367) |
 | `conclusao_repetida` | a mesma expressão de conclusão em **duas linhas diferentes**: "dentro do seu normal", "fora do seu normal", "dentro do normal", "perto da mediana", "sem comparação com o seu histórico". Expressões diferentes em linhas diferentes passam (G01: "perto da mediana" na linha 1 e "dentro do seu normal" na 2) |
 | `comparacao_mediana` | "dentro da mediana", "dentro de mediana", "dentro da sua mediana" |
@@ -103,7 +110,7 @@ aparece nos textos bons ("nos 11 treinos"). Antes das listas, tiram-se do texto 
 Os testes do worker injetam a própria `checar`; só o teste de `services/api/tests/llm/test_camada.py` (`test_texto_do_provedor_falso_nas_checagens_reais`) roda a `checar_texto` real contra o texto fixo do provedor falso. Mudou a forma, os verbos ou a lista? Confira esse texto e o teste. Ver [[modulos/camada-llm]] e [[modulos/worker]].
 
 ## Lista de linguagem proibida (`checagens_feedback@1`)
-Ponto de partida: a lista da ADR 0013 (item 4.2), ampliada. Mudar qualquer lista abaixo, ou um limite, **sobe a versão** (hoje `checagens_feedback@7`).
+Ponto de partida: a lista da ADR 0013 (item 4.2), ampliada. Mudar qualquer lista abaixo, ou um limite, **sobe a versão** (hoje `checagens_feedback@8`).
 - **Diagnóstico (`linguagem_diagnostico`):** lesão, lesões, lesionado(a), inflamação, tendinite, fratura, distensão, overtraining, sobretreino, supertreino, doença, infecção, sintoma(s), diagnóstico, síndrome, arritmia, desidratação, desidratado, fadiga, esgotamento, exaustão, risco.
 - **Culpa e juízo (`linguagem_culpa`):** falhou, fracasso, fracassou, preguiça, desleixo, culpa, fraco(a), decepcionante, "você deveria", "você devia", péssimo, horrível, "treino ruim", "mau treino", ruim, mau, preocupante, alerta, problema, pior, erro, **mal** (só passa como rótulo da sensação do pacote; ver "Rótulos do check-in").
 - **Promessa (`linguagem_promessa`):** "vai melhorar", "com certeza", certamente, garanto, prometo, garantido, "você vai conseguir", "na próxima será", "em breve você".
@@ -119,7 +126,7 @@ Ponto de partida: a lista da ADR 0013 (item 4.2), ampliada. Mudar qualquer lista
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). Decisões do Angelo de 10/11: tom aprovado como está, observação positiva só quando um fato a sustenta, clima e check-in lado a lado, dor em uma frase neutra.
 
 ## Código e teste
-- Código: `services/api/app/explicacao/checagens.py` (`VERSAO = "checagens_feedback@7"`; as listas são constantes nomeadas no topo).
+- Código: `services/api/app/explicacao/checagens.py` (`VERSAO = "checagens_feedback@8"`; as listas são constantes nomeadas no topo).
 - Teste: `services/api/tests/explicacao/test_checagens.py`. **Os 13 textos bons passam e os 84 ruins reprovam com o motivo certo** (listas da #323, [[metricas/fatos-treino-oraculo]], escritas à mão contra os pacotes do oráculo;
   cada ruim tem exatamente um motivo). Mais casos pequenos de cada regra: unidade, número por extenso, acento e maiúscula, palavra inteira, "nós" e "nos", "sono ruim", rótulos da sensação, rótulos da sensação do pacote e de fora dele, "quente" e "frio", um ruim por termo novo da revisão da Nina, elogio com e sem fato, limites de linhas e de
   caracteres, Markdown, dor marcada e não marcada, atalhos, nome próprio e siglas, ordem dos motivos, pureza do módulo.
@@ -129,7 +136,7 @@ Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). Decisões do Angelo 
 - **Ordinais** ("terceiro") e outros números por extenso fora da lista passam; a lista cobre cardinais, "metade", "dobro" e "triplo".
 - Número solto (sem unidade) só precisa ser **algum** valor do pacote: a checagem não sabe a qual campo o texto o atribui ("sensação 4" passa se o 4 existe em outro campo).
 - Dia da semana e mês por extenso ("domingo", "novembro") não são números nem estão na lista; o pacote não traz data, então o texto também não deve trazer. Fica para uma versão da lista se aparecer.
-- **`forma_sem_verbo` é uma heurística**: não analisa a frase. Uma frase legítima com um verbo fora de `VERBOS` e sem terminação de pretérito (por exemplo, no presente: "Seu pace sobe") reprova por engano; uma lista de valores com um verbo da lista passa ("Treino leve, 47 min, foi isso"). Por isso a lista é ampla e cresce quando um texto legítimo reprovar (sobe a versão). A abertura descritiva e o "Sem ..." são exceções por forma, não por análise: um "Treino indoor com FC média de 140 bpm, 20,0 pontos e 150 UA." passaria.
+- **`forma_sem_verbo` é uma heurística**: não analisa a frase. Uma frase legítima com um verbo fora de `VERBOS` e sem terminação de pretérito (por exemplo, no presente: "Seu pace sobe") reprova por engano; uma lista de valores com um verbo da lista passa ("Treino leve, 47 min, foi isso"). Por isso a lista é ampla e cresce quando um texto legítimo reprovar (sobe a versão). **"há" só conta como verbo quando é o haver** (`@8`): o "há" de tempo decorrido ("Última carga há 3 dias.", "há muito tempo", "há poucas semanas") é retirado da linha antes da conferência, para não aceitar uma lista de valores só por causa dele. A regra é mínima: "há" seguido, com no máximo um quantificador (número, "um", "alguns", "muito", "cerca de"...) antes, de uma unidade de tempo (dia, semana, mês, ano, hora, minuto, tempo). "Há 3 treinos na semana." e "Não há carga pela PSE." seguem com verbo; "Há 3 dias sem treino." (ambígua) passa a reprovar. A abertura descritiva e o "Sem ..." são exceções por forma, não por análise: um "Treino indoor com FC média de 140 bpm, 20,0 pontos e 150 UA." passaria.
 - **`conclusao_repetida` pega também a repetição legítima**: dizer "dentro do seu normal" de duas métricas diferentes em linhas diferentes reprova. É a escolha: o pedido do Angelo é uma conclusão por texto; o prompt manda juntar as métricas numa linha. Não pega a mesma conclusão com outras palavras ("tudo certo", "como de costume") nem a conclusão que contradiz o estado do pacote (dizer "fora do seu normal" de uma métrica `dentro`).
 - **`comparacao_mediana`** confere só a expressão, não o estado da métrica.
 - **O app fala em segunda pessoa**; "você" e "seu" passam, e a primeira pessoa reprova. Se o tom mudar (Meta 10, nome do professor), muda a lista e sobe a versão.

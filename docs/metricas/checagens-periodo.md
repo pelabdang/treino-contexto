@@ -5,7 +5,9 @@ dono: caio
 atualizado: 2026-12-23
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-rascunho]], [[metricas/fatos-periodo]], [[metricas/feedback-professor-oraculo]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
-# Checagens do texto da IA de semana e quinzena (`checagens_periodo@1`)
+# Checagens do texto da IA de semana e quinzena (`checagens_periodo@2`)
+
+> **`@2` (#880, 23/12):** a `forma_sem_verbo` reconhece "há", "existe", "consta", "falta", "faltam", "traz", "possui", "inclui", "contém" e "indica" (e os plurais) como verbos, e o "há" de tempo ("há 3 dias") não conta. Vem da `checagens_feedback@8` ([[metricas/checagens-feedback]], "Versão `@8`"); o resto das regras é o da `@1`. **O que a #894 (P5, as sete regras de recuperação do adendo 3) herda:** a `@2` já está tomada por esta mudança, então a #894 deve subir para `checagens_periodo@3` (e a `checagens_rascunho@2`, que esta mudança não tocou, fica para ela); o roteiro da Meta 20 chama as duas de `@2` e precisa ser lido assim. Frases de ausência como "Não há carga pela PSE." não precisam mais de prompt que mande o verbo.
 
 ## O que mede
 Se o texto que a IA escreveu sobre uma **semana ou quinzena fechada** pode chegar ao atleta (ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência"). Não é uma métrica de treino: é a **guarda em código** entre o texto e o app,
@@ -13,7 +15,7 @@ a mesma ideia da [[metricas/checagens-feedback]]. Função pura `checar_texto(pa
 dos motivos (nunca o texto nem o termo). Texto reprovado não é gravado nem chega ao app. O rascunho do professor usa as mesmas peças no ramo de período da [[metricas/checagens-rascunho]]. Issue #815.
 
 ## Fórmula
-Aprovado só se nenhum motivo aparecer. **Reusa** as funções e as listas da `checagens_feedback` (mudar uma lista de lá sobe as duas versões, a regra da 0017; a #815 não mudou nenhuma, então a `checagens_feedback@7` e a `checagens_rascunho@1` ficam):
+Aprovado só se nenhum motivo aparecer. **Reusa** as funções e as listas da `checagens_feedback` (mudar uma lista de lá sobe as duas versões, a regra da 0017; a #815 não mudou nenhuma, então a `checagens_feedback@7` e a `checagens_rascunho@1` ficaram; a #880 ampliou `VERBOS` e subiu a `checagens_feedback@8` e esta `@2`, e o rascunho segue `@1`, pois não tem `forma_sem_verbo`):
 
 | Regra | Códigos |
 |---|---|
@@ -50,5 +52,6 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 - **Conta nova no texto** (somar duas semanas, "caiu 75,0") é pega só quando o resultado não está no pacote; o número que por acaso existe no pacote passa.
 - **Número sem unidade** que existe em qualquer lugar do pacote passa ("2" de `semanas` vale para qualquer "2").
 - **Data por extenso** ("dia 18 de fevereiro") passa pelo número só se o número não estiver no pacote; dia da semana ("no domingo") passa, porque a forma é do domingo.
+- **Frase de ausência (#880):** a regra de verbo é heurística; "Não há ..." passa e "Há 3 dias sem treino." (lida como tempo) reprova. A confirmação no modelo real (3 a 4 chamadas do botão de período e do F05 de treino) é a rodada da P11 (#901), com o sim do Angelo na hora; **não rodou** nesta mudança.
 - **Modelo real no botão (#836, 23/12):** 8 chamadas no Groq com o `feedback_periodo_prompt@1` e pacotes sintéticos (7 pacotes): 6 aprovadas, 2 reprovadas, as duas `forma_sem_verbo` no mesmo pacote (R06, a nova tentativa não corrigiu). Nenhum outro código disparou. A amostra é pequena; contagens em [[modulos/camada-llm]], "Rodada com o provedor de verdade, botão de período". O **rascunho do professor** de período teve 4 chamadas em 23/12 (#828: 3 aprovadas, 1 `numero_por_extenso`). **`feedback_periodo_prompt@2` (#878) NÃO foi rodado no Groq** (nova rodada pede novo "sim" do Angelo); só o provedor falso e o teste de que as frases novas passam. Medido: "Não há ..." reprova por `forma_sem_verbo` porque "há" não está em `checagens.VERBOS`; a proposta de ampliar a lista fica com o Theo (ver [[modulos/camada-llm]]).
 - **Com a API de pé** ([[produto/meta-18-como-rodar]], passo 11): o provedor falso devolve um texto fixo de 3 linhas que passa nas checagens de período (a frase da dor é opcional), então o `texto_reprovado` **não** aparece no guia; só nos testes.

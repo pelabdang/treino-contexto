@@ -158,8 +158,9 @@ def test_as_frases_prontas_do_prompt_passam_nas_checagens_de_periodo():
 
 
 def test_prompt_v2_toda_linha_tem_verbo_e_as_frases_de_ausencia_passam_nas_checagens():
-    """#878: a rodada da #836 reprovou 2 de 8 por `forma_sem_verbo` (R06, sem carga pela PSE e sem check-in). Medido em memória: "Não há ..." reprova
-    (o "há" não está em `checagens.VERBOS`); "teve", "ficou" e "foi" passam. As frases de ausência que o `@2` manda usar passam; as que ele proíbe, não."""
+    """#878: a rodada da #836 reprovou 2 de 8 por `forma_sem_verbo` (R06, sem carga pela PSE e sem check-in). Medido em memória: "Não há ..." reprovava
+    (o "há" não estava em `checagens.VERBOS`); "teve", "ficou" e "foi" passam. Desde a #880 (`checagens_feedback@8`, `checagens_periodo@2`) o "há" do haver
+    também passa; o prompt `@2` segue mandando o verbo (a troca do prompt é da P7)."""
     t = prompt_periodo.TEXTO
     for frase in ("Nenhum treino teve carga pela PSE.", "Nenhum treino teve carga em pontos.", "Nenhum treino teve check-in.", "Os 2 treinos ficaram sem check-in."):
         assert frase in t, frase

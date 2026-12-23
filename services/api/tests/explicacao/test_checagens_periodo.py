@@ -54,9 +54,9 @@ TSB_NEGATIVO = "Foram 3 treinos de corrida na semana.\nNo domingo, o TSB era {ts
 
 # ------------------------------------------------------------------ o que não muda
 def test_siglas_permitidas_da_checagens_feedback_nao_mudam():
-    """CTL, ATL e TSB são uma lista local: a lista compartilhada fica como estava e as versões do treino não sobem."""
+    """CTL, ATL e TSB são uma lista local: a lista compartilhada fica como estava (a `VERSAO` do treino sobe por `VERBOS`, #880)."""
     assert fb.SIGLAS_PERMITIDAS == frozenset({"FC", "PSE", "UA", "C", "VFC"})
-    assert fb.VERSAO == "checagens_feedback@7" and cr.VERSAO == "checagens_rascunho@1" and cp.VERSAO == "checagens_periodo@1"
+    assert fb.VERSAO == "checagens_feedback@8" and cr.VERSAO == "checagens_rascunho@1" and cp.VERSAO == "checagens_periodo@2"
     assert cp.SIGLAS_DA_FORMA == {"CTL", "ATL", "TSB"} and cp.MOTIVOS == fb.MOTIVOS
 
 
@@ -379,3 +379,17 @@ def test_frase_da_forma_na_quinzena_nao_reprova():
     texto = FORMA_OK.replace("\nVoc", "\nO TSB ficou 4,0 acima do domingo anterior à quinzena.\nVoc")
     assert _motivos(texto) == set()
     assert "numero_fora_do_pacote" in _motivos(texto.replace("4,0 acima", "5,0 acima"))
+
+
+# ------------------------------------------------------------------ #880: frases de ausência e o "há" de tempo (checagens_periodo@2)
+def test_frases_de_ausencia_com_ha_passam_na_forma_do_periodo_e_o_ha_de_tempo_nao():
+    pacote = _pacote("TP02")
+    abertura = "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\n"
+    for fim in ("Não há carga pela PSE.\nNão consta check-in.", "Não existe série de forma.\nFaltam dados de clima."):
+        assert "forma_sem_verbo" not in _motivos(abertura + fim, pacote=pacote), fim
+    assert "forma_sem_verbo" in _motivos(abertura + "Última carga há 3 dias.\nTreino de há duas semanas.", pacote=pacote)
+
+
+def test_o_rascunho_nao_tem_a_regra_de_verbo_e_nao_muda_com_a_lista():
+    assert "forma_sem_verbo" not in cr.MOTIVOS
+    assert cr.VERSAO == "checagens_rascunho@1"
