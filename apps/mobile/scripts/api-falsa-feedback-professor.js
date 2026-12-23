@@ -65,6 +65,9 @@ const FRASES_SEMANA = [
   "Condicionamento (CTL) 30,0, fadiga (ATL) 28,0, forma (TSB) +2,0.",
   "CTL: 1,0 abaixo do domingo anterior.",
   "O aluno registrou dor em 1 treino.",
+  "Sono: 7 h 3 min por noite, dentro do normal.",
+  "VFC: 43 ms, 5 ms abaixo do normal de 48 ms.",
+  "FC de repouso: 60 bpm, 8 bpm acima do normal de 52 bpm.",
 ];
 // A mais longa permitida (90 caracteres), para a captura de fonte grande.
 const FRASE_MAIS_LONGA = "Semana 2, feito/previsto: leve 2/2, longo 1/1, intervalado 1/1, fartlek 0/1, moderado 1/1.";
@@ -75,6 +78,8 @@ const FRASES_QUINZENA = [
   FRASE_MAIS_LONGA,
   "CTL: 1,0 abaixo do domingo anterior à quinzena.",
   "O aluno registrou dor em 1 treino.",
+  "Sono: 6 h 15 min por noite, 1 h abaixo do normal de 7 h 15 min.",
+  "VFC: só 7 de 14 noites com dado nesta quinzena; sem comparação.",
 ];
 const TEXTO_IA_PERIODO = "Texto de exemplo gerado pela IA para o período.\nSegunda linha do texto de exemplo.";
 const RASCUNHO_PERIODO = "Período de exemplo concluído no ritmo previsto.\nTexto sintético de rascunho para revisar.";

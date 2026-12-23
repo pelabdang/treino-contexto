@@ -290,6 +290,12 @@ describe("rotas do feedback de semana e quinzena do professor (#773)", () => {
     }
     expect(nomes).toContain("ficha-feedback-periodo");
   });
+  it("a tela do resumo (com as linhas da recuperação, #896) tem rota própria de semana e quinzena, do professor", () => {
+    for (const n of ["semana", "quinzena"]) {
+      const r = fp.find((x: any) => x.nome === `feedback-periodo-${n}-resumo`);
+      expect(r).toMatchObject({ caminho: `/alunos/101/feedback/${n}`, acesso: "professor", alto: true });
+    }
+  });
   it("só dado sintético, do professor, com a contagem certa nos contadores", () => {
     const por = (n: string) => fp.find((r: any) => r.nome === n);
     expect(por("feedback-periodo-contador-900").preencher[0][1]).toHaveLength(900);

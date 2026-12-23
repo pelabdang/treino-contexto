@@ -281,6 +281,8 @@ const ROTAS = [
   { nome: "ficha-sem-treinos-feedback-periodo", caminho: "/alunos/102", acesso: "professor", rolarAoFim: true },
   { nome: "feedback-periodo-semana", caminho: "/alunos/101/feedback/semana", acesso: "professor" },
   { nome: "feedback-periodo-quinzena", caminho: "/alunos/101/feedback/quinzena", acesso: "professor" }, // a frase de 90 caracteres e a linha do plano B
+  { nome: "feedback-periodo-semana-resumo", caminho: "/alunos/101/feedback/semana", acesso: "professor", alto: true }, // #896: a tela com a altura do conteúdo, para o resumo com as linhas da recuperação aparecer inteiro (a 360 e a 360 com fonte a 2x)
+  { nome: "feedback-periodo-quinzena-resumo", caminho: "/alunos/101/feedback/quinzena", acesso: "professor", alto: true },
   { nome: "feedback-periodo-folha", caminho: "/alunos/101/feedback/semana", acesso: "professor", clicar: ["botao-periodo"] },
   { nome: "feedback-periodo-folha-quinzena", caminho: "/alunos/101/feedback/quinzena", acesso: "professor", clicar: ["botao-periodo"] },
   { nome: "feedback-periodo-quinzena-cruza-ano", caminho: "/alunos/101/feedback/quinzena", acesso: "professor", clicar: ["botao-periodo", "periodo-enviado-2025-12-29"] }, // 31 caracteres
