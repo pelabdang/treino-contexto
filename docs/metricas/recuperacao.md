@@ -2,10 +2,12 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-11-16
-links: [[decisoes/0014-recuperacao-diaria]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0003-fuso-da-atividade]], [[metricas/linha-base]], [[metricas/recuperacao-oraculo]], [[produto/roadmap]], [[glossario]]
+atualizado: 2026-12-23
+links: [[metricas/recuperacao-periodo]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0003-fuso-da-atividade]], [[metricas/linha-base]], [[metricas/recuperacao-oraculo]], [[produto/roadmap]], [[glossario]]
 ---
 # Recuperação da noite anterior (`recuperacao@1`)
+
+> **Para semana e quinzena** existe a `recuperacao_periodo@1` ([[metricas/recuperacao-periodo]], Meta 20): a mesma conta (mediana, MAD, piso e limite 2,0), mas sobre a **mediana das noites do período**, com mínimo de noites. Passo a passo: [[produto/meta-20-como-rodar]].
 
 ## O que mede
 Compara a **noite anterior ao treino** (duração do sono, VFC noturna e FC de repouso) com o **normal do próprio atleta**, medida por medida.

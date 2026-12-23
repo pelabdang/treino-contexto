@@ -115,7 +115,7 @@ A P1.6 (#818) monta esta entrada do banco em `services/api/app/servicos/fatos_pe
 Por treino do período já escolhido: semana (1 ou 2), modalidade, duração (s), distância (m), tipo, carga (pontos), carga pela PSE (UA), atalhos (`None` sem check-in) e as medidas da `linha_base@3`; a semana-padrão vigente na segunda de cada semana
 (lista de tipos previstos ou `None`); a forma do domingo e a do domingo anterior ([[metricas/serie-carga]]).
 A recuperação (#895) vem da `recuperacao_dia`: as 28 noites antes da primeira segunda e as 7 ou 14 do período, numa consulta só, passadas à `recuperacao_periodo@1` ([[modulos/api]], "Pacote de período montado do banco"). Atleta sem noite: bloco `sem_dado`. A noite que chega depois muda o `n` ou o texto do bloco, e então o `pacote_visto` muda e o "da IA" do atleta fica `desatualizado`; noite do período seguinte ou de outro atleta não muda nada.
-O prompt do período ainda não tem a seção de recuperação (#897): o bloco já está no JSON do pedido e o prompt atual manda não citar a recuperação.
+Os prompts de período têm a seção da recuperação desde a #897 (`feedback_periodo_prompt@3` e `rascunho_prompt@3`, [[modulos/camada-llm]]): só valem com o bloco no pacote. Passo a passo com noites sintéticas e o pedido gravado: [[produto/meta-20-como-rodar]].
 
 ## Referência
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"; [[decisoes/0019-feedback-escrito-pelo-professor]], item 6; [[decisoes/0004-contrato-tela-evolucao]], adendo 25). O teto e os 3 tipos são números nossos.
