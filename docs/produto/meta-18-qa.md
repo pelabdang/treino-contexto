@@ -82,7 +82,7 @@ Quem pede a revisão à Lia é o Theo.
 
 ## Como repetir
 - E2E (SQLite): `uv run pytest tests/test_e2e_meta18.py -q`.
-- E2E (Postgres, banco vazio e próprio): `E2E_META18_DATABASE_URL=postgresql+psycopg://treino:treino@localhost:<porta>/<banco_vazio> uv run pytest tests/test_e2e_meta18.py -q`. Nunca a 5433.
+- E2E (Postgres, banco vazio e próprio): `E2E_META18_DATABASE_URL=postgresql+psycopg://treino:treino@127.0.0.1:<porta>/<banco_vazio> uv run pytest tests/test_e2e_meta18.py -q`. Nunca a 5433. No Windows use `127.0.0.1`, não `localhost` (10 s por conexão nova).
 - O passo a passo manual: [[produto/meta-18-como-rodar]]. A QA anterior, que este relatório segue: [[produto/qa-meta-17]].
 
 ## Pendências desta QA
