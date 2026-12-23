@@ -1,6 +1,6 @@
-"""Prompts de período com a recuperação (#897; adendo 3 da ADR 0019, seções 4 e 5): `feedback_periodo_prompt@3` e `rascunho_prompt@3`.
+"""Prompts de período com a recuperação (#897; adendo 3 da ADR 0019, seções 4 e 5): `feedback_periodo_prompt@4` e `rascunho_prompt@4`.
 
-Lição da #878: antes de o prompt mandar uma frase, ela passa pelas checagens em memória (`checagens_periodo@3`, `checagens_rascunho@2`) sobre um pacote
+Lição da #878: antes de o prompt mandar uma frase, ela passa pelas checagens em memória (`checagens_periodo@4`, `checagens_rascunho@3`) sobre um pacote
 com o bloco `recuperacao`. Pacotes e valores sintéticos, os do oráculo à mão (docs/metricas/recuperacao-periodo.md). Nenhuma chamada ao provedor."""
 
 import copy
@@ -38,7 +38,7 @@ def _pacote(*medidas, ident="TP02"):
 
 
 def test_versoes_e_tetos():
-    assert prompt_periodo.VERSAO == "feedback_periodo_prompt@3" and prompt_rascunho.VERSAO == "rascunho_prompt@3"
+    assert prompt_periodo.VERSAO == "feedback_periodo_prompt@4" and prompt_rascunho.VERSAO == "rascunho_prompt@4"
     assert len(prompt_periodo.TEXTO) <= lim.PROMPT_MAX_CARACTERES and len(prompt_rascunho.TEXTO) <= lim.PROMPT_MAX_CARACTERES
 
 
@@ -52,11 +52,17 @@ def test_a_secao_da_recuperacao_diz_o_que_o_adendo_manda(prompt):
 
 def test_o_botao_nao_proibe_mais_o_ha_e_o_modelo_do_prompt_e_o_que_as_checagens_aceitam():
     assert 'nunca "há"' not in prompt_periodo.TEXTO and "Não há série de forma." in prompt_periodo.TEXTO
-    modelo = "Sono: 7 h 3 min por noite (mediana de 6 noites), dentro do normal de 7 h 15 min."
+    modelo = "Sono: 7 h 3 min por noite, dentro do normal de 7 h 15 min."  # `@4` (#916): sem a "mediana de 6 noites", para caber nos 4.000 caracteres
     assert modelo in prompt_periodo.TEXTO
     p = _pacote(SONO_DENTRO)
     assert not cp.checar_texto(p, ABERTURA + modelo + DOR).motivos
     assert not cr.checar_texto(p, ABERTURA + modelo + DOR).motivos
+
+
+def test_o_prompt_do_botao_diz_6_mais_uma_linha_por_medida_e_o_dois_em_algarismos():
+    assert "mais 1 por medida da recuperação" in prompt_periodo.TEXTO and '"2 treinos", não "dois"' in prompt_periodo.TEXTO
+    assert "cada medida numa frase própria, com ponto final" in prompt_rascunho.TEXTO and 'copie "Sono: N de T' in prompt_rascunho.TEXTO
+    assert 'copie "Sono: N de T' in prompt_periodo.TEXTO
 
 
 # As frases que o prompt manda, preenchidas com o pacote, nas checagens em memória (a IA do atleta e o rascunho do professor).

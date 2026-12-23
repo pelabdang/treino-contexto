@@ -1,4 +1,4 @@
-"""Recuperação do período nas `checagens_periodo@3` e no ramo de período da `checagens_rascunho@2` (#894; adendo 3 da ADR 0019, seção 4).
+"""Recuperação do período nas `checagens_periodo@4` e no ramo de período da `checagens_rascunho@3` (#894; adendo 3 da ADR 0019, seção 4).
 
 Pacotes sintéticos: o TP02 (semana) e o TP04 (quinzena) das fixtures de período, mais o bloco `recuperacao` do `fatos_periodo@2` escrito à mão
 (os valores dos exemplos 1 a 6 do adendo 3, docs/metricas/recuperacao-periodo.md). Os textos bons e ruins são os da seção 4. Nenhum dado real."""
@@ -57,7 +57,7 @@ def _tudo(pacote, texto):
 
 
 def test_versoes_e_codigos_novos():
-    assert cp.VERSAO == "checagens_periodo@3" and cr.VERSAO == "checagens_rascunho@2" and fb.VERSAO == "checagens_feedback@9"
+    assert cp.VERSAO == "checagens_periodo@4" and cr.VERSAO == "checagens_rascunho@3" and fb.VERSAO == "checagens_feedback@9"
     for codigo in ("recuperacao_outra_comparacao", "recuperacao_comenta_falta"):
         assert codigo in cp.MOTIVOS and codigo in cr.MOTIVOS
     assert cp.MOTIVOS[: len(fb.MOTIVOS)] == fb.MOTIVOS

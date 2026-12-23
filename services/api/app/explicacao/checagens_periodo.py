@@ -1,4 +1,4 @@
-"""Checagens do texto da IA de semana e quinzena: `checagens_periodo@3` (issue #815; ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência").
+"""Checagens do texto da IA de semana e quinzena: `checagens_periodo@4` (issue #815; ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência").
 
 Função pura: sem banco, sem rede, sem IA, sem log. Confere o texto contra o pacote `fatos_periodo@1` e devolve se foi aprovado e, se não, só os
 **códigos** dos motivos (nunca o texto nem o termo que reprovou). **Reusa** as funções e as listas da `checagens_feedback` (`checagens.py`):
@@ -7,7 +7,8 @@ Mudar uma lista de lá sobe as duas versões (a regra da 0017). O rascunho do pr
 `checagens_rascunho` (`checagens_rascunho.py`).
 
 O que é só do período:
-- **Forma:** 3 a 6 linhas, até 140 caracteres cada, até 900 no total, sem Markdown.
+- **Forma:** 3 a 6 linhas, até 140 caracteres cada, até 900 no total, sem Markdown. **`@4` (#916):** com o bloco `recuperacao`, o teto de linhas é 6 mais o
+  número de medidas do bloco (cada medida tem a sua linha, regra do adendo 3; a rodada da #901 reprovou 2 de 4 por 7 linhas). O teto de 140 por linha e de 900 no total não mudou.
 - **Sem elogio**, na IA e no rascunho: o pacote de período não traz fato que sustente um elogio.
 - **Dor:** N é exatamente `checkins.atalhos.dor`. Com N, a frase "Você registrou dor em 1 treino." ou "em N treinos." (obrigatória no texto da IA,
   opcional no rascunho), sem parte do corpo e sem conselho; sem o atalho, nenhuma menção. Os outros atalhos também se leem de `checkins.atalhos`.
@@ -29,7 +30,7 @@ from typing import Any
 
 from app.explicacao import checagens as fb
 
-VERSAO = "checagens_periodo@3"
+VERSAO = "checagens_periodo@4"
 PREFIXO_DO_PACOTE = "fatos_periodo@"
 
 LINHAS_MIN, LINHAS_MAX = 3, 6  # ADR 0019, item 7
@@ -47,6 +48,36 @@ _TSB = re.compile(r"(?<!\w)tsb(?!\w)[^\d\n]{0,30}?([+-])?(\d+,\d)(?:\s+(acima|ab
 _DATA = re.compile(r"\d{4}-\d{2}-\d{2}|(?<![\d,.])\d{1,2}/\d{1,2}(?:/\d{2,4})?(?![\d])")
 _LINHA_DE_RECUPERACAO = re.compile(r"\s*(sono|vfc|fc de repouso):")
 _DOR = re.compile(r"(?<!\w)(dor|dores|doer|doi|doloroso|dolorosa|dolorido|dolorida)(?!\w)")
+
+
+# `@4` (#916): palavras comuns que o texto de período escreve com inicial maiúscula como rótulo ("Sono:", "Recuperação:", "Forma:"); não são nome próprio.
+_ROTULOS_COMUNS = re.compile(r"(?<![\w-])(Sono|Recuperação|Forma|Carga|Treinos?|Semanas?|Quinzena|Dor|Check-ins?)(?![\w-])")
+_RECUPERACAO_SUBSTANTIVO = re.compile(r"(?<!\w)recuperacao(?!\w)")
+
+
+def sem_rotulos_comuns(texto: str) -> str:
+    """`@4`: a inicial minúscula nos rótulos comuns, para a regra de nome próprio (maiúscula fora do começo de frase) não ler "; Sono: ..." como nome."""
+    return _ROTULOS_COMUNS.sub(lambda m: m.group(1)[0].lower() + m.group(1)[1:], texto)
+
+
+def plano_para_linguagem(plano: str) -> str:
+    """`@4`: "recuperação" é o substantivo da seção (e está na lista de conselho do feedback de treino, onde significa "foque na recuperação"). No período
+    o substantivo sozinho não é conselho; o conselho de verdade ("priorize", "descanse", "recomendo") segue reprovando."""
+    return _RECUPERACAO_SUBSTANTIVO.sub("rec", plano)
+
+
+_JULGA_A_RECUPERACAO = ("boa recuperacao", "ma recuperacao", "recuperacao boa", "recuperacao ruim", "bem recuperado", "mal recuperado", "recuperado")
+
+
+def recuperacao_sem_medida(plano: str, pacote: Mapping[str, Any]) -> set[str]:
+    """`@4`: "recuperação" deixou de ser conselho (ver `plano_para_linguagem`); em troca, fora das frases de sono, VFC e FC de repouso ela não pode julgar
+    ("boa recuperação") nem aparecer sem medida no pacote (`recuperacao_sem_pacote`)."""
+    achados: set[str] = set()
+    if fb._tem_termo(plano, _JULGA_A_RECUPERACAO):
+        achados.add("linguagem_julgamento")
+    if _RECUPERACAO_SUBSTANTIVO.search(plano) and not ((pacote.get("recuperacao") or {}).get("medidas")):
+        achados.add("recuperacao_sem_pacote")
+    return achados
 
 
 def e_periodo(pacote: Mapping[str, Any]) -> bool:
@@ -157,7 +188,7 @@ def forma(texto: str, linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
     # noites) é um rótulo seguido de valores, sem verbo, por desenho: não reprova por `forma_sem_verbo` (`@3`, #894). As outras linhas, sim.
     if "forma_sem_verbo" in motivos and all(fb._tem_verbo(x) or _LINHA_DE_RECUPERACAO.match(fb._plano(x)) for x in linhas):
         motivos.discard("forma_sem_verbo")
-    if not LINHAS_MIN <= len(linhas) <= LINHAS_MAX:
+    if not LINHAS_MIN <= len(linhas) <= LINHAS_MAX + len((pacote.get("recuperacao") or {}).get("medidas") or []):
         motivos.add("forma_linhas")
     if len(texto) > TEXTO_MAX_CARACTERES or any(len(x) > LINHA_MAX_CARACTERES for x in linhas):
         motivos.add("forma_tamanho_linha")
@@ -177,9 +208,9 @@ def checar_texto(pacote: Mapping[str, Any], texto: str) -> fb.Resultado:
     plano = fb._plano(texto)
     achados = (forma(texto, linhas, pacote) | recuperacao(linhas, pacote) | fb._concordancia(plano)
                | fb._clima_estado(fb._mascarar_rotulos(plano, pacote), pacote) | numeros(pacote, texto, plano)
-               | fb._linguagem(texto, plano, pacote) | sem_elogio(plano, pacote) | dor_e_atalhos(plano, pacote, True)
-               | siglas(texto, pacote))
-    if fb._nome_proprio(trocar_siglas(texto, pacote)):
+               | fb._linguagem(texto, plano_para_linguagem(plano), pacote) | sem_elogio(plano, pacote) | dor_e_atalhos(plano, pacote, True)
+               | siglas(texto, pacote) | recuperacao_sem_medida(plano, pacote))
+    if fb._nome_proprio(sem_rotulos_comuns(trocar_siglas(texto, pacote))):
         achados.add("nome_fora_do_pacote")
     motivos = tuple(m for m in MOTIVOS if m in achados)
     return fb.Resultado(aprovado=not motivos, motivos=motivos)
@@ -229,7 +260,7 @@ _ROTULO = {"sono": "Sono", "vfc": "VFC", "fc_repouso": "FC de repouso"}
 _UNIDADES = {"sono": ("h", "min"), "vfc": ("ms",), "fc_repouso": ("bpm",)}
 _COMPARACAO_DO_PERIODO = re.compile(r"(?<!\w)(abaixo|acima|dentro) d[oa] (?:seu )?normal(?!\w)")
 _NUMERO_COM_UNIDADE = re.compile(r"(?<![\w,.])(\d+(?:,\d+)?)\s?(h|min|ms|bpm)(?!\w)")
-_NOITES = re.compile(r"(?<![\w,.])(\d+) noites?(?!\w)")
+_NOITES = re.compile(r"(?<![\w,.])(\d+)(?: de (\d+))? noites?(?!\w)")  # `@4`: "N de T noites" confere os dois números
 
 
 def frase_poucas_noites(medida: str, n: int, total: int, escopo: str) -> str:
@@ -244,8 +275,38 @@ def _numeros_do_texto_da_medida(m: Mapping[str, Any]) -> set[tuple[str, str]]:
     return achados
 
 
+def _separar_no_ponto_e_virgula(frase: str, pacote: Mapping[str, Any]) -> list[str]:
+    """`@4` (#916): o ";" separa a parte que fala de sono, VFC ou FC de repouso da que não fala ("...26,00 km; Sono: ..."), para a medida não dividir a frase
+    com o treino. O ";" que continua a mesma medida (a frase pronta de `poucas_noites`, "...; sem comparação com o normal"; "...; não usou o relógio")
+    não separa: o que vem depois dele segue na frase da medida e é conferido com ela."""
+    partes = re.split(r";\s+", frase)
+    saida = [partes[0]]
+    for parte in partes[1:]:
+        if fb._e_linha_rec(parte, pacote) and not fb._e_linha_rec(saida[-1], pacote):
+            saida.append(parte)
+        else:
+            saida[-1] += "; " + parte
+    return saida
+
+
+def _poucas_noites_tolerada(mascarada: str, medidas: Mapping[str, Mapping[str, Any]]) -> bool:
+    """`@4` (#916): a frase de `poucas_noites` com outras palavras, desde que diga só o que a frase pronta diz: UMA medida (a que está em `poucas_noites`),
+    "N de T noites" com o `n` e o `total` do pacote, "sem comparação com o normal", nenhum outro número e nenhuma direção (abaixo, acima, dentro). O modelo
+    reescreveu a frase pronta na rodada da #901; a proteção (nada de valor, de comparação nem de comentário sobre a falta) fica nas outras regras."""
+    chaves = {_MEDIDA_DA_PALAVRA[m.group(1)] for m in fb._MEDIDA_NA_FRASE.finditer(mascarada)}
+    if len(chaves) != 1:
+        return False
+    m = medidas.get(next(iter(chaves)))
+    if m is None or m.get("estado") != "poucas_noites":
+        return False
+    if not re.search(rf"(?<![\w,.]){m['n']} de {m['total']} noites?(?!\w)", mascarada) or "sem comparacao com o normal" not in mascarada:
+        return False
+    numeros = re.findall(r"\d+(?:,\d+)?", mascarada)
+    return sorted(numeros) == sorted([str(m["n"]), str(m["total"])]) and not fb._COMPARACAO.search(mascarada)
+
+
 def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
-    """Sono, VFC e FC de repouso do período no texto (adendo 3 da ADR 0019, seção 4; `checagens_periodo@3`). Só as frases que falam das
+    """Sono, VFC e FC de repouso do período no texto (adendo 3 da ADR 0019, seção 4; `checagens_periodo@4`). Só as frases que falam das
     três medidas são tocadas; o pacote é o bloco `recuperacao` do `fatos_periodo@2` (`medidas[]` com `medida`, `estado`, `n`, `total`, `*_texto`).
 
     1. Sem o bloco, ou com ele `sem_dado`, ou medida que o bloco não traz (`sem_dado`): citar reprova (`recuperacao_sem_pacote`).
@@ -253,7 +314,9 @@ def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
     3. Número e direção do pacote: o valor, o normal e a diferença são os `*_texto` **da própria medida** (a duração do sono não pode ser dita
        como VFC) e a contagem de noites é `n` ou `total`; a direção só "abaixo/acima/dentro do normal" e igual ao estado; `aprendendo` e
        `poucas_noites` não comparam. `poucas_noites` só pela frase fixa; `aprendendo` diz que ainda não há o normal.
-    A frase fixa de `poucas_noites` é conferida palavra por palavra e vale uma vez por medida."""
+    A frase fixa de `poucas_noites` é conferida palavra por palavra e vale uma vez por medida. **`@4` (#916):** a frase de `poucas_noites` com outras
+    palavras também passa se tiver só uma medida, o "N de T noites" do pacote, "sem comparação com o normal" e nenhum outro número nem direção
+    (`_poucas_noites_tolerada`); o ";" separa a parte da medida da parte do treino (`_separar_no_ponto_e_virgula`), para a medida não dividir a frase com o treino."""
     bloco = pacote.get("recuperacao") or {}
     medidas = {m.get("medida"): m for m in bloco.get("medidas") or []}
     escopo = (pacote.get("periodo") or {}).get("escopo", "semana")
@@ -261,7 +324,7 @@ def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
              for c, m in medidas.items() if m.get("estado") == "poucas_noites"}
     motivos: set[str] = set()
     citou_aprendendo = False
-    frases = [x for linha in linhas for x in re.split(r"(?<=[.!?])\s+", linha) if x.strip()]
+    frases = [y for linha in linhas for x in re.split(r"(?<=[.!?])\s+", linha) for y in _separar_no_ponto_e_virgula(x, pacote) if y.strip()]
     for frase in frases:
         plano = fb._plano(frase)
         if not fb._e_linha_rec(frase, pacote):
@@ -274,6 +337,7 @@ def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
         if not medidas:
             motivos.add("recuperacao_sem_pacote")  # sem recuperação no pacote, sem recuperação no texto
             continue
+        tolerada = _poucas_noites_tolerada(mascarada, medidas)
         if fb._tem_termo(mascarada, REC_CAUSA_PERIODO):
             motivos.add("linguagem_causa")
         if fb._tem_termo(mascarada, REC_JULGAMENTO_PERIODO):
@@ -282,13 +346,15 @@ def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
             motivos.add("recuperacao_outro_dia")
         if fb._tem_termo(mascarada, REC_OUTRA_COMPARACAO):
             motivos.add("recuperacao_outra_comparacao")
-        if fb._tem_termo(mascarada, REC_COMENTA_FALTA):
+        if fb._tem_termo(mascarada, tuple(t for t in REC_COMENTA_FALTA if not (tolerada and t == "poucas noites"))):
             motivos.add("recuperacao_comenta_falta")
         sobra = mascarada.replace("fc de repouso", " ")
         if fb._tem_termo(sobra, REC_MISTURA_PERIODO) or re.search(r"\d\s?°\s?c|/km|pontos|\bua\b", sobra):
             motivos.add("recuperacao_mistura")
         if len(fb._COMPARACAO.findall(mascarada)) != len(_COMPARACAO_DO_PERIODO.findall(mascarada)):
             motivos.add("recuperacao_forma")  # só "abaixo/acima/dentro do normal"
+        if tolerada:
+            continue  # a frase de `poucas_noites` dita com outras palavras: só n, total e "sem comparação com o normal" (as demais regras já rodaram)
         marcas = list(fb._MEDIDA_NA_FRASE.finditer(mascarada))
         for i, mt in enumerate(marcas):
             fim = marcas[i + 1].start() if i + 1 < len(marcas) else len(mascarada)
@@ -313,7 +379,7 @@ def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
                     motivos.add("recuperacao_mistura")  # a duração do sono dita como VFC, a VFC em bpm...
                 elif (numero, unidade) not in permitidos:
                     motivos.add("numero_fora_do_pacote")
-            if any(int(n) not in (m.get("n"), m.get("total")) for n in _NOITES.findall(trecho)):
+            if any(int(n) not in (m.get("n"), m.get("total")) for par in _NOITES.findall(trecho) for n in par if n):  # "3 de 7 noites": os dois números
                 motivos.add("numero_fora_do_pacote")
     if citou_aprendendo and not re.search(r"aprendendo|sem o normal|sem normal", fb._plano(" ".join(linhas))):
         motivos.add("recuperacao_sem_aprendendo")  # citou medida aprendendo: tem de dizer que ainda não há o normal
