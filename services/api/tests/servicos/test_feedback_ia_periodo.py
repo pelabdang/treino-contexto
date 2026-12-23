@@ -38,6 +38,12 @@ O = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = O
 _spec.loader.exec_module(O)
 
+_spec2 = importlib.util.spec_from_file_location("test_fatos_periodo_878", Path(__file__).parents[1] / "explicacao" / "test_fatos_periodo.py")
+_FP = importlib.util.module_from_spec(_spec2)
+sys.modules[_spec2.name] = _FP
+_spec2.loader.exec_module(_FP)
+FP_ENTRADA, PERIODOS_R = _FP._entrada, _FP.PERIODOS
+
 RE = O.carregar("resumos")
 CASOS = {t["id"]: t for t in RE["textos"]}
 IDS = sorted(CASOS)
@@ -120,7 +126,7 @@ def ruim_de(ident, n=0):
 # ------------------------------------------------------------------ o prompt
 def test_prompt_dentro_do_teto_e_sem_nada_de_professor():
     assert len(prompt_periodo.TEXTO) <= lim.PROMPT_MAX_CARACTERES
-    assert prompt_periodo.VERSAO == "feedback_periodo_prompt@1"
+    assert prompt_periodo.VERSAO == "feedback_periodo_prompt@2"
     baixo = prompt_periodo.TEXTO.casefold()
     for proibido in ("exemplo", "feedbacks antigos", "estilo do professor"):
         assert proibido not in baixo
@@ -151,6 +157,21 @@ def test_as_frases_prontas_do_prompt_passam_nas_checagens_de_periodo():
     assert checagens_periodo.frase_dor(2) in CASOS["TP02"]["ia_boa"] and 'EXATAMENTE "Você registrou dor em N treinos."' in prompt_periodo.TEXTO
 
 
+def test_prompt_v2_toda_linha_tem_verbo_e_as_frases_de_ausencia_passam_nas_checagens():
+    """#878: a rodada da #836 reprovou 2 de 8 por `forma_sem_verbo` (R06, sem carga pela PSE e sem check-in). Medido em memória: "Não há ..." reprova
+    (o "há" não está em `checagens.VERBOS`); "teve", "ficou" e "foi" passam. As frases de ausência que o `@2` manda usar passam; as que ele proíbe, não."""
+    t = prompt_periodo.TEXTO
+    for frase in ("Nenhum treino teve carga pela PSE.", "Nenhum treino teve carga em pontos.", "Nenhum treino teve check-in.", "Os 2 treinos ficaram sem check-in."):
+        assert frase in t, frase
+    assert 'nunca "há", "existe" ou "consta"' in t and len(t) <= lim.PROMPT_MAX_CARACTERES
+    abertura = "Foram 2 treinos na semana, com 60 min e 10,00 km.\nA carga foi 40,0 pontos.\n"
+    pacote = fatos_periodo.fatos_periodo(FP_ENTRADA(PERIODOS_R["R06"]))  # sem_serie, sem carga pela PSE, sem check-in
+    for fim in ("Nenhum treino teve carga pela PSE.\nOs 2 treinos ficaram sem check-in.", "Nenhum treino teve carga pela PSE.\nNenhum treino teve check-in."):
+        assert checagens_periodo.checar_texto(pacote, abertura + fim).aprovado, fim
+    for fim in ("Não há carga pela PSE.\nNão há check-in.", "Não há série de forma."):
+        assert checagens_periodo.checar_texto(pacote, abertura + fim).motivos == ("forma_sem_verbo",), fim
+
+
 def test_o_pedido_e_so_o_prompt_e_o_pacote_e_a_nova_tentativa_so_os_codigos():
     p = {"versao": "fatos_periodo@1", "periodo": {"escopo": "semana"}}
     primeiro = feedback_ia_periodo.montar_pedido(p)
@@ -169,7 +190,7 @@ def test_texto_aprovado_do_oraculo_e_gravado_com_tudo(session, atleta, pacote_de
     assert len(prov.pedidos) == 1
     fb = linha(session, atleta)
     assert (fb.estado, fb.motivo, fb.texto, fb.provedor, fb.modelo, fb.tentativas) == ("pronto", None, CASOS[ident]["ia_boa"], "falso", "falso-1", 1)
-    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@1", "feedback_periodo_prompt@1", "checagens_periodo@1")
+    assert (fb.versao_fatos, fb.versao_prompt, fb.versao_checagens) == ("fatos_periodo@1", "feedback_periodo_prompt@2", "checagens_periodo@1")
     assert fb.pacote_visto == feedback_ia.impressao_do_pacote(pacote) and len(fb.pacote_visto) == 64
     assert fb.exibido_em is not None and fb.tentado_em is not None and fb.exibido_em.replace(tzinfo=UTC) == AGORA
     assert (fb.escopo, fb.periodo_inicio) == (pacote["periodo"]["escopo"], INICIO)
