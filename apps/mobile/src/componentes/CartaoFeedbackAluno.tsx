@@ -25,9 +25,11 @@ type Props = {
   gerar: () => Promise<ResultadoIa>;
   /** Linha mostrada antes do toque quando não há texto de professor. */
   convite: string;
+  /** Resumo aberto pelo botão do cartão do Início (#774): o pedido sai sozinho ao abrir, uma vez, se o botão está na tela. */
+  pedirAoAbrir?: boolean;
 };
 
-export function CartaoFeedbackAluno({ professores, ia, gerar, convite }: Props) {
+export function CartaoFeedbackAluno({ professores, ia, gerar, convite, pedirAoAbrir = false }: Props) {
   const tema = useTema();
   const styles = useMemo(() => criarEstilos(tema), [tema]);
   const [gerando, setGerando] = useState(false);
@@ -44,7 +46,6 @@ export function CartaoFeedbackAluno({ professores, ia, gerar, convite }: Props) 
 
   const valor = gerado && gerado.base === ia ? gerado.valor : ia;
   const texto = textoDaIa(valor);
-  if (!professores.length && !valor) return null;
 
   // Android: a região viva (a do cartão, no sucesso; a da própria Faixa, nos avisos) é lida quando muda. iOS e web: `announceForAccessibility`.
   const anunciar = (frase: string) => {
@@ -85,6 +86,21 @@ export function CartaoFeedbackAluno({ professores, ia, gerar, convite }: Props) 
       falhar("erro", r.erro.tipo === "rede" ? TEXTO_SEM_INTERNET : TEXTO_ERRO);
     }
   };
+
+  // Aberto pelo botão do cartão do Início: pede uma vez, quando o botão está na tela. Sem o botão (IA em dia, ou sem treino), não há pedido.
+  const pedirAoAbrirFeito = useRef(false);
+  const pedirRef = useRef(pedir);
+  useEffect(() => {
+    pedirRef.current = pedir;
+  });
+  const podePedirAoAbrir = pedirAoAbrir && !!valor && !texto;
+  useEffect(() => {
+    if (!podePedirAoAbrir || pedirAoAbrirFeito.current) return;
+    pedirAoAbrirFeito.current = true;
+    void pedirRef.current();
+  }, [podePedirAoAbrir]);
+
+  if (!professores.length && !valor) return null;
 
   return (
     <View testID="cartao-feedback-aluno" style={styles.cartao}>
