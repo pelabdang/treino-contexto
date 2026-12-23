@@ -75,7 +75,7 @@ def _semana_padrao_como_fixture(pacote: dict) -> list:
 def test_pacote_bate_com_os_valores_feitos_a_mao(ident):
     caso = PERIODOS[ident]
     e, p = caso["esperado"], fp.fatos_periodo(_entrada(caso))
-    assert p["versao"] == "fatos_periodo@1"
+    assert p["versao"] == "fatos_periodo@2"
     assert p["periodo"]["escopo"] == caso["escopo"] and p["periodo"]["semanas"] == (2 if caso["escopo"] == "quinzena" else 1)
     assert p["periodo"]["treinos"] == e["treinos"]
     assert p["periodo"]["duracao_texto"] == duracao_pt(e["minutos"])
@@ -297,17 +297,17 @@ def test_checkins_so_levam_os_atalhos_conhecidos_e_o_texto_livre_nao_entra():
 
 # ------------------------------------------------------------------ ordem das chaves, porta aberta e entrada inválida
 def test_ordem_das_chaves_e_a_do_adendo_25():
-    assert list(fp.fatos_periodo(_entrada(PERIODOS["R02"]))) == ["versao", "periodo", "semana_padrao", "normal", "carga", "forma", "checkins"]
-    assert fp.ORDEM_DAS_CHAVES == ("versao", "periodo", "semana_padrao", "normal", "carga", "forma", "checkins", "tipos_omitidos")
+    assert list(fp.fatos_periodo(_entrada(PERIODOS["R02"]))) == ["versao", "periodo", "semana_padrao", "normal", "carga", "forma", "checkins"]  # sem recuperacao: sem a chave
+    assert fp.ORDEM_DAS_CHAVES == ("versao", "periodo", "semana_padrao", "normal", "carga", "forma", "checkins", "recuperacao", "tipos_omitidos")
     assert [nome for nome, _ in fp.BLOCOS] == list(fp.ORDEM_DAS_CHAVES[1:-1])
 
 
 def test_a_porta_fica_aberta_para_um_bloco_depois_de_checkins(monkeypatch):
     """ADR 0019, adendo 3, seção 7: o bloco novo entra depois de `checkins` sem mudar os blocos existentes."""
     antes = fp.fatos_periodo(_entrada(PERIODOS["R02"]))
-    monkeypatch.setattr(fp, "BLOCOS", fp.BLOCOS + (("recuperacao", lambda ctx: {"estado": "teste"}),))
+    monkeypatch.setattr(fp, "BLOCOS", fp.BLOCOS + (("bloco_novo", lambda ctx: {"estado": "teste"}),))
     depois = fp.fatos_periodo(_entrada(PERIODOS["R02"]))
-    assert list(depois) == list(antes) + ["recuperacao"]
+    assert list(depois) == list(antes) + ["bloco_novo"]
     assert {k: depois[k] for k in antes} == antes
 
 
