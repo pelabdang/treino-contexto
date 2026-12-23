@@ -171,6 +171,19 @@ describe("tamanho das frases prontas (spec, Parte 3 e Parte 4)", () => {
     for (const f of [...FRASES.FRASES_SEMANA, ...FRASES.FRASES_QUINZENA]) expect(f).not.toMatch(/\b(você|seu|sua|seus|suas)\b/i);
   });
 
+  it("frases da recuperação (#896): vêm depois da dor, na ordem da API, cada uma com até 90 caracteres", () => {
+    const rec = { semana: ["Sono: 7 h 3 min", "VFC: 43 ms", "FC de repouso: 60 bpm"], quinzena: ["Sono: 6 h 15 min", "VFC: só 7 de 14"] };
+    for (const [escopo, lista] of [["semana", FRASES.FRASES_SEMANA], ["quinzena", FRASES.FRASES_QUINZENA]] as const) {
+      const dor = lista.indexOf("O aluno registrou dor em 1 treino.");
+      const depois = lista.slice(dor + 1);
+      expect(depois).toHaveLength(rec[escopo].length);
+      depois.forEach((f: string, n: number) => {
+        expect(f.startsWith(rec[escopo][n])).toBe(true);
+        expect(f.length).toBeLessThanOrEqual(90);
+      });
+    }
+  });
+
   it("'Sem treinos nesta semana./quinzena.' com ponto, as frases aprovadas pela Lia", () => {
     expect(FRASES.SEM_TREINOS_TEXTO).toEqual({ semana: "Sem treinos nesta semana.", quinzena: "Sem treinos nesta quinzena." });
   });

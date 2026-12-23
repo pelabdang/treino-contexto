@@ -226,7 +226,7 @@ async function principal() {
       }, { k0: tamanho.fonte, tetos: TETOS_DE_FONTE });
       await pagina.waitForTimeout(300);
     }
-    if (tamanho.alto) {
+    if (tamanho.alto || rota.alto) {
       // O conteúdo rola dentro de um elemento da tela, não na página: mede o maior scrollHeight e redimensiona a janela.
       const medida = await pagina.evaluate(() => Math.max(...[...document.querySelectorAll("*")].map((e) => e.scrollHeight)));
       await pagina.setViewportSize({ width: tamanho.largura, height: alturaAlta(medida, tamanho.altura) });
