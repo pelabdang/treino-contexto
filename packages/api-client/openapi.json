@@ -4876,6 +4876,98 @@
         "title": "ReferenciaOut",
         "type": "object"
       },
+      "ResumoDoPeriodoOut": {
+        "properties": {
+          "escopo": {
+            "enum": [
+              "semana",
+              "quinzena"
+            ],
+            "title": "Escopo",
+            "type": "string"
+          },
+          "feedback_ia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackIaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feedback_professor": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackProfessorOut"
+            },
+            "title": "Feedback Professor",
+            "type": "array"
+          },
+          "periodo_inicio": {
+            "format": "date",
+            "title": "Periodo Inicio",
+            "type": "string"
+          },
+          "periodo_texto": {
+            "title": "Periodo Texto",
+            "type": "string"
+          },
+          "sem_treinos_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sem Treinos Texto"
+          }
+        },
+        "required": [
+          "escopo",
+          "periodo_inicio",
+          "periodo_texto",
+          "sem_treinos_texto",
+          "feedback_professor",
+          "feedback_ia"
+        ],
+        "title": "ResumoDoPeriodoOut",
+        "type": "object"
+      },
+      "ResumoItemOut": {
+        "properties": {
+          "do_professor": {
+            "title": "Do Professor",
+            "type": "boolean"
+          },
+          "escopo": {
+            "enum": [
+              "semana",
+              "quinzena"
+            ],
+            "title": "Escopo",
+            "type": "string"
+          },
+          "periodo_inicio": {
+            "format": "date",
+            "title": "Periodo Inicio",
+            "type": "string"
+          },
+          "periodo_texto": {
+            "title": "Periodo Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "escopo",
+          "periodo_inicio",
+          "periodo_texto",
+          "do_professor"
+        ],
+        "title": "ResumoItemOut",
+        "type": "object"
+      },
       "ResumoOut": {
         "properties": {
           "atleta_id": {
@@ -4966,6 +5058,33 @@
           "frases"
         ],
         "title": "ResumoPeriodoOut",
+        "type": "object"
+      },
+      "ResumosOut": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ResumoItemOut"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "resumo_novo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoItemOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resumo_novo",
+          "itens"
+        ],
+        "title": "ResumosOut",
         "type": "object"
       },
       "SemanaPadraoFichaOut": {
@@ -8497,6 +8616,219 @@
         "summary": "Aceitar",
         "tags": [
           "consentimento"
+        ]
+      }
+    },
+    "/atletas/{atleta_id}/resumos": {
+      "get": {
+        "description": "Os resumos do atleta: períodos com texto de professor ou com pedido à IA (qualquer resultado), e o `resumo_novo` (um só, ou `null`).",
+        "operationId": "resumosDoAtleta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Atleta de outro (404 uniforme) ou `resumo_nao_encontrado`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar",
+        "tags": [
+          "resumos"
+        ]
+      }
+    },
+    "/atletas/{atleta_id}/resumos/{escopo}/{periodo_inicio}": {
+      "get": {
+        "description": "Um período: o texto do professor (todos, inclusive de desconectado) e o \"da IA\" já guardado. Não grava nada e não chama o provedor.",
+        "operationId": "resumoDoPeriodo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "escopo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "semana",
+                "quinzena"
+              ],
+              "title": "Escopo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "periodo_inicio",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Periodo Inicio",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoDoPeriodoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Atleta de outro (404 uniforme) ou `resumo_nao_encontrado`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Um Periodo",
+        "tags": [
+          "resumos"
+        ]
+      }
+    },
+    "/atletas/{atleta_id}/resumos/{escopo}/{periodo_inicio}/visto": {
+      "put": {
+        "description": "Grava ou atualiza o `visto_em` do período (sem corpo). O app chama quando o resumo carrega; a exceção do cartão com botão é do app.",
+        "operationId": "marcarResumoVisto",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "atleta_id",
+            "required": true,
+            "schema": {
+              "title": "Atleta Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "escopo",
+            "required": true,
+            "schema": {
+              "enum": [
+                "semana",
+                "quinzena"
+              ],
+              "title": "Escopo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "periodo_inicio",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Periodo Inicio",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Atleta de outro (404 uniforme) ou `resumo_nao_encontrado`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Visto",
+        "tags": [
+          "resumos"
         ]
       }
     },
