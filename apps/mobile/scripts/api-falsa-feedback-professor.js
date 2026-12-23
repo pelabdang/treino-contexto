@@ -79,7 +79,7 @@ const FRASES_QUINZENA = [
   "CTL: 1,0 abaixo do domingo anterior à quinzena.",
   "O aluno registrou dor em 1 treino.",
   "Sono: 6 h 15 min por noite, 1 h abaixo do normal de 7 h 15 min.",
-  "VFC: só 7 de 14 noites com dado nesta quinzena; sem comparação.",
+  "VFC: 7 de 14 noites com dado nesta quinzena; sem comparação com o normal.",
 ];
 const TEXTO_IA_PERIODO = "Texto de exemplo gerado pela IA para o período.\nSegunda linha do texto de exemplo.";
 const RASCUNHO_PERIODO = "Período de exemplo concluído no ritmo previsto.\nTexto sintético de rascunho para revisar.";
