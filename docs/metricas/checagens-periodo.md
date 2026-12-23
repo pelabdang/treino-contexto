@@ -50,5 +50,5 @@ Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-pro
 - **Conta nova no texto** (somar duas semanas, "caiu 75,0") é pega só quando o resultado não está no pacote; o número que por acaso existe no pacote passa.
 - **Número sem unidade** que existe em qualquer lugar do pacote passa ("2" de `semanas` vale para qualquer "2").
 - **Data por extenso** ("dia 18 de fevereiro") passa pelo número só se o número não estiver no pacote; dia da semana ("no domingo") passa, porque a forma é do domingo.
-- Não prova o modelo real: nenhuma chamada ao Groq foi feita (a rodada do botão da IA de período é a #836, com o sim do Angelo na hora).
+- Não prova o modelo real para o botão: nenhuma chamada ao Groq com o `feedback_periodo_prompt@1` (a rodada do botão da IA de período é a #836, com o sim do Angelo na hora). O **rascunho do professor** de período, que usa o ramo de período da `checagens_rascunho`, teve 4 chamadas no Groq em 23/12 (#828: 2 semanas e 2 quinzenas, 3 aprovadas e 1 reprovada por `numero_por_extenso`); contagens em [[modulos/camada-llm]], "Rodada com o provedor de verdade, Meta 18".
 - **Com a API de pé** ([[produto/meta-18-como-rodar]], passo 11): o provedor falso devolve um texto fixo de 3 linhas que passa nas checagens de período (a frase da dor é opcional), então o `texto_reprovado` **não** aparece no guia; só nos testes.
