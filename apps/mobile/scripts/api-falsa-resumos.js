@@ -1,6 +1,8 @@
 // API falsa dos resumos do atleta (#774, ADR 0019 item 6, adendo 25 da ADR 0004), só com dado SINTÉTICO. CommonJS para o Jest conferir o tamanho das frases.
-// Contrato SUPOSTO até a #824 (leituras e "visto") e a #822 (`POST /feedback-ia` de período) entrarem; na forma do adendo: `GET /atletas/{id}/resumos`
-// (`resumo_novo`, `itens[]`), `GET .../resumos/{escopo}/{periodo_inicio}`, `PUT .../visto` (204) e o `POST /atletas/{id}/feedback-ia` com `escopo` de período.
+// Segue o OpenAPI real (#824 e #822, cliente regerado): `GET /atletas/{id}/resumos` (`resumo_novo`, `itens[]`), `GET .../resumos/{escopo}/{periodo_inicio}`, `PUT .../visto` (204)
+// e o `POST /atletas/{id}/feedback-ia` com `escopo` de período. Erros: `404` `resumo_nao_encontrado` (GET e PUT, fora da janela sem texto e sem IA em dia: período que não existe),
+// `422` `alvo_invalido`, `periodo_invalido` (fora da segunda, em curso, ou fora da janela sem o texto da IA em dia) e `periodo_sem_treino`, `429` com `espere_s` e `espere_texto`
+// (a `Retry-After` não é imitada). Todos com `detail` em lista `{loc, msg, type}`, sem repetir o enviado.
 // Datas: hoje fixo em 14/12/2026 (última semana fechada = 07/12; `periodo_inicio` é sempre segunda-feira).
 // Atletas: 11 a lista cheia com `resumo_novo` (a quinzena do professor: cartão "Ler resumo"); 12 só a semana de 07/12 sem professor, com `resumo_novo` (cartão com o
 // botão da IA); 13 igual ao 12, mas o pedido dá `429`; 14 o pedido dá `indisponivel`; 15 o pedido dá `500`; 2 sem resumos; 28 a lista dá `500`; 29 derruba a conexão;
@@ -32,8 +34,8 @@ const PERIODOS = [
   p("semana", "2026-11-09", "Semana de 09/11 a 15/11", { ia: DESATUALIZADO }),
   p("semana", "2026-11-02", "Semana de 02/11 a 08/11", { pedido: "indisponivel" }),
   p("semana", "2026-10-26", "Semana de 26/10 a 01/11", { pedido: "limite" }),
-  p("quinzena", "2025-12-29", "Quinzena de 29/12/25 a 11/01/26", { professores: [PROFESSOR], ia: null }), // fora da janela: só o professor, sem botão
-  p("semana", "2025-11-17", "Semana de 17/11/25 a 23/11/25", { ia: IA }),
+  p("quinzena", "2025-12-29", "Quinzena de 29/12/25 a 11/01/26", { professores: [PROFESSOR], ia: null, fora: true }), // fora da janela: só o professor, sem botão; o pedido dá `periodo_invalido`
+  p("semana", "2025-11-17", "Semana de 17/11/25 a 23/11/25", { ia: IA, fora: true }), // fora da janela com o texto da IA em dia: a leitura é `200` e o pedido devolve o guardado
 ];
 const SEMANA_DO_CARTAO = p("semana", "2026-12-07", "Semana de 07/12 a 13/12");
 const COM_CARTAO = [11, 12, 13, 14, 15];
@@ -84,9 +86,16 @@ function rotas({ req, pathname, falar }) {
 }
 
 /** `POST /atletas/{id}/feedback-ia` de período (`corpo.escopo` semana ou quinzena). */
+const erro422 = (tipo, msg) => ({ detail: [{ loc: ["body"], msg, type: tipo }] });
+
 function pedido(atleta, corpo, falar) {
-  const x = periodosDe(atleta).find((v) => v.escopo === corpo.escopo && v.periodo_inicio === corpo.periodo_inicio);
-  if (!x) return falar(422, { detail: [{ loc: [], msg: "período inválido", type: "periodo_invalido" }] });
+  const { escopo, atividade_id, periodo_inicio } = corpo ?? {};
+  // Alvo de período: `periodo_inicio` sem `atividade_id`. Incompleto ou misturado: `alvo_invalido`.
+  if (!["semana", "quinzena"].includes(escopo) || atividade_id != null || typeof periodo_inicio !== "string") return falar(422, erro422("alvo_invalido", "alvo inválido"));
+  const x = periodosDe(atleta).find((v) => v.escopo === escopo && v.periodo_inicio === periodo_inicio);
+  // Fora da segunda, em curso ou que não existe na janela: `periodo_invalido`. Fora da janela só vale com o texto da IA em dia (então volta o guardado).
+  if (!x || (x.fora && x.ia !== IA)) return falar(422, erro422("periodo_invalido", "período inválido"));
+  if (x.sem_treino) return falar(422, erro422("periodo_sem_treino", "o período não tem treinos"));
   const como = PEDIDO_DO_ATLETA[atleta] ?? x.pedido;
   if (como === "limite") return falar(429, { detail: "limite de pedidos", espere_s: 720, espere_texto: ESPERE_TEXTO });
   if (como === "indisponivel") return falar(200, INDISPONIVEL);

@@ -216,6 +216,11 @@ describe("um resumo, aberto pela lista ou pelo 'Ler resumo'", () => {
     expect(titulo.props.accessibilityRole).toBe("header");
   });
 
+  it("o rodapé sob o texto da IA é o `rodape_texto` da API", async () => {
+    await render(montar(api({ feedback_professor: [], feedback_ia: { ...PRONTO, rodape_texto: "Rodapé escrito pela API." } })));
+    expect(await screen.findByText("Rodapé escrito pela API.")).toBeTruthy();
+  });
+
   it("sem professor, antes do toque: o convite e o botão", async () => {
     await render(montar(api({ feedback_professor: [], feedback_ia: NAO_PEDIDO })));
     expect(await screen.findByText("Peça um resumo da IA.")).toBeTruthy();
@@ -355,6 +360,8 @@ describe("um resumo aberto pelo botão do cartão (exceção do 'visto', adendo 
 
   it.each([
     ["erro 500", () => resposta({ detail: "x" }, 500)],
+    ["`422` periodo_invalido (a API recusou o pedido)", () => resposta({ detail: [{ loc: ["body"], msg: "período inválido", type: "periodo_invalido" }] }, 422)],
+    ["`422` periodo_sem_treino", () => resposta({ detail: [{ loc: ["body"], msg: "o período não tem treinos", type: "periodo_sem_treino" }] }, 422)],
     ["sem internet", () => Promise.reject(new Error("x")) as unknown as Response],
   ])("%s: o 'visto' NÃO é gravado (o cartão continua no Início); tentar de novo e dar certo grava", async (_nome, falha) => {
     let primeira = true;
