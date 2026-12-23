@@ -172,7 +172,7 @@ describe("tamanho das frases prontas (spec, Parte 3 e Parte 4)", () => {
   });
 
   it("frases da recuperação (#896): vêm depois da dor, na ordem da API, cada uma com até 90 caracteres", () => {
-    const rec = { semana: ["Sono: 7 h 3 min", "VFC: 43 ms", "FC de repouso: 60 bpm"], quinzena: ["Sono: 6 h 15 min", "VFC: só 7 de 14"] };
+    const rec = { semana: ["Sono: 7 h 3 min", "VFC: 43 ms", "FC de repouso: 60 bpm"], quinzena: ["Sono: 6 h 15 min", "VFC: 7 de 14"] };
     for (const [escopo, lista] of [["semana", FRASES.FRASES_SEMANA], ["quinzena", FRASES.FRASES_QUINZENA]] as const) {
       const dor = lista.indexOf("O aluno registrou dor em 1 treino.");
       const depois = lista.slice(dor + 1);

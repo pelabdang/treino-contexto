@@ -34,7 +34,7 @@ sem IA. Quem chama passa as linhas de `recuperacao_dia` (as 28 noites antes e as
   `sono`, `vfc`, `fc_repouso`.
 - **Textos prontos:** sono em `_hm` ("7 h 3 min", "6 h", "45 min"), VFC em "43 ms", FC de repouso em "60 bpm"; `valor_texto`, `normal_texto` e, só em `abaixo` e
   `acima`, `diferenca_texto` ("1 h abaixo", "5 ms abaixo", "8 bpm acima"), com a conta feita entre os valores **arredondados**. Meio arredonda para cima. A frase
-  fixa de `poucas_noites` ("Sono: só 3 de 7 noites com dado nesta semana; sem comparação.") é montada no pacote (#893), não aqui.
+  fixa de `poucas_noites` ("Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal.") é montada no pacote (#893), não aqui.
 
 ## Dados de entrada
 `Noite(noite, sono_s, vfc_ms, fc_repouso_bpm)` (a mesma da `recuperacao@1`, uma linha de `recuperacao_dia`; `None` = a medida não veio). `semanas` 1 ou 2 e

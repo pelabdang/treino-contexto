@@ -45,7 +45,7 @@ def test_versoes_e_tetos():
 @pytest.mark.parametrize("prompt", [prompt_periodo.TEXTO, prompt_rascunho.TEXTO], ids=["botao", "rascunho"])
 def test_a_secao_da_recuperacao_diz_o_que_o_adendo_manda(prompt):
     for trecho in ('"fatos.recuperacao"', '_texto"', '"estado"', "ainda sem o normal para comparar",
-                   "Sono: só N de T noites com dado nesta semana; sem comparação.", "causa, conselho, julgamento nem outra comparação", '"quinzena" na quinzena'):
+                   "Sono: N de T noites com dado nesta semana; sem comparação com o normal.", "causa, conselho, julgamento nem outra comparação", '"quinzena" na quinzena'):
         assert trecho in prompt, trecho
     assert "outro dia" not in prompt and "ontem" not in prompt  # nenhum exemplo de noite ou dia, nem como contraexemplo
 
@@ -64,8 +64,8 @@ FRASES = {
     "valor_e_normal": ((SONO_DENTRO,), "Sono: 7 h 3 min por noite (mediana de 6 noites), dentro do normal de 7 h 15 min."),
     "diferenca": ((VFC_ABAIXO,), "A VFC ficou 5 ms abaixo do normal de 48 ms."),
     "aprendendo": ((VFC_APRENDENDO,), "VFC: 43 ms por noite (mediana de 5 noites), ainda sem o normal para comparar."),
-    "poucas_noites_sono": ((SONO_POUCAS,), "Sono: só 3 de 7 noites com dado nesta semana; sem comparação."),
-    "poucas_noites_fc": ((FC_POUCAS,), "FC de repouso: só 3 de 7 noites com dado nesta semana; sem comparação."),
+    "poucas_noites_sono": ((SONO_POUCAS,), "Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal."),
+    "poucas_noites_fc": ((FC_POUCAS,), "FC de repouso: 3 de 7 noites com dado nesta semana; sem comparação com o normal."),
     "resultado_e_recuperacao_separados": ((SONO_DENTRO,), "A carga foi 130,0 pontos. Sono: 7 h 3 min por noite (mediana de 6 noites), dentro do normal de 7 h 15 min."),
     "ausencia_com_ha": ((), "Não há série de forma."),
 }
@@ -84,7 +84,7 @@ def test_frase_fixa_da_quinzena_do_prompt():
     p = copy.deepcopy(TEXTOS["TP04"]["pacote"])
     p["recuperacao"] = {"estado": "ok", "medidas": [{"medida": "sono", "estado": "poucas_noites", "n": 7, "total": 14}]}
     texto = ("Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\n"
-             "Sono: só 7 de 14 noites com dado nesta quinzena; sem comparação.\nVocê marcou cansaço em 1 treino.")
+             "Sono: 7 de 14 noites com dado nesta quinzena; sem comparação com o normal.\nVocê marcou cansaço em 1 treino.")
     assert cp.frase_poucas_noites("sono", 7, 14, "quinzena") in texto
     assert cp.checar_texto(p, texto).motivos == () and cr.checar_texto(p, texto).motivos == ()
 

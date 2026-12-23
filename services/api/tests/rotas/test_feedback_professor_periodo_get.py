@@ -295,4 +295,4 @@ def test_frases_da_recuperacao_na_quinzena_e_sem_noite_sem_linha(client, session
     assert _rec(_get(client, m, "quinzena", QUINZENA).json()["resumo_periodo"]["frases"]) == []  # sem noite: nenhuma linha, nenhum "falta"
     seg = date.fromisoformat(QUINZENA)
     nt.periodo(session, m["ana"], seg, vfc=[41, 43, 43, 44, 45, 45, 46])  # 7 de 14 noites: abaixo do minimo de 8
-    assert _rec(_get(client, m, "quinzena", QUINZENA).json()["resumo_periodo"]["frases"]) == ["VFC: só 7 de 14 noites com dado nesta quinzena; sem comparação."]
+    assert _rec(_get(client, m, "quinzena", QUINZENA).json()["resumo_periodo"]["frases"]) == ["VFC: 7 de 14 noites com dado nesta quinzena; sem comparação com o normal."]

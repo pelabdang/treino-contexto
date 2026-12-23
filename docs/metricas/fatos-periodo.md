@@ -76,7 +76,7 @@ Função pura `frases_do_periodo(pacote)` e `resumo_periodo(pacote, escopo)` em 
 | check-ins | "Check-in em 2 de 3 treinos." ("de 1 treino") |
 | atalhos (um por frase, ordem alfabética, sem a dor) | "Calor marcado em 1 treino." |
 | dor | "O aluno registrou dor em 1 treino." / "em N treinos." |
-| recuperação (#896; uma por medida do bloco `recuperacao`, ordem sono, VFC, FC de repouso) | `dentro`: "Sono: 7 h 3 min por noite, dentro do normal."; `abaixo` e `acima`: "VFC: 43 ms, 5 ms abaixo do normal de 48 ms." e "FC de repouso: 60 bpm, 8 bpm acima do normal de 52 bpm."; `aprendendo`: "Sono: 7 h 3 min por noite, ainda sem o normal para comparar."; `poucas_noites`: a frase fixa "Sono: só 3 de 7 noites com dado nesta semana; sem comparação." (na quinzena "de 14" e "nesta quinzena"); `sem_dado` e período sem bloco: nenhuma linha |
+| recuperação (#896; uma por medida do bloco `recuperacao`, ordem sono, VFC, FC de repouso) | `dentro`: "Sono: 7 h 3 min por noite, dentro do normal."; `abaixo` e `acima`: "VFC: 43 ms, 5 ms abaixo do normal de 48 ms." e "FC de repouso: 60 bpm, 8 bpm acima do normal de 52 bpm."; `aprendendo`: "Sono: 7 h 3 min por noite, ainda sem o normal para comparar."; `poucas_noites`: a frase fixa "Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal." (na quinzena "de 14" e "nesta quinzena"); `sem_dado` e período sem bloco: nenhuma linha |
 | tipos omitidos | "Há mais 2 tipos de treino fora deste resumo." ("1 tipo") |
 
 As linhas da recuperação usam só os `*_texto` e `n`/`total` do bloco (nunca valor, mediana, `z`, data nem noite), dizem direção e nunca bom ou ruim, ficam até 90 caracteres (pior caso medido em teste) e não têm segunda pessoa; o contrato não muda (`frases` continua lista de texto, só com mais itens). Testes: `tests/explicacao/test_frases_recuperacao.py` e `tests/rotas/test_feedback_professor_periodo_get.py`.
@@ -101,7 +101,7 @@ Formato, de uma **lista fechada de campos** (`CAMPOS_DA_MEDIDA`): `{"estado": "o
 | `normal_texto` | `dentro`, `abaixo`, `acima` |
 | `diferenca_texto` | só `abaixo` e `acima` ("1 h abaixo", "5 ms abaixo", "8 bpm acima") |
 
-Campo sem texto é omitido (não vai `null`). Medida `sem_dado` **não aparece** (citá-la é proibido); bloco `sem_dado` é `{"estado": "sem_dado", "medidas": []}`. `poucas_noites` leva só `n` e `total`: a frase fixa ("Sono: só 3 de 7 noites com dado nesta semana; sem comparação.") se monta com `n`, `total` e `periodo.escopo`. **Nunca** vão `valor`, `mediana`, `desvio`, `z`, o mínimo, o `n` do normal, data, dia da semana, noite individual nem estágio do sono. Se o `total_noites` da recuperação não bate com o escopo do período, `ValueError`.
+Campo sem texto é omitido (não vai `null`). Medida `sem_dado` **não aparece** (citá-la é proibido); bloco `sem_dado` é `{"estado": "sem_dado", "medidas": []}`. `poucas_noites` leva só `n` e `total`: a frase fixa ("Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal.") se monta com `n`, `total` e `periodo.escopo`. **Nunca** vão `valor`, `mediana`, `desvio`, `z`, o mínimo, o `n` do normal, data, dia da semana, noite individual nem estágio do sono. Se o `total_noites` da recuperação não bate com o escopo do período, `ValueError`.
 
 Exemplo (sintético, semana): `{"estado":"ok","medidas":[{"medida":"sono","estado":"dentro","n":6,"total":7,"valor_texto":"7 h 3 min","normal_texto":"7 h 15 min"},{"medida":"vfc","estado":"abaixo","n":5,"total":7,"valor_texto":"43 ms","normal_texto":"48 ms","diferenca_texto":"5 ms abaixo"}]}`.
 

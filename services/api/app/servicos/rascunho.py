@@ -1,6 +1,6 @@
 """Rascunho da IA para o professor, de um treino (#754) ou de uma semana ou quinzena (#823; ADR 0019, itens 3 a 5 e 7): exemplos -> pedido -> LLM -> checagens.
 
-O de periodo e o mesmo caminho do treino: so muda o pacote (`fatos_periodo@1`, da #818) e, por ele, o ramo de periodo da `checagens_rascunho`.
+O de periodo e o mesmo caminho do treino: so muda o pacote (`fatos_periodo@2`, da #818 e #893) e, por ele, o ramo de periodo da `checagens_rascunho`.
 Os exemplos sao os mesmos (10 ultimos de QUALQUER escopo, com o rotulo `treino`, `semana` ou `quinzena`).
 
 - Os exemplos sao os 10 ultimos feedbacks ENVIADOS do professor, so de aluno visivel AGORA (`atletas_do_professor`) e so os enviados desde
@@ -142,7 +142,7 @@ def gerar_rascunho(session: Session, professor_id: int, atividade: Atividade, re
 def gerar_rascunho_de_periodo(session: Session, professor_id: int, atleta_id: int, escopo: str, periodo_inicio: date, redator: Redator,
                               agora: Callable[[], datetime], conferir_acesso: Callable[[], None], ao_chamar: Callable[[], None]) -> Rascunho:
     """O mesmo de `gerar_rascunho`, para uma semana ou quinzena FECHADA (quem chama ja validou o periodo e o acesso). O pacote e o
-    `fatos_periodo@1`: sem datas, sem a observacao do check-in, sem sono, VFC e FC de repouso."""
+    `fatos_periodo@2`: sem datas, sem a observacao do check-in; a recuperacao (sono, VFC e FC de repouso) so como estado, n, total e texto pronto."""
     pacote = fatos_do_periodo(session, atleta_id, escopo, periodo_inicio)
     if pacote is None:  # quem chama ja recusou o periodo sem treino
         raise ValueError("periodo sem treino")

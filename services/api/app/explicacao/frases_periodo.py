@@ -151,8 +151,8 @@ _ROTULO_REC = {"sono": "Sono", "vfc": "VFC", "fc_repouso": "FC de repouso"}
 
 
 def frase_poucas_noites(medida: str, n: int, total: int, escopo: str) -> str:
-    """A frase fixa de `poucas_noites` (adendo 3, seção 2): "Sono: só 3 de 7 noites com dado nesta semana; sem comparação."."""
-    return f"{_ROTULO_REC[medida]}: só {n} de {total} noites com dado nesta {'quinzena' if escopo == 'quinzena' else 'semana'}; sem comparação."
+    """A frase fixa de `poucas_noites` (adendo 3, seção 2): "Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal."."""
+    return f"{_ROTULO_REC[medida]}: {n} de {total} noites com dado nesta {'quinzena' if escopo == 'quinzena' else 'semana'}; sem comparação com o normal."
 
 
 def _recuperacao(p: Mapping[str, Any]) -> list[str]:
