@@ -31,7 +31,8 @@ PERIODOS = FP.PERIODOS
 EXEMPLOS = FP.O.carregar("exemplos")
 AGORA = datetime(2030, 3, 20, 12, 0, tzinfo=UTC)
 INICIO = date(2030, 3, 4)
-PALAVRAS_QUE_O_PEDIDO_NAO_TEM = ("exemplo", "observação", "observacao", "sono", "vfc", "repouso", "dormiu")
+PALAVRAS_QUE_O_PEDIDO_NAO_TEM = ("exemplo", "observação", "observacao", "dormiu")
+PALAVRAS_QUE_O_PACOTE_SEM_RECUPERACAO_NAO_TEM = ("sono", "vfc", "repouso")  # o prompt `@3` (#897) as cita; o pacote sem o bloco, não
 # "recuperação" aparece no prompt só como "não cite recuperação" (regra do prompt); no pacote e no corpo do usuário não pode existir.
 PALAVRAS_QUE_O_PACOTE_NAO_TEM = ("recuperação", "recuperacao")
 DATA = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}(/\d{2,4})?")
@@ -73,6 +74,8 @@ def test_o_pedido_gravado_respeita_tetos_e_nao_leva_nada_sensivel(session, monke
         baixo = (sistema + usuario).casefold()
         for proibida in PALAVRAS_QUE_O_PEDIDO_NAO_TEM:
             assert proibida not in baixo, proibida
+        for proibida in PALAVRAS_QUE_O_PACOTE_SEM_RECUPERACAO_NAO_TEM:
+            assert proibida not in usuario.casefold(), proibida
         assert not DATA.search(sistema + usuario)
         for proibida in PALAVRAS_QUE_O_PACOTE_NAO_TEM:
             assert proibida not in usuario.casefold(), proibida

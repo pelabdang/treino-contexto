@@ -120,7 +120,7 @@ Um segundo caso prova a **entrada**: com A e B conectados, os marcadores deles *
 
 ### 4. O que vai ao provedor e o que nunca vai
 **Rascunho do professor — vai:**
-- o **prompt fixo** `rascunho_prompt@2` (regras e guia de tom, **nenhum dado**; o `@1` valeu até a #823, adendo 4);
+- o **prompt fixo** `rascunho_prompt@3` (`@2` até a #897) (regras e guia de tom, **nenhum dado**; o `@1` valeu até a #823, adendo 4);
 - o **pacote de fatos do alvo**: `fatos_treino@N` (a versão vigente da 0013) para um treino, ou `fatos_periodo@1` (item 6) para semana ou quinzena, **sem** a observação livre do check-in, sem nome, sem identificador, sem data nem hora reais, sem posição (as mesmas proibições da 0013, item 1);
 - os **exemplos** (item 3): só texto e rótulo, **como o professor escreveu, sem filtro de nomes** (decisão do Angelo; o termo diz isso).
 
@@ -140,7 +140,7 @@ Números **nossos, sem fonte**; os tokens são estimativa (cerca de **3,5 caract
 | Feedback do professor, **semana ou quinzena** | **1.000 caracteres** | idem |
 | **Cada exemplo** no pedido | **500 caracteres** | o texto guardado **não muda**; no pedido, corta-se no **fim da última frase inteira** que caiba (se nenhuma, na última palavra), sem reticências |
 | **Quantos exemplos** | **10** | o 11º e os mais antigos nunca entram |
-| **Prompt fixo** `rascunho_prompt@2` | **4.000 caracteres** | teste do repositório falha se passar (o `feedback_prompt@9` tem 7.800: não serve) |
+| **Prompt fixo** `rascunho_prompt@3` (`@2` até a #897) | **4.000 caracteres** | teste do repositório falha se passar (o `feedback_prompt@9` tem 7.800: não serve) |
 | **Pacote de fatos** (treino ou período) | **3.500 caracteres** em JSON compacto | passou: **não vai ao provedor** (`motivo = pedido_grande_demais`); o pacote **nunca** é cortado |
 | **Pedido inteiro** (prompt + pacote + exemplos) | **14.000 caracteres** (cerca de 4.000 tokens) | antes de chamar, tira-se os exemplos **mais antigos, um a um**, até caber; se prompt e pacote sozinhos passam, não chama |
 | **Saída** | `LLM_MAX_TOKENS` (1.200, adendo 2 da 0013) | como hoje |
@@ -453,3 +453,5 @@ O `fatos_periodo@1` sai **sem** o bloco `recuperacao` (e sem a chave). Para rece
 **Status: texto do Caio, registrado pela Nina na #826; a decisão de prompt é do PR #852 (revisão do Caio).** O `rascunho_prompt` sobe para `@2` na #823: é o `@1` (#754) mais um parágrafo final, "SEMANA OU QUINZENA", que vale quando `fatos.versao` começa com `fatos_periodo` (nunca elogiar; dor só como "Você registrou dor em N treinos.", opcional; CTL, ATL e TSB só com `forma.estado = ok`; pontos e UA nunca somados; sem datas, sono, VFC nem FC de repouso; até 1.000 caracteres). A mesma versão vale para treino e período; o texto das dez regras não mudou. A `checagens_rascunho@1` não muda.
 
 **O que as linhas antigas da ADR passam a dizer:** onde os itens 4, 5 e 6 e as "Consequências" citavam `rascunho_prompt@1`, vale o `@2` (o item 4, o quadro de tamanhos do item 5 e o "Quem gera" do item 6 foram ajustados; "Consequências" diz que o prompt nasceu `@1` e hoje é `@2`). O teto de 4.000 caracteres segue (o `@2` tem 3.491; [[modulos/camada-llm]]). Rodada no Groq do rascunho de período: #828, com o sim do Angelo na hora.
+
+**Atualização (#897, Meta 20):** o `rascunho_prompt` sobe para `@3` e o `feedback_periodo_prompt` para `@3`: os dois ganham a seção da recuperação do período (adendo 3, seções 4 e 5), só quando o pacote traz o bloco `recuperacao` do `fatos_periodo@2`; o `feedback_periodo_prompt@3` também deixa de proibir o "há" (regra da #880). Tetos: 3.965 e 3.988 de 4.000 caracteres. As dez regras do rascunho (e o texto de treino) não mudam. Ver [[modulos/camada-llm]].

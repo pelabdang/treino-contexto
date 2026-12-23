@@ -134,7 +134,7 @@ def test_rascunho_de_semana_e_de_quinzena(client, session, m, prov, escopo, inic
     assert r.status_code == 200 and r.headers["cache-control"] == "no-store", r.text
     assert r.json() == {"texto": BOA, "mensagem": None, "motivo": None, "sem_exemplos_texto": "Você ainda não tem feedbacks enviados; o rascunho vem sem o seu estilo."}
     ((sistema, usuario),) = prov["falso"].pedidos
-    assert sistema == prompt_rascunho.TEXTO and prompt_rascunho.VERSAO == "rascunho_prompt@2"
+    assert sistema == prompt_rascunho.TEXTO and prompt_rascunho.VERSAO == "rascunho_prompt@3"
     corpo = json.loads(usuario)
     pacote = fatos_do_periodo(session, m["ana"], escopo, date.fromisoformat(inicio))
     assert corpo == {"fatos": pacote, "exemplos": []} and pacote["versao"] == "fatos_periodo@2" and pacote["periodo"]["escopo"] == escopo

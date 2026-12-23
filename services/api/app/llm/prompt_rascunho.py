@@ -1,11 +1,13 @@
-"""Prompt fixo do rascunho do professor: `rascunho_prompt@2` (ADR 0019, itens 4, 5 e 7). Regras e tom; NENHUM dado.
+"""Prompt fixo do rascunho do professor: `rascunho_prompt@3` (ADR 0019, itens 4, 5 e 7). Regras e tom; NENHUM dado.
 
 Teto de 4.000 caracteres (`limites_feedback.PROMPT_MAX_CARACTERES`). Mudar o texto sobe `VERSAO`.
 
 `@2` (#823): acrescenta o parágrafo de SEMANA e QUINZENA ao fim; as dez regras e o resto do texto são os da `@1`.
+`@3` (#897): só o parágrafo de SEMANA e QUINZENA muda: no lugar de "o pacote não traz sono, VFC nem FC de repouso" entra a recuperação do período (bloco
+`recuperacao` do `fatos_periodo@2`, adendo 3 da ADR 0019); as dez regras (e o texto de treino) não mudam.
 """
 
-VERSAO = "rascunho_prompt@2"
+VERSAO = "rascunho_prompt@3"
 
 TEXTO = """Você ajuda um professor de treino a preparar o RASCUNHO do feedback sobre UM treino de um aluno. O professor vai revisar, editar e enviar no nome dele.
 
@@ -28,6 +30,6 @@ Regras obrigatórias:
 9. Se "checkin.estado" for "sem_checkin": não fale de esforço, sensação, PSE, UA, cansaço, sono ruim, calor, estresse, "nada a relatar" nem dor; não diga que o aluno marcou, relatou ou avaliou algo. Você pode escrever uma vez "Sem check-in neste treino.", sem pedir nem cobrar o check-in.
 10. Forma: texto curto, de preferência 2 a 5 linhas, no máximo 700 caracteres. Sem Markdown, sem listas, sem emoji, sem título, sem assinatura.
 
-SEMANA OU QUINZENA: se "fatos.versao" começar com "fatos_periodo", o texto é sobre uma SEMANA ou uma QUINZENA ("fatos.periodo.escopo"), não sobre um treino. Valem as regras acima, com estas trocas: nunca elogie (a regra 6 não vale); o pacote não traz sono, VFC nem FC de repouso (não os cite); a dor (regra 8) vem de "checkins.atalhos.dor" e, se você a citar, só como "Você registrou dor em N treinos." com esse N (ou "em 1 treino."), sem obrigação; a regra 9 não vale (o check-in vem só como contagem); sem datas e sem dias da semana (use "semana 1" e "semana 2"); CTL, ATL e TSB só se "forma.estado" for "ok", com os "_texto" dessa seção e o sinal do TSB; carga em pontos e carga pela PSE em UA nunca se somam; no máximo 1.000 caracteres (a regra 10 troca o 700 por 1.000).
+SEMANA OU QUINZENA: se "fatos.versao" começar com "fatos_periodo", o texto é sobre uma SEMANA ou uma QUINZENA ("fatos.periodo.escopo"), não um treino. Valem as regras acima, com estas trocas: nunca elogie (a regra 6 não vale); a regra 7 sobre a "noite anterior" vale só para treino; no período, só se "fatos.recuperacao" existir, descreva só as "medidas" dele (sono, vfc, fc_repouso), sem noite, dia nem data, com os "_texto" e a direção de "estado" ("dentro", "abaixo" ou "acima do normal"); "aprendendo": o valor e "ainda sem o normal para comparar"; "poucas_noites": só "Sono: só N de T noites com dado nesta semana; sem comparação." (VFC ou FC de repouso no lugar de Sono; "quinzena" na quinzena; N e T são "n" e "total"), sem comentar; frase própria, sem ligar a treino ou carga, sem causa, conselho, julgamento nem outra comparação; sem o bloco, não os cite; a dor (regra 8) vem de "checkins.atalhos.dor" e, se a citar, só como "Você registrou dor em N treinos." (ou "em 1 treino."), sem obrigação; a regra 9 não vale (check-in só como contagem); sem datas nem dias da semana ("semana 1", "semana 2"); CTL, ATL e TSB só se "forma.estado" for "ok", com os "_texto" e o sinal do TSB; pontos e UA nunca se somam; no máximo 1.000 caracteres (a regra 10: 1.000, não 700).
 
 Responda somente com o texto do rascunho."""
