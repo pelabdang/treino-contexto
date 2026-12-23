@@ -5,7 +5,7 @@ dono: caio
 atualizado: 2026-12-23
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-rascunho]], [[metricas/fatos-periodo]], [[metricas/feedback-professor-oraculo]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
-# Checagens do texto da IA de semana e quinzena (`checagens_periodo@3`)
+# Checagens do texto da IA de semana e quinzena (`checagens_periodo@4`)
 
 > **`@3` (#894, 23/12): a recuperação do período** (sono, VFC e FC de repouso do bloco `recuperacao` do `fatos_periodo@2`, [[metricas/fatos-periodo]]). Função `checagens_periodo.recuperacao`, também usada pelo ramo de período da `checagens_rascunho@2`. Só as frases que falam das três medidas são tocadas:
 >
@@ -56,6 +56,16 @@ O pacote `fatos_periodo@1` ([[metricas/fatos-periodo]]; `checkins.atalhos` para 
 
 ## Referência
 Regra própria do projeto, sem artigo: [[decisoes/0019-feedback-escrito-pelo-professor]], item 7, e [[decisoes/0004-contrato-tela-evolucao]], adendo 25 ("Regras da ciência"). Os tetos (3 a 6 linhas, 140, 900) e a lista de siglas são números e escolhas nossas.
+
+## Versão `@4` (#916): o que a rodada da #901 mostrou
+A rodada no Groq da #901 (23/12, contagens em [[modulos/camada-llm]]) aprovou 4 de 12; o que reprovava era a **forma** e algumas listas, não as regras de conteúdo. Sem chamar o provedor, textos candidatos escritos à mão (bons e ruins, `tests/explicacao/test_checagens_recuperacao_916.py`) reproduziram os códigos e mostraram o que era falso reprovado. Mudanças, todas conferidas em memória:
+- **Linhas do botão:** o teto é **6 mais o número de medidas do bloco** `recuperacao` (3 a 9). Escolha: a recuperação **não** vai numa linha só porque três medidas com valor, normal e diferença passam dos 140 caracteres de uma linha; uma linha por medida é também o que o prompt manda. O teto de 140 por linha e de 900 no total fica. Sem o bloco, o teto continua 6.
+- **`poucas_noites` reescrita:** além da frase pronta palavra por palavra, passa a frase com **uma só medida** (a que está em `poucas_noites`), "N de T noites" com o `n` e o `total` do pacote, "sem comparação com o normal", nenhum outro número e nenhuma direção (abaixo, acima, dentro). Valor, comparação, causa, julgamento e comentário sobre a falta continuam reprovando. A frase pronta continua valendo; a diferença é que o modelo que a reescreve com as mesmas informações deixa de reprovar. Alternativa não adotada: entregar a frase pronta no pacote (`frase_texto`) exigiria `fatos_periodo@3`, nova lista fechada de campos (adendo 3, seção 1) e a mudança de todos os testes do pacote; a checagem menos frágil já cobre o caso.
+- **"recuperação" não é conselho no período:** a lista de conselho do feedback de treino traz "recuperacao" e "descanso" (onde significa "foque na recuperação"); no período o substantivo sozinho, que o texto de sono, VFC e FC de repouso usa, reprovava como `linguagem_conselho`. Agora só o verbo de conselho reprova ("priorize", "recomendo", "descanse"). Em troca, "recuperação" **fora das frases das medidas** não pode julgar ("boa recuperação", "bem recuperado": `linguagem_julgamento`) nem aparecer sem medida no pacote (`recuperacao_sem_pacote`). A lista de `checagens_feedback` **não mudou** (`@9`).
+- **Rótulo com maiúscula:** "Sono", "Recuperação", "Forma", "Carga", "Treino(s)", "Semana(s)", "Quinzena", "Dor" e "Check-in(s)" passam a valer como palavra comum para a regra de nome próprio (maiúscula fora de começo de frase): "...26,00 km; Sono: ..." reprovava como `nome_fora_do_pacote`. Nome de pessoa e de lugar continuam reprovando.
+- **O ";" separa a medida do treino:** o que vem depois de ";" e fala de sono, VFC ou FC de repouso vira frase própria quando o trecho antes dele não fala (uma medida dita depois de ";" no mesmo trecho do treino reprovava como `recuperacao_mistura`). O ";" que continua a mesma medida não separa ("...; sem comparação com o normal"; "...; não usou o relógio" segue reprovando como `recuperacao_comenta_falta`).
+- **Contagem de noites:** "3 de 7 noites" confere os **dois** números com `n` e `total` (antes só o último: "3 de 7" passava para uma medida com 5 de 7).
+- **Não mudou:** número fora do pacote, número por extenso (a causa é o prompt: "2 treinos, não dois"), `forma_sem_verbo` (a linha de rótulo sem verbo continua reprovando, como deve; o prompt manda verbo), conselho, elogio, dor. Limite: não vi o texto que o modelo escreveu na rodada; as causas são as que os textos candidatos reproduzem, não as que o modelo confirmou. A nova rodada (outro "sim" do Angelo) confirma.
 
 ## Código e teste
 - Código: `services/api/app/explicacao/checagens_periodo.py` (e o ramo de período em `checagens_rascunho.py`)

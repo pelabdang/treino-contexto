@@ -1,4 +1,4 @@
-"""Checagens do rascunho do professor, de treino e de periodo: `checagens_rascunho@2` (ADR 0019, itens 2A e 7; ADR 0004, adendo 25).
+"""Checagens do rascunho do professor, de treino e de periodo: `checagens_rascunho@3` (ADR 0019, itens 2A e 7; ADR 0004, adendo 25).
 
 Funcao pura, sobre as funcoes e listas da `checagens_feedback` (mudar uma lista de la sobe as duas versoes): sem banco, rede, IA ou log.
 Menos estrita onde o texto e do professor (primeira pessoa e "professor" liberados, linhas livres) e igual onde a IA poderia inventar.
@@ -23,7 +23,7 @@ from app.explicacao import checagens as fb
 from app.explicacao import checagens_periodo as cp
 from app.llm import prompt_rascunho
 
-VERSAO = "checagens_rascunho@2"
+VERSAO = "checagens_rascunho@3"
 
 TEXTO_MAX_CARACTERES = 700  # treino (ADR 0019, item 5)
 TEXTO_MAX_CARACTERES_PERIODO = 1000  # semana e quinzena (ADR 0019, item 5)
@@ -196,8 +196,8 @@ def _checar_periodo(pacote: Mapping[str, Any], texto: str, exemplos: Sequence[st
     """O rascunho de uma SEMANA ou QUINZENA contra o `fatos_periodo@1` e os exemplos do pedido. A IA nao elogia nem prescreve; o professor fala em primeira pessoa."""
     plano = fb._plano(texto)
     linhas = [x for x in texto.split("\n") if x.strip()]
-    achados = (cp.numeros(pacote, texto, plano) | _linguagem(plano, pacote) | cp.sem_elogio(plano, pacote) | cp.recuperacao(linhas, pacote)
-               | cp.dor_e_atalhos(plano, pacote, False) | fb._clima_estado(fb._mascarar_rotulos(plano, pacote), pacote) | cp.siglas(texto, pacote))
+    achados = (cp.numeros(pacote, texto, plano) | _linguagem(cp.plano_para_linguagem(plano), pacote) | cp.sem_elogio(plano, pacote) | cp.recuperacao(linhas, pacote)
+               | cp.dor_e_atalhos(plano, pacote, False) | fb._clima_estado(fb._mascarar_rotulos(plano, pacote), pacote) | cp.siglas(texto, pacote) | cp.recuperacao_sem_medida(plano, pacote))
     if not texto.strip():
         achados.add("forma_vazio")
     if len(texto) > TEXTO_MAX_CARACTERES_PERIODO:
@@ -209,7 +209,7 @@ def _checar_periodo(pacote: Mapping[str, Any], texto: str, exemplos: Sequence[st
     if copia_de_exemplo(texto, exemplos):
         achados.add("copia_de_exemplo")
     # CTL, ATL e TSB (so com a forma `ok`) nao sao nomes proprios, nem no texto nem nos exemplos
-    if _nome_fora_do_pacote(cp.trocar_siglas(texto, pacote), [cp.trocar_siglas(e, pacote) for e in exemplos], nomes):
+    if _nome_fora_do_pacote(cp.sem_rotulos_comuns(cp.trocar_siglas(texto, pacote)), [cp.trocar_siglas(e, pacote) for e in exemplos], nomes):
         achados.add("nome_fora_do_pacote")
     motivos = tuple(m for m in MOTIVOS if m in achados)
     return fb.Resultado(aprovado=not motivos, motivos=motivos)
