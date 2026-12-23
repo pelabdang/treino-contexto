@@ -2,8 +2,8 @@
 tipo: meta
 status: em-uso
 dono: paulo
-atualizado: 2026-12-15
-links: [[produto/roadmap]], [[produto/roadmap-arquivo]], [[produto/meta-18-como-rodar]], [[produto/meta-18-qa]], [[produto/termo-2-texto]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[design/telas/feedback-professor]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[modulos/api]], [[modulos/mobile]], [[modulos/camada-llm]], [[produto/metas/meta-17-feedback-do-professor]], [[produto/meta-17-esforco-garmin-como-conferir]], [[produto/meta-17-busca-diaria-agendador]], [[diario/2026-12-15]], [[glossario]]
+atualizado: 2026-12-23
+links: [[produto/metas/meta-19-resumos-do-atleta]], [[produto/roadmap]], [[produto/roadmap-arquivo]], [[produto/meta-18-como-rodar]], [[produto/meta-18-qa]], [[produto/termo-2-texto]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[design/telas/feedback-professor]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[modulos/api]], [[modulos/mobile]], [[modulos/camada-llm]], [[produto/metas/meta-17-feedback-do-professor]], [[produto/meta-17-esforco-garmin-como-conferir]], [[produto/meta-17-busca-diaria-agendador]], [[diario/2026-12-15]], [[glossario]]
 ---
 # Meta 18: o professor escreve o feedback de semana e quinzena, com rascunho da IA
 
@@ -15,6 +15,12 @@ links: [[produto/roadmap]], [[produto/roadmap-arquivo]], [[produto/meta-18-como-
 > a rodada no Groq do rascunho de período (#828), que espera o sim do Angelo **e** a troca da frase do `termo@2` (item 23 de "PRECISA
 > DO ANGELO"). Por isso este resultado entra com "Refs #829": a #829 fecha quando a #828 rodar e a contagem entrar aqui, ou quando o
 > Angelo decidir fechar a meta sem ela (item 24). O roteiro já passa a Meta 19 a atual (nenhuma issue dela depende da #828).
+>
+> **Atualização de 23/12: fechada.** A frase do `termo@2` foi trocada (#869, PR #870) e a #828 rodou com o sim do Angelo (PR #872):
+> **8 chamadas, 6 aprovadas**; rascunho de período 3 de 4 (`numero_por_extenso` 1 vez, na quinzena R07), rascunho de treino 1 de 1, F05
+> do botão de treino 2 de 3 (`forma_sem_verbo`; somado à Meta 17, 2 de 4, virou a #873). Contagens em [[modulos/camada-llm]], "Rodada com
+> o provedor de verdade, Meta 18". O item 24 perdeu o objeto e a #829 fecha com o PR do resultado da Meta 19 (#837,
+> [[produto/metas/meta-19-resumos-do-atleta]]). O `rascunho_prompt@2` rodou no Groq; o Postgres no e2e rodou na QA da Meta 19.
 
 ## Objetivo
 O professor escreve, de dentro da ficha, os resumos **semanal e quinzenal** do aluno, podendo começar de um **rascunho da IA** no estilo
@@ -50,7 +56,7 @@ sintético.
 | Contrato das rotas do professor contra o adendo 25 e cliente regerado | #833 | **ok**. PR #853, com o gerador em contêiner `node:22` (fecha o "ajustado à mão" dos PRs #808 e #840 da Meta 17) |
 | Tela do professor com teste por estado e por papel, frases com tamanho máximo, ligada na API real, design-ok da Lia na tela rodando | #773, #827, #829 | **ok, com ressalvas.** PRs #851 e #854; integração contra a API de pé verde depois do #859 (6 de 6). Design-ok da Lia na **tela viva** a 390 e 360, claro e escuro, fonte a 2x, com 3 ajustes (#863, nenhum bloqueia) |
 | e2e sem data fixa; QA num clone limpo seguindo só o guia, provedor falso, sem rede | #827 | **ok**. 31 testes; 7 divergências baixas do guia corrigidas no PR #862 (#860) |
-| **Rodada no Groq do rascunho de período**, só fixtures, com o sim do Angelo na hora | #828 | **aberto.** Não rodou: falta o sim do Angelo e, antes dele, a troca da frase do `termo@2` (achado 1 da QA, item 23) |
+| **Rodada no Groq do rascunho de período**, só fixtures, com o sim do Angelo na hora | #828 | **ok em 23/12** (PR #872): 4 chamadas de período, 3 aprovadas, 1 `numero_por_extenso` na quinzena. Em 15/12 estava aberto: faltavam o sim do Angelo e a troca da frase do `termo@2` (item 23) |
 | Sem termo novo: o que o rascunho de período leva à IA está dentro do `termo@2` (Nina e Caio) | #826, #827 | **ok.** O Caio conferiu (comentário no PR #855): o conteúdo cabe no `@2`, sem `termo@3`. A frase "esses resumos ainda não existem e nada deles é enviado hoje" (achado 1 da QA) foi trocada em 23/12/2026, com o aceite do Angelo (#869); ver [[produto/termo-2-texto]] |
 | **P0 fechada** antes de a P1.4 começar, com a lista das issues da meta da recuperação | #812 | **ok**. Adendo 3 da ADR 0019 (PR #831), aceito pelo Theo em 14/12, com a lista R1 a R8 |
 | Testes | todos | `tests/test_e2e_meta18.py`: 31 verdes no SQLite (QA, e de novo no PR desta nota, no `main` `0110eaf`, em 20 s). Testes da API do passo 13 do guia: `690 passed, 1 skipped`. App (Node 22 no Docker): as 5 suítes do guia, `169 passed`; integração contra a API do guia, 6 de 6 com o #859 |
