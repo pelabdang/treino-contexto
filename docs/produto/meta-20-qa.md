@@ -2,14 +2,16 @@
 tipo: guia
 status: em-uso
 dono: bia
-atualizado: 2026-12-23
-links: [[produto/meta-20-como-rodar]], [[produto/meta-19-qa]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/recuperacao-periodo]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[produto/termo-2-texto]], [[modulos/api]], [[modulos/camada-llm]], [[glossario]]
+atualizado: 2026-12-24
+links: [[produto/metas/meta-20-recuperacao-nos-resumos]], [[produto/meta-20-como-rodar]], [[produto/meta-19-qa]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/recuperacao-periodo]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[produto/termo-2-texto]], [[modulos/api]], [[modulos/camada-llm]], [[glossario]]
 ---
 # QA da Meta 20: sono, VFC e FC de repouso nos resumos de semana e quinzena
 
 Relatório da issue #900 (Bia), **parte do e2e e do backend**. Rodada de **23/12/2026** (quarta) numa worktree limpa do `origin/main` (`970c9ef`, com o guia #914). Dado **sintético**, **sem rede**, **sem Groq**, provedor falso que **grava cada pedido**. SQLite descartável e Postgres descartável (`postgres:16`, contêiner novo, `127.0.0.1:5499`, banco vazio). As portas 5433, 8001, 8081 e 8082 não foram tocadas; o contêiner de Postgres foi parado no fim.
 
-**Fora desta QA (e por isso a #900 continua aberta):** a tela viva da Lia (`design-ok`), a captura do `aprendendo` da Rafa, o Groq com os prompts `@4` (#916, do Caio), o celular, o `fontScale` real, o leitor de tela. A lista do que pedir a cada um está no fim.
+> **Situação em 24/12 (Paulo, #902):** a QA foi registrada como **concluída** no resultado da meta ([[produto/metas/meta-20-recuperacao-nos-resumos]], seção "A QA (#900)"), com o que foi e o que não foi visto. O bug #917 foi corrigido (PR #921) e o `xfail` saiu do e2e (`29 passed, 1 skipped` no SQLite, `main` `19b92a4`). O Groq com os `@4` rodou na #923 (6 de 11). A Lia deu **design-ok na tela viva do professor** (cartão "Resumo do período", comentário no PR #919, 23/12). **Seguem não vistos:** a tela do atleta com o "da IA" que cita a recuperação, o `desatualizado` na tela, o celular, o `fontScale` real e o leitor de tela; as `checagens_periodo@5` e `checagens_rascunho@4` (#925) sem rodada no modelo real.
+
+**Fora desta QA (texto de 23/12):** a tela viva da Lia (`design-ok`), a captura do `aprendendo` da Rafa, o Groq com os prompts `@4` (#916, do Caio), o celular, o `fontScale` real, o leitor de tela. A lista do que pedir a cada um está no fim.
 
 ## Resultado em uma frase
 O que é API, banco, provedor falso e as checagens da recuperação nos resumos **passou**: o e2e novo roda **verde no SQLite (28 passam, 1 pulado, 1 `xfail`) e no Postgres (29 passam, 1 `xfail`)**, o pedido ao provedor leva **só** a lista fechada de campos da recuperação, os seis estados aparecem como o adendo 3 manda, a noite que chega depois deixa o "da IA" `desatualizado` (e as de outra semana, outro atleta ou fora da janela não mexem em nada), e o termo e os tetos batem com o pedido. Achei **um bug de código, de gravidade baixa** (#917: a VFC exatamente em |z| = 2,0 sai `dentro` por ponto flutuante) e **nenhum vazamento**. O que **não** está fechado: tela viva, celular, `fontScale`, leitor de tela, o texto de um modelo de verdade citando a recuperação.
