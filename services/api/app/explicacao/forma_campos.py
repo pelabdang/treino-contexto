@@ -59,6 +59,7 @@ _ROTULOS = (  # (regex, medida); do mais longo para o mais curto
     (r"carga\s+pela\s+pse", "carga_ua"),
     (r"(?<![\d,.])(?<![\d,.]\s)ua\s+pela\s+pse", "carga_ua"),  # "UA pela PSE" como rótulo; depois de número é só a unidade
     (r"carga\s+em\s+pontos", "carga_pontos"),
+    (r"carga\s+em\s+ua", "carga_ua"),
     (r"carga", "carga"),  # "Carga" sozinha resolve pela unidade (pontos ou UA)
     (r"pace(?:\s+medio)?", "pace"),
     (r"fc\s+media", "fc_media"),
@@ -102,7 +103,7 @@ _VALOR = re.compile(
     r"(?<![\w.,:/])(?:\d+\s?h(?:\s?\d+\s?min)?(?![a-z0-9])|\d+:\d\d/km|"
     rf"(?:{_NUM})(?:\s?(?:pontos/h|pontos|ua|bpm|ms|km|min|m|°c|s/km)(?![a-z0-9/]))?)"
 )
-_C_DE = re.compile(r"(?<![\w.,:/])(\d+)\s+de\s+(\d+)(?:\s+(?:noites?|treinos?|semanas?|dias?))?(?:\s+com\s+dado)?" + _E)
+_C_DE = re.compile(r"(?<![\w.,:/])(\d+)\s+de\s+(\d+)(?:\s+(noites?|treinos?|semanas?|dias?))?(?:\s+com\s+dado)?" + _E)
 _C_UNID = re.compile(r"(?<![\w.,:/])(\d+)\s+(treinos?|noites?|semanas?)(?:\s+leves?)?(?:\s+com\s+dado)?" + _E)
 _C_PREVFEITO = re.compile(_B + r"(previsto|feito)\s+(\d+)" + _E)
 _C_SEMANA_N = re.compile(_B + r"semanas?\s+(\d+)" + _E)
@@ -110,7 +111,7 @@ _PERIODO = re.compile(_B + r"nest[ae]\s+(semana|quinzena)" + _E)
 _DIRECAO = re.compile(_B + r"(?:(abaixo|acima|dentro|fora)(?:\s+d[oa]\s+(?:seu\s+|sua\s+)?normal)?|perto\s+d[ao]\s+mediana)" + _E)
 _COMPARACAO = re.compile(_B + r"(mediana|normal)" + _E)
 _AMBOS = re.compile(_B + r"(?:ambos|ambas)" + _E)
-_HISTORICO = re.compile(_B + r"(?:(ha)\s+)?(?:so\s+)?poucos\s+dias\s+de\s+(?:historico|dado)s?" + _E)
+_HISTORICO = re.compile(_B + r"(?:(ha)\s+)?(?:so\s+)?poucos\s+dias\s+de\s+(?:historico|dado)s?(?:\s+para\s+calcular\s+a\s+forma)?" + _E)
 _SEM_COMPARACAO = re.compile(
     _B + r"(?:nao\s+ha|sem)\s+comparacao(?:\s+com\s+(?:o|a)\s+(?:seu\s+|sua\s+)?(?:normal|historico|mediana))?" + _E)
 _NADA_A_RELATAR = re.compile(_B + r"nada\s+a\s+relatar" + _E)
@@ -141,6 +142,7 @@ class _Medida:
     contagens: set[int] | None = None  # "N noites"/"N treinos" que a medida sustenta
     comparacao: bool = False  # a medida traz com o que comparar (normal ou mediana)
     ausente: bool = False  # o pacote DIZ que a medida não tem valor
+    unidade_par: str | None = None  # unidade que o "n de T" da medida admite ("noite" na recuperação, "treino" na linha de base)
     parentese: set[str] | None = None  # texto entre parênteses permitido depois do valor (esforço, sensação)
 
 
@@ -195,7 +197,7 @@ def _mundo_treino(p: dict) -> _Mundo:
         n = x.get("n")
         return _Medida(_textos(x.get("valor_texto"), x.get("mediana_texto"), x.get("diferenca_texto")), x.get("estado"),
                        {(n, minimo)} if n is not None and minimo is not None else None, {n} if n is not None else None,
-                       bool(x.get("mediana_texto")), parentese=None)
+                       bool(x.get("mediana_texto")), unidade_par="treino")
 
     for chave, med in (("pace_medio", "pace"), ("fc_media", "fc_media"), ("carga_hora", "carga_por_hora")):
         x = metrica(chave)
@@ -221,7 +223,7 @@ def _mundo_treino(p: dict) -> _Mundo:
     for x in (rec or {}).get("medidas") or []:
         n = x.get("n")
         m[x["chave"]] = _Medida(_textos(x.get("valor_texto"), x.get("normal_texto"), x.get("diferenca_texto")), x.get("estado"),
-                                None, {n} if n is not None else None, True)
+                                None, {n} if n is not None else None, True, unidade_par="noite")
     clima = p.get("clima") or {}
     contexto = _textos(treino.get("duracao_texto"), treino.get("distancia_texto"), _temp(clima.get("temperatura_c")),
                        _temp(clima.get("sensacao_termica_c")))
@@ -267,8 +269,8 @@ def _mundo_periodo(p: dict) -> _Mundo:
         pr = {(n, total)} if n is not None and total is not None else None
         pares |= pr or set()
         m[x["medida"]] = _Medida(_textos(x.get("valor_texto"), x.get("normal_texto"), x.get("diferenca_texto")), x.get("estado"), pr,
-                                 {v for v in (n, total) if v is not None}, bool(x.get("normal_texto")),
-                                 ausente=x.get("estado") in ("poucas_noites", "sem_dado"))
+                                 {n} if n is not None else None, bool(x.get("normal_texto")),
+                                 ausente=x.get("estado") in ("poucas_noites", "sem_dado"), unidade_par="noite")
     mods = per.get("por_modalidade") or []
     ck = p.get("checkins") or {}
     treinos = {v for v in [per.get("treinos"), *(x.get("treinos") for x in mods),
@@ -360,7 +362,7 @@ def ler_linha(pacote: dict, linha: str) -> Leitura:
             reivindicar(m, "periodo", (m.group(1),))
     for m in _C_DE.finditer(p):
         if livre(m):
-            reivindicar(m, "contagem", ("de", int(m.group(1)), int(m.group(2))))
+            reivindicar(m, "contagem", ("de", int(m.group(1)), int(m.group(2)), (m.group(3) or "").rstrip("s")))
     for m in _C_UNID.finditer(p):
         if livre(m):
             reivindicar(m, "contagem", ("unid", int(m.group(1)), m.group(2).rstrip("s") if m.group(2) != "semanas" else "semana"))
@@ -419,7 +421,8 @@ def ler_linha(pacote: dict, linha: str) -> Leitura:
         if mc.tipo == "rotulo":
             medida = mc.dados[0]
             if i in alvo_negado:
-                ausente_ok = _ausencia_sustentada(mundo, medida)
+                depois_de_contagem = i > 1 and marcas[i - 2].tipo == "contagem"  # "1 treino sem carga": a contagem é conferida à parte
+                ausente_ok = _ausencia_sustentada(mundo, medida, depois_de_contagem)
                 novo(mc, medida, ausente_ok)
                 continue
             novo(mc, medida, med(medida) is not None)  # rótulo de medida fora do pacote reprova
@@ -427,7 +430,7 @@ def ler_linha(pacote: dict, linha: str) -> Leitura:
             tipo = mc.dados[0]
             if tipo == "quantificador":
                 alvo = marcas[i + 1].dados[0] if i + 1 < len(marcas) and marcas[i + 1].tipo == "rotulo" else None
-                novo(mc, alvo, None if alvo is None else _ausencia_sustentada(mundo, alvo))
+                novo(mc, alvo, None if alvo is None else _ausencia_sustentada(mundo, alvo, i > 0 and marcas[i - 1].tipo == "contagem"))
             elif tipo == "historico":
                 novo(mc, "historico", mundo.ha_pouco_historico)
             elif tipo == "aprendendo":
@@ -507,7 +510,7 @@ def ler_linha(pacote: dict, linha: str) -> Leitura:
         and all(t in _ABRE for t in prefixo)
 
     motivos = []
-    if not tem_verbo and tem_rotulo and sobra:
+    if sobra and ((not tem_verbo and tem_rotulo) or haver_historico):  # "Há poucos dias de histórico" aceita só a cauda fixa "para calcular a forma"
         motivos.append(SOBRA_FORA_DOS_CAMPOS)
     if nao_sust:
         motivos.append(CAMPO_NAO_SUSTENTADO)
@@ -515,10 +518,12 @@ def ler_linha(pacote: dict, linha: str) -> Leitura:
     return Leitura(tuple(campos), tuple(sobra), tuple(motivos), tem_rotulo, tem_verbo, linha_de_campos, aprova)
 
 
-def _ausencia_sustentada(mundo: _Mundo, medida: str) -> bool:
+def _ausencia_sustentada(mundo: _Mundo, medida: str, depois_de_contagem: bool = False) -> bool:
     """O pacote DIZ a ausência daquela medida (sem_dado, carga nula, aprendendo, poucas_noites, forma sem série)."""
     if medida == "carga":
-        return any(mundo.medidas[k].ausente for k in ("carga_pontos", "carga_ua") if k in mundo.medidas)
+        # "Nenhuma carga" sem unidade só vale se NENHUMA das duas existe; "N treinos sem carga" vale se alguma falta (a contagem é conferida à parte)
+        cs = [mundo.medidas[k].ausente for k in ("carga_pontos", "carga_ua") if k in mundo.medidas]
+        return bool(cs) and (any(cs) if depois_de_contagem else all(cs))
     x = mundo.medidas.get(medida)
     return x is not None and x.ausente
 
@@ -533,6 +538,8 @@ def _contagem_ok(mc: _Marca, p: str, g: str | None, x: _Medida | None, mundo: _M
         par = (mc.dados[1], mc.dados[2])
         if g is None:
             return par in mundo.pares_gerais
+        if x is not None and mc.dados[3] and mc.dados[3] != x.unidade_par:
+            return False  # "3 de 7 treinos" no lugar de "3 de 7 noites" (e o contrário)
         return x is not None and x.pares is not None and par in x.pares
     n, unidade = mc.dados[1], mc.dados[2]
     if unidade in ("noite",):

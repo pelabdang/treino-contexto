@@ -292,3 +292,60 @@ def test_a_leitura_nao_imprime_nem_loga_nada(capsys, caplog):
         ff.ler_texto(PACOTES[caso["pacote"]], caso["texto"])
     saida = capsys.readouterr()
     assert saida.out == "" and saida.err == "" and not caplog.records
+
+
+# --- mutações da revisão da Duda (#945): os 3 furos que virariam falso aprovado novo na P6 ---------------------------------------------------
+
+
+@pytest.mark.parametrize("pacote", ["f06", "tp03"])
+def test_ausencia_de_carga_confere_a_unidade_escrita(pacote):
+    # pontos nulos, 200 UA calculada: só a ausência em pontos é verdade
+    assert ler(pacote, "Nenhuma carga em pontos neste treino.").motivos == ()
+    for linha in ("Nenhuma carga em UA neste treino.", "Nenhuma carga pela PSE neste treino.", "Não há carga em UA neste treino.",
+                  "Sem carga pela PSE neste treino.", "Nenhuma carga neste treino."):
+        assert ler(pacote, linha).motivos == (ff.CAMPO_NAO_SUSTENTADO,), linha
+
+
+def test_ausencia_de_carga_em_ua_passa_quando_o_pacote_nao_tem_ua():
+    pacote = json.loads(json.dumps(PACOTES["f06"]))
+    pacote["carga_pse"] = {"versao": "carga_pse@1", "estado": "sem_carga", "valor": None, "valor_texto": None}
+    assert ff.ler_linha(pacote, "Nenhuma carga em UA neste treino.").motivos == ()
+    assert ff.ler_linha(pacote, "Nenhuma carga neste treino.").motivos == ()  # as duas faltam
+
+
+def test_n_noites_sozinho_exige_o_n_do_pacote_no_periodo():
+    # tp02_vfc_fc: VFC com 5 de 7 noites; FC de repouso com 7 de 7
+    assert ler("tp02_vfc_fc", "VFC: 43 ms por noite (mediana de 5 noites), 5 ms abaixo do normal de 48 ms.").motivos == ()
+    assert ler("tp02_vfc_fc", "VFC: 43 ms por noite (mediana de 7 noites), 5 ms abaixo do normal de 48 ms.").motivos == (ff.CAMPO_NAO_SUSTENTADO,)  # T no lugar de n
+    assert ler("tp02_vfc_fc", "VFC: 43 ms por noite (mediana de 6 noites), 5 ms abaixo do normal de 48 ms.").motivos == (ff.CAMPO_NAO_SUSTENTADO,)
+    assert ler("tp02_sono_poucas", "Sono: 7 noites.").motivos == (ff.CAMPO_NAO_SUSTENTADO,)
+    assert ler("tp02_sono_poucas", "Sono: 3 noites.").motivos == (ff.CAMPO_NAO_SUSTENTADO,)  # poucas noites: só "n de T"
+
+
+def test_n_de_t_confere_a_unidade_depois_do_t():
+    assert ler("tp02_sono_poucas", "Sono: 3 de 7 treinos com dado nesta semana.").motivos == (ff.CAMPO_NAO_SUSTENTADO,)
+    assert ler("tp02_sono_poucas", "Sono: 3 de 7 semanas com dado nesta semana.").motivos == (ff.CAMPO_NAO_SUSTENTADO,)
+    assert ler("tp02_sono_poucas", "Sono: 3 de 7 noites com dado nesta semana.").motivos == ()
+    assert ler("tp02_sono_poucas", "Sono: 3 de 7 com dado nesta semana.").motivos == ()  # sem unidade: n e T seguem conferidos
+    assert ler("f03", "Ainda aprendendo o seu normal em treino moderado: 3 de 8 treinos.").motivos == ()
+
+
+@pytest.mark.parametrize(
+    "linha",
+    [
+        "Há poucos dias de histórico para calcular a forma, bem lento.",
+        "Há poucos dias de histórico para calcular a forma, por causa do relógio.",
+        "Há poucos dias de histórico, ótimo.",
+        "Resumo: há poucos dias de histórico para calcular a forma.",
+        "Há poucos dias de histórico para a Maria.",
+    ],
+)
+def test_ha_poucos_dias_de_historico_reprova_a_sobra(linha):
+    leitura = ler("tp04", linha)
+    assert leitura.sobra and ff.SOBRA_FORA_DOS_CAMPOS in leitura.motivos and not leitura.aprova_sem_verbo
+
+
+def test_ha_poucos_dias_de_historico_fixo_segue_aprovado():
+    for linha in ("Há poucos dias de histórico para calcular a forma.", "Há poucos dias de histórico."):
+        leitura = ler("tp04", linha)
+        assert leitura.motivos == () and leitura.aprova_sem_verbo

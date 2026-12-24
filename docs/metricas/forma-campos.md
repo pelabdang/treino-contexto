@@ -48,3 +48,8 @@ Rótulos aceitos (adendo 7, seção 5; mudar a tabela sobe a versão): pace, pac
 - "Semana N" e os valores de carga por semana são conferidos contra o conjunto das semanas do pacote, não contra a semana dita.
 - A contagem de "N noites" com `poucas_noites` só vale como "n de T"; "5 noites com dado" reprova.
 - Ainda não foi medido com texto do modelo real; isso só acontece na P11 (Groq, com o "sim" do Angelo na hora).
+
+## Revisão da Duda (#945): três furos fechados
+- Ausência de carga confere a **unidade escrita**: "Nenhuma carga em UA" só passa se a carga pela PSE falta no pacote; "Nenhuma carga" sem unidade só passa se as duas faltam (exceto depois de uma contagem, "1 treino sem carga", conferida à parte).
+- "N noites" sozinho exige o `n` do pacote (não o `T`); com `poucas_noites` só vale "n de T". A unidade depois do "n de T" tem de ser a da medida (noites na recuperação, treinos na linha de base).
+- "Há poucos dias de histórico" aceita só a cauda fixa "para calcular a forma"; qualquer outra sobra reprova (`forma_sobra_fora_dos_campos`).
