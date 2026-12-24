@@ -3,7 +3,7 @@ tipo: roteiro
 status: em-uso
 dono: paulo
 atualizado: 2026-12-24
-links: [[produto/roadmap-arquivo]], [[produto/plano-mvp-execucao]], [[produto/metas/meta-20-recuperacao-nos-resumos]], [[produto/meta-20-qa]], [[produto/meta-20-como-rodar]], [[produto/metas/meta-19-resumos-do-atleta]], [[metricas/recuperacao-periodo]], [[produto/metas/meta-18-resumos-semanal-quinzenal]], [[produto/termo-2-texto]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[modulos/camada-llm]], [[decisoes/0004-contrato-tela-evolucao]], [[design/telas/feedback-professor]], [[produto/meta-17-esforco-garmin-como-conferir]], [[produto/meta-17-busca-diaria-agendador]], [[00-inicio]]
+links: [[produto/roadmap-arquivo]], [[produto/metas/meta-21-checagem-de-forma-e-limites]], [[produto/plano-mvp-execucao]], [[produto/metas/meta-20-recuperacao-nos-resumos]], [[produto/meta-20-qa]], [[produto/meta-20-como-rodar]], [[produto/metas/meta-19-resumos-do-atleta]], [[metricas/recuperacao-periodo]], [[produto/metas/meta-18-resumos-semanal-quinzenal]], [[produto/termo-2-texto]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[modulos/camada-llm]], [[decisoes/0004-contrato-tela-evolucao]], [[design/telas/feedback-professor]], [[produto/meta-17-esforco-garmin-como-conferir]], [[produto/meta-17-busca-diaria-agendador]], [[00-inicio]]
 ---
 # Roteiro de metas
 
@@ -14,7 +14,7 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 | Meta | Tema | Situação |
 |---|---|---|
 | 0 a 20 | Fundação, tiros, upload FIT, clima, esforços, carga, linha de base, check-in, feedback, recuperação, caixa do dia, treino inteiro, chat, conexões, leitura do professor, feedback do professor por treino, resumos de semana e quinzena (professor e atleta), recuperação nos resumos | feitas, fechadas ou pausadas (a 13). Tabela e detalhes em [[produto/roadmap-arquivo]]. **18 e 19 fechadas em 23/12; 20 concluída com ressalvas em 24/12** ([[produto/metas/meta-20-recuperacao-nos-resumos]]) |
-| **21** | **A escolher pelo Angelo** (item 26) | **sem tema decidido**; candidatas abaixo. Nenhuma issue aberta até a escolha |
+| **21** | **PROPOSTA: checagem de forma menos heurística e limites `|z|`** ([[produto/metas/meta-21-checagem-de-forma-e-limites]]) | **aguarda ok do Angelo** (item 26); issues #927 a #939 abertas com label `meta-21`; o Theo dá a largada. As outras candidatas seguem abaixo |
 
 ---
 
@@ -24,13 +24,47 @@ Ressalvas que seguem vivas: as `checagens_periodo@5` e `checagens_rascunho@4` (#
 depende do item 26); a tela do atleta com o "da IA" que cita a recuperação e o `desatualizado` na tela não foram vistos; celular e
 consulta de LGPD seguem com o Angelo.
 
-### Meta 21: a escolher pelo Angelo (item 26)
-**Sem tema decidido.** O time não abre issue de meta nova até a escolha. Candidatas, com o que cada uma pede (cada uma cabe em 1 semana):
+### Meta 21 (PROPOSTA, aguarda ok do Angelo): checagem de forma menos heurística e limites `|z|`
+Plano completo em [[produto/metas/meta-21-checagem-de-forma-e-limites]]. O Angelo disse "pode seguir" sem escolher (24/12); o Theo
+pediu o plano da candidata que não muda produto, termo, prompt nem dado. **Aguarda o ok do Angelo (item 26).**
+- **Objetivo:** a forma do texto da IA lida como **campos** (rótulo, medida, valor, contagem, direção, comparação) conferidos contra o
+  pacote, no lugar da frase fixa palavra por palavra e da lista de verbos; e os limites `|z|` da `linha_base`, da `recuperacao` e da
+  `atencao` obedecendo à regra na conta exata (#920).
+- **Entrega visível:** corpus de forma escrito à mão com contagens antes e depois; adendo da ADR 0013; leitor de campos;
+  `checagens_feedback@10` e as versões seguintes de `checagens_periodo` e `checagens_rascunho` (números indicativos); `linha_base@4` e
+  `recuperacao@2` com o caso exato no oráculo; QA nos dois bancos.
+- **Critério de pronto:** 0 falsos reprovados nas famílias de forma do corpus e nenhum falso aprovado novo; 0 textos aprovados de hoje
+  que viram reprovados; prompts sem mudança; os 272 casos da #920 como na conta exata, sem migração; e2e verde no SQLite e no Postgres;
+  notas e adendos com `docs-ok`; #873 e #920 fechadas. A 3ª rodada no Groq (P11) fica **fora do critério**, opcional, só com o sim na hora.
+- **Quem:** caio-ciencia (P1, P2, P5, P6, P7, caminho crítico), duda-dados (P3, P4, P8), bia-qa (P9), nina-docs (P10), Theo (aceite
+  dos adendos; P11 se houver o sim), paulo (#927, P12).
+- **Fora:** resumo mensal (frase nova no termo), gráfico da carga, qualquer prompt novo, `fatos_periodo@3`, mudança de limite, piso ou
+  janela, dado real, Groq sem o sim.
+- **Issues** (label `meta-21`, abertas pelo Paulo em 24/12; cada uma até 1 dia; cerca de 5 dias úteis):
+
+  | Proposta | Issue | O quê | Dono | Depende de |
+  |---|---|---|---|---|
+  | P0 | (item 26) | Ok do Angelo ao tema | Angelo | (aguarda) |
+  | plano | #927 | Plano, roteiro e issues | paulo | (nenhuma) |
+  | P1 | #928 | Corpus de forma à mão e contagens das versões de hoje | caio-ciencia | (nenhuma) |
+  | P2 | #929 | Adendo da ADR 0013: leitura por campos | caio-ciencia (aceite do Theo) | #928 |
+  | P3 | #930 | Mapa do impacto da troca de versão (#920), sem migração | duda-dados | (nenhuma) |
+  | P4 | #931 | Folga no limite `|z|` (`linha_base@4`, `recuperacao@2`, `atencao`); fecha a #920 | duda-dados (revisão do Caio) | #930 |
+  | P5 | #932 | Leitor de campos, puro, sem ligar | caio-ciencia | #928, #929 |
+  | P6 | #933 | `forma_sem_verbo` por campos; F05; fecha a #873 | caio-ciencia | #932 |
+  | P7 | #934 | Recuperação do período por campos | caio-ciencia | #932, #933 |
+  | P8 | #935 | Regressão sem Groq | duda-dados | #933, #934 |
+  | P9 | #936 | QA de ponta a ponta | bia-qa | #931, #935 |
+  | P10 | #937 | Documentação | nina-docs | #931, #934 |
+  | P11 | #938 | **Opcional:** 3ª rodada no Groq | Theo com caio-ciencia | #935 e o sim do Angelo |
+  | P12 | #939 | Resultado e roteiro | paulo | #936, #937 |
+
+**Outras candidatas à Meta 21** (seguem valendo se o Angelo escolher outra; cada uma cabe em 1 semana):
 - **Resumo mensal** (plano, seção 4.6; decisão de 29/11): o mesmo contrato da semana e da quinzena com o `escopo` `mes` (hoje dá `422`),
   com a recuperação já no pacote. Pede: o pacote e as frases do mês, o rascunho e o botão de período com o mês, as telas do professor e do
   atleta com mais uma aba, **uma frase no `termo@2`** (o mês não está no texto: volta ao Angelo como redação ou `termo@3`) e uma rodada no
   Groq. Donos: caio-ciencia, duda-dados, rafa-app com a Lia, nina-docs. Risco: o pacote do mês perto dos 3.500 caracteres.
-- **Checagem de forma menos heurística** (caio-ciencia, com o Theo): trocar as regras de frase fixa palavra por palavra e a lista de verbos
+- **Checagem de forma menos heurística** (a proposta acima; texto original da candidata): trocar as regras de frase fixa palavra por palavra e a lista de verbos
   por uma leitura mais robusta (o achado das duas rodadas da Meta 20: o modelo reescreve, corta ou junta a frase pronta). Leva junto a
   **#873** (F05 do botão de treino) e a **#920** (limite em ponto flutuante na `linha_base@3` e na `recuperacao@1`). Pede versões novas
   das checagens e uma rodada no Groq. **Sem mudança de produto nem de termo**; é a que menos depende do Angelo além do sim da rodada.
@@ -74,7 +108,7 @@ Se a escolha demorar, a 3ª rodada da Meta 20 e os passos locais do Angelo segue
   do Garmin Connect** (duda-dados, com o Caio): podem alimentar a semana-padrão e o motivo de falta; modelo de dados novo, sem issue.
 - **Feedback: teto de tentativas para texto que sempre reprova** (Theo): hoje sem teto, contido só pelo limite por execução (item 4
   da ADR 0013).
-- **Checagem de forma menos heurística** (caio-ciencia): candidata à Meta 21 (acima). A lista de verbos (#880) entrou na Meta 20; a
+- **Checagem de forma menos heurística** (caio-ciencia): **proposta como Meta 21** (acima, #927 a #939). A lista de verbos (#880) entrou na Meta 20; a
   #873 (F05 do botão de treino) **não fechou**: 3 de 4 na rodada da #901, com a linha que falha começando por um rótulo.
 - **Resumo mensal** (plano, seção 4.6): candidata à Meta 21 (acima). O semanal e o quinzenal estão nas Metas 18 e 19 e ganharam a
   recuperação na 20 (decisão de 29/11).
@@ -96,7 +130,7 @@ Se a escolha demorar, a 3ª rodada da Meta 20 e os passos locais do Angelo segue
   `checagens_rascunho@4` (#925), até 12 chamadas, processo aberto para ler o texto reprovado só na memória (o método que achou as causas
   na #923). Depende do "sim" do Angelo (item 26).
 - **Limite `|z|` em ponto flutuante na `linha_base@3` e na `recuperacao@1`** (caio-ciencia, #920): o mesmo do #917; pede versões novas
-  e o oráculo da ADR 0011. Vai junto da checagem de forma, se ela for a Meta 21.
+  e o oráculo da ADR 0011. **Na proposta da Meta 21** (P3 #930, P4 #931).
 
 ---
 
@@ -118,13 +152,16 @@ atleta sem professor fica para a consulta de LGPD.
 `fora` = 0 nos dois campos; a #786 fechou).
 
 Abertos (o time segue em volta deles):
-- **Item 26 (novo, 24/12, resultado da Meta 20).** **(a) Escolher a Meta 21** entre as três candidatas da seção "Meta 21" acima (resumo
+- **Item 26 (novo, 24/12, resultado da Meta 20).** **Atualização de 24/12: o Angelo disse "pode seguir" sem escolher; o Theo pediu o
+  plano da checagem de forma menos heurística e limites `|z|`, que está como PROPOSTA na seção "Meta 21" (#927 a #939), aguarda ok do
+  Angelo.** As outras candidatas seguem valendo; se ele escolher outra, as issues `meta-21` são fechadas como "não planejado". Sem o ok, o
+  Theo decide se larga a P1 (#928) e a P3 (#930), que não mudam código de produção. **(a) Escolher a Meta 21** entre as três candidatas da seção "Meta 21" acima (resumo
   mensal, checagem de forma menos heurística, gráfico da carga) ou outra. Sem a escolha, o time não abre meta nova. Nota de planejamento,
   sem recomendação fechada: a checagem de forma é a que não mexe no produto nem no termo; o resumo mensal pede uma frase nova no termo; o
   gráfico da carga não usa IA. **(b) "Sim" para a 3ª rodada no Groq da Meta 20** (até 12 chamadas numa sessão, só fixtures, só
   contagens, processo aberto para ler o reprovado só na memória): confirma as `checagens_periodo@5` e `checagens_rascunho@4` (#925). Sem
   o sim, nada trava: o rascunho reprovado vira "indisponível" e o professor escreve sem ele. Se a escolhida for a checagem de forma ou o
-  mensal, a rodada pode ir junto da rodada da Meta 21 (um sim só).
+  mensal, a rodada pode ir junto da rodada da Meta 21 (um sim só). Na proposta, é a P11 (#938), opcional e fora do critério de pronto.
 - **Item 6.** **Antes do primeiro aluno real:** termo de consentimento (o `termo@2` segue provisório, com a redação de 23/12), contrato com a
   assessoria, **consulta de LGPD** e CNPJ (decisões 3, 4 e 7 da Meta 11; decisão 5 da Meta 13). Na consulta, as observações do adendo 3
   da ADR 0019: o rascunho de resumo pedido pelo professor e o **atleta sem professor**, que usa o botão sem aceitar termo nenhum e, desde a
