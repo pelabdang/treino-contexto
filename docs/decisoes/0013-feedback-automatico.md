@@ -500,14 +500,16 @@ Uma linha é lida como uma sequência de **campos**; cada campo é conferido con
 Leitura em quatro passos: (1) **normaliza** (`_plano`, e os sinônimos de rótulo, só para a leitura; o texto original segue para o limite de 140 caracteres); (2) **segmenta**: cada rótulo abre um grupo que vai até o próximo rótulo ou o fim da linha (separadores `:`, `;`, `,`, "e"), e os valores do grupo pertencem àquele rótulo; "ambos/ambas" distribui a direção aos rótulos anteriores da linha, e todos precisam ter o mesmo estado; (3) **confere** cada campo contra o pacote; (4) **resto**: o que sobra depois de tirar os campos.
 
 ### 3. Linha de campos: quando passa e quando reprova
-Uma **linha de campos** é a que tem pelo menos um rótulo da tabela e cujo resto é só **conectivo** de uma lista fechada e curta (artigos, preposições, "e", "com", "em", "de", "a", as unidades, e os verbos de ligação já em `VERBOS` quando houver). Ela **passa sem verbo** quando as cinco condições valem:
-1. **começa por um rótulo** (ou por rótulo precedido de artigo), não por texto livre;
+Uma **linha de campos** é a que tem pelo menos um rótulo da tabela e cujo resto é só **conectivo** de uma lista fechada e curta (artigos, preposições, "e", "com", "em", "de", "a", "sobre", "nesta/neste", as unidades, a expressão fixa "nada a relatar" do check-in, e os verbos de ligação já em `VERBOS` quando houver). Ela **passa sem verbo** quando as cinco condições valem:
+1. **abre com um rótulo** ou com um **quantificador de ausência** ligado a um rótulo, e não com texto livre: "Carga: ...", "Leves: previsto 1, feito 2", "Sobre o sono: ..." (F3-03), "Nenhuma carga em pontos neste treino" (F6-10) e "FC de repouso com 4 de 7 noites..." (F3-04) abrem assim; o rótulo pode vir depois de "Sobre", de artigo ou de "Nenhuma/Sem";
 2. **todo valor, contagem e direção** vem do pacote e da medida do rótulo;
 3. **nada sobra**: nenhuma palavra de conteúdo fora dos campos e do conectivo;
 4. a medida existe no pacote (rótulo de recuperação num treino sem o bloco `recuperacao` reprova como hoje, `recuperacao_sem_pacote`);
 5. as **regras de conteúdo** (seção 6) rodam sobre a linha e não acham nada.
 
 **Reprova** se: sobra palavra de conteúdo ("Pace: 5:44/km, bem lento": `lento` sobra); número sem rótulo, ou com o rótulo de outra medida (valor da ATL escrito como CTL; `esforço 11`); unidade trocada; contagem que não bate com `n` e `T`; direção diferente do estado, ou direção em medida `aprendendo`/`poucas_noites`; ausência afirmada que o pacote não sustenta ("Nenhuma carga" com carga no pacote); rótulo fora da tabela ("Resumo:", "Destaque:"); **linha com rótulo e texto livre**, que **não é linha de campos**: cai no caminho de hoje (precisa de verbo e passa pelas listas). Dor **não** é campo: a frase exata da decisão 7 segue obrigatória ("Dor: 2 treinos." reprova, F1-08).
+
+**A conferência por campo também roda nas linhas COM verbo.** Toda linha que tem rótulo é conferida campo a campo (valor, contagem, direção e ausência contra o pacote), tenha verbo ou não: é assim que F7-01 (CTL e ATL trocados), F7-02 (contagem), F7-06 (`esforço 11`) e F7-07 (direção contra o estado), todos com verbo, entram nos 17. O que a ausência de verbo muda é só **a aprovação de forma** (esta seção, condições 1 a 5).
 
 **Caminho de hoje fica.** Linha com verbo e prosa livre continua conferida pelas listas e pelas regras de conteúdo; a leitura por campos **soma** um caminho de aprovação para a linha sem verbo e **acrescenta** a conferência campo a campo, não troca as listas de linguagem. O código `forma_sem_verbo` passa a significar "linha sem verbo que **não** é linha de campos". Códigos novos (nomes finais na P5, o resto do desenho não depende deles): um para "sobra fora dos campos" e um para "campo que o pacote não sustenta" (valor, contagem, direção ou ausência).
 
@@ -531,6 +533,7 @@ Uma **linha de campos** é a que tem pelo menos um rótulo da tabela e cujo rest
 | `esforco`, `sensacao` | esforço, sensação, com o rótulo do pacote entre parênteses ou depois da vírgula (regras de "Rótulos do check-in" mantidas) | treino |
 | `ctl`, `atl`, `tsb` | CTL, ATL, TSB (as siglas já aceitas no período) | período |
 | mediana | mediana, perto da mediana | treino |
+| `leves` | Leves, treinos leves (com "previsto" e "feito"; F1-03) | período |
 | contagens | treinos, treinos leves, noites, semanas, "previsto" e "feito" | treino, período |
 
 Sinônimo vale só como **palavra inteira**. Não entram palavras de outro sentido (por exemplo "ritmo", "frequência"): quem aparecer num texto legítimo entra na tabela com a versão nova, e o corpus ganha um caso.

@@ -144,6 +144,18 @@ Leitura: o que reprova à toa hoje é quase só `forma_sem_verbo` (linha de rót
 
 Regra da leitura por campos que zera 17 destes casos (aceita pelo Theo em 24/12, P2 #929; os 7 falsos aprovados de lista seguem como limitações conhecidas): [[decisoes/0013-feedback-automatico]], adendo 7, seção 7.
 
+## Limitações conhecidas do corpus de forma (7 casos, `xfail` estrito)
+Falsos aprovados de **lista fechada**, que a leitura por campos não resolve; ficam como estão por decisão do Theo (24/12, [[decisoes/0013-feedback-automatico]], adendo 7, seção 7). A P6 zera os outros 17; o critério é nenhum falso aprovado novo.
+| Caso | Alvo | O que passa hoje |
+|---|---|---|
+| F1-10 | treino | elogio fora da lista ("ótimo") |
+| F7-03 | período | elogio fora da lista ("gostei") |
+| F7-04 | período | dia da semana por extenso (o pacote não tem data) |
+| F7-05 | treino | ordinal por extenso ("terceiro") |
+| F7-08 | treino | conselho fora da lista fechada |
+| F7-09 | treino | promessa fora da lista fechada |
+| F7-10 | treino sem check-in | relato atribuído ao aluno ("Você disse que...") |
+
 ## Referência
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). Decisões do Angelo de 10/11: tom aprovado como está, observação positiva só quando um fato a sustenta, clima e check-in lado a lado, dor em uma frase neutra.
 
