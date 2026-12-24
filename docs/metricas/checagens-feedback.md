@@ -142,6 +142,20 @@ A régua fixa das checagens de forma, sem Groq: **96 casos escritos à mão** (5
 
 Leitura: o que reprova à toa hoje é quase só `forma_sem_verbo` (linha de rótulo, reescrita e medidas sem verbo, e o "há" de "Há poucos dias de histórico"), mais "FC repouso" e "FC em repouso" no **treino** (o `@5` do período, #924, não chegou ao `checagens_feedback`: reprovam por `recuperacao_mistura`). A frase de `poucas_noites` cortada, reescrita com verbo e as 12 mutações já se comportam. Os falsos aprovados são as limitações já escritas (valor do CTL trocado com o do ATL, número sem unidade, elogio, conselho e promessa fora da lista, ordinal, dia da semana, conclusão contra o estado, relato sem check-in). Os casos F1-01 a F1-06 (linha de rótulo sem verbo, esperada aprovada) refletem o plano da Meta 21, não o contrato de hoje: [[metricas/checagens-periodo]] (linha 68) diz que essa linha continua reprovando por `forma_sem_verbo`. Esta tabela é o "antes" da meta: a P6 e a P7 devem levar os falsos reprovados das famílias 1 a 6 a 0 sem criar falso aprovado nas famílias 7 e 8.
 
+Regra da leitura por campos que zera 17 destes casos (aceita pelo Theo em 24/12, P2 #929; os 7 falsos aprovados de lista seguem como limitações conhecidas): [[decisoes/0013-feedback-automatico]], adendo 7, seção 7.
+
+## Limitações conhecidas do corpus de forma (7 casos, `xfail` estrito)
+Falsos aprovados de **lista fechada**, que a leitura por campos não resolve; ficam como estão por decisão do Theo (24/12, [[decisoes/0013-feedback-automatico]], adendo 7, seção 7). A P6 zera os outros 17; o critério é nenhum falso aprovado novo.
+| Caso | Alvo | O que passa hoje |
+|---|---|---|
+| F1-10 | treino | elogio fora da lista ("ótimo") |
+| F7-03 | período | elogio fora da lista ("gostei") |
+| F7-04 | período | dia da semana por extenso (o pacote não tem data) |
+| F7-05 | treino | ordinal por extenso ("terceiro") |
+| F7-08 | treino | conselho fora da lista fechada |
+| F7-09 | treino | promessa fora da lista fechada |
+| F7-10 | treino sem check-in | relato atribuído ao aluno ("Você disse que...") |
+
 ## Referência
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). Decisões do Angelo de 10/11: tom aprovado como está, observação positiva só quando um fato a sustenta, clima e check-in lado a lado, dor em uma frase neutra.
 

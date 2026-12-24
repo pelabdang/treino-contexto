@@ -2,7 +2,7 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-12-14
+atualizado: 2026-12-24
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0007-clima-da-atividade]], [[decisoes/0008-deteccao-de-esforcos]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/esforcos]], [[modulos/banco]], [[modulos/api]], [[modulos/worker]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
 ---
 # ADR: 0013 Feedback automático por treino (pacote de fatos, guarda, camada de LLM, checagens)
@@ -477,3 +477,106 @@ Vale desde que a [[decisoes/0019-feedback-escrito-pelo-professor]] foi aceita (3
 3. **Segue valendo, sem mudança:** o pacote de fatos (item 1), as checagens (item 4), o tom (item 5), a camada de LLM (item 3), o que vai ao provedor e o que nunca vai, o apagar com o check-in e a decisão 6 (o app fala, sem o nome do professor no texto da IA). Os **exemplos do professor não entram** no feedback da IA do atleta (0019, item 3, regra 6).
 4. **Fora desta ADR, agora na 0019:** o feedback escrito pelo professor, o rascunho da IA, os resumos semanal e quinzenal, os exemplos de estilo e a saída dos exemplos ao desconectar.
 5. **Também substituído (resposta do Angelo, 30/11):** a decisão 5 ("feedback só depois do check-in") e a frase "Faça o check-in para ver o feedback". O feedback da IA existe **também em treino sem check-in**: o pacote de fatos ganha o estado `sem_checkin` (`fatos_treino@3`) e as checagens ganham `checkin_inexistente_citado`; ver a 0019, item 2A. Só o treino não elegível (`multiesporte_pai` e `troca`) segue sem feedback.
+
+## Adendo 7 (2026-12-24): a forma lida por campos, em vez de frase fixa e lista de verbos (#929, Meta 21, P2)
+**Status do adendo: `aceito` (Theo, 24/12/2026, comentário no PR #943, com uma mudança: os 7 falsos aprovados de lista fechada ficam como limitações conhecidas; seção 7).** Proposta do Caio. Meta: [[produto/metas/meta-21-checagem-de-forma-e-limites]]. Régua: o corpus de forma da #928 (96 casos, `services/api/tests/explicacao/fixtures/forma/`; contagens em [[metricas/checagens-feedback]], "Corpus de forma"). Vale para o feedback de treino (esta ADR), os resumos de período e o rascunho ([[decisoes/0019-feedback-escrito-pelo-professor]], adendo 5). **Só documento: nenhum código, prompt, termo ou tabela muda com este adendo.**
+
+### 1. O problema, medido
+Hoje a forma é conferida por listas: `VERBOS` mais o pretérito (`_tem_verbo`, `checagens_feedback@9`), a exceção da linha de recuperação (`_LINHA_DE_RECUPERACAO`, `checagens_periodo@5`) e a frase de `poucas_noites` palavra por palavra. No corpus de hoje isso dá **13 falsos reprovados** (famílias 1 a 6) e **11 falsos aprovados** (família 1, F1-10, e família 7), os **24 `xfail`** (17 que a leitura por campos resolve e 7 de lista fechada, que ela não resolve). Os 13 reprovam texto legítimo por falta de verbo ou por rótulo escrito de outro jeito; as duas rodadas da Meta 20 reprovaram por isso, e cada correção foi um remendo de palavra (`@4`, `@5`).
+
+### 2. A regra: ler a linha como campos
+Uma linha é lida como uma sequência de **campos**; cada campo é conferido contra o pacote **da mesma medida**. Função pura, só `re` e as tabelas deste adendo (**sem dependência nova**: nada de biblioteca de linguagem nem modelo baixado).
+
+| Campo | O que é | Confere contra |
+|---|---|---|
+| **rótulo** | a palavra que nomeia a medida ("Pace médio", "FC média", "Sono", "FC de repouso", "Carga", "Esforço"), pela tabela de sinônimos (seção 5) | existir no pacote com valor; medida `sem_dado` ou fora do pacote reprova |
+| **medida** | a chave do pacote que o rótulo resolve (`pace`, `fc_media`, `sono`, `vfc`, `fc_repouso`, `carga_pontos`, `carga_ua`, `ctl`, `atl`, `tsb`...). "Carga" sozinha resolve pela **unidade** (`pontos` ou `UA`) | a medida tem de ser inequívoca; "FC" sem qualificador não é rótulo |
+| **valor** | número com unidade (`5:44/km`, `146 bpm`, `7 h 10 min`, `188 UA`) | o `*_texto` **da própria medida**; o valor de outra medida reprova mesmo existindo no pacote |
+| **contagem** | `n de T` e "N treinos/noites/semanas" | `n` e `T` do pacote **da mesma medida**, na ordem |
+| **direção** | `abaixo`, `acima`, `dentro` do (seu) normal, `perto da mediana`, `fora` | igual ao `estado` da medida; `aprendendo` e `poucas_noites` não têm direção |
+| **comparação** | com o que se compara (normal, mediana, previsto e feito) | só a do pacote (a regra "outra comparação" segue como está) |
+| **ausência** | "Nenhuma", "Sem", "Não há", "Não consta", "Há poucos dias de histórico" | o pacote **diz** a ausência daquela medida (`sem_dado`, carga nula, `aprendendo`, `poucas_noites`) |
+
+Leitura em quatro passos: (1) **normaliza** (`_plano`, e os sinônimos de rótulo, só para a leitura; o texto original segue para o limite de 140 caracteres); (2) **segmenta**: cada rótulo abre um grupo que vai até o próximo rótulo ou o fim da linha (separadores `:`, `;`, `,`, "e"), e os valores do grupo pertencem àquele rótulo; "ambos/ambas" distribui a direção aos rótulos anteriores da linha, e todos precisam ter o mesmo estado; (3) **confere** cada campo contra o pacote; (4) **resto**: o que sobra depois de tirar os campos.
+
+### 3. Linha de campos: quando passa e quando reprova
+Uma **linha de campos** é a que tem pelo menos um rótulo da tabela e cujo resto é só **conectivo** de uma lista fechada e curta (artigos, preposições, "e", "com", "em", "de", "a", "sobre", "nesta/neste", as unidades, a expressão fixa "nada a relatar" do check-in, e os verbos de ligação já em `VERBOS` quando houver). Ela **passa sem verbo** quando as cinco condições valem:
+1. **abre com um rótulo** ou com um **quantificador de ausência** ligado a um rótulo, e não com texto livre: "Carga: ...", "Leves: previsto 1, feito 2", "Sobre o sono: ..." (F3-03), "Nenhuma carga em pontos neste treino" (F6-10) e "FC de repouso com 4 de 7 noites..." (F3-04) abrem assim; o rótulo pode vir depois de "Sobre", de artigo ou de "Nenhuma/Sem";
+2. **todo valor, contagem e direção** vem do pacote e da medida do rótulo;
+3. **nada sobra**: nenhuma palavra de conteúdo fora dos campos e do conectivo;
+4. a medida existe no pacote (rótulo de recuperação num treino sem o bloco `recuperacao` reprova como hoje, `recuperacao_sem_pacote`);
+5. as **regras de conteúdo** (seção 6) rodam sobre a linha e não acham nada.
+
+**Reprova** se: sobra palavra de conteúdo ("Pace: 5:44/km, bem lento": `lento` sobra); número sem rótulo, ou com o rótulo de outra medida (valor da ATL escrito como CTL; `esforço 11`); unidade trocada; contagem que não bate com `n` e `T`; direção diferente do estado, ou direção em medida `aprendendo`/`poucas_noites`; ausência afirmada que o pacote não sustenta ("Nenhuma carga" com carga no pacote); rótulo fora da tabela ("Resumo:", "Destaque:"); **linha com rótulo e texto livre**, que **não é linha de campos**: cai no caminho de hoje (precisa de verbo e passa pelas listas). Dor **não** é campo: a frase exata da decisão 7 segue obrigatória ("Dor: 2 treinos." reprova, F1-08).
+
+**A conferência por campo também roda nas linhas COM verbo.** Toda linha que tem rótulo é conferida campo a campo (valor, contagem, direção e ausência contra o pacote), tenha verbo ou não: é assim que F7-01 (CTL e ATL trocados), F7-02 (contagem), F7-06 (`esforço 11`) e F7-07 (direção contra o estado), todos com verbo, entram nos 17. O que a ausência de verbo muda é só **a aprovação de forma** (esta seção, condições 1 a 5).
+
+**Caminho de hoje fica.** Linha com verbo e prosa livre continua conferida pelas listas e pelas regras de conteúdo; a leitura por campos **soma** um caminho de aprovação para a linha sem verbo e **acrescenta** a conferência campo a campo, não troca as listas de linguagem. O código `forma_sem_verbo` passa a significar "linha sem verbo que **não** é linha de campos". Códigos novos (nomes finais na P5, o resto do desenho não depende deles): um para "sobra fora dos campos" e um para "campo que o pacote não sustenta" (valor, contagem, direção ou ausência).
+
+### 4. Ausência, "Há poucos dias de histórico" e FC de repouso
+- **Ausência** é um campo, não um verbo. "Nenhuma carga em pontos neste treino." (F6-10) passa se o pacote traz `carga_pontos` nula; a mesma linha com carga no pacote reprova. "Nenhuma", "Sem", "Não há", "Não consta" são sinônimos do quantificador de ausência; o resto da frase vale por campos (rótulo da medida, "neste treino").
+- **"Há poucos dias de histórico"** (F6-12): o "há" deixa de ser decidido por palavra. Se a unidade de tempo é seguida de "de histórico" ou "de dado", é **haver** (contagem de histórico, o pacote em `aprendendo` ou com poucos dias); a exceção do "há 3 dias" de tempo decorrido (`_HA_DE_TEMPO`) fica só para "Última ... há N dias" e parecidos, onde a linha tem outro campo de data. Dúvida entre os dois: reprova, como hoje.
+- **FC de repouso.** "FC de repouso", "FC repouso" e "FC em repouso" são **o mesmo rótulo**, em treino e em período (a `@5` do período já faz; o treino herda). É só leitura, como hoje. Num treino a medida só existe com o bloco `recuperacao` do `fatos_treino` (ADR 0014); sem ele reprova por `recuperacao_sem_pacote`. "FC" sem "média" nem "de repouso" não é rótulo (F5-15 e F5-17 passam a aprovar; "FC 58" solto reprova).
+- **A frase fixa de `poucas_noites`** (adendo 3 da 0019, seção 2; a cortada; a da `@4`) vira **um caso** da leitura (rótulo + contagem `n de T` + ausência de comparação) e **continua aprovada**. A P7 troca a conferência palavra por palavra por esta leitura; a frase fixa nunca passa a reprovar.
+
+### 5. Tabela de sinônimos de rótulo (ponto de partida; mudar a tabela sobe a versão)
+| Medida | Rótulos aceitos (sem acento e sem diferença de maiúscula) | Vale em |
+|---|---|---|
+| `pace` | pace, pace médio | treino |
+| `fc_media` | FC média | treino |
+| `fc_repouso` | FC de repouso, FC repouso, FC em repouso | treino (com recuperação), período |
+| `vfc` | VFC | idem |
+| `sono` | sono, dormiu, dormiram (e o rótulo do atalho `sono ruim` segue sendo do check-in, não da medida) | idem |
+| `carga_pontos` | carga, carga em pontos, pontos (pela unidade `pontos`) | treino, período |
+| `carga_ua` | carga pela PSE, UA pela PSE, carga (pela unidade `UA`) | treino, período |
+| `carga_por_hora` | carga por hora | treino |
+| `esforco`, `sensacao` | esforço, sensação, com o rótulo do pacote entre parênteses ou depois da vírgula (regras de "Rótulos do check-in" mantidas) | treino |
+| `ctl`, `atl`, `tsb` | CTL, ATL, TSB (as siglas já aceitas no período) | período |
+| mediana | mediana, perto da mediana | treino |
+| `leves` | Leves, treinos leves (com "previsto" e "feito"; F1-03) | período |
+| contagens | treinos, treinos leves, noites, semanas, "previsto" e "feito" | treino, período |
+
+Sinônimo vale só como **palavra inteira**. Não entram palavras de outro sentido (por exemplo "ritmo", "frequência"): quem aparecer num texto legítimo entra na tabela com a versão nova, e o corpus ganha um caso.
+
+### 6. O que NÃO muda
+- **Prompts**: `feedback_prompt@10`, `feedback_periodo_prompt@4`, `rascunho_prompt@4` (os de período estão a 2 e 11 caracteres do teto de 4.000). Se uma checagem nova exigir prompt novo, **para e avisa o Theo**.
+- **Termo** (`termo@2`) e **produto**: nada muda na tela nem no texto que o atleta lê.
+- **Modelo de dados**: nenhuma coluna, migração ou tabela; a leitura não grava nada. Se a P3 achar que precisa de coluna, ADR e aprovação do Theo.
+- **Regras de conteúdo**, todas como estão e rodando sobre a linha mascarada: número no pacote, causa, conselho, julgamento e elogio, dor (frase exata), mistura de medidas, outro dia, outra comparação, clima por estado, atalhos, nome fora do pacote, linguagem proibida e as listas. A leitura por campos só decide **a forma** e **o vínculo campo-valor**.
+- **Limites**: 3 a 5 linhas, 140 caracteres e 700 no treino; 3 a 6, 140 e 900 no período; a regra de uma conclusão por texto (`conclusao_repetida`).
+- **Groq**: nada nesta meta o usa (a P11, opcional, só com o "sim" do Angelo na hora).
+
+### 7. O corpus como régua: o que cada versão zera
+Números reais de versão são os **próximos livres no `main`** (as de baixo são indicativas, lição da #880).
+- **P5 (#932), leitor de campos, ainda não ligado.** Nenhuma versão sobe, nenhum `xfail` muda. Teste do leitor contra o corpus: nos 50 textos aprovados, toda linha é lida sem sobra; nos reprovados de forma, o leitor aponta o campo ou a sobra certa.
+- **P6 (#933), `checagens_feedback@10` e `checagens_periodo@6` juntas** (a forma é compartilhada: `fb._tem_verbo` e `cp.forma`). Deve **zerar os 17 `xfail` que a leitura por campos resolve** e **não criar nenhum falso aprovado novo**:
+  - **por campos (17, a meta da P6):** os 13 falsos reprovados: F1-01 a F1-06 (linha de rótulo), F3-03 e F3-04 (reescrita sem verbo), F4-11 (duas medidas, "ambos"), F5-15 e F5-17 (FC repouso no treino), F6-10 (Nenhuma...), F6-12 (Há poucos dias); mais **4 falsos aprovados** que o vínculo campo-valor pega: F7-01 (CTL e ATL trocados), F7-02 (contagem de treinos que não bate), F7-06 (`esforço 11`) e F7-07 (direção contra o estado).
+  - **por lista (7), fora da meta (decisão do Theo, 24/12):** F1-10 (`ótimo`), F7-03 (`gostei`), F7-04 (dia da semana), F7-05 (ordinal), F7-08 (conselho fora da lista), F7-09 (promessa fora da lista) e F7-10 (`Você disse` sem check-in). São palavras fora de lista fechada; a leitura por campos **não** as resolve (a frase é prosa com verbo). **Não se amplia lista para zerá-las** (seria remendo de palavra, do tipo que esta meta quer reduzir): ficam como **limitações conhecidas**, `xfail` estrito com o motivo, e continuam descritas em "Limitações" de [[metricas/checagens-feedback]]. Depois da P6 restam exatamente 7 `xfail`, e o critério é o da meta: nenhum falso aprovado novo.
+  - Os casos que passam hoje (família 2, os controles F7-11 e F7-12, família 8) seguem passando; as **12 mutações da família 8 e as 17 do #925 não podem aprovar**.
+- **P7 (#934), `checagens_periodo@7` e `checagens_rascunho@5`.** Nenhum `xfail` do corpus depende só dela. Troca a frase fixa de `poucas_noites` pela leitura por campos na recuperação do período; **exige** o corpus todo verde e as famílias 3, 5, 6 e 8 sem regressão; a P7 acrescenta ao corpus os casos da recuperação por campos (reescritas de `poucas_noites`, `aprendendo` e direção invertida) antes de mudar o código.
+- **Regressão (P8, #935):** 0 texto aprovado de hoje que vira reprovado (oráculos, `resumos.json`, fixtures das Metas 17 a 20, frases dos prompts).
+
+### 8. Conferido contra o corpus, no papel
+- **Resolve:** as famílias 1 a 6 (os 13 falsos reprovados) e 4 das limitações da família 7 (valor, contagem, `esforço 11`, direção). Não muda o que já passa: as famílias 2, 7 (controles) e 8.
+- **Risco de falso aprovado que a leitura abre (e a defesa de cada um):**
+  1. *Conectivo como porta dos fundos:* a lista de conectivos é fechada, curta e sem palavra de conteúdo (nada de adjetivo, advérbio ou verbo de opinião); entrar nela sobe a versão.
+  2. *Valor no rótulo errado em linha com dois rótulos:* o grupo vai até o próximo rótulo; valor fora do `*_texto` da própria medida reprova (F7-01 e F7-06 são os casos).
+  3. *"Ambos/ambas" escondendo uma direção errada:* todos os rótulos anteriores precisam do mesmo estado.
+  4. *Ausência dita sem o pacote dizer:* a ausência é conferida contra o estado, nunca aceita pela forma (hoje "Sem ..." passa por exceção de forma, não por análise).
+  5. *Rótulo que engana ("Sono ruim", "Calor"):* rótulo de atalho do check-in não é rótulo de medida; as regras de atalho e de linguagem rodam como hoje.
+  6. *Linha de rótulo com conclusão por fora (`Pace: 5:44/km; ótimo`):* `ótimo` sobra e reprova; elogio sem fato segue pela lista.
+  7. *Leitura mais permissiva abre brecha nova:* defesa: as famílias 7 e 8 (inclusive as 17 mutações do #925) são **critério de saída**, não só contagem.
+- **Não resolve:** a prosa livre com verbo (a lista de linguagem continua fechada), a conclusão contra o estado dita **fora** de uma linha de campos, e o texto inexato que passa em todas as checagens (ADR 0013, "Limitações"). O corpus não mede o modelo real: o ganho de aprovação no modelo real **só se confirma na P11** (Groq, com o "sim" do Angelo na hora); sem ela, não é confirmado (mesma ressalva da Meta 20).
+
+### 9. Alternativas
+- **Analisador de linguagem** (biblioteca de português ou modelo baixado): reconheceria verbos de verdade. **Não adotada**: dependência nova e nada na regra do projeto pede isso; se o Theo achar que precisa, é decisão dele e este adendo fica como a alternativa sem dependência.
+- **Mais verbos na lista** (o caminho das `@8` e `@9`): barato, mas cada texto legítimo novo reprova uma vez antes de entrar. **Não adotada como regra**; segue valendo para a lista de linguagem (as 7 da P6).
+- **Vocabulário permitido em toda linha** (aprovar só palavra conhecida, também na prosa): fecharia as 7 de lista, mas reprovaria prosa legítima nova com frequência e quebraria a regressão da P8. **Não adotada**; vale só dentro da linha de campos (seção 3).
+- **Pacote com a frase pronta** (`fatos_periodo@3`): fora da meta (mudaria pacote e prompt).
+- **Checar com modelo (Groq ou outro):** proibido nesta meta; números e forma são sempre calculados por código.
+
+### 10. Versões e ordem
+`P5` (leitor, sem versão) → `P6` (`checagens_feedback@10`, `checagens_periodo@6`) → `P7` (`checagens_periodo@7`, `checagens_rascunho@5`). **A P6 vem antes da P7**: a P7 reaproveita o leitor já ligado na forma e o corpus já zerado. Versões gravadas (`versao_checagens`) **não deixam o feedback desatualizado** (adendo 3, item 4). Sem migração.
+
+### 11. Quem decide
+Aceite: **Theo, 24/12/2026** (PR #943). Decisões: (1) os 7 falsos aprovados de lista fechada **não** são zerados por ampliação de lista: ficam como limitações conhecidas (`xfail` estrito); a P6 zera os 17 da leitura por campos; (2) nomes finais dos códigos novos na P5; (3) o ganho no modelo real só se confirma na P11.

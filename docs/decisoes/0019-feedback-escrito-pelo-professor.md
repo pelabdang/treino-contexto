@@ -2,7 +2,7 @@
 tipo: decisao
 status: aceita
 dono: caio
-atualizado: 2026-12-15
+atualizado: 2026-12-24
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[produto/termo-1-texto]], [[produto/termo-2-texto]], [[produto/roadmap]], [[metricas/recuperacao]], [[metricas/checagens-feedback]], [[modulos/camada-llm]], [[glossario]]
 ---
 # ADR: 0019 Feedback escrito pelo professor, rascunho da IA e "Gerar feedback da IA"
@@ -459,3 +459,6 @@ O `fatos_periodo@1` sai **sem** o bloco `recuperacao` (e sem a chave). Para rece
 **Atualização (#896, Meta 20, decisão do Theo a partir do design-ok da Lia):** a frase fixa de `poucas_noites` perde o "só" e diz "com o normal": "Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal." (quinzena: "de 14" e "nesta quinzena"). Mudou na `frases_periodo`, na `checagens_periodo` (conferida palavra por palavra) e nos dois prompts de período; as versões `@3` dos prompts e das checagens ficam, porque ainda não rodaram com a frase antiga (nenhuma rodada no Groq, nada em produção).
 
 **Atualização (#916, Meta 20, depois da rodada da #901: 4 de 12 aprovadas):** `feedback_periodo_prompt@4`, `rascunho_prompt@4`, `checagens_periodo@4` e `checagens_rascunho@3`. O teto de linhas do texto do botão passa a **6 mais uma por medida da recuperação** (as 3 a 6 linhas do item 7 valem para o resto do texto); a frase de `poucas_noites` continua sendo a do adendo 3, mas o texto que a reescreve com as mesmas informações (uma medida, "N de T noites", "sem comparação com o normal", nenhum outro número) também passa; "recuperação" como substantivo deixa de ser conselho no período. Nenhuma outra regra do adendo 3 muda. Detalhe em [[metricas/checagens-periodo]], "Versão `@4`".
+
+## Adendo 5 (2026-12-24): a forma dos resumos e do rascunho lida por campos (#929, Meta 21)
+**Status: `aceito`** (Theo, 24/12/2026, PR #943). A regra está no [[decisoes/0013-feedback-automatico]], adendo 7: a linha é lida como campos (rótulo, medida, valor, contagem, direção, comparação, ausência) e conferida contra o pacote, no lugar da exceção `_LINHA_DE_RECUPERACAO` e da frase fixa de `poucas_noites` palavra por palavra (adendo 3, seção 2, e `@4`/`@5` do período). A frase fixa continua aprovada, como um caso da leitura. **Não muda:** os prompts (`feedback_periodo_prompt@4`, `rascunho_prompt@4`), o `termo@2`, o modelo de dados, as regras de conteúdo e os tetos. A `checagens_periodo` sobe na P6 (#933) e na P7 (#934), e a `checagens_rascunho` na P7.

@@ -17,7 +17,7 @@
    "pacote": "tp02",
    "texto": "Foram 2 treinos de corrida na semana, com 155 min e 26,00 km.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nVocê registrou dor em 2 treinos.",
    "esperado": "numero_fora_do_pacote",
-   "xfail": "limitação conhecida: número sem unidade que existe em outro campo do pacote passa"
+   "xfail": "contagem de treinos que não bate com o pacote ('2 treinos' contra 3) passa: o campo contagem não é conferido (meta da P6, leitura por campos)"
   },
   {
    "id": "F7-03",
