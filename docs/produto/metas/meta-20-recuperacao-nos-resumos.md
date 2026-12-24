@@ -53,7 +53,7 @@ sintético.
 | `checagens_periodo` e `checagens_rascunho` com as sete regras, fixtures boas e ruins, sem quebrar as aprovadas; decisão da #880 registrada e aplicada | #894, #880, #916, #924 | **ok.** PRs #906 e #909 e, depois das rodadas, #918 e #925. Versões no fechamento: **`checagens_periodo@5`, `checagens_rascunho@4`**, `checagens_feedback@9`. A #880 ampliou `VERBOS` ("há", "existe", "consta"...) |
 | Frases da tela até 90 caracteres, sem segunda pessoa, com teste de comprimento; prompts de período dentro de 4.000 | #896, #897, #916 | **ok.** PRs #911, #913 e #918. Maior frase: 83 (`poucas_noites` da FC de repouso na quinzena). Prompts `@4`: 3.998 (botão) e 3.989 (rascunho) |
 | `termo@2` com a frase no presente **antes** de a recuperação ir ao pedido, sem `termo@3`, conferido frase a frase contra o pedido | #898, #900 | **ok.** PR #904 entrou antes do #908. No e2e: cada medida do pedido tem a sua palavra no termo; o vínculo `termo@2` segue `termo_desatualizado` `false`. Dois pontos para a consulta de LGPD (achados 2 e 3 da QA): o atleta sem professor e a mediana com número par |
-| e2e sem data fixa, verde no SQLite e no Postgres; QA seguindo o guia, provedor falso, sem rede; design-ok da Lia na tela viva (professor com as linhas novas; atleta com o "da IA" que cita a recuperação), a 360 com fonte a 2x | #900 | **ok, com ressalva.** e2e: `28 passed, 1 skipped, 1 xfailed` no SQLite e `29 passed, 1 xfailed` no Postgres na QA; **de novo neste PR**, no `main` `19b92a4`, `29 passed, 1 skipped` (SQLite, sem o `xfail` depois do #921). **Ressalva:** a QA rodou o guia em processo (não com `uvicorn` e `curl`); **a tela do atleta, o `desatualizado` na tela e o "da IA" com a recuperação não foram vistos** (o provedor falso nunca cita a recuperação; ver "O que não foi verificado") |
+| e2e sem data fixa, verde no SQLite e no Postgres; QA seguindo o guia, provedor falso, sem rede; design-ok da Lia na tela viva (professor com as linhas novas; atleta com o "da IA" que cita a recuperação), a 360 com fonte a 2x | #900 | **ok, com ressalva.** e2e: `28 passed, 1 skipped, 1 xfailed` no SQLite e `29 passed, 1 xfailed` no Postgres na QA; **de novo neste PR**, no `main` `19b92a4`, `29 passed, 1 skipped` (SQLite, sem o `xfail` depois do #921). **Design-ok da Lia na tela viva do professor** (comentário no PR #919, 23/12): o cartão "Resumo do período" com as linhas novas, a 390, 360 e 360 com fonte a 2x (aproximação), claro e escuro. **Ressalva:** a QA rodou o guia em processo (não com `uvicorn` e `curl`); **a tela do atleta, o `desatualizado` na tela e o "da IA" com a recuperação não foram vistos** (o provedor falso nunca cita a recuperação; ver "O que não foi verificado") |
 | Uma rodada no Groq só com fixtures de período com recuperação, rascunho e botão, com o sim do Angelo na hora | #901, #916, #924 | **ok, com ressalva.** Duas rodadas (abaixo). **Ressalva:** as correções do PR #925 vieram da 2ª rodada e **não rodaram contra o modelo**; a 3ª rodada espera o "sim" do Angelo |
 | Testes | todos | **Neste PR**, no `main` `19b92a4`, sem chave de provedor: os 22 arquivos do passo 13 do guia, `733 passed` em 138 s (eram 729 no `528567b`); e2e das Metas 18, 19 e 20 juntos, `85 passed, 2 skipped` em 48 s (SQLite). No PR #925: API `4369 passed`, worker `378` |
 
@@ -64,12 +64,14 @@ Registrada como **concluída** ([[produto/meta-20-qa]], PR #919; acertos do guia
   chamada), o termo contra o pedido, o atleta sem consentimento, os tetos 500, 3.500 e 14.000 (os dois últimos só com o valor trocado), o
   contador e o `429`, os **14 rascunhos ao mesmo tempo** no Postgres (10 `200`, 4 `429`), os erros `400`, `404`, `409` e `422`, as datas
   fixas (quinzena que cruza o ano, meia-noite do atleta), a exclusão da conta e os logs. Duas mutações no código foram pegas pelo e2e.
-  As linhas da tela do professor, pela API e pelas rotas de captura do #912 (testes do app, `4 suites, 141 passed`, no guia).
+  As linhas da tela do professor, pela API, pelas rotas de captura do #912 (testes do app, `4 suites, 141 passed`, no guia) e **ao vivo**:
+  **design-ok da Lia** (comentário no PR #919, 23/12) no cartão "Resumo do período" do professor, Expo web em contêiner `node:22` contra
+  a API do guia (SQLite, provedor falso, dado sintético), logada de verdade como `professor1@exemplo.com`, a 390, 360 e 360 com fonte a 2x
+  (aproximação), claro e escuro, sem rolagem horizontal; as linhas vêm depois da dor e do cansaço, sem destaque.
 - **Não visto:** **a tela do atleta** com o "da IA" que cita a recuperação, o **`desatualizado` na tela** depois da noite que chega e
   o **"da IA" com a recuperação** escrito por um modelo de verdade, mostrado no app; o celular, o `fontScale` real a 2x e o leitor de
   tela; o guia seguido à mão com `uvicorn` e `curl`; o e2e num sábado ou domingo; a corrida entre dois processos; os tetos de 3.500 e
-  14.000 com dado real. O design-ok da Lia na tela viva **não está registrado** na #900 nem no PR #919; o que foi visto da tela do
-  professor é o que a QA passou ao Theo.
+  14.000 com dado real.
 
 ## O que foi entregue
 | Issue | Entrega | PR |
