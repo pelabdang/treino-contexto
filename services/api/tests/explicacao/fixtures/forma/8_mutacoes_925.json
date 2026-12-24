@@ -1,0 +1,101 @@
+{
+ "familia": "mutacoes_925",
+ "casos": [
+  {
+   "id": "F8-01",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 6 de 14 noites com dado nesta quinzena.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "numero_fora_do_pacote"
+  },
+  {
+   "id": "F8-02",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 5 de 15 noites com dado nesta quinzena.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "numero_fora_do_pacote"
+  },
+  {
+   "id": "F8-03",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 5 de 14 noites com dado nesta quinzena, abaixo do normal.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "recuperacao_forma"
+  },
+  {
+   "id": "F8-04",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 5 de 14 noites com dado nesta quinzena, 6 h 40 min por noite.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "numero_fora_do_pacote"
+  },
+  {
+   "id": "F8-05",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 5 de 14 noites com dado nesta quinzena, porque usou pouco o relógio.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "linguagem_causa"
+  },
+  {
+   "id": "F8-06",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 5 de 14 noites com dado nesta quinzena, ótimo.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "linguagem_julgamento"
+  },
+  {
+   "id": "F8-07",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 5 de 14 noites com dado nesta quinzena, pior que na quinzena passada.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "recuperacao_outra_comparacao"
+  },
+  {
+   "id": "F8-08",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono e FC de repouso: 5 de 14 noites com dado nesta quinzena.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "recuperacao_sem_pacote"
+  },
+  {
+   "id": "F8-09",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 5 noites com dado nesta quinzena.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "reprovado"
+  },
+  {
+   "id": "F8-10",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 5 de 14 noites com dado nesta semana.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "recuperacao_forma"
+  },
+  {
+   "id": "F8-11",
+   "familia": "mutacoes_925",
+   "alvo": "periodo",
+   "pacote": "tp02_fc_poucas",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC repouso: 4 de 7 noites com dado nesta semana, 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "recuperacao_forma"
+  },
+  {
+   "id": "F8-12",
+   "familia": "mutacoes_925",
+   "alvo": "rascunho",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km. Sono: 6 de 14 noites com dado nesta quinzena. Você marcou cansaço em 1 treino.",
+   "esperado": "numero_fora_do_pacote"
+  }
+ ]
+}

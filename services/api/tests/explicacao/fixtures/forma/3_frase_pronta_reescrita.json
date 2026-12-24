@@ -1,0 +1,87 @@
+{
+ "familia": "frase_pronta_reescrita",
+ "casos": [
+  {
+   "id": "F3-01",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_poucas",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nSono: 3 de 7 noites com dado nesta semana, sem comparação com o normal.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F3-02",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_poucas",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nNesta semana, o sono tem dado em 3 de 7 noites; sem comparação com o normal.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F3-03",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_poucas",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nSobre o sono: 3 de 7 noites com dado nesta semana e sem comparação com o normal.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: reescrita da frase pronta sem verbo (meta da P6)"
+  },
+  {
+   "id": "F3-04",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "periodo",
+   "pacote": "tp02_fc_poucas",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC de repouso com 4 de 7 noites com dado nesta semana, sem comparação com o normal.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: reescrita da frase pronta sem verbo (meta da P6)"
+  },
+  {
+   "id": "F3-05",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "rascunho",
+   "pacote": "tp02_sono_poucas",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km. O sono tem 3 de 7 noites com dado nesta semana, sem comparação com o normal. Você registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F3-06",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nSono: 5 de 14 noites com dado nesta quinzena, sem comparação com o normal.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F3-07",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "periodo",
+   "pacote": "tp04_sono_poucas",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nA forma ainda tem poucos dias de histórico.\nNo sono, 5 de 14 noites têm dado nesta quinzena; sem comparação com o normal.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F3-08",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_poucas",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nSono: 3 de 7 noites com dado nesta semana, sem comparação com o normal de 7 h 15 min.\nVocê registrou dor em 2 treinos.",
+   "esperado": "numero_fora_do_pacote"
+  },
+  {
+   "id": "F3-09",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_poucas",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nSono: 2 de 7 noites com dado nesta semana, sem comparação com o normal.\nVocê registrou dor em 2 treinos.",
+   "esperado": "numero_fora_do_pacote"
+  },
+  {
+   "id": "F3-10",
+   "familia": "frase_pronta_reescrita",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_poucas",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nO sono teve 3 de 7 noites com dado nesta semana, abaixo do normal.\nVocê registrou dor em 2 treinos.",
+   "esperado": "recuperacao_forma"
+  }
+ ]
+}

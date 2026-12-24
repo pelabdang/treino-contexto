@@ -1,0 +1,143 @@
+{
+ "familia": "variantes_do_rotulo",
+ "casos": [
+  {
+   "id": "F5-01",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC de repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F5-02",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F5-03",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC em repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F5-04",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nfc repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F5-05",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nfc em repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F5-06",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC  repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F5-07",
+   "familia": "variantes_do_rotulo",
+   "alvo": "rascunho",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km. FC repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm. Você registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F5-08",
+   "familia": "variantes_do_rotulo",
+   "alvo": "rascunho",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km. FC em repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm. Você registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F5-09",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_vfc_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nvfc: 43 ms por noite (mediana de 5 noites), 5 ms abaixo do normal de 48 ms.\nFC em repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F5-10",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC em repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm abaixo do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "recuperacao_forma"
+  },
+  {
+   "id": "F5-11",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC repouso: 64 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "numero_fora_do_pacote"
+  },
+  {
+   "id": "F5-12",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_dentro",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "recuperacao_sem_pacote"
+  },
+  {
+   "id": "F5-13",
+   "familia": "variantes_do_rotulo",
+   "alvo": "periodo",
+   "pacote": "tp02_vfc_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC repouso: 43 ms por noite (mediana de 5 noites), 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "recuperacao_mistura"
+  },
+  {
+   "id": "F5-14",
+   "familia": "variantes_do_rotulo",
+   "alvo": "rascunho",
+   "pacote": "tp02_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km. FC em repouso: 60 bpm por noite (mediana de 7 noites), 8 bpm abaixo do normal de 52 bpm. Você registrou dor em 2 treinos.",
+   "esperado": "recuperacao_forma"
+  },
+  {
+   "id": "F5-15",
+   "familia": "variantes_do_rotulo",
+   "alvo": "feedback",
+   "pacote": "f01_rec_r01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm e a carga por hora, 49,1 pontos/h: ambas dentro do seu normal.\nNa noite anterior você dormiu 5 h 45 min, 1 h 30 min abaixo do seu normal de 7 h 15 min.\nA FC repouso foi 58 bpm, 6 bpm acima do seu normal de 52 bpm, e a VFC foi 41 ms, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.",
+   "esperado": "aprovado",
+   "xfail": "'FC repouso' no treino não vale como FC de repouso (o @5 de #924 é só do período): reprova por recuperacao_mistura (meta da P6)"
+  },
+  {
+   "id": "F5-16",
+   "familia": "variantes_do_rotulo",
+   "alvo": "feedback",
+   "pacote": "f01_rec_r01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm e a carga por hora, 49,1 pontos/h: ambas dentro do seu normal.\nNa noite anterior você dormiu 5 h 45 min, 1 h 30 min abaixo do seu normal de 7 h 15 min.\nA FC em repouso foi 58 bpm, 6 bpm abaixo do seu normal de 52 bpm, e a VFC foi 41 ms, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.",
+   "esperado": "reprovado"
+  },
+  {
+   "id": "F5-17",
+   "familia": "variantes_do_rotulo",
+   "alvo": "feedback",
+   "pacote": "f01_rec_r01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm e a carga por hora, 49,1 pontos/h: ambas dentro do seu normal.\nNa noite anterior você dormiu 5 h 45 min, 1 h 30 min abaixo do seu normal de 7 h 15 min.\nA FC em repouso foi 58 bpm, 6 bpm acima do seu normal de 52 bpm, e a VFC foi 41 ms, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.",
+   "esperado": "aprovado",
+   "xfail": "'FC em repouso' no treino não vale como FC de repouso: reprova por recuperacao_mistura (meta da P6)"
+  }
+ ]
+}
