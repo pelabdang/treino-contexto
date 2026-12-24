@@ -75,10 +75,10 @@ Passo a passo com **dado sintético**, **sem rede** e **sem Groq**: um professor
 6. **A ficha do aluno** ([[modulos/api]], "Ficha do aluno"; spec em [[design/telas/professor-e-conexoes]]). Todas `GET` sob `/professores/1/alunos/1/...` com `HP`:
    - **Resumo** (`/resumo`): `200` com `nome`, `conectado_texto`, `periodo_texto` "Últimos 14 dias", `ultimo_treino_texto`, `carga`, `recuperacao` e `checkins_recentes` (4 no período, com `pse_texto`, `sensacao_texto`, `atalhos` e `observacao_texto`). **Com estas fixtures a carga e a recuperação vêm vazias**: `carga.aviso` `sem_carga_calculada` (`sem_dados_saude`: as fixtures não têm FC de repouso nem máxima) e `recuperacao.estado` `sem_dados`. É o estado "sem dado" da tela, não um erro.
    - **Treinos** (`/treinos`): `200` com `limite` 20 e 11 itens (o mesmo corpo da lista do atleta), `checkin_estado` `feito` e `feedback_estado` `pendente`.
-   - **Um treino** (`/treinos/1`): `200` com o mesmo corpo do treino do atleta (esforços, carga, linha de base `linha_base@3`, check-in). A linha de base está `aprendendo` ("4 de 8 treinos do tipo leve nas últimas 12 semanas").
+   - **Um treino** (`/treinos/1`): `200` com o mesmo corpo do treino do atleta (esforços, carga, linha de base `linha_base@4`, check-in). A linha de base está `aprendendo` ("4 de 8 treinos do tipo leve nas últimas 12 semanas").
    - **Semana** (`/semana-padrao`): `200` com `vigente` `null` e `vigencias` vazio (a atleta não definiu semana-padrão).
    - **Sem treino** (aluno 3, `Sem Treino`, conectado como no passo 5): `resumo` com `sem_treinos` `true`, `sem_treinos_texto` "Ainda não há treinos. Quando o primeiro for sincronizado, ele aparece aqui." e `ultimo_treino_texto` "Sem treino em 14 dias" (21 caracteres; na lista de Alunos a frase cabe numa linha). `treinos` dá lista vazia.
-   - **Caixa do dia v3** (`GET /professores/1/caixa-do-dia`): `versao` `atencao@3`, `alunos` com `atleta_id` e `nome` de cada aluno (o app faz do nome o link para a ficha) e, sem motivo, "Nada a destacar nos últimos 7 dias.".
+   - **Caixa do dia v3** (`GET /professores/1/caixa-do-dia`): `versao` `atencao@4`, `alunos` com `atleta_id` e `nome` de cada aluno (o app faz do nome o link para a ficha) e, sem motivo, "Nada a destacar nos últimos 7 dias.".
 7. **Textos neutros: o professor não lê "você" nem "seu".** Compare o mesmo dado pelas duas portas, para o treino 1 da atleta 1:
    - Atleta (`GET /atletas/1/atividades/1` com `H1`), `carga.texto`: "Sem a FC de repouso e a máxima **no seu perfil**, não dá para estimar a carga deste treino."
    - Professor (`GET /professores/1/alunos/1/treinos/1` com `HP`), `carga.texto`: "Sem a FC de repouso e a máxima **no perfil do aluno**, não dá para estimar a carga deste treino."
@@ -158,7 +158,7 @@ Passo a passo com **dado sintético**, **sem rede** e **sem Groq**: um professor
 ## O que é novo na Meta 16
 - **Ficha do aluno:** `GET /professores/{id}/alunos/{atleta_id}/resumo`, `treinos`, `treinos/{id}` e `semana-padrao`, só pelo filtro `atleta_visivel`, com os mesmos serviços do atleta ([[modulos/api]], adendo 21 da [[decisoes/0004-contrato-tela-evolucao]]).
 - **Textos neutros** (#723): `servicos/texto_professor.py` troca "você" e "seu" por "o aluno" e "do aluno" **só nas rotas do professor**; o que o aluno escreveu e o feedback saem como foram escritos.
-- **Caixa do dia v3** (`atencao@3`): o nome do aluno leva à ficha ([[modulos/mobile]]).
+- **Caixa do dia v3** (`atencao@4`): o nome do aluno leva à ficha ([[modulos/mobile]]).
 - **Chat do professor** (#705, #706, #709): rotas em `/professores/{id}/alunos/{atleta_id}/conversas`, `prompt_chat_professor@1`, `checagens_chat@2` com a frase de dor por papel e o motivo `evolucao_do_aluno`, perguntas prontas do professor, cota própria de 20 por hora, conversas apagadas ao desfazer ([[modulos/chat]], [[modulos/banco]]). Fixtures e oráculo: [[metricas/chat-professor-oraculo]].
 - **Check-in sem prazo** (#727): `tardio` no `CheckinOut` e "Registrado depois" no app.
 - **Logs sem par** (#725): aceite, desfazer e consentimento logam só a conta.

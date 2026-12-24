@@ -92,7 +92,7 @@ e nada usou a rede. **Não rodado aqui:**
        print(pacote["versao"])
        print(json.dumps(pacote["recuperacao"], ensure_ascii=False, indent=1))
    ```
-   Rode `uv run python - < /caminho/saida/pacote.py`. Esperado: `fatos_treino@2` e um bloco com `versao` `recuperacao@1`,
+   Rode `uv run python - < /caminho/saida/pacote.py`. Esperado: `fatos_treino@2` e um bloco com `versao` `recuperacao@2`,
    `estado` `sem_dado` e `motivo` `sem_noite`. Atleta sem nenhuma noite **não quebra o feedback**: o bloco existe e diz que não há dado
    ([[metricas/fatos-treino]]). No banco, `recuperacao_importada_em` está vazio nos nove feedbacks:
    `docker exec treino-meta10-postgres-1 psql -U treino -d treino -At -c "select count(*) filter (where recuperacao_importada_em is not null), count(*) from feedback_treino"` dá `0|9`.
