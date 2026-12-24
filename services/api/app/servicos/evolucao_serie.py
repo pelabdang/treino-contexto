@@ -3,12 +3,12 @@
 Tudo calculado aqui; o app só desenha: pontos com texto pronto, eixos, a faixa do normal, destaques (melhor, fora do normal) e a frase
 (`frase_evolucao@1`, `app/servicos/frase_evolucao.py`). A frase não depende do período do gráfico (4 semanas até ontem contra as 4 anteriores).
 
-FAIXA DO NORMAL (escolha nossa, a mesma conta da `linha_base@3` para o selo e o gráfico não discordarem): mediana e desvio robusto
+FAIXA DO NORMAL (escolha nossa, a mesma conta da `linha_base@4` para o selo e o gráfico não discordarem): mediana e desvio robusto
 (`medida_robusta`, com o piso da métrica) dos pontos das 12 semanas até ontem; a faixa é mediana ± 2,5 desvios (o `limite_fora` da linha de base);
 Só com 8 pontos (o mínimo da linha de base); com menos, `aprendendo` e a faixa não existe. Só em séries de treino e de tiros (volume e condicionamento não têm
 faixa). A faixa é o normal DE AGORA, contexto visual.
 
-O TRIÂNGULO (`fora_do_normal`) NÃO sai da faixa: é o selo do próprio treino (`normal_treino@1` sobre a `linha_base@3` dele, 84 dias ANTES do treino, a mesma
+O TRIÂNGULO (`fora_do_normal`) NÃO sai da faixa: é o selo do próprio treino (`normal_treino@1` sobre a `linha_base@4` dele, 84 dias ANTES do treino, a mesma
 da lista e da tela do treino), em lote (`linha_base_resultados`, sem N+1). Assim o gráfico, a lista e o treino nunca discordam. Observação: o selo é do
 treino inteiro (qualquer métrica fora), não só da métrica da série.
 """
@@ -208,7 +208,7 @@ def frase_da_serie(s: SerieDef, brutos: list[PontoSerie], hoje: date) -> fe.Fras
 
 
 def _selos(session: Session, ids: list[int]) -> dict[int, str | None]:
-    """O selo "normal" de cada treino (`normal_treino@1` sobre a `linha_base@3`), com uma consulta de historico para todos."""
+    """O selo "normal" de cada treino (`normal_treino@1` sobre a `linha_base@4`), com uma consulta de historico para todos."""
     if not ids:
         return {}
     ativs = list(session.scalars(select(Atividade).where(Atividade.id.in_(ids))))

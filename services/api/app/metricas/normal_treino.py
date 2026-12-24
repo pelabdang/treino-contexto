@@ -1,4 +1,4 @@
-"""Selo "normal" por treino (issue #551): agrega os estados por métrica da ``linha_base@3`` em um só.
+"""Selo "normal" por treino (issue #551): agrega os estados por métrica da ``linha_base@4`` em um só.
 
 Função pura: sem banco, sem rede, sem IA. Regra, exemplos e limitações em docs/metricas/normal-treino.md.
 Qualquer mudança de regra ou de prioridade exige subir ``VERSAO``.

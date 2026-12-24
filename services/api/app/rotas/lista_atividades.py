@@ -43,7 +43,7 @@ class ListaAtividadesItemOut(BaseModel):
     destaque: str | None  # frase curta pronta: "Pace médio 5:21 /km" (corrida) ou "Velocidade média 24,5 km/h" (ciclismo)
     checkin_estado: Literal["feito", "pendente", "vencido", "nao_se_aplica"]  # `vencido` nao sai mais (#727: o prazo acabou); fica no tipo por compatibilidade
     feedback_estado: Literal["pronto", "sem_checkin", "pendente", "desatualizado", "indisponivel"] | None  # sempre null desde a #755
-    normal_estado: Literal["fora", "dentro", "aprendendo"] | None  # selo "normal" do treino (`normal_treino@1`, da `linha_base@3`); null sem linha de base ou sem valor
+    normal_estado: Literal["fora", "dentro", "aprendendo"] | None  # selo "normal" do treino (`normal_treino@1`, da `linha_base@4`); null sem linha de base ou sem valor
 
 
 class ListaOut(BaseModel):

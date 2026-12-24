@@ -887,7 +887,7 @@
       "tipo_treino": "leve"
      },
      "resultado": {
-      "versao": "linha_base@3",
+      "versao": "linha_base@4",
       "estado": "ok",
       "modalidade": "corrida",
       "tipo_treino": "leve",
@@ -954,7 +954,7 @@
        "tipo_treino": "leve"
       },
       "resultado": {
-       "versao": "linha_base@3",
+       "versao": "linha_base@4",
        "estado": "ok",
        "modalidade": "corrida",
        "tipo_treino": "leve",
@@ -1168,7 +1168,7 @@
       "periodo": "ultimos_7_dias"
      },
      "resultado": {
-      "versao": "recuperacao@1",
+      "versao": "recuperacao@2",
       "estado": "ok",
       "periodo_texto": "últimos 7 dias",
       "janela_noites": 28,
@@ -1219,7 +1219,7 @@
       "nome": "ler_recuperacao",
       "argumentos": {},
       "resultado": {
-       "versao": "recuperacao@1",
+       "versao": "recuperacao@2",
        "estado": "ok",
        "periodo_texto": "últimos 7 dias",
        "janela_noites": 28,
@@ -1336,7 +1336,7 @@
       "tipo_treino": "leve"
      },
      "resultado": {
-      "versao": "linha_base@3",
+      "versao": "linha_base@4",
       "estado": "ok",
       "modalidade": "corrida",
       "tipo_treino": "leve",
@@ -1376,7 +1376,7 @@
        "tipo_treino": "leve"
       },
       "resultado": {
-       "versao": "linha_base@3",
+       "versao": "linha_base@4",
        "estado": "ok",
        "modalidade": "corrida",
        "tipo_treino": "leve",
@@ -1475,7 +1475,7 @@
       "tipo_treino": "leve"
      },
      "resultado": {
-      "versao": "linha_base@3",
+      "versao": "linha_base@4",
       "estado": "ok",
       "modalidade": "corrida",
       "tipo_treino": "leve",
@@ -1547,7 +1547,7 @@
        "tipo_treino": "leve"
       },
       "resultado": {
-       "versao": "linha_base@3",
+       "versao": "linha_base@4",
        "estado": "ok",
        "modalidade": "corrida",
        "tipo_treino": "leve",

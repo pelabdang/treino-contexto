@@ -4,7 +4,7 @@ Cada caso tem uma ENTRADA (o que o código já calcula: atividade, histórico po
 Nenhum número vem de IA nem de dado real, e nenhum check-in é real. O texto livre do check-in só existe na ENTRADA (com um marcador
 sintético) e **nunca** pode aparecer no pacote.
 
-As contas à mão da linha de base (`linha_base@3`: mediana, MAD, desvio = max(1,4826 x MAD, piso da métrica: pace 3%, carga/h 5% da mediana, FC 4 bpm), z = (valor - mediana) / desvio,
+As contas à mão da linha de base (`linha_base@4`: mediana, MAD, desvio = max(1,4826 x MAD, piso da métrica: pace 3%, carga/h 5% da mediana, FC 4 bpm), z = (valor - mediana) / desvio,
 "fora" com |z| >= 2,5, mínimo de 8 treinos) estão nos comentários de ``LINHA_BASE_ESPERADA``. Os textos prontos (`*_texto`) usam os
 mesmos formatos que a API já tem. Rascunho até a função pura (#324) existir.
 """
@@ -36,7 +36,7 @@ def _m(chave, estado, valor_texto=None, mediana_texto=None, n=0, diferenca_texto
 
 
 def _lb(metricas, estado="ok", motivo=None):
-    return {"versao": "linha_base@3", "estado": estado, "motivo": motivo, "janela_semanas": 12, "minimo_treinos": 8,
+    return {"versao": "linha_base@4", "estado": estado, "motivo": motivo, "janela_semanas": 12, "minimo_treinos": 8,
             "metricas": metricas}
 
 

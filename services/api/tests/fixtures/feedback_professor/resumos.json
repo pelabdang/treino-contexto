@@ -1,6 +1,6 @@
 {
  "versao": "fixtures_feedback_resumos@2",
- "aviso": "100% sintético. Entradas dos resumos e valores esperados calculados à mão (ADR 0019, item 6; ajustes 1 a 4 do adendo 25 da ADR 0004). Forma e métricas do normal são ENTRADAS (quem as calcula é serie_carga@2 e linha_base@3).",
+ "aviso": "100% sintético. Entradas dos resumos e valores esperados calculados à mão (ADR 0019, item 6; ajustes 1 a 4 do adendo 25 da ADR 0004). Forma e métricas do normal são ENTRADAS (quem as calcula é serie_carga@2 e linha_base@4).",
  "campos_atividade": "dia (data local) ou inicio_utc com fuso_min (ADR 0003); atalhos null = sem check-in; carga null = sem carga; ua null = sem carga pela PSE; metricas = [chave, estado, diferenca_texto]. forma.estado = ok (com domingo e anterior; tsb = ctl - atl), poucos_dias ou sem_serie (sem números). Esperado: carga_por_semana e ua_por_semana são null quando nenhum treino da semana tem o dado (ausência não é zero); treinos_sem_carga_por_semana conta os treinos sem carga em pontos; forma_estado e forma_diferenca (só em ok, domingo menos anterior).",
  "vigencias": {
   "padrao_a": [{"vigente_desde": "2029-12-01", "tipos": ["leve", "intervalado", "leve", "longo"]}],

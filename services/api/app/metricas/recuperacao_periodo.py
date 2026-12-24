@@ -23,7 +23,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from app.metricas.linha_base import medida_robusta
+from app.metricas.linha_base import TOLERANCIA_Z, medida_robusta
 from app.metricas.recuperacao import ABAIXO, ACIMA, APRENDENDO, DENTRO, MEDIDAS, SEM_DADO, Noite
 
 VERSAO = "recuperacao_periodo@1"
@@ -46,7 +46,7 @@ class Parametros:
 
 
 PADRAO = Parametros()
-TOLERANCIA_Z = 1e-9  # #917: o limite |z| = 2,0 compara com esta folga, por causa do ponto flutuante
+# TOLERANCIA_Z (#917, #920): constante única, vem da linha_base; o limite |z| = 2,0 compara com esta folga, por causa do ponto flutuante
 
 
 @dataclass(frozen=True)

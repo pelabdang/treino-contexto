@@ -3,7 +3,7 @@
 NÃO roda o código de produção da `tipo_treino@1` nem da `linha_base@1` (que ainda não existem, #262 e #263): confere que as
 fixtures são a saída do gerador, que cobrem cada caso do encaixe (E1 a E16) e que o oráculo escrito à mão é coerente
 com uma referência curta e independente das regras da ADR (`_tipo_referencia`, `_linha_base_referencia`).
-Os valores que dependem do "A confirmar" vêm de `PARAMETROS` em `oraculo.py`. Desde a #462 o oráculo é o da `linha_base@3` (a #288 era a `@2`).
+Os valores que dependem do "A confirmar" vêm de `PARAMETROS` em `oraculo.py`. Desde a #462 o oráculo é o da `linha_base@4` (a #288 era a `@2`).
 """
 
 import importlib.util

@@ -1,7 +1,8 @@
-"""`recuperacao@1` (issue #373, ADR 0014). Valores SINTÉTICOS, escritos à mão; o cálculo de cada caso está em
+"""`recuperacao@2` (issue #373, ADR 0014). Valores SINTÉTICOS, escritos à mão; o cálculo de cada caso está em
 docs/metricas/recuperacao-oraculo.md. Nenhum dado real."""
 
 from datetime import date, time, timedelta
+from fractions import Fraction
 
 import pytest
 from app.metricas import recuperacao as rc
@@ -29,7 +30,7 @@ def _sono(valores_min):
 
 
 def test_versao():
-    assert rc.VERSAO == "recuperacao@1"
+    assert rc.VERSAO == "recuperacao@2"
 
 
 def test_a_sono_abaixo():  # caso A: mediana 26100 s, MAD 750, desvio max(1111,95; 1305) = 1305
@@ -148,3 +149,38 @@ def test_primeira_noite_do_atleta_vale_mais_que_a_da_janela():
     assert rc.noite_do_treino(D - timedelta(days=10), MANHA, noites, primeira_noite=D - timedelta(days=30)) == (None, "sem_noite")
     assert rc.noite_do_treino(D - timedelta(days=40), MANHA, noites, primeira_noite=D - timedelta(days=30)) == (None, "fora_do_periodo")
     assert rc.recuperacao(D - timedelta(days=40), MANHA, noites, primeira_noite=D - timedelta(days=30)).motivo == "fora_do_periodo"
+
+
+# ---- recuperacao@2 (#920, #931): o limite |z| = 2,0 compara com a folga TOLERANCIA_Z, igual à recuperacao_periodo@1. ----------
+
+def _fc(mediana, valor, p=rc.PADRAO):
+    """14 noites iguais a `mediana` (MAD 0, desvio = piso de 5%) e uma noite do treino com a FC de repouso `valor`."""
+    noites = _janela([mediana] * 14, "fc_repouso_bpm")
+    return _med(rc.recuperacao(D, MANHA, noites + [Noite(D, fc_repouso_bpm=valor)], p), "fc_repouso")
+
+
+def test_versao_e_parametros_da_1_e_da_2():
+    assert rc.PADRAO.versao == "recuperacao@2" and rc.PARAMETROS_V1.versao == "recuperacao@1"
+    assert rc.PADRAO.limite_fora == rc.PARAMETROS_V1.limite_fora == 2.0  # o limite não mudou, só a folga
+    assert rc.PADRAO.tolerancia_z == rc.TOLERANCIA_Z == 1e-9 and rc.PARAMETROS_V1.tolerancia_z == 0
+    noites = _janela([52] * 14, "fc_repouso_bpm") + [Noite(D, fc_repouso_bpm=52)]
+    assert rc.recuperacao(D, MANHA, noites).versao == "recuperacao@2"
+    assert rc.recuperacao(D, MANHA, noites, rc.PARAMETROS_V1).versao == "recuperacao@1"
+
+
+@pytest.mark.parametrize("valor,estado", [(57.2, "acima"), (46.8, "abaixo"), (57.19, "dentro"), (46.81, "dentro")])
+def test_limite_exato_2_0_e_logo_abaixo(valor, estado):  # mediana 52, desvio 0,05 x 52 = 2,6: 52 +- 2 x 2,6
+    assert _fc(52, valor).estado == estado
+
+
+def test_limite_2_0_na_conta_exata_para_toda_mediana_de_40_a_90():
+    """Valor exato `mediana x 1,10` (e `x 0,90`): |z| = 2,0 na conta exata, então `acima`/`abaixo`; a @1 erra em alguns por 1 ulp."""
+    erros_v1 = 0
+    for mediana in range(40, 91):
+        for fator, estado in ((Fraction(110, 100), "acima"), (Fraction(90, 100), "abaixo")):
+            valor = float(Fraction(mediana) * fator)
+            assert _fc(mediana, valor).estado == estado, (mediana, valor)
+            erros_v1 += _fc(mediana, valor, rc.PARAMETROS_V1).estado == "dentro"
+        assert _fc(mediana, mediana * 1.1 - 0.001).estado == "dentro", mediana
+        assert _fc(mediana, mediana * 0.9 + 0.001).estado == "dentro", mediana
+    assert erros_v1 > 0

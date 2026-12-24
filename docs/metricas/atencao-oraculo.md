@@ -5,22 +5,22 @@ dono: caio
 atualizado: 2026-11-30
 links: [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-pse-oraculo]], [[produto/roadmap]], [[glossario]]
 ---
-# Caixa do dia: fixtures e oráculo à mão (`atencao@3`)
+# Caixa do dia: fixtures e oráculo à mão (`atencao@4`)
 
 ## O que mede
-O resultado esperado da `atencao@3` ([[decisoes/0015-caixa-do-dia-do-professor]], item 4) sobre um professor e **8 atletas fictícios**, escrito à mão para uma data de
+O resultado esperado da `atencao@4` ([[decisoes/0015-caixa-do-dia-do-professor]], item 4) sobre um professor e **8 atletas fictícios**, escrito à mão para uma data de
 referência fixa: **hoje = 18/11/2026 (quarta)**. Nada vem de resposta do Garmin, de check-in real nem da conta de ninguém. A regra é a #422; este arquivo e as
 fixtures são o **oráculo** dela. O teste é `tests/test_fixtures_meta11.py` (sem rede, sem banco): confere a forma, os casos e que o oráculo escrito à mão é igual
 a uma referência curta e independente que vive só no teste.
 
 Arquivos em `tests/fixtures/meta11/`:
 - `identidade.json`: no **mesmo formato** do carregador `worker.carregar_professor` (#423): assessoria, dois professores, atletas com vínculo e `consentimento_em`.
-- `treinos.json`: a **entrada da `atencao@3`** por treino, já resumida (tipo, origem, confirmado, divergência, métricas fora da linha de base com o `z` assinado,
+- `treinos.json`: a **entrada da `atencao@4`** por treino, já resumida (tipo, origem, confirmado, divergência, métricas fora da linha de base com o `z` assinado,
   check-in como só `{dor}` ou `null`). **Sem texto livre nem observação**: o campo não existe na entrada (ADR 0015, item 7).
 - `oraculo.json`: a lista esperada (quem aparece, em que ordem, com que linha), quem não aparece e por quê, o que não tem motivo e por quê, e os treinos novos.
 
 Parâmetros (ADR 0015, item 4): janela de atenção 7 dias (`hoje - 7` a `hoje`), aviso de check-in a partir de 5 dias, janela dos novos 14 dias, limite de "fora"
-2,5 (o da `linha_base@3`).
+2,5 (o da `linha_base@4`).
 
 ## Atletas e casos
 | Atleta | Treino (dia) | Caso | Esperado |
@@ -41,6 +41,9 @@ Parâmetros (ADR 0015, item 4): janela de atenção 7 dias (`hoje - 7` a `hoje`)
 | Davi | `dav-0` (domingo 02/11) | dor marcada, **16 dias** | sem motivo (fora da janela); Davi vai para "Nada a destacar nos últimos 7 dias." |
 | Eva Sem Consentimento | `eva-1` | dor marcada, vínculo com `consentimento_em` nulo | **não aparece** |
 | Fabio De Outro Professor | `fab-1` | dor marcada, vínculo só com o outro professor | **não aparece** |
+
+## Limite exato (`atencao@4`, #920)
+Caso à mão, fora das fixtures: uma métrica com `z = ±2,4999999999999987` (conta exata ±2,5, `fora` na `linha_base@4`) gera o motivo `fora_do_normal`; `z = 2,499` não gera. É o teste `test_limite_de_fora_tem_a_folga_da_linha_de_base_4`; as fixtures e a ordem abaixo não mudam.
 
 ## Ordem esperada da lista
 1. **Ana** (`dor`, treino mais recente, 17/11), 2. **Igor** (`dor`, 15/11), 3. **Helena** (`fora_do_normal`), 4. **Bruno** (`divergencia`), 5. **Carla** (`checkin_vencendo`, uma

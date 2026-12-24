@@ -1,4 +1,4 @@
-// Cartão "Comparado com o seu normal" (#465, spec #463, `linha_base@3`, ADR 0011). Só textos e números prontos da API.
+// Cartão "Comparado com o seu normal" (#465, spec #463, `linha_base@4`, ADR 0011). Só textos e números prontos da API.
 // É comparação com o histórico do próprio atleta, nunca julgamento: `fora` não usa `cor.alerta` nem `cor.erro`.
 import { MaterialIcons } from "@expo/vector-icons";
 import type { Atividade, EstadoMetricaLinhaBase } from "@treino/api-client";

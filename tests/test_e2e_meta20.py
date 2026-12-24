@@ -951,7 +951,7 @@ def test_a_semana_so_fecha_a_meia_noite_local_e_sem_horario_de_verao(ctx):
 
 
 def test_limite_de_z_igual_a_2_pertence_ao_estado_tambem_na_vfc(ctx):
-    # NAO COBRE: a FC de repouso e o sono no limite (passam hoje); a `recuperacao@1` do dia e a linha de base do treino (podem ter o mesmo problema: nao conferi).
+    # NAO COBRE: a FC de repouso e o sono no limite (passam hoje); a `recuperacao@2` do dia e a linha de base do treino (podem ter o mesmo problema: nao conferi).
     """Achado desta QA (#917). Normal de VFC: 44 a 52 (mediana 48, desvio 2,4); semana de VFC 52,8 e 43,2: a conta exata e |z| = 2,0 (`acima` e `abaixo`)."""
     inicio = date(2027, 3, 1)  # segunda; atleta 3, noites so dele e so desta janela (fev/2027)
     normal = [44, 45, 46, 46, 47, 47, 48, 48, 48, 49, 49, 50, 51, 52] * 2

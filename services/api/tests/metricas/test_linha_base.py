@@ -1,4 +1,4 @@
-"""`linha_base@3` (e a `@2`, reproduzível por `PARAMETROS_V2`): mediana, desvio robusto e estados (issue #263, ADR 0011).
+"""`linha_base@4` (e a `@2`, reproduzível por `PARAMETROS_V2`): mediana, desvio robusto e estados (issue #263, ADR 0011).
 
 O oráculo à mão (`tests/fixtures/meta7/oraculo.py`, #261) cobre as sessões-alvo das fixtures; os testes abaixo cobrem o exemplo
 da ADR e as bordas com valores escritos aqui.
@@ -7,6 +7,7 @@ da ADR e as bordas com valores escritos aqui.
 import importlib.util
 import json
 import sys
+from fractions import Fraction
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -56,7 +57,7 @@ def test_sessoes_alvo_do_oraculo():
     historico = list(treinos.values())
     for sessao, esperado in orac.LINHA_BASE_ESPERADA.items():
         res = lb.linha_base(treinos[sessao], historico)
-        assert res.estado == "ok" and res.versao == "linha_base@3"
+        assert res.estado == "ok" and res.versao == "linha_base@4"
         assert {m.chave for m in res.metricas} == set(esperado), sessao
         for m in res.metricas:
             estado, n, med, desvio, z = esperado[m.chave]
@@ -217,7 +218,7 @@ def test_motivos_na_ordem_da_adr(kw, motivo):
     assert (res.estado, res.motivo) == ("sem_linha_base", motivo)
 
 
-# ---- linha_base@3: piso por métrica (issues #455 e #462, ADR 0011 adendo 3). Exemplos sintéticos escritos à mão. ----------
+# ---- linha_base@4: piso por métrica (issues #455 e #462, ADR 0011 adendo 3). Exemplos sintéticos escritos à mão. ----------
 
 def _t(i, valores, tipo="leve", modalidade="corrida"):
     ini = datetime(2026, 1, 2, 7, tzinfo=UTC) + timedelta(days=7 * i)
@@ -237,10 +238,13 @@ CARGA_HORA_9 = [50, 50, 52, 54, 61, 62, 62, 62, 62]  # dois grupos; mediana 61, 
 
 
 def test_versoes_e_parametros_da_v3_e_da_v2():
-    assert lb.VERSAO == "linha_base@3" and lb.PADRAO.versao == "linha_base@3"
-    assert lb.PARAMETROS_V2.versao == "linha_base@2"
-    for p in (lb.PADRAO, lb.PARAMETROS_V2):  # janela, mínimo e limite não mudaram da @2 para a @3
+    assert lb.VERSAO == "linha_base@4" and lb.PADRAO.versao == "linha_base@4"
+    assert lb.PARAMETROS_V2.versao == "linha_base@2" and lb.PARAMETROS_V3.versao == "linha_base@3"
+    for p in (lb.PADRAO, lb.PARAMETROS_V3, lb.PARAMETROS_V2):  # janela, mínimo e LIMITE não mudaram da @2 até a @4 (#920: só a folga)
         assert (p.janela_dias, p.minimo_treinos, p.limite_fora) == (84, 8, 2.5)
+    assert lb.PADRAO.tolerancia_z == lb.TOLERANCIA_Z == 1e-9
+    assert lb.PARAMETROS_V3.tolerancia_z == 0 and lb.PARAMETROS_V2.tolerancia_z == 0
+    assert lb.PARAMETROS_V3.piso_rel_por_metrica == lb.PADRAO.piso_rel_por_metrica  # a @3 só difere da @4 pela folga
 
 
 def test_caso_da_investigacao_v2_marca_fora_so_pela_dispersao_pequena_e_v3_nao():
@@ -314,3 +318,47 @@ def test_medida_robusta_sem_chave_usa_o_piso_geral_e_a_recuperacao_segue_igual()
     from app.metricas import recuperacao as rc
     assert lb.medida_robusta([52.0] * 14, rc.PADRAO) == (52.0, pytest.approx(2.6))
     assert lb.medida_robusta([330.0] * 8)[1] == pytest.approx(6.6)  # sem chave: piso geral de 2%
+
+
+# ---- linha_base@4 (#920, #931): o limite |z| = 2,5 compara com a folga TOLERANCIA_Z. Casos sintéticos, sem dado real. ----------
+
+def _pace(mediana, valor, p=lb.PADRAO):
+    """Oito treinos iguais (mediana = `mediana`, MAD 0, desvio = piso de 3%) e uma sessão com o pace `valor`."""
+    hist = [_t(i, {"pace_medio": float(mediana)}) for i in range(8)]
+    return _unica(lb.linha_base(_s({"pace_medio": valor}), hist, p), "pace_medio")
+
+
+def test_caso_da_920_mediana_251_piso_3_por_cento():
+    # desvio 0,03 x 251 = 7,53; 269,825 = 251 + 2,5 x 7,53: z exato 2,5 (fora); em ponto flutuante dá 2,4999999999999987
+    m3 = _pace(251, 269.825, lb.PARAMETROS_V3)
+    assert m3.z < 2.5 and m3.estado == "dentro"  # a @3 errava
+    m4 = _pace(251, 269.825)
+    assert m4.z == m3.z and m4.estado == "fora"
+
+
+@pytest.mark.parametrize("sinal", [1, -1])
+def test_limite_exato_2_5_e_fora_nos_dois_lados(sinal):
+    m = _pace(300, 300 + sinal * 2.5 * 9.0)  # desvio 0,03 x 300 = 9; 322,5 e 277,5
+    assert abs(m.z) == pytest.approx(2.5, abs=1e-12) and m.estado == "fora"
+
+
+@pytest.mark.parametrize("sinal", [1, -1])
+def test_logo_abaixo_do_limite_segue_dentro(sinal):
+    m = _pace(300, 300 + sinal * 2.499 * 9.0)  # z = 2,499, muito acima da folga de 1e-9
+    assert abs(m.z) == pytest.approx(2.499) and m.estado == "dentro"
+    assert _pace(300, 300 + sinal * (2.5 - 1e-6) * 9.0).estado == "dentro"  # 1e-6 já é uma diferença real, não ruído
+
+
+def test_os_272_casos_da_920_sao_classificados_pela_conta_exata():
+    """Para cada mediana inteira de 250 a 500 s/km, o valor exato `mediana x 1,075` (= mediana + 2,5 x 3% x mediana) é fora na @4
+    nos dois lados; o valor 0,001 s para dentro do limite segue dentro. A @3 errava em dezenas deles (z a 1 ulp abaixo de 2,5)."""
+    erros_v3 = 0
+    for mediana in range(250, 501):
+        borda = float(Fraction(mediana) * Fraction(1075, 1000))
+        espelho = float(Fraction(mediana) * Fraction(925, 1000))
+        for valor in (borda, espelho):
+            assert _pace(mediana, valor).estado == "fora", (mediana, valor)
+            erros_v3 += _pace(mediana, valor, lb.PARAMETROS_V3).estado == "dentro"
+        assert _pace(mediana, borda - 0.001).estado == "dentro", mediana
+        assert _pace(mediana, espelho + 0.001).estado == "dentro", mediana
+    assert erros_v3 > 0  # o teste prova o conserto: a @3 ainda erra nestes casos

@@ -27,7 +27,7 @@ O = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = O
 _spec.loader.exec_module(O)
 
-SEM_NOITE = {"versao": "recuperacao@1", "estado": "sem_dado", "motivo": "sem_noite"}
+SEM_NOITE = {"versao": "recuperacao@2", "estado": "sem_dado", "motivo": "sem_noite"}
 HOJE = datetime(2026, 11, 9, 9, 0, tzinfo=UTC)
 METODO = {"F01": "rtss", "F02": "rtss", "F03": "hrtss", "F04": "rtss", "F07": "rtss", "F08": "rtss", "F09": "hrtss"}
 COM_PACOTE = [i for i in O.ENTRADAS if O.PACOTES[i] is not None]

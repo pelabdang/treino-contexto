@@ -6,7 +6,7 @@ Funções puras de leitura: só `SELECT`, nunca gravam, sem rede, sem IA, sem lo
 item 2), nunca argumento do modelo: o registro das ferramentas (#593) o passa. O relógio (`agora`) é injetável.
 
 Fontes (todas já existentes e documentadas): `evolucao_serie` e `frase_evolucao@1` (mediana de 28 dias contra os 28 anteriores,
-docs/metricas/evolucao-series.md), `serie_carga@2` e `frase_forma@1` (docs/metricas/serie-carga.md), `linha_base@3` (docs/metricas/linha-base.md).
+docs/metricas/evolucao-series.md), `serie_carga@2` e `frase_forma@1` (docs/metricas/serie-carga.md), `linha_base@4` (docs/metricas/linha-base.md).
 """
 
 from __future__ import annotations
@@ -352,7 +352,7 @@ def carga_e_forma(session: Session, atleta_id: int, data: str | None = None, ago
 
 # ---------------------------------------------------------------- ler_linha_base
 def linha_base(session: Session, atleta_id: int, modalidade: str, tipo_treino: str) -> dict[str, Any]:
-    """`ler_linha_base`: o normal do atleta para o tipo de treino (`linha_base@3`: mediana de cada métrica, `n` e estado), lido pelo treino mais recente do
+    """`ler_linha_base`: o normal do atleta para o tipo de treino (`linha_base@4`: mediana de cada métrica, `n` e estado), lido pelo treino mais recente do
     tipo, que é quem tem janela de 12 semanas atrás de si. Sem treino do tipo: `sem_dados`."""
     a = session.scalar(
         select(Atividade).where(Atividade.atleta_id == atleta_id, Atividade.modalidade == modalidade, Atividade.tipo_treino == tipo_treino)
@@ -389,7 +389,7 @@ def _texto_medida(m: dict[str, Any]) -> str:
 
 def recuperacao_noites(session: Session, atleta_id: int, periodo: str | None = None, de: str | None = None, ate: str | None = None,
                        agora: datetime | None = None) -> dict[str, Any]:
-    """`ler_recuperacao`: sono, VFC e FC de repouso de cada noite do período contra o normal do atleta (`recuperacao@1`, ADR 0014: mediana das 28 noites
+    """`ler_recuperacao`: sono, VFC e FC de repouso de cada noite do período contra o normal do atleta (`recuperacao@2`, ADR 0014: mediana das 28 noites
     anteriores, mínimo de 14, "abaixo" e "acima" são direção, nunca bom ou ruim). Os textos são os do pacote de fatos do feedback (`fatos_treino`). A data é a de
     acordar; `sem_dados` se nada foi importado no período. As 14 noites mais recentes, da mais nova para a mais antiga."""
     janela = _janela(_hoje(session, atleta_id, agora), periodo or "ultimos_7_dias", de, ate)

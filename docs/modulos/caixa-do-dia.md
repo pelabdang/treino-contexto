@@ -35,4 +35,4 @@ Passo a passo em [[produto/meta-11-como-rodar]]. Oráculo da regra em [[metricas
 ## Pendências
 - Login e controle de acesso: o `professor_id` configurado não é autenticação (Meta 13).
 - Termo de consentimento, contrato com a assessoria e LGPD ficam com o Angelo.
-- O "fora do normal" só vira leitura para o atleta depois da `linha_base@3` (Meta 12, #462).
+- O "fora do normal" só vira leitura para o atleta depois da `linha_base@4` (Meta 12, #462).

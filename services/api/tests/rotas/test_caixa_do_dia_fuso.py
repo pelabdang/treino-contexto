@@ -55,7 +55,7 @@ def _motivo(j, atividade_id):
     return [m["texto"] for t in treinos for m in t["motivos"]]
 
 
-# atencao@3 junta os treinos sem check-in da janela do aviso num motivo so, no mais antigo (o de quarta, atividade 2).
+# atencao@4 junta os treinos sem check-in da janela do aviso num motivo so, no mais antigo (o de quarta, atividade 2).
 # (instante UTC, hoje local esperado, motivo na atividade de sexta (1), motivo na atividade de quarta (2))
 JUNTO = "2 treinos sem check-in; o mais antigo tem 7 dias."
 CASOS = {

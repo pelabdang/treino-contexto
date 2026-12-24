@@ -378,7 +378,7 @@ def test_ficha_treinos_um_treino_e_semana(ctx):
     assert um.status_code == 200
     u = um.json()
     assert u["atividade_id"] == 1 and u["checkin"] is not None and "esforcos" in u and u["carga"]["estado"] == "sem_carga"
-    assert u["linha_base"]["versao"] == "linha_base@3"
+    assert u["linha_base"]["versao"] == "linha_base@4"
     assert u["linha_base"]["metricas"][0]["estado"] == "aprendendo"
     assert u["linha_base"]["metricas"][0]["texto"] == "4 de 8 treinos do tipo leve nas últimas 12 semanas."
     s = _ficha(ctx, "semana-padrao")
@@ -392,7 +392,7 @@ def test_ficha_do_aluno_sem_treino_e_caixa_do_dia_v3(ctx):
     t = _ficha(ctx, "treinos", aluno=3).json()
     assert t["itens"] == []
     cx = _get(ctx, "professor1", "/professores/1/caixa-do-dia").json()
-    assert cx["versao"] == "atencao@3"
+    assert cx["versao"] == "atencao@4"
     assert [(a["atleta_id"], a["nome"]) for a in cx["alunos"]] == [
         (1, "Atleta Fixture Chat A"), (2, "Atleta Fixture Chat B"), (3, "Atleta Fixture Sem Treino")]
     assert all(a["sem_motivo"] and a["texto_sem_motivo"] == "Nada a destacar nos últimos 7 dias." for a in cx["alunos"])

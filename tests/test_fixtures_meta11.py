@@ -1,6 +1,6 @@
-"""Confere as fixtures sintéticas da Meta 11 e o oráculo à mão de `atencao@3` (issue #421, ADR 0015).
+"""Confere as fixtures sintéticas da Meta 11 e o oráculo à mão de `atencao@4` (issue #421, ADR 0015).
 
-NÃO roda código de produção (a `atencao@3` é a #422 e a #454): confere a forma das fixtures, que cobrem os casos da ADR e que o oráculo
+NÃO roda código de produção (a `atencao@4` é a #422 e a #454): confere a forma das fixtures, que cobrem os casos da ADR e que o oráculo
 escrito à mão é coerente com uma referência curta e independente das regras (`_referencia`), escrita só para este teste.
 Tabela legível em `docs/metricas/atencao-oraculo.md`. Tudo sintético, atletas fictícios.
 """
@@ -59,7 +59,7 @@ def _motivos(t):
 
 
 def _aviso_checkin(treinos):
-    """`checkin_vencendo` (atencao@3): uma linha por aluno, no treino mais antigo sem check-in; `outra` não conta."""
+    """`checkin_vencendo` (atencao@4): uma linha por aluno, no treino mais antigo sem check-in; `outra` não conta."""
     pend = sorted((t for t in treinos if t["checkin"] is None and t["subtipo"] not in NAO_ELEGIVEIS and t["modalidade"] != "outra"
                    and AVISO_CHECKIN_DIAS <= (HOJE - date.fromisoformat(t["dia"])).days <= PRAZO_DIAS), key=lambda t: (t["dia"], t["id"]))
     if not pend:

@@ -583,3 +583,8 @@ Sessão a 55: `@2` desvio `max(1,4826; 0,02 x 61 = 1,22)` = 1,4826, `z` = -4,05,
 
 **Efeito nos dados.** Nada é gravado: a linha de base é calculada na leitura, então a `@3` vale na hora. O feedback já gravado com a `@2` é refeito
 quando o pacote muda (ADR 0013, item 2).
+
+## Adendo 4 (2026-12-24): `linha_base@4`, folga no limite |z| (issues #920 e #931)
+O limite **não muda: 2,5**. A `@3` comparava `abs(z) >= 2,5` em ponto flutuante: `pace_medio` com mediana 251 s e piso 3% dá `z = 2,4999999999999987` para o valor 269,825, que na conta exata é 2,5 (**fora**). A `@4` compara `abs(z) >= limite_fora - TOLERANCIA_Z`, com `TOLERANCIA_Z = 1e-9` (constante única, a mesma da `recuperacao`, da `recuperacao_periodo` e da `atencao`). Janela, mínimo, pisos e métricas ficam como na `@3`; `PARAMETROS_V3` reproduz a `@3` e `PARAMETROS_V2` a `@2`. `atencao` sobe para `atencao@4` pelo mesmo motivo.
+
+**Efeito nos dados.** Nada é gravado (sem migração, sem coluna): a `@4` vale na próxima leitura. O feedback já gravado não vira `desatualizado` por isso (a versão da linha de base não entra em `motivos_desatualizado`). Exceção consciente: `fatos_treino` não sobe, então `fatos_treino@3` cobre pacotes com `linha_base@3` e `@4`; o risco é só o `|z|` exatamente em 2,5. Nenhum estado muda nas fixtures e nos oráculos de hoje. Detalhes em [[metricas/linha-base]].

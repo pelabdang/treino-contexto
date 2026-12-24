@@ -1,7 +1,7 @@
 """QA de ponta a ponta da Meta 12, o treino inteiro na tela do atleta (issue #469; #462 a #467 e #237).
 
 Segue `docs/produto/meta-12-como-rodar.md`: migracoes (alembic, ate o head) -> as 81 atividades sinteticas da Meta 7
-(`tests/fixtures/meta7/`) -> `GET` da atividade com os blocos que a tela le (`linha_base@3`, `carga`, `forma_do_dia`,
+(`tests/fixtures/meta7/`) -> `GET` da atividade com os blocos que a tela le (`linha_base@4`, `carga`, `forma_do_dia`,
 `transicao.editavel`) -> correcao do rotulo de transicao (`PUT`/`DELETE`, `409`) -> casos sinteticos escritos a mao
 (piso da `@3` contra a `@2`, 7 e 8 amostras, `sem_carga` com motivo, sugestao contra correcao do atleta e reimportacao).
 Um teste por item do criterio de pronto da meta (`docs/produto/roadmap.md`, Meta 12). O que o app faz com esses blocos
@@ -276,13 +276,13 @@ def test_01_migracoes_ate_o_head_e_carga_das_81_atividades(ctx):
     assert origens == {"(sem)": 40, "professor": 1, "sugestao": 39, "trainingpeaks": 1}  # passo 3 do guia
 
 
-# ---------------------------------------------------------------- critério: linha_base@3 (#462) na seção do normal (#465)
+# ---------------------------------------------------------------- critério: linha_base@4 (#462) na seção do normal (#465)
 
 def test_02_o_get_traz_a_linha_de_base_na_3_com_texto_pronto(ctx):
     """Passo 5 do guia: a tela do normal le a `@3` e so mostra os textos prontos da API."""
     j = _get(ctx, 1, 81)
     lb = j["linha_base"]
-    assert (lb["estado"], lb["versao"], lb["janela_semanas"], lb["minimo_treinos"]) == ("ok", "linha_base@3", 12, 8)
+    assert (lb["estado"], lb["versao"], lb["janela_semanas"], lb["minimo_treinos"]) == ("ok", "linha_base@4", 12, 8)
     m = _metricas(j)
     assert set(m) == {"melhor_pace", "fc_melhor_tiro", "fc_media", "carga_hora"}
     assert [m[c]["estado"] for c in ("melhor_pace", "fc_melhor_tiro", "fc_media", "carga_hora")] == ["fora", "dentro", "fora", "sem_valor"]
