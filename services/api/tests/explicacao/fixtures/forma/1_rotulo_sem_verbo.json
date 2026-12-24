@@ -1,0 +1,92 @@
+{
+ "familia": "rotulo_sem_verbo",
+ "casos": [
+  {
+   "id": "F1-01",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nCarga: 130,0 pontos e 660 UA pela PSE.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+  },
+  {
+   "id": "F1-02",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nCarga: 130,0 pontos; carga pela PSE: 660 UA.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+  },
+  {
+   "id": "F1-03",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nLeves: previsto 1, feito 2.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+  },
+  {
+   "id": "F1-04",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nCarga: 188 UA pela PSE, em 47 min a 19 °C.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+  },
+  {
+   "id": "F1-05",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nEsforço: 4 (um pouco difícil); sensação: 4 (bem); nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+  },
+  {
+   "id": "F1-06",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nFC média: 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+  },
+  {
+   "id": "F1-07",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nCarga: 130,0 pontos e 700 UA pela PSE.\nVocê registrou dor em 2 treinos.",
+   "esperado": "numero_fora_do_pacote"
+  },
+  {
+   "id": "F1-08",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nDor: 2 treinos.",
+   "esperado": "dor_regra"
+  },
+  {
+   "id": "F1-09",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nSono: 7 h 10 min na noite anterior.",
+   "esperado": "recuperacao_sem_pacote"
+  },
+  {
+   "id": "F1-10",
+   "familia": "rotulo_sem_verbo",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nCarga: 188 UA pela PSE, o que foi ótimo.",
+   "esperado": "elogio_sem_fato",
+   "xfail": "elogio fora da lista ('ótimo') passa: a lista é fechada (seção Limitações de checagens-periodo)"
+  }
+ ]
+}

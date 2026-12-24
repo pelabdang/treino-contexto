@@ -1,0 +1,1537 @@
+{
+ "f01": {
+  "versao": "fatos_treino@3",
+  "treino": {
+   "modalidade": "corrida",
+   "tipo_treino": "leve",
+   "parte_de_transicao": false,
+   "ambiente": null,
+   "duracao_s": 2820,
+   "duracao_texto": "47 min",
+   "distancia_m": 8200,
+   "distancia_texto": "8,20 km",
+   "fc_media_bpm": 146
+  },
+  "linha_base": {
+   "versao": "linha_base@3",
+   "estado": "ok",
+   "motivo": null,
+   "janela_semanas": 12,
+   "minimo_treinos": 8,
+   "metricas": [
+    {
+     "chave": "pace_medio",
+     "estado": "dentro",
+     "valor_texto": "5:44/km",
+     "mediana_texto": "5:48/km",
+     "diferenca_texto": null,
+     "n": 11,
+     "motivo": null
+    },
+    {
+     "chave": "fc_media",
+     "estado": "dentro",
+     "valor_texto": "146 bpm",
+     "mediana_texto": "148 bpm",
+     "diferenca_texto": null,
+     "n": 11,
+     "motivo": null
+    },
+    {
+     "chave": "carga_hora",
+     "estado": "dentro",
+     "valor_texto": "49,1 pontos/h",
+     "mediana_texto": "50,3 pontos/h",
+     "diferenca_texto": null,
+     "n": 11,
+     "motivo": null
+    }
+   ]
+  },
+  "esforcos": {
+   "versao": "esforcos@1",
+   "treino_chave": false,
+   "series": []
+  },
+  "clima": {
+   "estado": "ok",
+   "temperatura_c": 19,
+   "sensacao_termica_c": 19,
+   "umidade_pct": 62,
+   "vento_kmh": 9
+  },
+  "recuperacao": null,
+  "carga": {
+   "versao": "carga@2",
+   "estado": "calculada",
+   "valor": 38.5,
+   "valor_texto": "38,5 pontos",
+   "metodo": "rtss",
+   "motivo": null
+  },
+  "carga_pse": {
+   "versao": "carga_pse@1",
+   "estado": "calculada",
+   "valor": 188,
+   "valor_texto": "188 UA"
+  },
+  "checkin": {
+   "pse": 4,
+   "pse_texto": "um pouco difícil",
+   "sensacao_nivel": 4,
+   "sensacao_texto": "bem",
+   "nada_a_relatar": true,
+   "atalhos": []
+  }
+ },
+ "f02": {
+  "versao": "fatos_treino@3",
+  "treino": {
+   "modalidade": "corrida",
+   "tipo_treino": "intervalado",
+   "parte_de_transicao": false,
+   "ambiente": null,
+   "duracao_s": 3120,
+   "duracao_texto": "52 min",
+   "distancia_m": 9500,
+   "distancia_texto": "9,50 km",
+   "fc_media_bpm": 158
+  },
+  "linha_base": {
+   "versao": "linha_base@3",
+   "estado": "ok",
+   "motivo": null,
+   "janela_semanas": 12,
+   "minimo_treinos": 8,
+   "metricas": [
+    {
+     "chave": "melhor_pace",
+     "estado": "fora",
+     "valor_texto": "4:22/km",
+     "mediana_texto": "4:03/km",
+     "diferenca_texto": "19 s/km mais lento",
+     "n": 10,
+     "motivo": null
+    },
+    {
+     "chave": "fc_melhor_tiro",
+     "estado": "dentro",
+     "valor_texto": "171 bpm",
+     "mediana_texto": "172 bpm",
+     "diferenca_texto": null,
+     "n": 10,
+     "motivo": null
+    },
+    {
+     "chave": "fc_media",
+     "estado": "dentro",
+     "valor_texto": "158 bpm",
+     "mediana_texto": "157 bpm",
+     "diferenca_texto": null,
+     "n": 10,
+     "motivo": null
+    },
+    {
+     "chave": "carga_hora",
+     "estado": "dentro",
+     "valor_texto": "70,7 pontos/h",
+     "mediana_texto": "70,0 pontos/h",
+     "diferenca_texto": null,
+     "n": 10,
+     "motivo": null
+    }
+   ]
+  },
+  "esforcos": {
+   "versao": "esforcos@1",
+   "treino_chave": false,
+   "series": [
+    {
+     "faixa_rotulo": "1 km",
+     "quantidade": 5
+    }
+   ]
+  },
+  "clima": {
+   "estado": "ok",
+   "temperatura_c": 22,
+   "sensacao_termica_c": 23,
+   "umidade_pct": 55,
+   "vento_kmh": 12
+  },
+  "recuperacao": null,
+  "carga": {
+   "versao": "carga@2",
+   "estado": "calculada",
+   "valor": 61.3,
+   "valor_texto": "61,3 pontos",
+   "metodo": "rtss",
+   "motivo": null
+  },
+  "carga_pse": {
+   "versao": "carga_pse@1",
+   "estado": "calculada",
+   "valor": 416,
+   "valor_texto": "416 UA"
+  },
+  "checkin": {
+   "pse": 8,
+   "pse_texto": null,
+   "sensacao_nivel": 3,
+   "sensacao_texto": "normal",
+   "nada_a_relatar": true,
+   "atalhos": []
+  }
+ },
+ "f03": {
+  "versao": "fatos_treino@3",
+  "treino": {
+   "modalidade": "corrida",
+   "tipo_treino": "moderado",
+   "parte_de_transicao": false,
+   "ambiente": null,
+   "duracao_s": 2400,
+   "duracao_texto": "40 min",
+   "distancia_m": 7000,
+   "distancia_texto": "7,00 km",
+   "fc_media_bpm": 152
+  },
+  "linha_base": {
+   "versao": "linha_base@3",
+   "estado": "ok",
+   "motivo": null,
+   "janela_semanas": 12,
+   "minimo_treinos": 8,
+   "metricas": [
+    {
+     "chave": "pace_medio",
+     "estado": "aprendendo",
+     "valor_texto": "5:43/km",
+     "mediana_texto": null,
+     "diferenca_texto": null,
+     "n": 3,
+     "motivo": null
+    },
+    {
+     "chave": "fc_media",
+     "estado": "aprendendo",
+     "valor_texto": "152 bpm",
+     "mediana_texto": null,
+     "diferenca_texto": null,
+     "n": 3,
+     "motivo": null
+    },
+    {
+     "chave": "carga_hora",
+     "estado": "aprendendo",
+     "valor_texto": "52,2 pontos/h",
+     "mediana_texto": null,
+     "diferenca_texto": null,
+     "n": 3,
+     "motivo": null
+    }
+   ]
+  },
+  "esforcos": {
+   "versao": "esforcos@1",
+   "treino_chave": false,
+   "series": []
+  },
+  "clima": {
+   "estado": "ok",
+   "temperatura_c": 24,
+   "sensacao_termica_c": 25,
+   "umidade_pct": 60,
+   "vento_kmh": 7
+  },
+  "recuperacao": null,
+  "carga": {
+   "versao": "carga@2",
+   "estado": "calculada",
+   "valor": 34.8,
+   "valor_texto": "34,8 pontos",
+   "metodo": "hrtss",
+   "motivo": null
+  },
+  "carga_pse": {
+   "versao": "carga_pse@1",
+   "estado": "calculada",
+   "valor": 240,
+   "valor_texto": "240 UA"
+  },
+  "checkin": {
+   "pse": 6,
+   "pse_texto": null,
+   "sensacao_nivel": 4,
+   "sensacao_texto": "bem",
+   "nada_a_relatar": false,
+   "atalhos": [
+    "sono_ruim"
+   ]
+  }
+ },
+ "f05": {
+  "versao": "fatos_treino@3",
+  "treino": {
+   "modalidade": "corrida",
+   "tipo_treino": "leve",
+   "parte_de_transicao": false,
+   "ambiente": null,
+   "duracao_s": 1800,
+   "duracao_texto": "30 min",
+   "distancia_m": 5000,
+   "distancia_texto": "5,00 km",
+   "fc_media_bpm": 139
+  },
+  "linha_base": {
+   "versao": "linha_base@3",
+   "estado": "ok",
+   "motivo": null,
+   "janela_semanas": 12,
+   "minimo_treinos": 8,
+   "metricas": [
+    {
+     "chave": "pace_medio",
+     "estado": "dentro",
+     "valor_texto": "6:00/km",
+     "mediana_texto": "5:56/km",
+     "diferenca_texto": null,
+     "n": 10,
+     "motivo": null
+    },
+    {
+     "chave": "fc_media",
+     "estado": "dentro",
+     "valor_texto": "139 bpm",
+     "mediana_texto": "141 bpm",
+     "diferenca_texto": null,
+     "n": 10,
+     "motivo": null
+    },
+    {
+     "chave": "carga_hora",
+     "estado": "sem_valor",
+     "valor_texto": null,
+     "mediana_texto": null,
+     "diferenca_texto": null,
+     "n": 10,
+     "motivo": "carga_pendente"
+    }
+   ]
+  },
+  "esforcos": {
+   "versao": "esforcos@1",
+   "treino_chave": false,
+   "series": []
+  },
+  "clima": {
+   "estado": "ok",
+   "temperatura_c": 21,
+   "sensacao_termica_c": 21,
+   "umidade_pct": 50,
+   "vento_kmh": 8
+  },
+  "recuperacao": null,
+  "carga": {
+   "versao": null,
+   "estado": "pendente",
+   "valor": null,
+   "valor_texto": null,
+   "metodo": null,
+   "motivo": null
+  },
+  "carga_pse": {
+   "versao": "carga_pse@1",
+   "estado": "calculada",
+   "valor": 90,
+   "valor_texto": "90 UA"
+  },
+  "checkin": {
+   "pse": 3,
+   "pse_texto": "moderado",
+   "sensacao_nivel": 3,
+   "sensacao_texto": "normal",
+   "nada_a_relatar": false,
+   "atalhos": [
+    "dor"
+   ]
+  }
+ },
+ "f06": {
+  "versao": "fatos_treino@3",
+  "treino": {
+   "modalidade": "natacao",
+   "tipo_treino": null,
+   "parte_de_transicao": false,
+   "ambiente": null,
+   "duracao_s": 2400,
+   "duracao_texto": "40 min",
+   "distancia_m": 1600,
+   "distancia_texto": "1.600 m",
+   "fc_media_bpm": 128
+  },
+  "linha_base": {
+   "versao": "linha_base@3",
+   "estado": "sem_linha_base",
+   "motivo": "sem_tipo",
+   "janela_semanas": 12,
+   "minimo_treinos": 8,
+   "metricas": []
+  },
+  "esforcos": null,
+  "clima": null,
+  "recuperacao": null,
+  "carga": {
+   "versao": "carga@2",
+   "estado": "sem_carga",
+   "valor": null,
+   "valor_texto": null,
+   "metodo": null,
+   "motivo": "modalidade_sem_carga"
+  },
+  "carga_pse": {
+   "versao": "carga_pse@1",
+   "estado": "calculada",
+   "valor": 200,
+   "valor_texto": "200 UA"
+  },
+  "checkin": {
+   "pse": 5,
+   "pse_texto": "difícil",
+   "sensacao_nivel": 4,
+   "sensacao_texto": "bem",
+   "nada_a_relatar": true,
+   "atalhos": []
+  }
+ },
+ "f07_sem_checkin": {
+  "versao": "fatos_treino@3",
+  "treino": {
+   "modalidade": "corrida",
+   "tipo_treino": "leve",
+   "parte_de_transicao": false,
+   "ambiente": null,
+   "duracao_s": 2700,
+   "duracao_texto": "45 min",
+   "distancia_m": 7500,
+   "distancia_texto": "7,50 km",
+   "fc_media_bpm": 140
+  },
+  "linha_base": {
+   "versao": "linha_base@3",
+   "estado": "ok",
+   "motivo": null,
+   "janela_semanas": 12,
+   "minimo_treinos": 8,
+   "metricas": [
+    {
+     "chave": "pace_medio",
+     "estado": "aprendendo",
+     "valor_texto": "6:00/km",
+     "mediana_texto": null,
+     "diferenca_texto": null,
+     "n": 0,
+     "motivo": null
+    },
+    {
+     "chave": "fc_media",
+     "estado": "aprendendo",
+     "valor_texto": "140 bpm",
+     "mediana_texto": null,
+     "diferenca_texto": null,
+     "n": 0,
+     "motivo": null
+    },
+    {
+     "chave": "carga_hora",
+     "estado": "aprendendo",
+     "valor_texto": "40,0 pontos/h",
+     "mediana_texto": null,
+     "diferenca_texto": null,
+     "n": 0,
+     "motivo": null
+    }
+   ]
+  },
+  "esforcos": {
+   "versao": "esforcos@1",
+   "treino_chave": false,
+   "series": []
+  },
+  "clima": {
+   "estado": "ok",
+   "temperatura_c": 20,
+   "sensacao_termica_c": 20,
+   "umidade_pct": 60,
+   "vento_kmh": 5
+  },
+  "recuperacao": null,
+  "carga": {
+   "versao": "carga@2",
+   "estado": "calculada",
+   "valor": 30.0,
+   "valor_texto": "30,0 pontos",
+   "metodo": "rtss",
+   "motivo": null
+  },
+  "carga_pse": {
+   "estado": "sem_checkin"
+  },
+  "checkin": {
+   "estado": "sem_checkin"
+  }
+ },
+ "f01_rec_r01": {
+  "versao": "fatos_treino@3",
+  "treino": {
+   "modalidade": "corrida",
+   "tipo_treino": "leve",
+   "parte_de_transicao": false,
+   "ambiente": null,
+   "duracao_s": 2820,
+   "duracao_texto": "47 min",
+   "distancia_m": 8200,
+   "distancia_texto": "8,20 km",
+   "fc_media_bpm": 146
+  },
+  "linha_base": {
+   "versao": "linha_base@3",
+   "estado": "ok",
+   "motivo": null,
+   "janela_semanas": 12,
+   "minimo_treinos": 8,
+   "metricas": [
+    {
+     "chave": "pace_medio",
+     "estado": "dentro",
+     "valor_texto": "5:44/km",
+     "mediana_texto": "5:48/km",
+     "diferenca_texto": null,
+     "n": 11,
+     "motivo": null
+    },
+    {
+     "chave": "fc_media",
+     "estado": "dentro",
+     "valor_texto": "146 bpm",
+     "mediana_texto": "148 bpm",
+     "diferenca_texto": null,
+     "n": 11,
+     "motivo": null
+    },
+    {
+     "chave": "carga_hora",
+     "estado": "dentro",
+     "valor_texto": "49,1 pontos/h",
+     "mediana_texto": "50,3 pontos/h",
+     "diferenca_texto": null,
+     "n": 11,
+     "motivo": null
+    }
+   ]
+  },
+  "esforcos": {
+   "versao": "esforcos@1",
+   "treino_chave": false,
+   "series": []
+  },
+  "clima": {
+   "estado": "ok",
+   "temperatura_c": 19,
+   "sensacao_termica_c": 19,
+   "umidade_pct": 62,
+   "vento_kmh": 9
+  },
+  "recuperacao": {
+   "versao": "recuperacao@1",
+   "estado": "ok",
+   "motivo": null,
+   "janela_noites": 28,
+   "minimo_noites": 14,
+   "medidas": [
+    {
+     "chave": "sono",
+     "estado": "abaixo",
+     "valor": 20700,
+     "valor_texto": "5 h 45 min",
+     "normal_texto": "7 h 15 min",
+     "diferenca_texto": "1 h 30 min abaixo",
+     "n": 14
+    },
+    {
+     "chave": "vfc",
+     "estado": "dentro",
+     "valor": 41,
+     "valor_texto": "41 ms",
+     "normal_texto": "47 ms",
+     "diferenca_texto": null,
+     "n": 14
+    },
+    {
+     "chave": "fc_repouso",
+     "estado": "acima",
+     "valor": 58,
+     "valor_texto": "58 bpm",
+     "normal_texto": "52 bpm",
+     "diferenca_texto": "6 bpm acima",
+     "n": 14
+    }
+   ]
+  },
+  "carga": {
+   "versao": "carga@2",
+   "estado": "calculada",
+   "valor": 38.5,
+   "valor_texto": "38,5 pontos",
+   "metodo": "rtss",
+   "motivo": null
+  },
+  "carga_pse": {
+   "versao": "carga_pse@1",
+   "estado": "calculada",
+   "valor": 188,
+   "valor_texto": "188 UA"
+  },
+  "checkin": {
+   "pse": 4,
+   "pse_texto": "um pouco difícil",
+   "sensacao_nivel": 4,
+   "sensacao_texto": "bem",
+   "nada_a_relatar": true,
+   "atalhos": []
+  }
+ },
+ "tp02": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "semana",
+   "semanas": 1,
+   "treinos": 3,
+   "duracao_texto": "155 min",
+   "distancia_texto": "26,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 3,
+     "duracao_texto": "155 min",
+     "distancia_texto": "26,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 2
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 0
+     },
+     {
+      "tipo": "longo",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   }
+  ],
+  "normal": [
+   {
+    "tipo": "leve",
+    "dentro": 5,
+    "fora": 1,
+    "aprendendo": 0,
+    "fora_textos": [
+     "20 s/km mais lento"
+    ]
+   },
+   {
+    "tipo": "longo",
+    "dentro": 0,
+    "fora": 0,
+    "aprendendo": 3,
+    "fora_textos": []
+   }
+  ],
+  "carga": {
+   "carga_texto": "130,0 pontos",
+   "carga_pse_texto": "660 UA"
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "ok",
+   "ctl_texto": "30,0",
+   "atl_texto": "28,0",
+   "tsb_texto": "+2,0",
+   "diferenca_ctl_texto": "1,0 abaixo",
+   "diferenca_atl_texto": "5,0 abaixo",
+   "diferenca_tsb_texto": "4,0 acima"
+  },
+  "checkins": {
+   "com": 2,
+   "sem": 1,
+   "atalhos": {
+    "dor": 2,
+    "calor": 1
+   }
+  }
+ },
+ "tp03": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "semana",
+   "semanas": 1,
+   "treinos": 1,
+   "duracao_texto": "40 min",
+   "distancia_texto": "1.600 m",
+   "por_modalidade": [
+    {
+     "modalidade": "natacao",
+     "treinos": 1,
+     "duracao_texto": "40 min",
+     "distancia_texto": "1.600 m"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "sem_semana_padrao"
+   }
+  ],
+  "normal": [],
+  "carga": {
+   "carga_texto": null,
+   "carga_pse_texto": "200 UA",
+   "treinos_sem_carga": 1
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "sem_serie"
+  },
+  "checkins": {
+   "com": 1,
+   "sem": 0,
+   "atalhos": {}
+  }
+ },
+ "tp04": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "quinzena",
+   "semanas": 2,
+   "treinos": 6,
+   "duracao_texto": "365 min",
+   "distancia_texto": "63,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 6,
+     "duracao_texto": "365 min",
+     "distancia_texto": "63,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 2
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   },
+   {
+    "semana": 2,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 1
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 0
+     },
+     {
+      "tipo": "longo",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   }
+  ],
+  "normal": [],
+  "carga": {
+   "semanas": [
+    {
+     "semana": 1,
+     "carga_texto": "210,0 pontos",
+     "carga_pse_texto": "1350 UA"
+    },
+    {
+     "semana": 2,
+     "carga_texto": "135,0 pontos",
+     "carga_pse_texto": "180 UA"
+    }
+   ]
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "poucos_dias"
+  },
+  "checkins": {
+   "com": 5,
+   "sem": 1,
+   "atalhos": {
+    "cansaco": 1
+   }
+  }
+ },
+ "tp07": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "quinzena",
+   "semanas": 2,
+   "treinos": 5,
+   "duracao_texto": "225 min",
+   "distancia_texto": "39,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 5,
+     "duracao_texto": "225 min",
+     "distancia_texto": "39,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "sem_semana_padrao"
+   },
+   {
+    "semana": 2,
+    "estado": "sem_semana_padrao"
+   }
+  ],
+  "normal": [],
+  "carga": {
+   "semanas": [
+    {
+     "semana": 1,
+     "carga_texto": "75,5 pontos",
+     "carga_pse_texto": "460 UA",
+     "treinos_sem_carga": 1
+    },
+    {
+     "semana": 2,
+     "carga_texto": null,
+     "carga_pse_texto": "150 UA",
+     "treinos_sem_carga": 2
+    }
+   ]
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "poucos_dias"
+  },
+  "checkins": {
+   "com": 3,
+   "sem": 2,
+   "atalhos": {
+    "dor": 1
+   }
+  }
+ },
+ "tp02_fc": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "semana",
+   "semanas": 1,
+   "treinos": 3,
+   "duracao_texto": "155 min",
+   "distancia_texto": "26,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 3,
+     "duracao_texto": "155 min",
+     "distancia_texto": "26,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 2
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 0
+     },
+     {
+      "tipo": "longo",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   }
+  ],
+  "normal": [
+   {
+    "tipo": "leve",
+    "dentro": 5,
+    "fora": 1,
+    "aprendendo": 0,
+    "fora_textos": [
+     "20 s/km mais lento"
+    ]
+   },
+   {
+    "tipo": "longo",
+    "dentro": 0,
+    "fora": 0,
+    "aprendendo": 3,
+    "fora_textos": []
+   }
+  ],
+  "carga": {
+   "carga_texto": "130,0 pontos",
+   "carga_pse_texto": "660 UA"
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "ok",
+   "ctl_texto": "30,0",
+   "atl_texto": "28,0",
+   "tsb_texto": "+2,0",
+   "diferenca_ctl_texto": "1,0 abaixo",
+   "diferenca_atl_texto": "5,0 abaixo",
+   "diferenca_tsb_texto": "4,0 acima"
+  },
+  "checkins": {
+   "com": 2,
+   "sem": 1,
+   "atalhos": {
+    "dor": 2,
+    "calor": 1
+   }
+  },
+  "recuperacao": {
+   "estado": "ok",
+   "medidas": [
+    {
+     "medida": "fc_repouso",
+     "estado": "acima",
+     "n": 7,
+     "total": 7,
+     "valor_texto": "60 bpm",
+     "normal_texto": "52 bpm",
+     "diferenca_texto": "8 bpm acima"
+    }
+   ]
+  }
+ },
+ "tp02_vfc_fc": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "semana",
+   "semanas": 1,
+   "treinos": 3,
+   "duracao_texto": "155 min",
+   "distancia_texto": "26,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 3,
+     "duracao_texto": "155 min",
+     "distancia_texto": "26,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 2
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 0
+     },
+     {
+      "tipo": "longo",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   }
+  ],
+  "normal": [
+   {
+    "tipo": "leve",
+    "dentro": 5,
+    "fora": 1,
+    "aprendendo": 0,
+    "fora_textos": [
+     "20 s/km mais lento"
+    ]
+   },
+   {
+    "tipo": "longo",
+    "dentro": 0,
+    "fora": 0,
+    "aprendendo": 3,
+    "fora_textos": []
+   }
+  ],
+  "carga": {
+   "carga_texto": "130,0 pontos",
+   "carga_pse_texto": "660 UA"
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "ok",
+   "ctl_texto": "30,0",
+   "atl_texto": "28,0",
+   "tsb_texto": "+2,0",
+   "diferenca_ctl_texto": "1,0 abaixo",
+   "diferenca_atl_texto": "5,0 abaixo",
+   "diferenca_tsb_texto": "4,0 acima"
+  },
+  "checkins": {
+   "com": 2,
+   "sem": 1,
+   "atalhos": {
+    "dor": 2,
+    "calor": 1
+   }
+  },
+  "recuperacao": {
+   "estado": "ok",
+   "medidas": [
+    {
+     "medida": "vfc",
+     "estado": "abaixo",
+     "n": 5,
+     "total": 7,
+     "valor_texto": "43 ms",
+     "normal_texto": "48 ms",
+     "diferenca_texto": "5 ms abaixo"
+    },
+    {
+     "medida": "fc_repouso",
+     "estado": "acima",
+     "n": 7,
+     "total": 7,
+     "valor_texto": "60 bpm",
+     "normal_texto": "52 bpm",
+     "diferenca_texto": "8 bpm acima"
+    }
+   ]
+  }
+ },
+ "tp02_sono_dentro": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "semana",
+   "semanas": 1,
+   "treinos": 3,
+   "duracao_texto": "155 min",
+   "distancia_texto": "26,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 3,
+     "duracao_texto": "155 min",
+     "distancia_texto": "26,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 2
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 0
+     },
+     {
+      "tipo": "longo",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   }
+  ],
+  "normal": [
+   {
+    "tipo": "leve",
+    "dentro": 5,
+    "fora": 1,
+    "aprendendo": 0,
+    "fora_textos": [
+     "20 s/km mais lento"
+    ]
+   },
+   {
+    "tipo": "longo",
+    "dentro": 0,
+    "fora": 0,
+    "aprendendo": 3,
+    "fora_textos": []
+   }
+  ],
+  "carga": {
+   "carga_texto": "130,0 pontos",
+   "carga_pse_texto": "660 UA"
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "ok",
+   "ctl_texto": "30,0",
+   "atl_texto": "28,0",
+   "tsb_texto": "+2,0",
+   "diferenca_ctl_texto": "1,0 abaixo",
+   "diferenca_atl_texto": "5,0 abaixo",
+   "diferenca_tsb_texto": "4,0 acima"
+  },
+  "checkins": {
+   "com": 2,
+   "sem": 1,
+   "atalhos": {
+    "dor": 2,
+    "calor": 1
+   }
+  },
+  "recuperacao": {
+   "estado": "ok",
+   "medidas": [
+    {
+     "medida": "sono",
+     "estado": "dentro",
+     "n": 6,
+     "total": 7,
+     "valor_texto": "7 h 3 min",
+     "normal_texto": "7 h 15 min"
+    }
+   ]
+  }
+ },
+ "tp02_sono_dentro_vfc": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "semana",
+   "semanas": 1,
+   "treinos": 3,
+   "duracao_texto": "155 min",
+   "distancia_texto": "26,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 3,
+     "duracao_texto": "155 min",
+     "distancia_texto": "26,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 2
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 0
+     },
+     {
+      "tipo": "longo",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   }
+  ],
+  "normal": [
+   {
+    "tipo": "leve",
+    "dentro": 5,
+    "fora": 1,
+    "aprendendo": 0,
+    "fora_textos": [
+     "20 s/km mais lento"
+    ]
+   },
+   {
+    "tipo": "longo",
+    "dentro": 0,
+    "fora": 0,
+    "aprendendo": 3,
+    "fora_textos": []
+   }
+  ],
+  "carga": {
+   "carga_texto": "130,0 pontos",
+   "carga_pse_texto": "660 UA"
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "ok",
+   "ctl_texto": "30,0",
+   "atl_texto": "28,0",
+   "tsb_texto": "+2,0",
+   "diferenca_ctl_texto": "1,0 abaixo",
+   "diferenca_atl_texto": "5,0 abaixo",
+   "diferenca_tsb_texto": "4,0 acima"
+  },
+  "checkins": {
+   "com": 2,
+   "sem": 1,
+   "atalhos": {
+    "dor": 2,
+    "calor": 1
+   }
+  },
+  "recuperacao": {
+   "estado": "ok",
+   "medidas": [
+    {
+     "medida": "sono",
+     "estado": "dentro",
+     "n": 6,
+     "total": 7,
+     "valor_texto": "7 h 3 min",
+     "normal_texto": "7 h 15 min"
+    },
+    {
+     "medida": "vfc",
+     "estado": "abaixo",
+     "n": 5,
+     "total": 7,
+     "valor_texto": "43 ms",
+     "normal_texto": "48 ms",
+     "diferenca_texto": "5 ms abaixo"
+    }
+   ]
+  }
+ },
+ "tp02_sono_poucas": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "semana",
+   "semanas": 1,
+   "treinos": 3,
+   "duracao_texto": "155 min",
+   "distancia_texto": "26,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 3,
+     "duracao_texto": "155 min",
+     "distancia_texto": "26,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 2
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 0
+     },
+     {
+      "tipo": "longo",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   }
+  ],
+  "normal": [
+   {
+    "tipo": "leve",
+    "dentro": 5,
+    "fora": 1,
+    "aprendendo": 0,
+    "fora_textos": [
+     "20 s/km mais lento"
+    ]
+   },
+   {
+    "tipo": "longo",
+    "dentro": 0,
+    "fora": 0,
+    "aprendendo": 3,
+    "fora_textos": []
+   }
+  ],
+  "carga": {
+   "carga_texto": "130,0 pontos",
+   "carga_pse_texto": "660 UA"
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "ok",
+   "ctl_texto": "30,0",
+   "atl_texto": "28,0",
+   "tsb_texto": "+2,0",
+   "diferenca_ctl_texto": "1,0 abaixo",
+   "diferenca_atl_texto": "5,0 abaixo",
+   "diferenca_tsb_texto": "4,0 acima"
+  },
+  "checkins": {
+   "com": 2,
+   "sem": 1,
+   "atalhos": {
+    "dor": 2,
+    "calor": 1
+   }
+  },
+  "recuperacao": {
+   "estado": "ok",
+   "medidas": [
+    {
+     "medida": "sono",
+     "estado": "poucas_noites",
+     "n": 3,
+     "total": 7
+    }
+   ]
+  }
+ },
+ "tp02_fc_poucas": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "semana",
+   "semanas": 1,
+   "treinos": 3,
+   "duracao_texto": "155 min",
+   "distancia_texto": "26,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 3,
+     "duracao_texto": "155 min",
+     "distancia_texto": "26,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 2
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 0
+     },
+     {
+      "tipo": "longo",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   }
+  ],
+  "normal": [
+   {
+    "tipo": "leve",
+    "dentro": 5,
+    "fora": 1,
+    "aprendendo": 0,
+    "fora_textos": [
+     "20 s/km mais lento"
+    ]
+   },
+   {
+    "tipo": "longo",
+    "dentro": 0,
+    "fora": 0,
+    "aprendendo": 3,
+    "fora_textos": []
+   }
+  ],
+  "carga": {
+   "carga_texto": "130,0 pontos",
+   "carga_pse_texto": "660 UA"
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "ok",
+   "ctl_texto": "30,0",
+   "atl_texto": "28,0",
+   "tsb_texto": "+2,0",
+   "diferenca_ctl_texto": "1,0 abaixo",
+   "diferenca_atl_texto": "5,0 abaixo",
+   "diferenca_tsb_texto": "4,0 acima"
+  },
+  "checkins": {
+   "com": 2,
+   "sem": 1,
+   "atalhos": {
+    "dor": 2,
+    "calor": 1
+   }
+  },
+  "recuperacao": {
+   "estado": "ok",
+   "medidas": [
+    {
+     "medida": "fc_repouso",
+     "estado": "poucas_noites",
+     "n": 4,
+     "total": 7
+    }
+   ]
+  }
+ },
+ "tp04_sono_poucas": {
+  "versao": "fatos_periodo@2",
+  "periodo": {
+   "escopo": "quinzena",
+   "semanas": 2,
+   "treinos": 6,
+   "duracao_texto": "365 min",
+   "distancia_texto": "63,00 km",
+   "por_modalidade": [
+    {
+     "modalidade": "corrida",
+     "treinos": 6,
+     "duracao_texto": "365 min",
+     "distancia_texto": "63,00 km"
+    }
+   ]
+  },
+  "semana_padrao": [
+   {
+    "semana": 1,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 2
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   },
+   {
+    "semana": 2,
+    "estado": "ok",
+    "tipos": [
+     {
+      "tipo": "leve",
+      "previsto": 1,
+      "feito": 1
+     },
+     {
+      "tipo": "intervalado",
+      "previsto": 1,
+      "feito": 0
+     },
+     {
+      "tipo": "longo",
+      "previsto": 1,
+      "feito": 1
+     }
+    ]
+   }
+  ],
+  "normal": [],
+  "carga": {
+   "semanas": [
+    {
+     "semana": 1,
+     "carga_texto": "210,0 pontos",
+     "carga_pse_texto": "1350 UA"
+    },
+    {
+     "semana": 2,
+     "carga_texto": "135,0 pontos",
+     "carga_pse_texto": "180 UA"
+    }
+   ]
+  },
+  "forma": {
+   "versao": "serie_carga@2",
+   "estado": "poucos_dias"
+  },
+  "checkins": {
+   "com": 5,
+   "sem": 1,
+   "atalhos": {
+    "cansaco": 1
+   }
+  },
+  "recuperacao": {
+   "estado": "ok",
+   "medidas": [
+    {
+     "medida": "sono",
+     "estado": "poucas_noites",
+     "n": 5,
+     "total": 14
+    }
+   ]
+  }
+ }
+}

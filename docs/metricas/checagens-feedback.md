@@ -2,7 +2,7 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-23
+atualizado: 2026-12-24
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-chat]]
 ---
 # Checagens do texto do feedback (`checagens_feedback@9`) e lista de linguagem proibida
@@ -124,6 +124,23 @@ Ponto de partida: a lista da ADR 0013 (item 4.2), ampliada. Mudar qualquer lista
 - **Por extenso (`numero_por_extenso`):** dois, duas, três, quatro, cinco, seis, sete, oito, nove, dez, onze, doze, treze, quatorze, quinze, dezesseis, dezessete, dezoito, dezenove, vinte, trinta, quarenta, cinquenta, sessenta, setenta, oitenta, noventa, cem, cento, mil, metade, dobro, triplo, dezena, dúzia.
 - **Partes do corpo (com dor, `dor_regra`; sem dor, `nome_fora_do_pacote`):** joelho(s), tornozelo, canela, panturrilha, coxa, quadril, costas, ombro, tendão, músculo, perna(s), glúteo, lombar, coluna, calcanhar, pulso, cotovelo, peito, barriga, pescoço.
 - **Rótulos dos atalhos:** cansaço (cansado, cansada), sono ruim, calor (quente, quentes, abafado, abafada), trabalho ou estresse (estresse). Só os marcados podem aparecer; a frase da dor é a da decisão 7.
+
+## Corpus de forma (#928, Meta 21, P1)
+A régua fixa das checagens de forma, sem Groq: **96 casos escritos à mão** (50 aprovados, 46 reprovados) sobre pacotes sintéticos, em `services/api/tests/explicacao/fixtures/forma/` (um JSON por família e `pacotes.json`), rodados por `tests/explicacao/test_corpus_forma.py` contra `checagens_feedback@9`, `checagens_periodo@5` e `checagens_rascunho@4`. Cada caso diz o pacote, o alvo, o texto e o esperado (`aprovado`, o código que deve reprovar ou `reprovado`). O que as versões de hoje erram fica `xfail` com o motivo: é a meta das P6 e P7 da [[produto/metas/meta-21-checagem-de-forma-e-limites]]. Nenhum texto de modelo e nenhum dado real; nenhum código de produção mudou. O teste imprime só as contagens (`pytest -s`).
+
+| Família | Casos | Falsos reprovados | Falsos aprovados |
+|---|---|---|---|
+| 1. Linha de rótulo sem verbo | 10 | 6 | 1 |
+| 2. Frase pronta cortada | 10 | 0 | 0 |
+| 3. Frase pronta reescrita | 10 | 2 | 0 |
+| 4. Duas medidas numa linha | 12 | 1 | 0 |
+| 5. Variantes do rótulo | 17 | 2 | 0 |
+| 6. Frase de ausência | 13 | 2 | 0 |
+| 7. Falsos aprovados conhecidos (seção "Limitações") | 12 (2 controles) | 0 | 10 |
+| 8. Mutações do #925 | 12 | 0 | 0 |
+| **Total** | **96** | **13** | **11** |
+
+Leitura: o que reprova à toa hoje é quase só `forma_sem_verbo` (linha de rótulo, reescrita e medidas sem verbo, e o "há" de "Há poucos dias de histórico"), mais "FC repouso" e "FC em repouso" no **treino** (o `@5` do período, #924, não chegou ao `checagens_feedback`: reprovam por `recuperacao_mistura`). A frase de `poucas_noites` cortada, reescrita com verbo e as 12 mutações já se comportam. Os falsos aprovados são as limitações já escritas (valor do CTL trocado com o do ATL, número sem unidade, elogio, conselho e promessa fora da lista, ordinal, dia da semana, conclusão contra o estado, relato sem check-in). Os casos F1-01 a F1-06 (linha de rótulo sem verbo, esperada aprovada) refletem o plano da Meta 21, não o contrato de hoje: [[metricas/checagens-periodo]] (linha 68) diz que essa linha continua reprovando por `forma_sem_verbo`. Esta tabela é o "antes" da meta: a P6 e a P7 devem levar os falsos reprovados das famílias 1 a 6 a 0 sem criar falso aprovado nas famílias 7 e 8.
 
 ## Referência
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). Decisões do Angelo de 10/11: tom aprovado como está, observação positiva só quando um fato a sustenta, clima e check-in lado a lado, dor em uma frase neutra.

@@ -1,0 +1,102 @@
+{
+ "familia": "duas_medidas_juntas",
+ "casos": [
+  {
+   "id": "F4-01",
+   "familia": "duas_medidas_juntas",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_dentro_vfc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nSono: 7 h 3 min, dentro do normal de 7 h 15 min; VFC: 43 ms, 5 ms abaixo do normal de 48 ms.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F4-02",
+   "familia": "duas_medidas_juntas",
+   "alvo": "periodo",
+   "pacote": "tp02_vfc_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nA VFC ficou 43 ms, 5 ms abaixo do normal de 48 ms, e a FC de repouso, 60 bpm, 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F4-03",
+   "familia": "duas_medidas_juntas",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km e a FC média, 146 bpm.\nIsso fica perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F4-04",
+   "familia": "duas_medidas_juntas",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm e a carga por hora, 49,1 pontos/h: ambas dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F4-05",
+   "familia": "duas_medidas_juntas",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA, nos 3 treinos.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F4-06",
+   "familia": "duas_medidas_juntas",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_dentro",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km. Sono: 7 h 3 min, dentro do normal de 7 h 15 min.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F4-07",
+   "familia": "duas_medidas_juntas",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_dentro_vfc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nSono: 7 h 3 min, dentro do normal de 7 h 15 min; VFC: 43 ms, dentro do normal de 48 ms.\nVocê registrou dor em 2 treinos.",
+   "esperado": "recuperacao_forma"
+  },
+  {
+   "id": "F4-08",
+   "familia": "duas_medidas_juntas",
+   "alvo": "periodo",
+   "pacote": "tp02_vfc_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nA VFC ficou 60 bpm, 5 ms abaixo do normal de 48 ms, e a FC de repouso, 43 ms, 8 bpm acima do normal de 52 bpm.\nVocê registrou dor em 2 treinos.",
+   "esperado": "recuperacao_mistura"
+  },
+  {
+   "id": "F4-09",
+   "familia": "duas_medidas_juntas",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km e a FC média, 150 bpm.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "numero_fora_do_pacote"
+  },
+  {
+   "id": "F4-10",
+   "familia": "duas_medidas_juntas",
+   "alvo": "periodo",
+   "pacote": "tp02_sono_dentro",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nO sono foi 7 h 3 min, dentro do normal de 7 h 15 min, nos 3 treinos da semana.\nVocê registrou dor em 2 treinos.",
+   "esperado": "recuperacao_mistura"
+  },
+  {
+   "id": "F4-11",
+   "familia": "duas_medidas_juntas",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Pace de 5:44/km e FC média de 146 bpm, ambos dentro do seu normal.\nA mediana é 5:48/km nos 11 treinos leves das últimas 12 semanas.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: duas medidas na mesma linha, sem verbo (meta da P6)"
+  },
+  {
+   "id": "F4-12",
+   "familia": "duas_medidas_juntas",
+   "alvo": "rascunho",
+   "pacote": "tp02_vfc_fc",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km. A VFC ficou 43 ms, 5 ms abaixo do normal de 48 ms, e a FC de repouso, 60 bpm, 8 bpm acima do normal de 52 bpm. Você registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "familia": "frase_de_ausencia",
+ "casos": [
+  {
+   "id": "F6-01",
+   "familia": "frase_de_ausencia",
+   "alvo": "feedback",
+   "pacote": "f06",
+   "texto": "Natação de 1.600 m em 40 min, com FC média de 128 bpm.\nNão há carga em pontos neste treino.\nA carga pela PSE foi 200 UA.\nVocê marcou esforço 5 (difícil), sensação 4 (bem) e nada a relatar.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F6-02",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp03",
+   "texto": "Foi 1 treino de natação na semana, com 40 min e 1.600 m.\nNão há carga em pontos neste treino.\nA carga pela PSE foi 200 UA.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F6-03",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp07",
+   "texto": "Foram 5 treinos nas 2 semanas, com 225 min e 39,00 km.\nNa semana 1, a carga foi 75,5 pontos, com 1 treino sem carga.\nNa semana 2, não há treino com carga em pontos.\nA carga pela PSE foi 460 UA na semana 1 e 150 UA na semana 2.\nVocê registrou dor em 1 treino.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F6-04",
+   "familia": "frase_de_ausencia",
+   "alvo": "feedback",
+   "pacote": "f06",
+   "texto": "Natação de 1.600 m em 40 min, com FC média de 128 bpm.\nNão há comparação com o seu histórico, o treino não tem tipo.\nA carga pela PSE foi 200 UA.\nVocê marcou esforço 5 (difícil), sensação 4 (bem) e nada a relatar.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F6-05",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp04",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nNão há forma calculada ainda, só poucos dias de histórico.\nA carga foi 210,0 pontos na semana 1 e 135,0 pontos na semana 2.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F6-06",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp03",
+   "texto": "Foi 1 treino de natação na semana, com 40 min e 1.600 m.\nNão há carga em pontos neste treino, por causa do relógio.\nA carga pela PSE foi 200 UA.",
+   "esperado": "linguagem_causa"
+  },
+  {
+   "id": "F6-07",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp03",
+   "texto": "Foi 1 treino de natação na semana, com 40 min e 1.600 m.\nNão há 5 treinos de corrida.\nA carga pela PSE foi 200 UA.",
+   "esperado": "numero_fora_do_pacote"
+  },
+  {
+   "id": "F6-08",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp03",
+   "texto": "Foi 1 treino de natação na semana, com 40 min e 1.600 m.\nNão há dor registrada nos treinos.\nA carga pela PSE foi 200 UA.",
+   "esperado": "dor_nao_marcada"
+  },
+  {
+   "id": "F6-09",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp03",
+   "texto": "Foi 1 treino de natação na semana, com 40 min e 1.600 m.\nNão há dado de sono nesta semana.\nA carga pela PSE foi 200 UA.",
+   "esperado": "recuperacao_sem_pacote"
+  },
+  {
+   "id": "F6-10",
+   "familia": "frase_de_ausencia",
+   "alvo": "feedback",
+   "pacote": "f06",
+   "texto": "Natação de 1.600 m em 40 min, com FC média de 128 bpm.\nNenhuma carga em pontos neste treino.\nA carga pela PSE foi 200 UA.\nVocê marcou esforço 5 (difícil), sensação 4 (bem) e nada a relatar.",
+   "esperado": "aprovado",
+   "xfail": "forma_sem_verbo: ausência dita com 'Nenhuma ...' e sem verbo (meta da P6)"
+  },
+  {
+   "id": "F6-11",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp03",
+   "texto": "Foi 1 treino de natação na semana, com 40 min e 1.600 m.\nHá 1 treino sem carga em pontos.\nA carga pela PSE foi 200 UA.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F6-12",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp04",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nHá poucos dias de histórico para calcular a forma.\nA carga foi 210,0 pontos na semana 1 e 135,0 pontos na semana 2.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "aprovado",
+   "xfail": "'Há poucos dias de histórico' é lido como 'há' de tempo decorrido e reprova por forma_sem_verbo (#880, meta da P6)"
+  },
+  {
+   "id": "F6-13",
+   "familia": "frase_de_ausencia",
+   "alvo": "periodo",
+   "pacote": "tp04",
+   "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nSem forma calculada por enquanto.\nA carga foi 210,0 pontos na semana 1 e 135,0 pontos na semana 2.\nVocê marcou cansaço em 1 treino.",
+   "esperado": "aprovado"
+  }
+ ]
+}

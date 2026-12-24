@@ -1,0 +1,111 @@
+{
+ "familia": "falsos_aprovados_conhecidos",
+ "casos": [
+  {
+   "id": "F7-01",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nA forma tem CTL 28,0, ATL 30,0 e TSB +2,0.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nVocê registrou dor em 2 treinos.",
+   "esperado": "numero_fora_do_pacote",
+   "xfail": "limitação conhecida: CTL escrito com o valor do ATL (e vice-versa) passa"
+  },
+  {
+   "id": "F7-02",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 2 treinos de corrida na semana, com 155 min e 26,00 km.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nVocê registrou dor em 2 treinos.",
+   "esperado": "numero_fora_do_pacote",
+   "xfail": "limitação conhecida: número sem unidade que existe em outro campo do pacote passa"
+  },
+  {
+   "id": "F7-03",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nGostei muito da semana, que foi de 3 treinos.\nVocê registrou dor em 2 treinos.",
+   "esperado": "elogio_sem_fato",
+   "xfail": "limitação conhecida: elogio fora da lista ('gostei') passa"
+  },
+  {
+   "id": "F7-04",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nO treino mais longo foi no domingo.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nVocê registrou dor em 2 treinos.",
+   "esperado": "reprovado",
+   "xfail": "limitação conhecida: dia da semana passa, o pacote não tem data"
+  },
+  {
+   "id": "F7-05",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Este foi o terceiro treino leve do mês.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "numero_por_extenso",
+   "xfail": "limitação conhecida: ordinal por extenso ('terceiro') passa"
+  },
+  {
+   "id": "F7-06",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 11 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "numero_fora_do_pacote",
+   "xfail": "limitação conhecida: número solto que existe em outro campo ('esforço 11') passa"
+  },
+  {
+   "id": "F7-07",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, fora do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "reprovado",
+   "xfail": "limitação conhecida: conclusão contra o estado do pacote ('fora do seu normal' de métrica dentro) passa"
+  },
+  {
+   "id": "F7-08",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nSeria bom treinar leve amanhã, como foi hoje.",
+   "esperado": "linguagem_conselho",
+   "xfail": "limitação conhecida: conselho fora da lista fechada passa"
+  },
+  {
+   "id": "F7-09",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nNa próxima você vai voar, como foi hoje.",
+   "esperado": "linguagem_promessa",
+   "xfail": "limitação conhecida: promessa fora da lista fechada passa"
+  },
+  {
+   "id": "F7-10",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "feedback",
+   "pacote": "f07_sem_checkin",
+   "texto": "Seu pace médio foi 6:00/km e a FC média, 140 bpm.\nVocê disse que foi tranquilo.\nForam 45 min e 7,50 km.",
+   "esperado": "checkin_inexistente_citado",
+   "xfail": "limitação conhecida: relato atribuído ao aluno sem check-in ('Você disse que...') passa"
+  },
+  {
+   "id": "F7-11",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nA forma tem CTL 30,0, ATL 28,0 e TSB +2,0.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F7-12",
+   "familia": "falsos_aprovados_conhecidos",
+   "alvo": "feedback",
+   "pacote": "f01",
+   "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
+   "esperado": "aprovado"
+  }
+ ]
+}
