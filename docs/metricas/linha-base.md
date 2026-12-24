@@ -71,6 +71,10 @@ Subir a `linha_base@3` (folga `TOLERANCIA_Z` no `|z| >= 2,5`) **não precisa de 
 
 **Medida com dado sintético (uma folga de 1e-9 aplicada no limite, só localmente, nada commitado).** Suíte inteira da API: 4.368 testes passaram; as duas falhas foram `test_versoes_e_parametros_da_v3_e_da_v2` (afirma `limite_fora == 2.5`; em código real a folga entra na comparação, não no parâmetro) e `test_zips_versionados_sao_os_do_gerador`, que falha igual sem a mudança. **Estados que mudam nas fixtures e nos oráculos de hoje: 0** (ADR 0011, `tipo-linha-base-oraculo`, `atencao-oraculo`, `recuperacao-oraculo`, fixtures do chat e do professor). O efeito real está só nos casos de borda exata, como os 272 sintéticos de 250 a 500 s/km da #920 (de `dentro` para `fora`).
 
+**Plano da #931 (o que buscar na troca).** Rodar a busca por `linha_base@3` no repositório inteiro, não só em `services/api`. Além do já listado, faltam: `tests/` da raiz (`test_e2e_meta16.py:381` falha na troca; `test_e2e_meta7`, `test_e2e_meta12`, `test_fixtures_meta7`, `test_fixtures_meta9` e os oráculos de meta7 e meta9), `packages/api-client/exemplos/atividade-esforcos.json`, `apps/mobile/__fixtures__/atividades.ts` e `apps/mobile/scripts/capturas-lib.js`.
+
+**Exceção consciente: `fatos_treino` não sobe.** O docstring de `fatos_treino.py` pede subir `VERSAO` a qualquer mudança e o pacote embute `linha_base.versao`; mesmo assim a #931 não sobe `fatos_treino`. Consequência assumida: `fatos_treino@3` passa a cobrir pacotes com duas versões da linha de base (`@3` e `@4`). Risco: só um `|z|` exatamente em 2,5 na borda, que é justamente o que a folga corrige.
+
 **Resposta: sem migração, sem coluna nova, sem ADR nova.** Nenhum código de produção muda nesta issue.
 
 ## Testes
