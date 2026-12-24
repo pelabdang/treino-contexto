@@ -52,7 +52,7 @@ def _rascunho(pacote, texto):
 
 
 def test_versoes():
-    assert cp.VERSAO == "checagens_periodo@4" and cr.VERSAO == "checagens_rascunho@3"
+    assert cp.VERSAO == "checagens_periodo@5" and cr.VERSAO == "checagens_rascunho@4"
     assert prompt_periodo.VERSAO == "feedback_periodo_prompt@4" and prompt_rascunho.VERSAO == "rascunho_prompt@4"
 
 

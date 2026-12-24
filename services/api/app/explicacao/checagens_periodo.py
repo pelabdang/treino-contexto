@@ -1,4 +1,4 @@
-"""Checagens do texto da IA de semana e quinzena: `checagens_periodo@4` (issue #815; ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência").
+"""Checagens do texto da IA de semana e quinzena: `checagens_periodo@5` (issue #815; ADR 0019, item 7; adendo 25 da ADR 0004, "Regras da ciência").
 
 Função pura: sem banco, sem rede, sem IA, sem log. Confere o texto contra o pacote `fatos_periodo@1` e devolve se foi aprovado e, se não, só os
 **códigos** dos motivos (nunca o texto nem o termo que reprovou). **Reusa** as funções e as listas da `checagens_feedback` (`checagens.py`):
@@ -30,7 +30,7 @@ from typing import Any
 
 from app.explicacao import checagens as fb
 
-VERSAO = "checagens_periodo@4"
+VERSAO = "checagens_periodo@5"
 PREFIXO_DO_PACOTE = "fatos_periodo@"
 
 LINHAS_MIN, LINHAS_MAX = 3, 6  # ADR 0019, item 7
@@ -186,7 +186,7 @@ def forma(texto: str, linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
     motivos = fb._forma(texto, linhas, pacote) - {"forma_linhas", "forma_tamanho_linha"}
     # A linha da recuperação no formato do adendo 3 ("Sono: 7 h 3 min por noite (...), dentro do normal de 7 h 15 min.", a frase fixa de poucas
     # noites) é um rótulo seguido de valores, sem verbo, por desenho: não reprova por `forma_sem_verbo` (`@3`, #894). As outras linhas, sim.
-    if "forma_sem_verbo" in motivos and all(fb._tem_verbo(x) or _LINHA_DE_RECUPERACAO.match(fb._plano(x)) for x in linhas):
+    if "forma_sem_verbo" in motivos and all(fb._tem_verbo(x) or _LINHA_DE_RECUPERACAO.match(fb._plano(rotulo_fc_repouso(x))) for x in linhas):
         motivos.discard("forma_sem_verbo")
     if not LINHAS_MIN <= len(linhas) <= LINHAS_MAX + len((pacote.get("recuperacao") or {}).get("medidas") or []):
         motivos.add("forma_linhas")
@@ -263,9 +263,24 @@ _NUMERO_COM_UNIDADE = re.compile(r"(?<![\w,.])(\d+(?:,\d+)?)\s?(h|min|ms|bpm)(?!
 _NOITES = re.compile(r"(?<![\w,.])(\d+)(?: de (\d+))? noites?(?!\w)")  # `@4`: "N de T noites" confere os dois números
 
 
+_FC_REPOUSO_VARIANTE = re.compile(r"(?<!\w)fc\s+(?:de\s+|em\s+)?repouso(?!\w)", re.IGNORECASE)
+
+
+def rotulo_fc_repouso(linha: str) -> str:
+    """`@5` (#924): "FC repouso" e "FC em repouso" valem como "FC de repouso" (a mesma medida) para as regras da recuperação; sem isso a frase
+    escapava da conferência de número e direção (rodada da #923). Só a leitura; o texto original segue para a forma (tamanho de linha)."""
+    return _FC_REPOUSO_VARIANTE.sub("FC de repouso", linha)
+
+
 def frase_poucas_noites(medida: str, n: int, total: int, escopo: str) -> str:
     """A frase fixa de `poucas_noites` (adendo 3, seção 2): "Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal."."""
     return f"{_ROTULO[medida]}: {n} de {total} noites com dado nesta {'quinzena' if escopo == 'quinzena' else 'semana'}; sem comparação com o normal."
+
+
+def frase_poucas_noites_cortada(medida: str, n: int, total: int, escopo: str) -> str:
+    """`@5` (#924): a frase fixa cortada antes do "; sem comparação com o normal" ("Sono: 3 de 7 noites com dado nesta semana."). Passa só assim: n e total
+    do pacote, sem valor, direção, comparação nem comentário; qualquer palavra ou número a mais cai nas regras de sempre."""
+    return frase_poucas_noites(medida, n, total, escopo).split(";")[0] + "."
 
 
 def _numeros_do_texto_da_medida(m: Mapping[str, Any]) -> set[tuple[str, str]]:
@@ -306,7 +321,7 @@ def _poucas_noites_tolerada(mascarada: str, medidas: Mapping[str, Mapping[str, A
 
 
 def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
-    """Sono, VFC e FC de repouso do período no texto (adendo 3 da ADR 0019, seção 4; `checagens_periodo@4`). Só as frases que falam das
+    """Sono, VFC e FC de repouso do período no texto (adendo 3 da ADR 0019, seção 4; `checagens_periodo@5`). Só as frases que falam das
     três medidas são tocadas; o pacote é o bloco `recuperacao` do `fatos_periodo@2` (`medidas[]` com `medida`, `estado`, `n`, `total`, `*_texto`).
 
     1. Sem o bloco, ou com ele `sem_dado`, ou medida que o bloco não traz (`sem_dado`): citar reprova (`recuperacao_sem_pacote`).
@@ -320,10 +335,11 @@ def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
     bloco = pacote.get("recuperacao") or {}
     medidas = {m.get("medida"): m for m in bloco.get("medidas") or []}
     escopo = (pacote.get("periodo") or {}).get("escopo", "semana")
-    fixas = {fb._plano(frase_poucas_noites(c, m["n"], m["total"], escopo)).rstrip("."): c
-             for c, m in medidas.items() if m.get("estado") == "poucas_noites"}
+    fixas = {fb._plano(f(c, m["n"], m["total"], escopo)).rstrip("."): c
+             for c, m in medidas.items() if m.get("estado") == "poucas_noites" for f in (frase_poucas_noites, frase_poucas_noites_cortada)}
     motivos: set[str] = set()
     citou_aprendendo = False
+    linhas = [rotulo_fc_repouso(x) for x in linhas]
     frases = [y for linha in linhas for x in re.split(r"(?<=[.!?])\s+", linha) for y in _separar_no_ponto_e_virgula(x, pacote) if y.strip()]
     for frase in frases:
         plano = fb._plano(frase)
@@ -331,7 +347,8 @@ def recuperacao(linhas: list[str], pacote: Mapping[str, Any]) -> set[str]:
             continue
         sem_ponto = plano.strip().rstrip(".")
         if sem_ponto in fixas:
-            fixas.pop(sem_ponto)  # a frase fixa vale uma vez; o que sobra dela é conferido abaixo
+            medida_fixa = fixas[sem_ponto]  # a frase fixa (inteira ou cortada, `@5`) vale uma vez por medida; o que sobra dela é conferido abaixo
+            fixas = {k: v for k, v in fixas.items() if v != medida_fixa}
             continue
         mascarada = fb._mascarar_rotulos(plano, pacote)
         if not medidas:

@@ -2,10 +2,10 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-23
+atualizado: 2026-12-24
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-rascunho]], [[metricas/fatos-periodo]], [[metricas/feedback-professor-oraculo]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
-# Checagens do texto da IA de semana e quinzena (`checagens_periodo@4`)
+# Checagens do texto da IA de semana e quinzena (`checagens_periodo@5`)
 
 > **`@3` (#894, 23/12): a recuperação do período** (sono, VFC e FC de repouso do bloco `recuperacao` do `fatos_periodo@2`, [[metricas/fatos-periodo]]). Função `checagens_periodo.recuperacao`, também usada pelo ramo de período da `checagens_rascunho@2`. Só as frases que falam das três medidas são tocadas:
 >
@@ -69,6 +69,12 @@ A rodada no Groq da #901 (23/12, contagens em [[modulos/camada-llm]]) aprovou 4 
 
 ## Segunda rodada no Groq (24/12, #916): `checagens_periodo@4` e `checagens_rascunho@3`
 11 chamadas, 6 aprovadas e 5 reprovadas; detalhe em [[modulos/camada-llm]], "Segunda rodada com o provedor de verdade, Meta 20". **Botão: 4 de 4 aprovadas** (antes 1 de 4). **Rascunho:** 1 de 4 na primeira chamada (antes 0 de 4), 2 de 4 com a nova tentativa. Reprovou só `recuperacao_forma` 5 e `recuperacao_mistura` 1; os códigos que a #916 atacou (`linguagem_conselho`, `nome_fora_do_pacote`, `forma_linhas`, `numero_por_extenso`, `forma_sem_verbo`) não reprovaram. As 5 reprovações são de duas causas lidas na memória do processo: a frase pronta de `poucas_noites` cortada antes de "; sem comparação com o normal" (4 respostas) e o rótulo "FC repouso" sem o "de" (1 resposta, e uma aprovada que o escapou: lacuna da checagem, não corrigida). Propostas na nota do módulo.
+
+## Versão `@5` (#924): o que a segunda rodada da #923 mostrou
+Sem chamar o provedor; textos escritos à mão em `tests/explicacao/test_checagens_fc_repouso_924.py`. Dois achados, dois ajustes pequenos:
+- **"FC repouso" é a FC de repouso:** o rótulo sem "de" (e "FC em repouso") não era lido como a medida, então a frase escapava da conferência de número e direção. Agora a regra da recuperação (e a exceção de `forma_sem_verbo` da linha de rótulo) lê "FC repouso", "FC em repouso" e "FC de repouso", em qualquer caixa e com mais de um espaço, como a mesma medida: a leitura certa passa, número errado (`numero_fora_do_pacote`), direção errada (inclusive a da VFC dita na FC de repouso, `recuperacao_forma`), valor de outra medida e medida fora do pacote reprovam como antes. "FC média" ou "FC" sozinha não é tocada. A regra de nome próprio do texto inteiro não mudou (uma variante em maiúsculas no meio da frase, como "FC REPOUSO", segue reprovando por ela).
+- **`poucas_noites` cortada:** além da frase pronta inteira e da reescrita da `@4`, passa a frase **cortada antes do "; sem comparação com o normal"**, e só ela: "Sono: 3 de 7 noites com dado nesta semana." (ou "quinzena"), igual palavra por palavra à frase pronta sem a segunda parte, com `n` e `total` do pacote. Qualquer valor, direção, comparação, comentário, causa, julgamento, outro número ou outra medida a mais cai nas regras de sempre (teste de mutação com 17 variações reprovadas). Vale uma vez por medida, a inteira ou a cortada. Escolha: o menor ajuste seguro; o prompt não mudou (os dois prompts de período estão perto do teto de 4.000 caracteres) e o "; sem comparação" segue sendo o que o prompt manda.
+- **Rascunho:** `checagens_rascunho@4` (usa a mesma função `recuperacao`).
 
 ## Código e teste
 - Código: `services/api/app/explicacao/checagens_periodo.py` (e o ramo de período em `checagens_rascunho.py`)
