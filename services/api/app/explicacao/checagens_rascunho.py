@@ -1,4 +1,4 @@
-"""Checagens do rascunho do professor, de treino e de periodo: `checagens_rascunho@3` (ADR 0019, itens 2A e 7; ADR 0004, adendo 25).
+"""Checagens do rascunho do professor, de treino e de periodo: `checagens_rascunho@4` (ADR 0019, itens 2A e 7; ADR 0004, adendo 25).
 
 Funcao pura, sobre as funcoes e listas da `checagens_feedback` (mudar uma lista de la sobe as duas versoes): sem banco, rede, IA ou log.
 Menos estrita onde o texto e do professor (primeira pessoa e "professor" liberados, linhas livres) e igual onde a IA poderia inventar.
@@ -23,7 +23,7 @@ from app.explicacao import checagens as fb
 from app.explicacao import checagens_periodo as cp
 from app.llm import prompt_rascunho
 
-VERSAO = "checagens_rascunho@3"
+VERSAO = "checagens_rascunho@4"
 
 TEXTO_MAX_CARACTERES = 700  # treino (ADR 0019, item 5)
 TEXTO_MAX_CARACTERES_PERIODO = 1000  # semana e quinzena (ADR 0019, item 5)
