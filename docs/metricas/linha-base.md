@@ -52,6 +52,31 @@ Exemplo sintético de carga por hora, janela 50, 50, 52, 54, 61, 62, 62, 62, 62 
 (fora) na `@2` e 2,0 (dentro) na `@3`. Mais casos e as sessões-alvo das fixtures
 em [[metricas/tipo-linha-base-oraculo]] (nas fixtures, as janelas de 84 dias incluem mais treinos que o exemplo acima).
 
+## Troca de versão (mapa da #930, para a #920/#931)
+Subir a `linha_base@3` (folga `TOLERANCIA_Z` no `|z| >= 2,5`) **não precisa de migração, de coluna nova nem de ADR nova**: só ADR 0011 ganha um adendo curto.
+
+**Onde a versão e o limite são lidos (nada grava).** `linha_base.VERSAO` e `PADRAO.limite_fora` não existem em nenhuma tabela nem em migração (`app/db`, `alembic`: zero ocorrências); o resultado é calculado a cada leitura.
+- `metricas/linha_base.py`: `_metrica` compara `abs(z) >= limite_fora`; `PARAMETROS_V2` reproduz a @2.
+- `servicos/linha_base_leitura.py`: monta o resultado por atividade e em lote (`lb.VERSAO` no `LinhaBase` e no `LinhaBaseTexto`); `rotas/atividades.py` o devolve em `GET /atividades/{id}/linha-base` (`versao` é só texto na resposta).
+- `metricas/normal_treino.py` (selo `normal_treino@1`, lista de atividades e triângulo da evolução: `servicos/evolucao_serie.py`) e `servicos/fatos_periodo_banco.py` (estado por métrica dos treinos do período): leem o `estado`, não a versão.
+- `metricas/atencao.py` (`atencao@3`) usa `PADRAO.limite_fora` direto (`abs(z) >= limite_fora`): muda junto; o número da `atencao` sobe junto na #931 porque o resultado pode mudar (a conta da caixa do dia não grava nada). `servicos/evolucao_serie.py` usa `FORA_DESVIOS = PADRAO.limite_fora` para a faixa do gráfico (mediana ± 2,5 desvios): a faixa não muda (a folga é de 1e-9).
+- `explicacao/fatos_treino.py` grava `linha_base.versao` **dentro do pacote** de fatos do treino (`fatos_treino@3`); `explicacao/ferramentas_chat.py` (`ler_linha_base`) devolve a versão na resposta da ferramenta. O pacote não é guardado.
+- Texto fixo da versão: 23 ocorrências de `linha_base@3` em `app/` (docstrings e comentários, mais o `VERSAO`), 15 em `tests/` (inclui `tests/fixtures/chat*/perguntas.json` e `feedback_professor/resumos.json`), 60 arquivos em `docs/`, e o `openapi.json` do `packages/api-client` (descrição da rota), o `CartaoNormal.tsx` e a API falsa do app (só comentário). Trocar o número é mecânico; o `openapi.json` e o `schema.d.ts` precisam ser regerados.
+
+**O que acontece com o que já está gravado.**
+- Feedback de treino (`feedback_treino`, rascunho do operador e "da IA"): fica `desatualizado` só por `versao_fatos` (`fatos_treino@N`), check-in, noite, clima, tipo ou transição (`servicos/feedback.py`, `motivos_desatualizado`). A versão da linha de base **não** entra nessa conta. Subir só a `linha_base` **não** marca nada: o texto antigo segue `pronto`, mesmo que uma métrica tenha virado de `dentro` para `fora`. Para marcar tudo, é preciso subir também `fatos_treino` (decisão do Theo; regenera por pedido, custa uso da IA).
+- Feedback de período (`feedback_ia_periodo`): `pacote_visto` é o SHA-256 do pacote; o pacote do período guarda só contagens de estado por métrica, não o número da `linha_base`. Fica `desatualizado` só se alguma contagem mudar (ou seja, se algum treino cruzar o limite). Sem virada, nada acontece.
+- Rascunhos e `uso_ia`: não guardam versão da linha de base; sem efeito.
+- Selo, lista, evolução, caixa do dia e ferramentas do chat: calculados na leitura; passam a ter o estado novo na próxima leitura, sem nada a refazer.
+
+**Medida com dado sintético (uma folga de 1e-9 aplicada no limite, só localmente, nada commitado).** Suíte inteira da API: 4.368 testes passaram; as duas falhas foram `test_versoes_e_parametros_da_v3_e_da_v2` (afirma `limite_fora == 2.5`; em código real a folga entra na comparação, não no parâmetro) e `test_zips_versionados_sao_os_do_gerador`, que falha igual sem a mudança. **Estados que mudam nas fixtures e nos oráculos de hoje: 0** (ADR 0011, `tipo-linha-base-oraculo`, `atencao-oraculo`, `recuperacao-oraculo`, fixtures do chat e do professor). O efeito real está só nos casos de borda exata, como os 272 sintéticos de 250 a 500 s/km da #920 (de `dentro` para `fora`).
+
+**Plano da #931 (o que buscar na troca).** Rodar a busca por `linha_base@3` no repositório inteiro, não só em `services/api`. Além do já listado, faltam: `tests/` da raiz (`test_e2e_meta16.py:381` falha na troca; `test_e2e_meta7`, `test_e2e_meta12`, `test_fixtures_meta7`, `test_fixtures_meta9` e os oráculos de meta7 e meta9), `packages/api-client/exemplos/atividade-esforcos.json`, `apps/mobile/__fixtures__/atividades.ts` e `apps/mobile/scripts/capturas-lib.js`.
+
+**Exceção consciente: `fatos_treino` não sobe.** O docstring de `fatos_treino.py` pede subir `VERSAO` a qualquer mudança e o pacote embute `linha_base.versao`; mesmo assim a #931 não sobe `fatos_treino`. Consequência assumida: `fatos_treino@3` passa a cobrir pacotes com duas versões da linha de base (`@3` e `@4`). Risco: só um `|z|` exatamente em 2,5 na borda, que é justamente o que a folga corrige.
+
+**Resposta: sem migração, sem coluna nova, sem ADR nova.** Nenhum código de produção muda nesta issue.
+
 ## Testes
 `services/api/tests/metricas/test_linha_base.py` (oráculo da #261 na `@3`, exemplo da ADR na `@2` e na `@3`, e bordas: 84 dias, base própria da transição, anterior à sessão, limite 2,5, piso de cada métrica, 7 amostras `aprendendo`, igual à `@2` quando o piso não age).
 
