@@ -34,6 +34,22 @@ Mediana e MAD: Leys et al. (2013), J. Exp. Soc. Psychol. 49(4):764-766. Constant
 **escolha nossa**, sem artigo e sem calibração (Angelo, 12/11, "ok para as cinco"; rever depois de uns 30 dias olhando só contagens). `VERSAO = "recuperacao@1"`;
 sobe quando mudar janela, mínimo, piso, limite, medida ou a regra da noite do treino.
 
+## Troca de versão (mapa da #930, para a #920/#931)
+Subir a `recuperacao@1` (folga `TOLERANCIA_Z` em `z <= -2,0` e `z >= 2,0`) **não precisa de migração, de coluna nova nem de ADR nova** (adendo curto à ADR 0014).
+
+**Onde a versão e o limite são lidos.** Só em memória: `recuperacao.VERSAO` e `limite_fora` não estão em nenhuma coluna. A tabela `recuperacao_dia` guarda as medidas da noite e a `versao_leitura` do **leitor do Garmin** (`saude_garmin@N`), que é outra versão e não muda.
+- `metricas/recuperacao.py`: o estado `abaixo`/`acima`/`dentro` (`z <= -limite` / `z >= limite`).
+- `servicos/recuperacao_pacote.py` e `recuperacao_banco.py`: banco para a função pura, a cada leitura.
+- `explicacao/fatos_treino.py`: o bloco `recuperacao` do pacote do treino leva `versao` (`r.versao`); `explicacao/ferramentas_chat.py` (`ler_recuperacao`) devolve `rc.VERSAO`.
+- `recuperacao_periodo@1` (`metricas/recuperacao_periodo.py`) já tem a folga desde a #917 e tem versão própria; a `recuperacao@1` fica igual a ele depois da troca.
+- Texto fixo: 9 ocorrências de `recuperacao@1` em `app/`, 10 em `tests/`, 48 arquivos em `docs/`.
+
+**O que acontece com o que já está gravado.** Igual à linha de base: a versão da recuperação não entra em `motivos_desatualizado`; o feedback de treino muda para `desatualizado` pelo motivo `noite` só quando o `importado_em` da noite muda (ADR 0014, item 4b), não por troca de versão. Feedback de período só muda se a contagem de noites `abaixo`/`acima` mudar (`pacote_visto`). Sem coluna a migrar.
+
+**Medida.** Mesma execução da [[metricas/linha-base]] (folga de 1e-9 só local): **0 estados mudam** nas fixtures e no `recuperacao-oraculo` (inclui o caso de limite exato de 391,5 e 478,5 min do oráculo, que já cai do lado certo); os 4.368 testes passaram, com as exceções descritas lá.
+
+**Resposta: sem migração, sem coluna nova, sem ADR nova.** Nenhum código de produção muda nesta issue.
+
 ## Exemplo à mão
 Sono em minutos, 14 noites: 400, 410, 420, 420, 425, 430, 435, 435, 440, 440, 445, 450, 460, 470. Mediana 435; MAD 12,5; desvio `max(18,5325; 21,75) = 21,75`.
 Noite de 345 min: `z = -4,138`, abaixo. A de 420 min: `z = -0,690`, dentro. Com 13 noites: aprendendo. Todos os casos, com a conta, em [[metricas/recuperacao-oraculo]].
