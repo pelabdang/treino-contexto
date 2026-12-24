@@ -46,6 +46,7 @@ class Parametros:
 
 
 PADRAO = Parametros()
+TOLERANCIA_Z = 1e-9  # #917: o limite |z| = 2,0 compara com esta folga, por causa do ponto flutuante
 
 
 @dataclass(frozen=True)
@@ -115,7 +116,10 @@ def _medida(chave: str, periodo: Sequence[float], normal: Sequence[float], total
         return MedidaPeriodo(estado=APRENDENDO, valor=valor, valor_texto=_texto(chave, valor), **base)
     mediana, desvio = medida_robusta(normal, p)
     z = (valor - mediana) / desvio
-    estado = ABAIXO if z <= -p.limite_fora else ACIMA if z >= p.limite_fora else DENTRO
+    # O limite pertence ao estado (|z| >= 2,0). Com uma tolerância de ponto flutuante (#917): o piso 0,05 x 48 dá 2,4000000000000004 e
+    # (52,8 - 48) / 2,4 sai 1,9999999999999984, que é 2,0 na conta exata. Tolerância 1e-9, muito abaixo de qualquer diferença real (valores de 1 min, 1 ms, 1 bpm).
+    limite = p.limite_fora - TOLERANCIA_Z
+    estado = ABAIXO if z <= -limite else ACIMA if z >= limite else DENTRO
     return MedidaPeriodo(
         estado=estado, valor=valor, mediana=mediana, desvio=desvio, z=z, valor_texto=_texto(chave, valor),
         normal_texto=_texto(chave, mediana),
