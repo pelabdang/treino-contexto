@@ -104,7 +104,7 @@ em captura (repositório público); 390 de largura, tema claro e escuro.
 ## Meta 12: o treino inteiro na tela (#463)
 Spec escrita **antes** das telas #465, #466, #467 e #237. Decisões do Angelo de 17/11 ([[produto/roadmap]], Meta 12): carga e
 forma do dia **em números, sem gráfico, como estimativa**; rótulo de transição **corrigível pelo atleta**; seção "comparado com o
-seu normal" pela `linha_base@3` (#462). Todos os números abaixo são **sintéticos**. Esboço do tema claro, em 360 de largura:
+seu normal" pela `linha_base@4` (#462). Todos os números abaixo são **sintéticos**. Esboço do tema claro, em 360 de largura:
 ![[design/telas/treino/meta-12-claro.svg]]
 (arquivo `docs/design/telas/treino/meta-12-claro.svg`). O tema escuro usa a coluna "escuro" de [[design/tokens]]; nenhuma cor nova.
 
@@ -173,7 +173,7 @@ A **faixa do treino** ([[design/guia-visual]]) fica **fora desta meta**: a lista
 em texto da faixa. Ela pode entrar depois sem mudar o cartão.
 
 ### Cartão "Comparado com o seu normal"
-Responde: "este treino foi diferente do que eu costumo fazer?". Vem de `linha_base` (`linha_base@3`, [[metricas/linha-base]]).
+Responde: "este treino foi diferente do que eu costumo fazer?". Vem de `linha_base` (`linha_base@4`, [[metricas/linha-base]]).
 É sempre **comparação com o histórico do próprio atleta, nunca julgamento**.
 
 ```
@@ -366,7 +366,7 @@ Se a natação passar a ter pace (por 100 m), a unidade deixa de ser fixa; aí v
 | Normal | `linha_base.estado`, `motivo`, `texto` (só sem base) | existe | ler |
 | Normal | `linha_base.metricas[]`: `chave`, `rotulo`, `estado`, `texto`, `diferenca_texto`, `mediana_texto`, `n`, `unidade` | existe | ler |
 | Normal | **`metricas[].valor_texto`** | existe na camada de serviço, não sai no `MetricaBaseOut` | **decidido (Theo, 17/11):** expor |
-| Normal | `linha_base.versao` (`linha_base@3`) | existe | a tela não usa; a QA confere |
+| Normal | `linha_base.versao` (`linha_base@4`) | existe | a tela não usa; a QA confere |
 | Carga | `carga.estado`, `carga` (número), `metodo`, `motivo` | existe, **número sem arredondar** e motivo só em código | **decidido (Theo, 17/11):** `carga.valor_texto` (1 casa, vírgula, "87,4") e `carga.texto` (redação da tabela de motivos) |
 | Carga | `carga.metodo` | existe (código) | **decidido (Theo, 17/11):** `carga.metodo_texto` ("Estimada pela FC.") |
 | Forma do dia | CTL, ATL e TSB do dia local do treino | só em `GET /atletas/{id}/carga`, que devolve a série inteira | **decidido (Theo, 17/11):** bloco novo `forma_do_dia` no `GET` da atividade, calculado na leitura |

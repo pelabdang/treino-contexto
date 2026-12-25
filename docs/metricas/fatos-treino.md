@@ -31,7 +31,7 @@ Nenhuma. Função pura `fatos_treino(atividade, checkin, linha_base, motivos_sem
 - Valor à mão conferido no teste (F07 do oráculo, corrida de 7,50 km em 2700 s sem histórico): pace 2700 / 7,5 = "6:00/km"; carga 30,0 / 0,75 h = "40,0 pontos/h"; as três métricas `aprendendo` com n = 0.
 
 ## O que mudou na `@2` (ADR 0014, issue #374)
-- **Bloco `recuperacao`**, depois de `clima`: a noite anterior ao treino comparada com o normal do atleta (`recuperacao@1`, [[metricas/recuperacao]]). Com `estado = ok`:
+- **Bloco `recuperacao`**, depois de `clima`: a noite anterior ao treino comparada com o normal do atleta (`recuperacao@2`, [[metricas/recuperacao]]). Com `estado = ok`:
   `versao`, `estado`, `motivo` (`null`), `janela_noites` (28), `minimo_noites` (14) e `medidas[]` na ordem `sono`, `vfc`, `fc_repouso` (cada uma com `chave`, `estado`,
   `valor`, `valor_texto`, `normal_texto`, `diferenca_texto`, `n`). Com `sem_dado`: só `versao`, `estado` e `motivo` (`sem_noite`, `treino_de_madrugada`, `fora_do_periodo`). `null`
   quando quem chama não passa a recuperação. Textos: sono "5 h 45 min", VFC "41 ms", FC de repouso "58 bpm", **arredondados** (minuto, ms, bpm) antes de comparar; a diferença
@@ -55,7 +55,7 @@ Nenhuma. Função pura `fatos_treino(atividade, checkin, linha_base, motivos_sem
 O `feedback_prompt@9` e as `checagens_feedback@6` cobrem o bloco `recuperacao` ([[metricas/checagens-feedback]]). A rodada com o provedor de verdade é a #376.
 
 ## Dados de entrada
-A recuperação da noite do treino (`recuperacao@1`, [[metricas/recuperacao]]), lida do banco pelo adaptador (veja acima); a função pura recebe o resultado pronto.
+A recuperação da noite do treino (`recuperacao@2`, [[metricas/recuperacao]]), lida do banco pelo adaptador (veja acima); a função pura recebe o resultado pronto.
 Os do `GET` da atividade, já calculados: a atividade (lê só `modalidade`, `subtipo`, `tipo_treino`, `duracao_s`, `distancia_m`, `fc_media`), o check-in (lê só `pse`, `sensacao`, `nada_a_relatar` e os atalhos),
 o resultado da `linha_base@2`, o clima (`ClimaFatos`), a `carga@2` (`CargaFatos`) e os esforços (`EsforcosFatos`). A `carga_pse@1` é calculada dentro, com a função pura da Meta 8.
 

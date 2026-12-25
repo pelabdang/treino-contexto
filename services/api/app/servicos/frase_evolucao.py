@@ -19,7 +19,7 @@ REGRAS (todas sobre a data LOCAL do treino; `hoje` vem de quem chama, como `hoje
   Condicionamento (`ctl`): os pontos sao dias (`aprendendo` marca o dia que ainda aprende). Compara o de ontem com o de 28 dias antes; limiar =
     max(2, 5% do de 28 dias antes), sobre inteiros; dia `aprendendo` em qualquer ponta: so o valor. Acrescenta o maior valor do periodo (dias sem aprender).
 
-Os pisos de pace (3%), FC (4 bpm) e carga por hora (5%) sao os da `linha_base@3`; os demais (3% em eficiencia e velocidade, 10% em volume, 5%/2 pontos em
+Os pisos de pace (3%), FC (4 bpm) e carga por hora (5%) sao os da `linha_base@4`; os demais (3% em eficiencia e velocidade, 10% em volume, 5%/2 pontos em
 condicionamento), as janelas, o minimo e o 20% sao ESCOLHA DE ENGENHARIA para descrever, sem artigo e sem calibracao. Fonte da mediana e da MAD:
 Leys et al. (2013), J. Exp. Soc. Psychol. 49(4):764-766 (citacao a conferir, ADR 0011); condicionamento: Banister et al. (1976).
 """

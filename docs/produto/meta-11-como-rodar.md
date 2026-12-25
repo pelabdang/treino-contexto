@@ -11,7 +11,7 @@ links: [[produto/meta-10-como-rodar]], [[produto/meta-8-como-rodar]], [[produto/
 
 
 Passo a passo da Meta 11 com dado sintético: Postgres próprio, migrações até a 0016, o professor do piloto e oito atletas **fictícios** com vínculo e
-consentimento (`worker.carregar_professor`), alguns treinos sintéticos, o `GET /professores/{id}/caixa-do-dia` com a `atencao@3`, o `PUT` em lote do
+consentimento (`worker.carregar_professor`), alguns treinos sintéticos, o `GET /professores/{id}/caixa-do-dia` com a `atencao@4`, o `PUT` em lote do
 tipo e a tela `/caixa-do-dia`. **Só dado sintético, sem rede, sem conta do Garmin e sem dado de aluno real.** As regras estão na
 [[decisoes/0015-caixa-do-dia-do-professor]] (aceita em 16/11) e a nota da regra em [[metricas/atencao]].
 **Check-in, observação e feedback são dado de saúde:** use só os valores sintéticos daqui e das fixtures.
@@ -113,7 +113,7 @@ with SessionLocal() as s:
    `CORS_ORIGENS` é a origem do Expo web do passo 7 (`http://localhost:8084`, a mesma porta): sem ela o navegador bloqueia o `GET` e a tela mostra "Não foi possível falar com o servidor". O `curl` não precisa dela. Esperado: `200`, `cache-control: no-store`, `versao` `atencao@3`, `hoje` com a data de hoje, `janela_atencao_dias` 7 e `janela_novos_dias` 14. Em `alunos[]`
    (a ordem é a da API; o app não reordena):
    - **Ana** (id 1), com o treino 1 e o motivo `dor`: "Treino de <dia> com dor marcada no check-in.";
-   - **Carla** (id 5), com o treino 3 e o motivo `checkin_vencendo`: "Treino de <dia> sem check-in há 6 dias." (`atencao@3`, #727: o texto não fala mais em prazo);
+   - **Carla** (id 5), com o treino 3 e o motivo `checkin_vencendo`: "Treino de <dia> sem check-in há 6 dias." (`atencao@4`, #727: o texto não fala mais em prazo);
    - **Igor, Helena, Bruno e Davi** com `sem_motivo` `true` e a frase "Nada a destacar nos últimos 7 dias.";
    - o atleta **sem consentimento** e o **de outro professor não aparecem**, nem na lista nem nos novos, nem como erro.
 
@@ -164,7 +164,7 @@ Resolvidas na `atencao@2` (#454): a modalidade `outra` saiu do aviso `checkin_ve
 
 ## Achados do guia
 - **O `carregar_professor` só grava identidade.** Não existe comando que carregue os treinos de `tests/fixtures/meta11/treinos.json`: aquele arquivo é a
-  **entrada da `atencao@3`** no oráculo, não linhas do banco. Por isso o passo 4 usa um script próprio (`carregar_treinos.py`). Um comando de carga dos treinos
+  **entrada da `atencao@4`** no oráculo, não linhas do banco. Por isso o passo 4 usa um script próprio (`carregar_treinos.py`). Um comando de carga dos treinos
   da Meta 11 seria uma issue à parte.
 - **Só `dor` e `checkin_vencendo` aparecem pelo banco sintético deste guia.** `fora_do_normal` exige a linha de base (8 treinos do mesmo tipo) e
   `divergencia`, a semana-padrão do atleta; o oráculo cobre os quatro.

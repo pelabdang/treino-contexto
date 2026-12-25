@@ -15,7 +15,7 @@ PARAMETROS = {
     "MINIMO_TREINOS": 8,  # (Angelo, 09/11)
     "LIMITE_FORA": 2.5,  # A confirmar 3
     "PISO_REL": 0.02,  # calibração #269; vale para a métrica sem piso próprio
-    # linha_base@3 (Angelo, 17/11, #462): piso por métrica; o maior entre o relativo (x |mediana|) e o absoluto (bpm)
+    # linha_base@4 (Angelo, 17/11, #462): piso por métrica; o maior entre o relativo (x |mediana|) e o absoluto (bpm)
     "PISO_REL_POR_METRICA": {"pace_medio": 0.03, "melhor_pace": 0.03, "carga_hora": 0.05},
     "PISO_ABS_POR_METRICA": {"fc_media": 4.0, "fc_melhor_tiro": 4.0},
     "MAD_ESCALA": 1.4826,
@@ -91,7 +91,7 @@ SEM_LINHA_BASE = {
     "2026-01-20/cor1": "sem_tipo",
 }
 
-# Linha de base esperada nas sessões-alvo (linha_base@3): id -> métrica -> (estado, n, mediana, desvio, z).
+# Linha de base esperada nas sessões-alvo (linha_base@4): id -> métrica -> (estado, n, mediana, desvio, z).
 # estado: fora | dentro | aprendendo | sem_valor. Para aprendendo e sem_valor, mediana, desvio e z são None.
 # Janela de 84 dias, só treinos anteriores à sessão, mínimo 8, mesmo grupo (isolada x transição).
 # desvio = max(1,4826 x MAD, piso da métrica: pace 3% x |mediana|, carga/h 5% x |mediana|, FC 4 bpm); z = (valor - mediana) / desvio. A carga por hora das fixtures é a carga da

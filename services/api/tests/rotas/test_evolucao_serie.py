@@ -10,13 +10,13 @@ from app.metricas import carga as cg
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 from tests.acesso_de_teste import sem_login
+from tests.relogio_fixo import HOJE, relogio_fixo  # noqa: F401  (fixture)
 
-HOJE = datetime.now(timezone.utc).date()
 SEMANA = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
 
 
 @pytest.fixture
-def client(session):
+def client(session, relogio_fixo):
     a = criar_app("http://localhost:8081")
     a.dependency_overrides[get_session] = lambda: session
     return TestClient(sem_login(a))
@@ -81,7 +81,7 @@ def test_pace_leve_oraculo_do_caio(client, session, atleta):
 
 def test_faixa_do_normal_e_triangulo_e_o_selo_do_treino(client, session, atleta):
     # 10 treinos a 342 (5:42) nos dias 1 a 10 e um a 420 (7:00) hoje. Faixa de agora (12 semanas até ontem): mediana 342, MAD 0, desvio = piso de 3%
-    # = 10,26; faixa 342 ± 2,5 x 10,26 = 316,35 a 367,65. O triângulo é o selo do PRÓPRIO treino (linha_base@3 dele): o de hoje tem 10 antes, a 342: fora.
+    # = 10,26; faixa 342 ± 2,5 x 10,26 = 316,35 a 367,65. O triângulo é o selo do PRÓPRIO treino (linha_base@4 dele): o de hoje tem 10 antes, a 342: fora.
     for d in range(1, 11):
         _ativ(session, atleta, d, pace=342)
     lento = _ativ(session, atleta, 0, pace=420)

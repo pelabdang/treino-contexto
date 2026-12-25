@@ -7,7 +7,7 @@ dela **com os serviços de leitura que a API já usa** (período, semana-padrão
   cai no período; `multiesporte_pai` e `troca` não são treino. A semana (1 ou 2) vem da mesma data local; a data nunca sai daqui.
 - **Semana-padrão:** a vigente **na segunda** de cada semana (`semana_padrao.vigente_em`); sem vigência ou sem tipo previsto, `None`.
 - **Carga:** `carga@2` em pontos (só `calculada` e na versão atual; senão `None`) e `carga_pse@1` em UA (só com check-in).
-- **Linha de base:** `linha_base@3` de todos os treinos do período com UMA consulta de histórico (`linha_base_resultados`).
+- **Linha de base:** `linha_base@4` de todos os treinos do período com UMA consulta de histórico (`linha_base_resultados`).
 - **Check-in:** só a PSE e os 5 atalhos (colunas escolhidas na consulta). A observação (`texto`) **nunca é lida**; sem check-in, `atalhos = None`.
 - **Forma:** a `serie_carga@2` no domingo do período e no domingo anterior ao período (semana: 7 dias antes; quinzena: 14 dias antes).
 - **Recuperação (#895, adendo 3 da ADR 0019):** a `recuperacao_dia` lida em UMA consulta (as 28 noites antes da primeira segunda e as 7 ou 14 do

@@ -1,7 +1,7 @@
 """Ferramentas de consulta do chat sobre as métricas (issue #594, ADR 0017, item 1). Atletas e treinos 100% sintéticos; o "hoje" é 15/03/2030.
 
 Cada valor esperado está calculado à mão no comentário do caso; a ferramenta só lê o que a API já calcula (`frase_evolucao@1`, `serie_carga@2`,
-`frase_forma@1`, `linha_base@3`) e entrega em texto pronto, igual ao da rota da Evolução para a mesma série."""
+`frase_forma@1`, `linha_base@4`) e entrega em texto pronto, igual ao da rota da Evolução para a mesma série."""
 
 from datetime import datetime, timedelta, timezone
 
@@ -262,7 +262,7 @@ def test_recuperacao_noites_a_mao(session, atleta):
     gravar_noite(session, atleta.id, date(2030, 3, 14), 23400, None, 52, "rec@1", AGORA)
     session.commit()
     r = fc.recuperacao_noites(session, atleta.id, agora=AGORA)
-    assert r["estado"] == "ok" and r["versao"] == "recuperacao@1" and r["periodo_texto"] == "últimos 7 dias"
+    assert r["estado"] == "ok" and r["versao"] == "recuperacao@2" and r["periodo_texto"] == "últimos 7 dias"
     n14, n13 = r["noites"][0], r["noites"][1]
     assert n14["data_texto"] == "qui 14/03" and n13["data_texto"] == "qua 13/03" and len(r["noites"]) == 6  # 09/03 a 14/03, da mais nova para a mais antiga
     sono, vfc, fcr = n14["medidas"]

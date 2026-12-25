@@ -5,10 +5,10 @@ dono: caio
 atualizado: 2026-11-12
 links: [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/linha-base]], [[produto/roadmap]], [[glossario]]
 ---
-# Recuperação: oráculo à mão (`recuperacao@1`)
+# Recuperação: oráculo à mão (`recuperacao@2`)
 
 ## O que mede
-O resultado esperado da `recuperacao@1` ([[metricas/recuperacao]]) em casos **sintéticos** escritos à mão, com a conta de cada um. Os valores são inventados
+O resultado esperado da `recuperacao@2` ([[metricas/recuperacao]]) em casos **sintéticos** escritos à mão, com a conta de cada um. Os valores são inventados
 (o dia do treino é 15/03/2030, sintético) e **nenhum vem de resposta do Garmin nem da conta de ninguém**. O teste é `services/api/tests/metricas/test_recuperacao.py`.
 Parâmetros: janela 28 noites, mínimo 14, piso 0,05, limite 2,0, corte 06:00.
 
@@ -27,9 +27,10 @@ Parâmetros: janela 28 noites, mínimo 14, piso 0,05, limite 2,0, corte 06:00.
 | I | treino um dia antes da noite mais antiga; no próprio dia da mais antiga; nenhuma noite gravada | | `fora_do_periodo`; `ok` com as medidas `aprendendo` (n = 0); `sem_noite` |
 | J | madrugada num dia anterior à noite mais antiga | madrugada vem primeiro | `treino_de_madrugada` |
 | K | dois treinos no mesmo dia (07:00 e 22:00) | mesma noite | o mesmo resultado |
+| L | 14 noites de FC de repouso iguais a 52 (desvio 0,05 x 52 = 2,6); noite a 57,2, a 46,8, a 57,19 e a 46,81 | limite exato 2,0 e logo abaixo, com a folga `TOLERANCIA_Z` da `recuperacao@2` (#920) | 57,2: `acima`; 46,8: `abaixo`; 57,19 e 46,81: `dentro`. Gerado para medianas de 40 a 90 bpm (valor exato `x 1,10` e `x 0,90`): todos `acima`/`abaixo`; a `@1` errava alguns por 1 ulp |
 
 ## Fontes e versão
-Mesmas da [[metricas/recuperacao]]. `recuperacao@1`.
+Mesmas da [[metricas/recuperacao]]. `recuperacao@2`.
 
 ## Limitações e quando não usar
 Os casos cobrem a função pura; o `importado_em`, o "desatualizado" e os textos são das issues #372 e #374.

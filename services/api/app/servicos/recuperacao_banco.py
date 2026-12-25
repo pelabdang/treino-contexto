@@ -1,7 +1,7 @@
 """Leitura em lote e gravacao da recuperacao diaria (ADR 0014, itens 1 e 5; issue #372).
 
 `recuperacao_dia` e dado de saude: so no banco local, nunca em log nem em mensagem de erro, sem rota que o devolva.
-Esta camada so le e grava; quem calcula o "normal" e a funcao pura `recuperacao@1` (#373) e quem monta o pacote e
+Esta camada so le e grava; quem calcula o "normal" e a funcao pura `recuperacao@2` (#373) e quem monta o pacote e
 `fatos_treino@2` (#374), que usam `noites_do_atleta` e `primeira_noite`.
 """
 

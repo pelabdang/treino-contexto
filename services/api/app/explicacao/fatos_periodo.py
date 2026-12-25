@@ -2,7 +2,7 @@
 sobre uma semana ou uma quinzena fechada. Serve ao rascunho do professor e ao "Gerar feedback da IA" do atleta.
 
 Função pura: sem banco, sem rede, sem IA, sem relógio. Recebe o que o código **já calculou** (os treinos do período já com a `carga@2`, a
-carga pela PSE, os estados da `linha_base@3`, a semana-padrão vigente e a forma da `serie_carga@2`) e devolve um dicionário com os
+carga pela PSE, os estados da `linha_base@4`, a semana-padrão vigente e a forma da `serie_carga@2`) e devolve um dicionário com os
 fatos e os textos prontos (`*_texto`), com as mesmas funções de texto que a API já usa. **Não faz conta nova, não afirma causa.** Quem monta a
 entrada a partir do banco é a P1.6; quem decide o `pedido_grande_demais` é quem chama (o pacote nunca é cortado).
 
@@ -52,7 +52,7 @@ _ESTADOS_DA_MEDIDA = ("dentro", "fora", "aprendendo")  # `sem_valor` não conta 
 
 @dataclass(frozen=True)
 class MedidaNormal:
-    """Uma métrica do treino na `linha_base@3`: `estado` e, em `fora`, o `diferenca_texto` da própria linha de base."""
+    """Uma métrica do treino na `linha_base@4`: `estado` e, em `fora`, o `diferenca_texto` da própria linha de base."""
 
     estado: str
     diferenca_texto: str | None = None

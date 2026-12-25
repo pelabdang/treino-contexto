@@ -9,7 +9,7 @@ links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0014-recupe
 
 ## O que mede
 O sono, a VFC noturna e a FC de repouso de uma **semana** ou **quinzena**, cada medida comparada com o **normal do próprio atleta**. Cada medida vira um valor
-do período (a **mediana** das noites do período) e é comparada com a mediana das 28 noites antes do período, a mesma conta da `recuperacao@1`
+do período (a **mediana** das noites do período) e é comparada com a mediana das 28 noites antes do período, a mesma conta da `recuperacao@2`
 ([[metricas/recuperacao]]). Decisão: adendo 3 da [[decisoes/0019-feedback-escrito-pelo-professor]] (seções 1 a 3, aceito pelo Theo em 14/12/2026).
 É só direção ("abaixo" e "acima" nunca querem dizer bom ou ruim), sem causa, sem conselho e sem limiar clínico.
 
@@ -37,14 +37,14 @@ sem IA. Quem chama passa as linhas de `recuperacao_dia` (as 28 noites antes e as
   fixa de `poucas_noites` ("Sono: 3 de 7 noites com dado nesta semana; sem comparação com o normal.") é montada no pacote (#893), não aqui.
 
 ## Dados de entrada
-`Noite(noite, sono_s, vfc_ms, fc_repouso_bpm)` (a mesma da `recuperacao@1`, uma linha de `recuperacao_dia`; `None` = a medida não veio). `semanas` 1 ou 2 e
+`Noite(noite, sono_s, vfc_ms, fc_repouso_bpm)` (a mesma da `recuperacao@2`, uma linha de `recuperacao_dia`; `None` = a medida não veio). `semanas` 1 ou 2 e
 `primeira_segunda` uma segunda-feira (senão `ValueError`).
 
 ## Referência
 Mediana e MAD: Leys et al. (2013), J. Exp. Soc. Psychol. 49(4):764-766. Constante 1,4826: Rousseeuw e Croux (1993), JASA 88(424):1273-1283 (citações ainda a
 conferir nos textos, a mesma pendência da [[metricas/linha-base]]). **Escolha nossa, sem artigo e sem calibração:** o mínimo de mais da metade das noites do período
 (4 de 7, 8 de 14: com 3 noites a mediana depende de uma ou duas), o mínimo de 14 noites com valor no normal, a janela de 28 noites, o piso de 0,05 e o limite 2,0
-sobre o desvio de uma noite. Rever depois de uns 30 dias olhando só contagens, junto da `recuperacao@1`. `VERSAO = "recuperacao_periodo@1"`; sobe quando mudar mínimo,
+sobre o desvio de uma noite. Rever depois de uns 30 dias olhando só contagens, junto da `recuperacao@2`. `VERSAO = "recuperacao_periodo@1"`; sobe quando mudar mínimo,
 janela, piso, limite, medida ou a regra do período.
 
 ## Oráculo à mão (valores sintéticos)

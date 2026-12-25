@@ -360,12 +360,12 @@ const esforcosDe = (id) => {
   if (id === 130) return wrap(Array.from({ length: 12 }, (_, i) => esforco(i + 1)));
   return null;
 };
-// Linha de base sintética `linha_base@3` (#465): 107 dentro do normal (padrão), 101 fora, 108 aprendendo e sem dado, 112 sem tipo,
+// Linha de base sintética `linha_base@4` (#465): 107 dentro do normal (padrão), 101 fora, 108 aprendendo e sem dado, 112 sem tipo,
 // 106 natação sem métricas, 110 multiesporte (sem cartão), 109 ciclismo sem métricas.
 const metricaBase = (chave, rotulo, unidade, extra) => ({ chave, rotulo, unidade, estado: "dentro", n: 6, ...extra });
 const PACE_DENTRO = metricaBase("pace_medio", "Pace médio", "s/km", { valor: 312, valor_texto: "5:12 min/km", mediana: 315, mediana_texto: "5:15 min/km", desvio: -3, diferenca_texto: "3 s/km mais rápido", texto: "Mediana de 5:15 min/km, em 6 treinos leves." });
 const FC_DENTRO = metricaBase("fc_media", "FC média", "bpm", { valor: 152, valor_texto: "152 bpm", mediana: 150, mediana_texto: "150 bpm", desvio: 2, diferenca_texto: "2 bpm acima", texto: "Mediana de 150 bpm, em 6 treinos leves." });
-const baseLB = { versao: "linha_base@3", modalidade: "corrida", tipo_treino: "leve", janela_semanas: 12, minimo_treinos: 8 };
+const baseLB = { versao: "linha_base@4", modalidade: "corrida", tipo_treino: "leve", janela_semanas: 12, minimo_treinos: 8 };
 const semLB = (modalidade, motivo, texto) => ({ ...baseLB, modalidade, tipo_treino: null, estado: "sem_linha_base", metricas: [], motivo, texto });
 const linhaBaseDe = (id) => {
   if (id === 110) return semLB("corrida", "multiesporte", "Treino de vários esportes: sem linha de base.");

@@ -1,4 +1,4 @@
-"""Recuperacao no pacote de fatos: banco -> `recuperacao@1` e `importado_em` da noite do treino (issue #374, ADR 0014 itens 2 e 4).
+"""Recuperacao no pacote de fatos: banco -> `recuperacao@2` e `importado_em` da noite do treino (issue #374, ADR 0014 itens 2 e 4).
 
 Le o que a #372 gravou (`recuperacao_banco`), converte `NoiteGravada` em `rc.Noite` e usa a MESMA regra `rc.noite_do_treino` para
 (a) montar o bloco `recuperacao` do pacote e (b) dar o "importado_em de hoje" da comparacao do "desatualizado" (ADR 0014, item 4):

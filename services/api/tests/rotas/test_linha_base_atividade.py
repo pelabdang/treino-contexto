@@ -104,7 +104,7 @@ def _get(client, banco, chave):
 @pytest.mark.parametrize("chave", sorted(O.LINHA_BASE_ESPERADA))
 def test_linha_de_base_igual_ao_oraculo(client, banco, chave):
     lb = _get(client, banco, chave)["linha_base"]
-    assert lb["versao"] == "linha_base@3" and lb["estado"] == "ok" and lb["motivo"] is None
+    assert lb["versao"] == "linha_base@4" and lb["estado"] == "ok" and lb["motivo"] is None
     assert lb["janela_semanas"] == 12 and lb["minimo_treinos"] == 8
     esperado = O.LINHA_BASE_ESPERADA[chave]
     assert sorted(m["chave"] for m in lb["metricas"]) == sorted(esperado)  # as metricas do tipo

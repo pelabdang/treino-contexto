@@ -29,7 +29,7 @@ Vale para as séries "por treino" (pace, FC, eficiência, melhor esforço). Tudo
   treinos para comparar: N nas últimas 4 semanas, M nas 4 anteriores." Zero em `R`: "Sem treinos desse tipo nas últimas 4 semanas."
 - **Estatística:** mediana de cada janela (`mR`, `mA`), a mesma robustez da linha de base. `d = mR - mA`.
 - **Limiar de "parecido":** `L = max(piso_abs, piso_rel x |mA|)`, com o piso da série (tabela abaixo). `|d| < L` → "ficou parecido"
-  (o limite entra como diferença). Os pisos de pace (3%), FC (4 bpm) e carga por hora (5%) são os da `linha_base@3`, para o gráfico e o selo de
+  (o limite entra como diferença). Os pisos de pace (3%), FC (4 bpm) e carga por hora (5%) são os da `linha_base@4`, para o gráfico e o selo de
   normal não discordarem.
 - **Direção:** só a palavra do eixo (mais rápido/lento; mais alta/baixa; mais/menos). Nunca bom ou ruim.
 - **Modelo:** "{série}, nas últimas 4 semanas: {mR} (mediana de {nR} treinos), {|d|} {direção} que nas 4 semanas anteriores ({mA}, {nA}
@@ -130,7 +130,7 @@ Os números vêm da conta; o app só mostra o texto. Nenhuma frase usa sigla, ad
    nesta distância nos últimos 2 anos." Zero recorde: "Ainda sem recorde de 5 km no seu relógio." Limiar: "Seu limiar de FC estimado pelo relógio é 168 bpm
    desde 02/10; era 165 bpm em 20/06." Fonte sempre dita (Garmin); não é medida nossa.
 7. **Recuperação** (`geral.recuperacao.*`). Compara a mediana das **14 últimas noites** (mínimo 10 com valor) com o normal das **28 anteriores a elas**
-   (mínimo 14, mesma conta da `recuperacao@1`: mediana, `desvio = max(1,4826 x MAD; 0,05 x |mediana|)`, `z = (mR - mA)/desvio`, `|z| >= 2,0` fora).
+   (mínimo 14, mesma conta da `recuperacao@2`: mediana, `desvio = max(1,4826 x MAD; 0,05 x |mediana|)`, `z = (mR - mA)/desvio`, `|z| >= 2,0` fora).
    "Nas últimas 2 semanas sua variabilidade da frequência cardíaca (VFC) mediana foi 44 ms, abaixo do seu normal (50 ms nas 4 semanas antes)."
    Abaixo ou acima é direção, nunca bom ou ruim. Poucas noites: só "Poucas noites com este dado."
 8. **Calor.** Marca, nos gráficos de pace e FC dos treinos leves, o treino com sensação térmica de 28 °C ou mais (corte decidido pelo Angelo, 27/11).
@@ -159,7 +159,7 @@ texto pronto da API, sem número calculado no app.
 | 3 | **Volume das 4 semanas** com 4 barras semanais e a frase | `geral.volume_semana` | não | A | P |
 | 4 | **Em movimento**: a série que mais mudou nas 4 semanas (maior `|d| / L` entre as disponíveis, mínimo 1,0) e sua frase | catálogo de séries | não | A | M |
 | 5 | **Melhor marca recente**: "Melhor 5 km: 21:10, em 12/05" ou "Novo recorde em 3 dias" | `recorde_pessoal` | parcial | M | P |
-| 6 | **Recuperação da noite**: sono, VFC e FC de repouso contra o normal | `recuperacao@1` | parcial (existe por treino; falta "última noite") | M | M |
+| 6 | **Recuperação da noite**: sono, VFC e FC de repouso contra o normal | `recuperacao@2` | parcial (existe por treino; falta "última noite") | M | M |
 | 7 | **Mistura das 4 semanas** (leve, longo, intervalado) em contagem | `tipo_treino` | parcial | M | P |
 | 8 | **Condicionamento (CTL) em 6 meses**, com a frase de período | `serie_carga@2` | sim (falta o recorte longo na tela) | M | P |
 | 9 | **Limiar atual** do relógio | `limiar_atleta` | parcial | B | P |

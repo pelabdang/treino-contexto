@@ -175,7 +175,7 @@ def test_banco_reproduz_o_pacote_das_fixtures(session, ident):
     atleta, _, _ = _semear_caso(session, caso)
     do_banco, esperado = _pacote(session, atleta, caso), _esperado_da_fixture(caso)
     assert do_banco["forma"]["versao"] == "serie_carga@2" and do_banco["forma"]["estado"] == FORMA_ESPERADA[ident]
-    # `normal`: a fixture traz as métricas como ENTRADA; do banco vêm da `linha_base@3` real (conferida à parte em `test_normal_do_banco`).
+    # `normal`: a fixture traz as métricas como ENTRADA; do banco vêm da `linha_base@4` real (conferida à parte em `test_normal_do_banco`).
     # Sem histórico no banco (todos menos R02) ainda é tudo `aprendendo`; em R02, o histórico semeado dá `dentro`.
     if "metricas" not in json.dumps(caso):
         assert esperado["normal"] == []

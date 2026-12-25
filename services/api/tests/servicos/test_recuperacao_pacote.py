@@ -95,7 +95,7 @@ def test_atividade_sem_recuperacao_gera_o_pacote(session):
     session.query(RecuperacaoDia).delete()
     session.commit()
     pacote = fatos_da_atividade(session, ativ, checkin)
-    assert pacote["recuperacao"] == {"versao": "recuperacao@1", "estado": "sem_dado", "motivo": "sem_noite"}
+    assert pacote["recuperacao"] == {"versao": "recuperacao@2", "estado": "sem_dado", "motivo": "sem_noite"}
     assert pacote["checkin"]["pse"] == 5
 
 
