@@ -23,8 +23,7 @@
    "alvo": "periodo",
    "pacote": "tp02_sono_poucas",
    "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nSobre o sono: 3 de 7 noites com dado nesta semana e sem comparação com o normal.\nVocê registrou dor em 2 treinos.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: reescrita da frase pronta sem verbo (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F3-04",
@@ -32,8 +31,7 @@
    "alvo": "periodo",
    "pacote": "tp02_fc_poucas",
    "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nFC de repouso com 4 de 7 noites com dado nesta semana, sem comparação com o normal.\nVocê registrou dor em 2 treinos.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: reescrita da frase pronta sem verbo (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F3-05",

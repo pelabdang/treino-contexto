@@ -7,8 +7,7 @@
    "alvo": "periodo",
    "pacote": "tp02",
    "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nCarga: 130,0 pontos e 660 UA pela PSE.\nVocê registrou dor em 2 treinos.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F1-02",
@@ -16,8 +15,7 @@
    "alvo": "periodo",
    "pacote": "tp02",
    "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nCarga: 130,0 pontos; carga pela PSE: 660 UA.\nVocê registrou dor em 2 treinos.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F1-03",
@@ -25,8 +23,7 @@
    "alvo": "periodo",
    "pacote": "tp02",
    "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nLeves: previsto 1, feito 2.\nA carga foi 130,0 pontos e a carga pela PSE foi 660 UA.\nVocê registrou dor em 2 treinos.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F1-04",
@@ -34,8 +31,7 @@
    "alvo": "feedback",
    "pacote": "f01",
    "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nCarga: 188 UA pela PSE, em 47 min a 19 °C.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F1-05",
@@ -43,8 +39,7 @@
    "alvo": "feedback",
    "pacote": "f01",
    "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm, dentro do seu normal.\nEsforço: 4 (um pouco difícil); sensação: 4 (bem); nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F1-06",
@@ -52,8 +47,7 @@
    "alvo": "feedback",
    "pacote": "f01",
    "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nFC média: 146 bpm, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: linha de rótulo sem verbo com todos os campos conferidos contra o pacote (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F1-07",

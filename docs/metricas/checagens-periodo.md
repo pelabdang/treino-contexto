@@ -5,7 +5,9 @@ dono: caio
 atualizado: 2026-12-24
 links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-rascunho]], [[metricas/fatos-periodo]], [[metricas/feedback-professor-oraculo]], [[modulos/camada-llm]], [[produto/roadmap]], [[glossario]]
 ---
-# Checagens do texto da IA de semana e quinzena (`checagens_periodo@5`)
+# Checagens do texto da IA de semana e quinzena (`checagens_periodo@6`)
+
+> **`@6` (#933, Meta 21, P6):** sobe junto com a `checagens_feedback@10` (a forma é compartilhada, regra da 0017) e só por isso: a `forma_sem_verbo` passa a ser a linha sem verbo que não é linha de campos ([[metricas/forma-campos]]), com os dois códigos novos `forma_sobra_fora_dos_campos` e `forma_campo_nao_sustentado`. A conferência por campo (valor, contagem, direção, ausência, `semana N`) roda em toda linha com rótulo; **CTL e ATL trocados passam a reprovar** (era limitação da `@5`). A exceção `_LINHA_DE_RECUPERACAO` fica como estava (a P7 troca a frase fixa de `poucas_noites` pela leitura). Ver [[metricas/checagens-feedback]].
 
 > **`@3` (#894, 23/12): a recuperação do período** (sono, VFC e FC de repouso do bloco `recuperacao` do `fatos_periodo@2`, [[metricas/fatos-periodo]]). Função `checagens_periodo.recuperacao`, também usada pelo ramo de período da `checagens_rascunho@2`. Só as frases que falam das três medidas são tocadas:
 >

@@ -87,8 +87,7 @@
    "alvo": "feedback",
    "pacote": "f01",
    "texto": "Pace de 5:44/km e FC média de 146 bpm, ambos dentro do seu normal.\nA mediana é 5:48/km nos 11 treinos leves das últimas 12 semanas.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.\nForam 47 min a 19 °C, com carga pela PSE de 188 UA.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: duas medidas na mesma linha, sem verbo (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F4-12",

@@ -56,7 +56,7 @@ TSB_NEGATIVO = "Foram 3 treinos de corrida na semana.\nNo domingo, o TSB era {ts
 def test_siglas_permitidas_da_checagens_feedback_nao_mudam():
     """CTL, ATL e TSB são uma lista local: a lista compartilhada fica como estava (a `VERSAO` do treino sobe por `VERBOS`, #880)."""
     assert fb.SIGLAS_PERMITIDAS == frozenset({"FC", "PSE", "UA", "C", "VFC"})
-    assert fb.VERSAO == "checagens_feedback@9" and cr.VERSAO == "checagens_rascunho@4" and cp.VERSAO == "checagens_periodo@5"
+    assert fb.VERSAO == "checagens_feedback@10" and cr.VERSAO == "checagens_rascunho@4" and cp.VERSAO == "checagens_periodo@6"
     assert cp.SIGLAS_DA_FORMA == {"CTL", "ATL", "TSB"} and cp.MOTIVOS[: len(fb.MOTIVOS)] == fb.MOTIVOS
 
 
@@ -262,9 +262,10 @@ def test_fadiga_continua_reprovando():
     assert "linguagem_diagnostico" in _motivos(texto) and "linguagem_diagnostico" in _rascunho(texto)
 
 
-def test_limitacao_declarada_ctl_trocado_com_atl_nao_e_pego():
-    """Documentado na nota: a checagem não liga cada sigla ao seu valor (só o TSB, pelo sinal)."""
-    assert _motivos(FORMA_OK.replace("o CTL era 30,0, o ATL 28,0", "o CTL era 28,0, o ATL 30,0")) == set()
+def test_ctl_trocado_com_atl_e_pego_pela_leitura_por_campos():
+    """Era limitação declarada até a `@5` (a checagem não ligava cada sigla ao seu valor, só o TSB, pelo sinal); a `@6` (#933, F7-01) liga o valor ao rótulo."""
+    assert _motivos(FORMA_OK) == set()
+    assert _motivos(FORMA_OK.replace("o CTL era 30,0, o ATL 28,0", "o CTL era 28,0, o ATL 30,0")) == {"forma_campo_nao_sustentado"}
 
 
 # ------------------------------------------------------------------ ausência não é zero, datas e o resto do contrato

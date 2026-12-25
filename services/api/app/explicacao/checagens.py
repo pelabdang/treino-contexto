@@ -1,4 +1,4 @@
-"""Checagens do texto do feedback (issues #325 e #755; ADR 0013, item 4, e ADR 0019, item 2A): `checagens_feedback@9`.
+"""Checagens do texto do feedback (issues #325 e #755; ADR 0013, item 4, e ADR 0019, item 2A): `checagens_feedback@10`.
 
 Função pura: sem banco, sem rede, sem IA, sem log. Confere um texto contra o pacote de fatos (`fatos_treino@3`) e devolve se foi aprovado e, se não,
 os **códigos** dos motivos. Texto reprovado é descartado pelo chamador (nunca gravado nem mostrado) e a nova tentativa fica para a próxima execução
@@ -18,7 +18,9 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-VERSAO = "checagens_feedback@9"
+from app.explicacao import forma_campos as campos_forma
+
+VERSAO = "checagens_feedback@10"
 
 LINHAS_MIN, LINHAS_MAX = 3, 5  # ADR 0013, item 4.3
 LINHAS_MIN_SEM_CHECKIN = 2  # ADR 0019, item 2A: o treino mais magro sem check-in fecha em 2 linhas (só no treino)
@@ -42,6 +44,8 @@ MOTIVOS = (
     "clima_estado",
     # checagens_feedback@7 (#755, ADR 0019, item 2A): sem check-in, o texto não fala do que só o check-in diz
     "checkin_inexistente_citado",
+    # checagens_feedback@10 (#933, Meta 21, P6, ADR 0013 adendo 7): a forma lida por campos (`forma_campos@1`)
+    "forma_sobra_fora_dos_campos", "forma_campo_nao_sustentado",
 )
 
 # --- Listas de linguagem proibida --------------------------------------------------------------------------------------------
@@ -457,6 +461,38 @@ def checkin_inexistente_citado(pacote: Mapping[str, Any], texto: str) -> set[str
     return set()
 
 
+_FC_REPOUSO_VARIANTE = re.compile(r"(?<!\w)fc\s+(?:de\s+|em\s+)?repouso(?!\w)", re.IGNORECASE)
+
+
+def rotulo_fc_repouso(linha: str) -> str:
+    """"FC repouso" e "FC em repouso" valem como "FC de repouso" (a mesma medida) para as regras da recuperação, no treino (`@10`, adendo 7 da ADR 0013,
+    seção 4) e no período (`checagens_periodo@5`, #924). Só a leitura; o texto original segue para a forma (tamanho de linha)."""
+    return _FC_REPOUSO_VARIANTE.sub("FC de repouso", linha)
+
+
+def _forma_por_campos(linhas: list[str], pacote: Mapping[str, Any] | None) -> set[str]:
+    """`forma_sem_verbo` por campos (#933, adendo 7 da ADR 0013): a linha sem verbo passa se é uma linha de campos (rótulo, todo valor, contagem, direção
+    e ausência vindos do pacote, nada sobrando). Com verbo, a linha segue pelas listas de hoje, mas cada campo dela é conferido contra o pacote.
+    Sem pacote (uso isolado), só a regra do verbo."""
+    motivos: set[str] = set()
+    for x in linhas:
+        verbo = _tem_verbo(x)
+        if pacote is None:
+            if not verbo:
+                motivos.add("forma_sem_verbo")
+            continue
+        leitura = campos_forma.ler_linha(pacote, x)
+        if campos_forma.CAMPO_NAO_SUSTENTADO in leitura.motivos:
+            motivos.add(campos_forma.CAMPO_NAO_SUSTENTADO)
+        if verbo or leitura.aprova_sem_verbo:
+            continue
+        if campos_forma.SOBRA_FORA_DOS_CAMPOS in leitura.motivos:
+            motivos.add(campos_forma.SOBRA_FORA_DOS_CAMPOS)  # rótulo com texto livre e sem verbo
+        elif not (leitura.linha_de_campos and campos_forma.CAMPO_NAO_SUSTENTADO in leitura.motivos):
+            motivos.add("forma_sem_verbo")  # sem verbo e não é linha de campos (a linha de campos errada já reprovou pelo campo)
+    return motivos
+
+
 def _forma(texto: str, linhas: list[str], pacote: Mapping[str, Any] | None = None) -> set[str]:
     motivos: set[str] = set()
     minimo = LINHAS_MIN_SEM_CHECKIN if sem_checkin(pacote or {}) else LINHAS_MIN
@@ -466,8 +502,7 @@ def _forma(texto: str, linhas: list[str], pacote: Mapping[str, Any] | None = Non
         motivos.add("forma_tamanho_linha")
     if re.search(r"[*`]|__", texto) or any(re.match(r"\s*(#|>|[-•]\s|\d+[.)]\s)", x) for x in linhas):
         motivos.add("forma_markdown")
-    if any(not _tem_verbo(x) for x in linhas):
-        motivos.add("forma_sem_verbo")
+    motivos |= _forma_por_campos(linhas, pacote)
     # A linha da recuperação tem a sua própria conclusão ("dentro do seu normal" da VFC): conta à parte da do resultado (@4).
     rec = [_e_linha_rec(x, pacote or {}) for x in linhas]
     for grupo in ([_plano(x) for x, r in zip(linhas, rec) if not r], [_plano(x) for x, r in zip(linhas, rec) if r]):
@@ -533,7 +568,7 @@ def checar_texto(pacote: Mapping[str, Any], texto: str) -> Resultado:
     """
     linhas = [x for x in texto.split("\n") if x.strip()]
     plano = _plano(texto)
-    achados = _forma(texto, linhas, pacote) | _recuperacao(linhas, pacote) | _concordancia(plano) | _clima_estado(_mascarar_rotulos(plano, pacote), pacote) | _numeros(pacote, texto, plano) | _linguagem(texto, plano, pacote) | _dor_e_atalhos(plano, pacote)
+    achados = _forma(texto, linhas, pacote) | _recuperacao([rotulo_fc_repouso(x) for x in linhas], pacote) | _concordancia(plano) | _clima_estado(_mascarar_rotulos(plano, pacote), pacote) | _numeros(pacote, texto, plano) | _linguagem(texto, plano, pacote) | _dor_e_atalhos(plano, pacote)
     if _nome_proprio(texto):
         achados.add("nome_fora_do_pacote")
     achados |= checkin_inexistente_citado(pacote, texto)

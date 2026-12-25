@@ -1,7 +1,7 @@
 """Corpus de forma (#928, Meta 21, P1): a régua fixa das checagens de forma, sem Groq e sem texto de modelo.
 
 Os textos de `fixtures/forma/*.json` foram escritos à mão, sobre pacotes sintéticos (`fixtures/forma/pacotes.json`, copiados dos oráculos das Metas 9, 10 e 18).
-Cada caso tem `id`, `familia`, `alvo` (`feedback` = `checagens_feedback@9`, `periodo` = `checagens_periodo@5`, `rascunho` = `checagens_rascunho@4`),
+Cada caso tem `id`, `familia`, `alvo` (`feedback` = `checagens_feedback@10`, `periodo` = `checagens_periodo@6`, `rascunho` = `checagens_rascunho@4`),
 `pacote`, `texto` e `esperado` (`aprovado`, um código que deve estar nos motivos, ou `reprovado` para qualquer código). Caso que as versões de hoje erram
 leva `xfail` com o motivo: são a meta das P6 e P7. O teste de contagens imprime SÓ números por família (nunca o texto), com `pytest -s`.
 Fonte: regra própria do projeto, sem artigo (ADR 0013, 0019).
@@ -22,16 +22,16 @@ FAMILIAS = ["rotulo_sem_verbo", "frase_pronta_cortada", "frase_pronta_reescrita"
             "falsos_aprovados_conhecidos", "mutacoes_925"]
 CASOS = [caso for arq in sorted(PASTA.glob("[0-9]*.json")) for caso in json.loads(arq.read_text(encoding="utf-8"))["casos"]]
 
-# Contagens de hoje (checagens_feedback@9, checagens_periodo@5, checagens_rascunho@4): família -> (casos, falsos reprovados, falsos aprovados).
+# Contagens de hoje (checagens_feedback@10, checagens_periodo@6, checagens_rascunho@4; a P6 zerou os 17 que a leitura por campos resolve, ficam os 7 de lista fechada): família -> (casos, falsos reprovados, falsos aprovados).
 # A tabela em docs/metricas/checagens-feedback.md ("Corpus de forma") é esta. Quando a P6 ou a P7 subir uma versão, os xfail somem e esta tabela muda.
 CONTAGENS_DE_HOJE = {
-    "rotulo_sem_verbo": (10, 6, 1),
+    "rotulo_sem_verbo": (10, 0, 1),
     "frase_pronta_cortada": (10, 0, 0),
-    "frase_pronta_reescrita": (10, 2, 0),
-    "duas_medidas_juntas": (12, 1, 0),
-    "variantes_do_rotulo": (17, 2, 0),
-    "frase_de_ausencia": (13, 2, 0),
-    "falsos_aprovados_conhecidos": (12, 0, 10),
+    "frase_pronta_reescrita": (10, 0, 0),
+    "duas_medidas_juntas": (12, 0, 0),
+    "variantes_do_rotulo": (17, 0, 0),
+    "frase_de_ausencia": (13, 0, 0),
+    "falsos_aprovados_conhecidos": (12, 0, 6),
     "mutacoes_925": (12, 0, 0),
 }
 
@@ -61,7 +61,7 @@ def _params():
 
 
 def test_versoes_do_corpus_sao_as_de_hoje():
-    assert (fb.VERSAO, cp.VERSAO, cr.VERSAO) == ("checagens_feedback@9", "checagens_periodo@5", "checagens_rascunho@4")
+    assert (fb.VERSAO, cp.VERSAO, cr.VERSAO) == ("checagens_feedback@10", "checagens_periodo@6", "checagens_rascunho@4")
 
 
 @pytest.mark.parametrize("caso", list(_params()))

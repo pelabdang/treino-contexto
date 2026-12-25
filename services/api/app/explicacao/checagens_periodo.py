@@ -30,7 +30,7 @@ from typing import Any
 
 from app.explicacao import checagens as fb
 
-VERSAO = "checagens_periodo@5"
+VERSAO = "checagens_periodo@6"
 PREFIXO_DO_PACOTE = "fatos_periodo@"
 
 LINHAS_MIN, LINHAS_MAX = 3, 6  # ADR 0019, item 7
@@ -263,13 +263,7 @@ _NUMERO_COM_UNIDADE = re.compile(r"(?<![\w,.])(\d+(?:,\d+)?)\s?(h|min|ms|bpm)(?!
 _NOITES = re.compile(r"(?<![\w,.])(\d+)(?: de (\d+))? noites?(?!\w)")  # `@4`: "N de T noites" confere os dois números
 
 
-_FC_REPOUSO_VARIANTE = re.compile(r"(?<!\w)fc\s+(?:de\s+|em\s+)?repouso(?!\w)", re.IGNORECASE)
-
-
-def rotulo_fc_repouso(linha: str) -> str:
-    """`@5` (#924): "FC repouso" e "FC em repouso" valem como "FC de repouso" (a mesma medida) para as regras da recuperação; sem isso a frase
-    escapava da conferência de número e direção (rodada da #923). Só a leitura; o texto original segue para a forma (tamanho de linha)."""
-    return _FC_REPOUSO_VARIANTE.sub("FC de repouso", linha)
+rotulo_fc_repouso = fb.rotulo_fc_repouso  # `@5` (#924), movida para a `checagens_feedback@10`: o treino herda a mesma leitura
 
 
 def frase_poucas_noites(medida: str, n: int, total: int, escopo: str) -> str:

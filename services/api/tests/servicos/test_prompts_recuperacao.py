@@ -81,6 +81,8 @@ FRASES = {
 def test_frases_do_prompt_passam_nas_checagens_de_ia_e_de_rascunho(ident):
     medidas, frase = FRASES[ident]
     p = _pacote(*medidas)
+    if ident == "ausencia_com_ha":  # "Não há série de forma." é a frase para forma sem série: com a forma calculada, a @6 a reprova por campo
+        p["forma"] = {"versao": "serie_carga@2", "estado": "sem_serie"}
     texto = ABERTURA + frase + DOR
     assert cp.checar_texto(p, texto).motivos == (), (ident, cp.checar_texto(p, texto).motivos)
     assert cr.checar_texto(p, texto).motivos == (), (ident, cr.checar_texto(p, texto).motivos)

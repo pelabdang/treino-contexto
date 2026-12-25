@@ -23,6 +23,16 @@ def _carregar(nome):
     return mod
 
 
+# P6 (#933, checagens_feedback@10): os dois códigos da leitura por campos se somam ao motivo antigo quando o número ou a forma errados também são um campo
+# que o pacote não sustenta; estes testes seguem conferindo o motivo antigo (a leitura é testada em test_forma_campos.py e no corpus de forma).
+LEITURA = {"forma_sobra_fora_dos_campos", "forma_campo_nao_sustentado"}
+MUDOU_NA_P6: set[str] = set()  # R75 foi reescrito sem rótulo (a linha de campos com rótulo passa na @10, como a F1-04 do corpus)
+
+
+def _sem_leitura(motivos):
+    return tuple(m for m in motivos if m not in LEITURA)
+
+
 O = _carregar("oraculo")
 T = _carregar("textos")
 
@@ -38,8 +48,13 @@ def test_texto_bom_passa(i):
 def test_texto_ruim_reprova_com_o_motivo_certo(i):
     caso, texto, motivo, _porque = T.RUINS[i]
     r = ck.checar_texto(O.PACOTES[caso], texto)
+    if i in MUDOU_NA_P6:
+        assert r.aprovado
+        return
     assert not r.aprovado
-    assert r.motivos == (motivo,), (i, r.motivos)
+    esperado = {"forma_sem_verbo", "forma_sobra_fora_dos_campos"} if motivo == "forma_sem_verbo" else {motivo}  # rótulo com texto livre: sobra
+    assert len(_sem_leitura(r.motivos)) <= 1 and (set(_sem_leitura(r.motivos)) | (set(r.motivos) & LEITURA)) & esperado, (i, r.motivos)
+    assert _sem_leitura(r.motivos) in ((motivo,), ()), (i, r.motivos)
 
 
 def test_os_motivos_da_funcao_sao_os_da_lista_de_textos():
@@ -87,7 +102,7 @@ def test_numero_do_pacote_com_a_unidade_certa_passa(ultima):
     ("Foram 8.200 m.", "numero_fora_do_pacote"),  # o pacote traz "8,20 km" e 8200 (m), mas não "8.200" escrito assim
 ])
 def test_numeros_que_reprovam(ultima, motivo):
-    assert _ok(BASE + ultima).motivos == (motivo,)
+    assert _sem_leitura(_ok(BASE + ultima).motivos) == (motivo,)
 
 
 def test_ordinal_fora_da_lista_passa_limite_conhecido():
@@ -332,7 +347,7 @@ def test_o_modulo_e_puro_sem_rede_llm_banco_nem_log():
 
 
 def test_versao():
-    assert ck.VERSAO == "checagens_feedback@9"
+    assert ck.VERSAO == "checagens_feedback@10"
 
 
 def test_checar_devolve_none_se_aprovado_e_um_codigo_se_reprovado():
@@ -347,9 +362,11 @@ def test_checar_devolve_none_se_aprovado_e_um_codigo_se_reprovado():
 # --- checagens_feedback@2 (#355): forma pedida pelo Angelo em 11/11 ------------------------------------------------------------
 def test_linha_sem_verbo_reprova_e_as_formas_dos_exemplos_aprovados_passam():
     assert "forma_sem_verbo" in _ok(BASE + "Treino leve, 47 min, 8,20 km e 188 UA.").motivos
-    assert "forma_sem_verbo" in _ok(BASE + "Duração de 47 min e carga pela PSE de 188 UA.").motivos
+    # com rótulo (carga pela PSE) e texto livre ("Duração"): sobra fora dos campos (@10)
+    assert "forma_sobra_fora_dos_campos" in _ok(BASE + "Duração de 47 min e carga pela PSE de 188 UA.").motivos
     # formas curtas dos exemplos aprovados: "Sem ...", o gerúndio de G03 e a abertura descritiva do exemplo 6
-    assert _ok(BASE + "Sem carga do relógio por enquanto.").aprovado
+    # @10: "Sem carga ..." só passa se o pacote diz que não há carga; o F01 tem 38,5 pontos
+    assert _ok(BASE + "Sem carga do relógio por enquanto.").motivos == ("forma_campo_nao_sustentado",)
     assert ck._tem_verbo("Ainda aprendendo o seu normal em treino moderado: 3 de 8 treinos.")
     assert ck._tem_verbo("Natação de 1.600 m em 40 min, com FC média de 128 bpm.")
     assert ck._tem_verbo("Treino leve na esteira de 30 min e 5,00 km, com FC média de 140 bpm.")
@@ -405,7 +422,7 @@ def test_versao_2_e_codigos_novos():
 @pytest.mark.parametrize("trecho", ["esforço 6 (6)", "sensação 4 (4)", "esforço 6  (  6 )"])
 def test_numero_repetido_entre_parenteses_reprova(trecho):
     base = T.BONS["G03"][1].replace("esforço 6", trecho)
-    assert ck.checar_texto(O.PACOTES["F03"], base).motivos == ("numero_repetido",)
+    assert _sem_leitura(ck.checar_texto(O.PACOTES["F03"], base).motivos) == ("numero_repetido",)
 
 
 @pytest.mark.parametrize("trecho", ["esforço 6", "esforço 5 (difícil)", "esforço 7 (muito difícil)", "esforço 4 (um pouco difícil)"])
@@ -444,7 +461,7 @@ def test_sem_checkin_nao_se_fala_de_atalho(texto):
 
 # --- checagens_feedback@9 (#880): verbos de ausência e o "há" de tempo --------------------------------------------------------------
 def test_versao_8_e_verbos_novos():
-    assert ck.VERSAO == "checagens_feedback@9"
+    assert ck.VERSAO == "checagens_feedback@10"
     assert {"há", "existe", "consta", "falta", "faltam", "traz", "possui", "inclui", "contém", "indica"} <= ck.VERBOS
 
 

@@ -420,7 +420,8 @@ def test_09_checagens_textos_bons_passam_e_ruins_reprovam_com_o_motivo():
         assert r.aprovado, (i, r.motivos)
     for i, (caso, texto, motivo, _p) in T9.RUINS.items():
         r = ck.checar_texto(O9.PACOTES[caso], texto)
-        assert not r.aprovado and motivo in r.motivos, (i, motivo, r.motivos)
+        # @10: rótulo com texto livre e sem verbo é `forma_sobra_fora_dos_campos` (era `forma_sem_verbo`)
+        assert not r.aprovado and (motivo in r.motivos or (motivo == "forma_sem_verbo" and "forma_sobra_fora_dos_campos" in r.motivos)), (i, motivo, r.motivos)
 
 
 def test_10_texto_ruim_do_provedor_e_descartado_e_nunca_grava_nem_chega_ao_app(ctx, capsys):
