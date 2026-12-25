@@ -1,7 +1,7 @@
 """Corpus de forma (#928, Meta 21, P1): a régua fixa das checagens de forma, sem Groq e sem texto de modelo.
 
 Os textos de `fixtures/forma/*.json` foram escritos à mão, sobre pacotes sintéticos (`fixtures/forma/pacotes.json`, copiados dos oráculos das Metas 9, 10 e 18).
-Cada caso tem `id`, `familia`, `alvo` (`feedback` = `checagens_feedback@10`, `periodo` = `checagens_periodo@6`, `rascunho` = `checagens_rascunho@4`),
+Cada caso tem `id`, `familia`, `alvo` (`feedback` = `checagens_feedback@11`, `periodo` = `checagens_periodo@7`, `rascunho` = `checagens_rascunho@4`),
 `pacote`, `texto` e `esperado` (`aprovado`, um código que deve estar nos motivos, ou `reprovado` para qualquer código). Caso que as versões de hoje erram
 leva `xfail` com o motivo: são a meta das P6 e P7. O teste de contagens imprime SÓ números por família (nunca o texto), com `pytest -s`.
 Fonte: regra própria do projeto, sem artigo (ADR 0013, 0019).
@@ -19,10 +19,10 @@ PASTA = Path(__file__).parent / "fixtures" / "forma"
 PACOTES = json.loads((PASTA / "pacotes.json").read_text(encoding="utf-8"))
 EXEMPLOS = ["Semana tranquila: três treinos leves e um longo, tudo dentro do planejado. Vamos manter essa base."]
 FAMILIAS = ["rotulo_sem_verbo", "frase_pronta_cortada", "frase_pronta_reescrita", "duas_medidas_juntas", "variantes_do_rotulo", "frase_de_ausencia",
-            "falsos_aprovados_conhecidos", "mutacoes_925"]
+            "falsos_aprovados_conhecidos", "mutacoes_925", "rotulos_do_intervalado"]
 CASOS = [caso for arq in sorted(PASTA.glob("[0-9]*.json")) for caso in json.loads(arq.read_text(encoding="utf-8"))["casos"]]
 
-# Contagens de hoje (checagens_feedback@10, checagens_periodo@6, checagens_rascunho@4; a P6 zerou os 17 que a leitura por campos resolve, ficam os 7 de lista fechada): família -> (casos, falsos reprovados, falsos aprovados).
+# Contagens de hoje (checagens_feedback@11, checagens_periodo@7, checagens_rascunho@4; a P6 zerou os 17 que a leitura por campos resolve, ficam os 7 de lista fechada): família -> (casos, falsos reprovados, falsos aprovados).
 # A tabela em docs/metricas/checagens-feedback.md ("Corpus de forma") é esta. Quando a P6 ou a P7 subir uma versão, os xfail somem e esta tabela muda.
 CONTAGENS_DE_HOJE = {
     "rotulo_sem_verbo": (10, 0, 1),
@@ -33,6 +33,7 @@ CONTAGENS_DE_HOJE = {
     "frase_de_ausencia": (13, 0, 0),
     "falsos_aprovados_conhecidos": (12, 0, 6),
     "mutacoes_925": (12, 0, 0),
+    "rotulos_do_intervalado": (12, 0, 0),  # #952: "melhor pace", "FC do melhor tiro" e os tipos da semana padrão ("Longos:", "Intervalados:")
 }
 
 
@@ -61,7 +62,7 @@ def _params():
 
 
 def test_versoes_do_corpus_sao_as_de_hoje():
-    assert (fb.VERSAO, cp.VERSAO, cr.VERSAO) == ("checagens_feedback@10", "checagens_periodo@6", "checagens_rascunho@4")
+    assert (fb.VERSAO, cp.VERSAO, cr.VERSAO) == ("checagens_feedback@11", "checagens_periodo@7", "checagens_rascunho@4")
 
 
 @pytest.mark.parametrize("caso", list(_params()))

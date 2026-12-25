@@ -45,14 +45,14 @@ def motivos_de_hoje(caso) -> tuple[str, ...]:
 
 
 def test_versao_e_codigos_novos_definidos_aqui():
-    assert ff.VERSAO == "forma_campos@1"
+    assert ff.VERSAO == "forma_campos@2"
     assert ff.MOTIVOS == ("forma_sobra_fora_dos_campos", "forma_campo_nao_sustentado")
     assert set(ff.MOTIVOS) <= set(fb.MOTIVOS) and set(ff.MOTIVOS) <= set(cp.MOTIVOS)  # ligado na P6 (#933): as checagens de treino e período os emitem
 
 
 def test_versoes_da_p6():
     """P6 (#933): treino e período sobem juntos (a forma é compartilhada); o rascunho (P7) e o chat não usam a leitura e não sobem."""
-    assert (fb.VERSAO, cp.VERSAO, cr.VERSAO) == ("checagens_feedback@10", "checagens_periodo@6", "checagens_rascunho@4")
+    assert (fb.VERSAO, cp.VERSAO, cr.VERSAO) == ("checagens_feedback@11", "checagens_periodo@7", "checagens_rascunho@4")
 
 
 def test_o_leitor_e_isolado_e_so_usa_stdlib():

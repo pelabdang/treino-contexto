@@ -143,8 +143,6 @@
 "sufixo:1.0"
 ],
 "F4-11": [
-"unidade:4.1",
-"unidade:5.1",
 "sufixo:1.0",
 "sufixo:1.1",
 "sufixo:2.0",
@@ -280,5 +278,36 @@
 "sufixo:2.1",
 "sufixo:3.0",
 "sufixo:3.1"
+],
+"F9-01": [
+"unidade:5.3",
+"sufixo:0.0",
+"sufixo:1.0",
+"sufixo:2.0"
+],
+"F9-02": [
+"unidade:5.1",
+"sufixo:0.0",
+"sufixo:1.0",
+"sufixo:2.0"
+],
+"F9-03": [
+"unidade:5.3",
+"sufixo:0.0",
+"sufixo:2.0",
+"sufixo:3.0"
+],
+"F9-04": [
+"unidade:5.1",
+"sufixo:1.0",
+"sufixo:2.0"
+],
+"F9-05": [
+"unidade:5.0",
+"sufixo:0.0"
+],
+"F9-06": [
+"unidade:5.0",
+"sufixo:0.0"
 ]
 }

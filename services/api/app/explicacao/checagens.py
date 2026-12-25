@@ -20,7 +20,7 @@ from typing import Any
 
 from app.explicacao import forma_campos as campos_forma
 
-VERSAO = "checagens_feedback@10"
+VERSAO = "checagens_feedback@11"
 
 LINHAS_MIN, LINHAS_MAX = 3, 5  # ADR 0013, item 4.3
 LINHAS_MIN_SEM_CHECKIN = 2  # ADR 0019, item 2A: o treino mais magro sem check-in fecha em 2 linhas (só no treino)
