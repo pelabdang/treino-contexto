@@ -218,7 +218,7 @@ RUINS: dict[str, tuple[str, str, str, str]] = {
     # --- checagens_feedback@2 (#355): forma pedida pelo Angelo em 11/11; formatos vistos no provedor, escritos com números do oráculo ---
     "R73": _ruim("G08", "A FC média ficou dentro do seu normal (mediana de 142 bpm) e a carga por hora, em 40,0 pontos/h.", "Treino indoor, carga do relógio 20,0 pontos e 150 UA pela PSE.", "forma_sem_verbo", "linha só com valores, sem verbo conjugado (formato visto no provedor)"),
     "R74": _ruim("G01", "Foram 47 min a 19 °C, com carga pela PSE de 188 UA.", "Duração de 47 min, distância de 8,20 km e FC média de 146 bpm.", "forma_sem_verbo", "lista de valores sem verbo"),
-    "R75": _ruim("G04", "A carga pela PSE foi 630 UA em 90 min.", "Carga pela PSE de 630 UA, 90 min e 33 °C.", "forma_sem_verbo", "lista de valores sem verbo"),
+    "R75": _ruim("G04", "A carga pela PSE foi 630 UA em 90 min.", "Treino longo, 630 UA, 90 min e 33 °C.", "forma_sem_verbo", "lista de valores sem verbo"),
     "R76": _ruim("G06", "Sem comparação com o seu histórico: o treino não tem tipo.", "Sem comparação com o seu histórico, pois o treino não tem tipo.", "linguagem_causa", "'pois' é palavra de causa"),
     "R77": _ruim("G08", "Sem pace médio para comparar: o treino foi na esteira.", "Sem pace médio para comparar, já que o treino foi na esteira.", "linguagem_causa", "'já que' é palavra de causa"),
     "R78": _ruim("G01", "A FC média foi 146 bpm e a carga por hora, 49,1 pontos/h: ambas dentro do seu normal.", "A FC média foi 146 bpm, dentro da mediana de 148 bpm.", "comparacao_mediana", "estado dentro: o certo é 'perto da mediana' ou 'dentro do seu normal'"),

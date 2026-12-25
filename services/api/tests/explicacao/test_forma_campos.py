@@ -1,4 +1,4 @@
-"""Leitor de campos da forma (#932, Meta 21, P5): testa o leitor ISOLADO, sem ligar nas checagens (a ligação é a P6, #933).
+"""Leitor de campos da forma (#932, Meta 21, P5): testa o leitor ISOLADO; a ligação às checagens (P6, #933) é testada em test_checagens_forma_933.py e no corpus.
 
 Valores esperados escritos à mão, sobre os pacotes sintéticos do corpus de forma (`fixtures/forma/pacotes.json`). Fonte: ADR 0013, adendo 7
 (regra própria do projeto, sem artigo). Nenhum texto de modelo, nenhum dado real, sem Groq.
@@ -47,11 +47,12 @@ def motivos_de_hoje(caso) -> tuple[str, ...]:
 def test_versao_e_codigos_novos_definidos_aqui():
     assert ff.VERSAO == "forma_campos@1"
     assert ff.MOTIVOS == ("forma_sobra_fora_dos_campos", "forma_campo_nao_sustentado")
-    assert not set(ff.MOTIVOS) & (set(fb.MOTIVOS) | set(cp.MOTIVOS))  # nenhuma checagem conhece os códigos: ainda não está ligado
+    assert set(ff.MOTIVOS) <= set(fb.MOTIVOS) and set(ff.MOTIVOS) <= set(cp.MOTIVOS)  # ligado na P6 (#933): as checagens de treino e período os emitem
 
 
-def test_nenhuma_checagem_nem_versao_muda():
-    assert (fb.VERSAO, cp.VERSAO, cr.VERSAO) == ("checagens_feedback@9", "checagens_periodo@5", "checagens_rascunho@4")
+def test_versoes_da_p6():
+    """P6 (#933): treino e período sobem juntos (a forma é compartilhada); o rascunho (P7) e o chat não usam a leitura e não sobem."""
+    assert (fb.VERSAO, cp.VERSAO, cr.VERSAO) == ("checagens_feedback@10", "checagens_periodo@6", "checagens_rascunho@4")
 
 
 def test_o_leitor_e_isolado_e_so_usa_stdlib():
@@ -349,3 +350,27 @@ def test_ha_poucos_dias_de_historico_fixo_segue_aprovado():
     for linha in ("Há poucos dias de histórico para calcular a forma.", "Há poucos dias de histórico."):
         leitura = ler("tp04", linha)
         assert leitura.motivos == () and leitura.aprova_sem_verbo
+
+
+# --- pendências da revisão do #945 (Duda), fechadas antes de ligar o leitor (#933) ------------------------------------------------------------
+
+
+def test_rotulo_de_semana_repetido_ou_trocado_reprova():
+    ok = "A carga foi 210,0 pontos na semana 1 e 135,0 pontos na semana 2."
+    assert ler("tp04", ok).motivos == ()
+    for mutada in ("A carga foi 210,0 pontos na semana 2 e 135,0 pontos na semana 1.",  # semanas trocadas
+                   "A carga foi 210,0 pontos na semana 2 e 135,0 pontos na semana 2.",  # semana repetida
+                   "A carga foi 210,0 pontos na semana 1 e 135,0 pontos na semana 1.",
+                   "A carga foi 135,0 pontos na semana 1 e 210,0 pontos na semana 2."):
+        assert ler("tp04", mutada).motivos == (ff.CAMPO_NAO_SUSTENTADO,), mutada
+    assert ler("tp07", "A carga pela PSE foi 460 UA na semana 1 e 150 UA na semana 2.").motivos == ()
+    assert ler("tp07", "A carga pela PSE foi 460 UA na semana 2 e 150 UA na semana 2.").motivos == (ff.CAMPO_NAO_SUSTENTADO,)
+    assert ler("tp07", "A carga pela PSE foi 150 UA na semana 1 e 460 UA na semana 2.").motivos == (ff.CAMPO_NAO_SUSTENTADO,)
+    assert ler("tp07", "Na semana 1, a carga foi 75,5 pontos, com 1 treino sem carga.").motivos == ()
+    assert ler("tp07", "Na semana 2, a carga foi 75,5 pontos.").motivos == (ff.CAMPO_NAO_SUSTENTADO,)  # o valor é o da semana 1
+
+
+@pytest.mark.parametrize("complemento", [" de treino", " de corrida", " do atleta", " de sono"])
+def test_qualificador_depois_de_noites_e_sobra(complemento):
+    leitura = ler("tp02_sono_poucas", f"Sono: 3 de 7 noites{complemento} com dado nesta semana.")
+    assert leitura.motivos and not leitura.aprova_sem_verbo  # sobra (treino, corrida...) ou o rótulo "sono" repetido na frase

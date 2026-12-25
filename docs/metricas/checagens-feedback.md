@@ -5,7 +5,9 @@ dono: caio
 atualizado: 2026-12-24
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-chat]]
 ---
-# Checagens do texto do feedback (`checagens_feedback@9`) e lista de linguagem proibida
+# Checagens do texto do feedback (`checagens_feedback@10`) e lista de linguagem proibida
+
+> **`checagens_feedback@10` e `checagens_periodo@6` (#933, Meta 21, P6; fecha a #873):** a forma é lida por campos ([[metricas/forma-campos]], `forma_campos@1`). A `forma_sem_verbo` passa a significar "linha sem verbo que não é linha de campos": a linha cujo rótulo, valores, contagens, direção e ausência vêm do pacote e em que nada sobra ("Carga: 188 UA pela PSE, em 47 min a 19 °C.", "Nenhuma carga em pontos neste treino.", "Há poucos dias de histórico para calcular a forma.") passa sem verbo. Dois códigos novos: `forma_sobra_fora_dos_campos` (rótulo com texto livre e sem verbo) e `forma_campo_nao_sustentado` (valor de outra medida, `esforço 11`, `n de T` que não bate, direção contra o estado, ausência que o pacote não diz). **A conferência por campo roda também nas linhas COM verbo.** "FC repouso" e "FC em repouso" valem como a FC de repouso no treino (como no período desde a `@5`). Listas de conteúdo, prompts (`feedback_prompt@10`) e limites não mudam; o rascunho (`checagens_rascunho@4`) e o chat não usam esta forma e não sobem (o rascunho é a P7). **Causa do F05 (#873):** a linha que reprovava abria por rótulo, sem verbo; a decisão foi da checagem, não do prompt. Mudança de comportamento conhecida: a linha de valores COM rótulo e todos os valores do pacote ("Carga pela PSE de 630 UA, 90 min e 33 °C.") agora passa, como a F1-04 do corpus (o R75 da Meta 9 foi reescrito sem rótulo e segue reprovando por `forma_sem_verbo`); "Sem carga ..." só passa se o pacote diz que não há carga. **Não rodou no modelo real** (a confirmação é a P11, opcional, só com o "sim" do Angelo).
 
 > **Semana e quinzena** têm a `checagens_periodo@3` ([[metricas/checagens-periodo]]), que reusa as funções e as listas daqui: mudar uma lista daqui sobe as duas versões (a regra da 0017). A **`@8`** (#880) ampliou `VERBOS` e criou a regra do "há" de tempo (ver `forma_sem_verbo`); por isso o período foi para a `@2`. O rascunho do professor não tem `forma_sem_verbo`: a `checagens_rascunho@1` não muda.
 
@@ -130,15 +132,17 @@ A régua fixa das checagens de forma, sem Groq: **96 casos escritos à mão** (5
 
 | Família | Casos | Falsos reprovados | Falsos aprovados |
 |---|---|---|---|
-| 1. Linha de rótulo sem verbo | 10 | 6 | 1 |
+| 1. Linha de rótulo sem verbo | 10 | 0 | 1 |
 | 2. Frase pronta cortada | 10 | 0 | 0 |
-| 3. Frase pronta reescrita | 10 | 2 | 0 |
-| 4. Duas medidas numa linha | 12 | 1 | 0 |
-| 5. Variantes do rótulo | 17 | 2 | 0 |
-| 6. Frase de ausência | 13 | 2 | 0 |
-| 7. Falsos aprovados conhecidos (seção "Limitações") | 12 (2 controles) | 0 | 10 |
+| 3. Frase pronta reescrita | 10 | 0 | 0 |
+| 4. Duas medidas numa linha | 12 | 0 | 0 |
+| 5. Variantes do rótulo | 17 | 0 | 0 |
+| 6. Frase de ausência | 13 | 0 | 0 |
+| 7. Falsos aprovados conhecidos (seção "Limitações") | 12 (2 controles) | 0 | 6 |
 | 8. Mutações do #925 | 12 | 0 | 0 |
-| **Total** | **96** | **13** | **11** |
+| **Total** | **96** | **0** | **7** |
+
+**Depois da P6 (`@10`/`@6`):** a tabela acima são as contagens de agora (antes eram 13 falsos reprovados e 11 falsos aprovados); os 17 `xfail` que a leitura por campos resolve viraram passes e restam os 7 de lista fechada, `xfail` estrito. Os casos F7-01, F7-02 e F7-06 passaram a esperar `forma_campo_nao_sustentado` (o código novo diz o campo; o número já estava no pacote).
 
 Leitura: o que reprova à toa hoje é quase só `forma_sem_verbo` (linha de rótulo, reescrita e medidas sem verbo, e o "há" de "Há poucos dias de histórico"), mais "FC repouso" e "FC em repouso" no **treino** (o `@5` do período, #924, não chegou ao `checagens_feedback`: reprovam por `recuperacao_mistura`). A frase de `poucas_noites` cortada, reescrita com verbo e as 12 mutações já se comportam. Os falsos aprovados são as limitações já escritas (valor do CTL trocado com o do ATL, número sem unidade, elogio, conselho e promessa fora da lista, ordinal, dia da semana, conclusão contra o estado, relato sem check-in). Os casos F1-01 a F1-06 (linha de rótulo sem verbo, esperada aprovada) refletem o plano da Meta 21, não o contrato de hoje: [[metricas/checagens-periodo]] (linha 68) diz que essa linha continua reprovando por `forma_sem_verbo`. Esta tabela é o "antes" da meta: a P6 e a P7 devem levar os falsos reprovados das famílias 1 a 6 a 0 sem criar falso aprovado nas famílias 7 e 8.
 
@@ -160,7 +164,7 @@ Falsos aprovados de **lista fechada**, que a leitura por campos não resolve; fi
 Regra própria do projeto, sem artigo (ADR 0013, "Fontes"). Decisões do Angelo de 10/11: tom aprovado como está, observação positiva só quando um fato a sustenta, clima e check-in lado a lado, dor em uma frase neutra.
 
 ## Código e teste
-- Código: `services/api/app/explicacao/checagens.py` (`VERSAO = "checagens_feedback@9"`; as listas são constantes nomeadas no topo).
+- Código: `services/api/app/explicacao/checagens.py` (`VERSAO = "checagens_feedback@10"`; as listas são constantes nomeadas no topo).
 - Teste: `services/api/tests/explicacao/test_checagens.py`. **Os 13 textos bons passam e os 84 ruins reprovam com o motivo certo** (listas da #323, [[metricas/fatos-treino-oraculo]], escritas à mão contra os pacotes do oráculo;
   cada ruim tem exatamente um motivo). Mais casos pequenos de cada regra: unidade, número por extenso, acento e maiúscula, palavra inteira, "nós" e "nos", "sono ruim", rótulos da sensação, rótulos da sensação do pacote e de fora dele, "quente" e "frio", um ruim por termo novo da revisão da Nina, elogio com e sem fato, limites de linhas e de
   caracteres, Markdown, dor marcada e não marcada, atalhos, nome próprio e siglas, ordem dos motivos, pureza do módulo.

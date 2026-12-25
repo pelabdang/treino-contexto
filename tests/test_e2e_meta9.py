@@ -420,6 +420,9 @@ def test_09_checagens_textos_bons_passam_e_ruins_reprovam_com_o_motivo():
         assert r.aprovado, (i, r.motivos)
     for i, (caso, texto, motivo, _p) in T9.RUINS.items():
         r = ck.checar_texto(O9.PACOTES[caso], texto)
+        # @10: rótulo com texto livre e sem verbo (R73, R74) é exatamente `forma_sobra_fora_dos_campos` (era `forma_sem_verbo`)
+        if i in ("R73", "R74"):
+            motivo = "forma_sobra_fora_dos_campos"
         assert not r.aprovado and motivo in r.motivos, (i, motivo, r.motivos)
 
 

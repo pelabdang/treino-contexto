@@ -119,8 +119,7 @@
    "alvo": "feedback",
    "pacote": "f01_rec_r01",
    "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm e a carga por hora, 49,1 pontos/h: ambas dentro do seu normal.\nNa noite anterior você dormiu 5 h 45 min, 1 h 30 min abaixo do seu normal de 7 h 15 min.\nA FC repouso foi 58 bpm, 6 bpm acima do seu normal de 52 bpm, e a VFC foi 41 ms, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.",
-   "esperado": "aprovado",
-   "xfail": "'FC repouso' no treino não vale como FC de repouso (o @5 de #924 é só do período): reprova por recuperacao_mistura (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F5-16",
@@ -136,8 +135,7 @@
    "alvo": "feedback",
    "pacote": "f01_rec_r01",
    "texto": "Seu pace médio foi 5:44/km, perto da mediana de 5:48/km nos 11 treinos leves das últimas 12 semanas.\nA FC média foi 146 bpm e a carga por hora, 49,1 pontos/h: ambas dentro do seu normal.\nNa noite anterior você dormiu 5 h 45 min, 1 h 30 min abaixo do seu normal de 7 h 15 min.\nA FC em repouso foi 58 bpm, 6 bpm acima do seu normal de 52 bpm, e a VFC foi 41 ms, dentro do seu normal.\nVocê marcou esforço 4 (um pouco difícil), sensação 4 (bem) e nada a relatar.",
-   "esperado": "aprovado",
-   "xfail": "'FC em repouso' no treino não vale como FC de repouso: reprova por recuperacao_mistura (meta da P6)"
+   "esperado": "aprovado"
   }
  ]
 }

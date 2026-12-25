@@ -45,7 +45,7 @@ def _rascunho(pacote, texto):
 
 
 def test_versoes():
-    assert cp.VERSAO == "checagens_periodo@5" and cr.VERSAO == "checagens_rascunho@4"
+    assert cp.VERSAO == "checagens_periodo@6" and cr.VERSAO == "checagens_rascunho@4"
 
 
 # ------------------------------------------------------------------ 1. rótulo "FC repouso"

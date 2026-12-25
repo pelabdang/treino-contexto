@@ -1,13 +1,13 @@
 ---
 tipo: metrica
-status: proposta
+status: em-uso
 dono: caio
 atualizado: 2026-12-24
 links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[produto/metas/meta-21-checagem-de-forma-e-limites]], [[glossario]]
 ---
 # Leitor de campos da forma (`forma_campos@1`) (#932, Meta 21, P5)
 
-**Ainda não está ligado a nenhuma checagem.** Nenhuma versão de checagem subiu (`checagens_feedback@9`, `checagens_periodo@5` e `checagens_rascunho@4` seguem como estão) e os 24 `xfail` do corpus de forma seguem intactos. A ligação é a P6 (#933). Desenho: adendo 7 da [[decisoes/0013-feedback-automatico]]. Regra própria do projeto, sem artigo.
+**Ligado na P6 (#933):** `checagens_feedback@10` e `checagens_periodo@6` usam o leitor (`forma_sem_verbo` por campos e a conferência de campo em toda linha com rótulo); `checagens_rascunho@4` e o chat não o usam. Dos 24 `xfail` do corpus, 17 viraram passes e ficam os 7 de lista fechada. Na P5 o leitor nasceu desligado. Desenho: adendo 7 da [[decisoes/0013-feedback-automatico]]. Regra própria do projeto, sem artigo.
 
 ## O que é
 `services/api/app/explicacao/forma_campos.py`: função pura `ler_linha(pacote, linha)` (e `ler_texto`, uma leitura por linha). Só `re`, `unicodedata` e `dataclasses`; sem banco, rede, log nem dependência nova. A leitura devolve:

@@ -57,7 +57,7 @@ def _tudo(pacote, texto):
 
 
 def test_versoes_e_codigos_novos():
-    assert cp.VERSAO == "checagens_periodo@5" and cr.VERSAO == "checagens_rascunho@4" and fb.VERSAO == "checagens_feedback@9"
+    assert cp.VERSAO == "checagens_periodo@6" and cr.VERSAO == "checagens_rascunho@4" and fb.VERSAO == "checagens_feedback@10"
     for codigo in ("recuperacao_outra_comparacao", "recuperacao_comenta_falta"):
         assert codigo in cp.MOTIVOS and codigo in cr.MOTIVOS
     assert cp.MOTIVOS[: len(fb.MOTIVOS)] == fb.MOTIVOS
@@ -152,7 +152,7 @@ def test_linha_so_com_rotulo_e_valores_nao_reprova_por_verbo_mas_outra_linha_sem
     ok = ABERTURA + "Sono: 7 h 3 min por noite (mediana de 6 noites), dentro do normal de 7 h 15 min." + DOR
     assert "forma_sem_verbo" not in _ia(p, ok)
     ruim = ABERTURA + "Duração de 155 min e carga de 130,0 pontos." + DOR
-    assert "forma_sem_verbo" in _ia(p, ruim)
+    assert {"forma_sem_verbo", "forma_sobra_fora_dos_campos"} & _ia(p, ruim)  # com rótulo e texto livre ("Duração"), a @6 diz sobra fora dos campos
 
 
 def test_pacote_sem_recuperacao_do_treino_nao_muda_na_checagem_de_treino():

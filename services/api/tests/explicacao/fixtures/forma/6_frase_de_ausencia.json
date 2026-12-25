@@ -79,8 +79,7 @@
    "alvo": "feedback",
    "pacote": "f06",
    "texto": "Natação de 1.600 m em 40 min, com FC média de 128 bpm.\nNenhuma carga em pontos neste treino.\nA carga pela PSE foi 200 UA.\nVocê marcou esforço 5 (difícil), sensação 4 (bem) e nada a relatar.",
-   "esperado": "aprovado",
-   "xfail": "forma_sem_verbo: ausência dita com 'Nenhuma ...' e sem verbo (meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F6-11",
@@ -96,8 +95,7 @@
    "alvo": "periodo",
    "pacote": "tp04",
    "texto": "Foram 6 treinos nas 2 semanas, com 365 min e 63,00 km.\nHá poucos dias de histórico para calcular a forma.\nA carga foi 210,0 pontos na semana 1 e 135,0 pontos na semana 2.\nVocê marcou cansaço em 1 treino.",
-   "esperado": "aprovado",
-   "xfail": "'Há poucos dias de histórico' é lido como 'há' de tempo decorrido e reprova por forma_sem_verbo (#880, meta da P6)"
+   "esperado": "aprovado"
   },
   {
    "id": "F6-13",
