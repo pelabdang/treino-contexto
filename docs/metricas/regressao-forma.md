@@ -21,6 +21,8 @@ Teste: `services/api/tests/explicacao/test_regressao_forma_935.py`. Gerador: `te
 
 Os 182 são as limitações de hoje, congeladas (não são regressão): cauda em linha de frase pronta ou de ausência (a checagem de forma confere campos, não comenta o resto), "km" trocado por "mi" (unidade fora do pacote não é lista fechada de unidades de distância), número que existe em outro campo do pacote (a regra "número solto só precisa ser algum valor do pacote") e rótulo trocado no rascunho (`checagens_rascunho@4`, fora da P6). Nenhuma delas é nova da P6.
 
+**A conta:** 173 mutantes aprovados em `@9`/`@5` e 182 agora (+9 líquidos). Os 63 que entram vêm só dos 17 casos que a P6 corrigiu (55 de sufixo e 8 de unidade), que antes eram falso reprovado e por isso não geravam mutante; os outros 54 saem da conta pelo caminho oposto. Os 37 de unidade (km por mi) e os 2 de número são falso aprovado real que já existia; follow-up na #951, candidata da Meta 22.
+
 ## Como funciona o congelamento
 - Mutante aprovado fora da lista: o teste falha e mostra `caso -> tipo:posição`. É falso aprovado novo; corrija a checagem, não a lista.
 - Mutante da lista que passou a reprovar: o teste também falha (a lista tem de encolher de propósito, como o `xfail` estrito). Regerar: rodar o gerador sobre os aprovados e gravar as chaves `tipo:posição` ainda aprovadas em `mutacoes_aprovadas_conhecidas.json`, e atualizar as contagens acima.
