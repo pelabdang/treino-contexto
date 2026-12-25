@@ -52,9 +52,10 @@ def test_texto_ruim_reprova_com_o_motivo_certo(i):
         assert r.aprovado
         return
     assert not r.aprovado
-    esperado = {"forma_sem_verbo", "forma_sobra_fora_dos_campos"} if motivo == "forma_sem_verbo" else {motivo}  # rótulo com texto livre: sobra
-    assert len(_sem_leitura(r.motivos)) <= 1 and (set(_sem_leitura(r.motivos)) | (set(r.motivos) & LEITURA)) & esperado, (i, r.motivos)
-    assert _sem_leitura(r.motivos) in ((motivo,), ()), (i, r.motivos)
+    if i in ("R73", "R74"):  # rótulo com texto livre e sem verbo: exatamente a sobra fora dos campos (era `forma_sem_verbo`)
+        assert r.motivos == ("forma_sobra_fora_dos_campos",), (i, r.motivos)
+        return
+    assert _sem_leitura(r.motivos) == (motivo,), (i, r.motivos)
 
 
 def test_os_motivos_da_funcao_sao_os_da_lista_de_textos():
