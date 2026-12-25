@@ -2,7 +2,7 @@
 tipo: modulo
 status: em-uso
 dono: duda
-atualizado: 2026-12-24
+atualizado: 2026-12-25
 links: [[produto/meta-20-como-rodar]], [[metricas/recuperacao-periodo]], [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[modulos/api]], [[modulos/chat]], [[modulos/worker]], [[produto/roadmap]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-rascunho]], [[produto/meta-19-como-rodar]], [[metricas/forma-campos]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0014-recuperacao-diaria]], [[produto/metas/meta-21-checagem-de-forma-e-limites]]
 ---
 # Módulo: camada de LLM
@@ -171,8 +171,8 @@ Adendo 3 da ADR 0019, seções 4 e 5. Os dois prompts de período ganham a seç�
 - **Fluxo da checagem de forma (treino e período):** `checar_texto` roda as regras de sempre; em cada linha o leitor ([[metricas/forma-campos]]) lê rótulo, valor, contagem, direção, comparação e ausência e confere contra o pacote. Linha sem verbo passa só se for linha de campos (rótulo aberto, todos os campos sustentados, nada sobra). Linha com verbo segue pelas listas, mais a conferência dos campos dela. Regra: [[decisoes/0013-feedback-automatico]], adendo 7.
 - **O que NÃO mudou:** os prompts, o pacote (`fatos_treino@3`, `fatos_periodo@2`), os limites 2,5 e 2,0 (a folga `TOLERANCIA_Z` só faz a conta obedecer à regra, [[decisoes/0011-linha-de-base-e-semana-padrao]], adendo 4, e [[decisoes/0014-recuperacao-diaria]], adendo 2), o rascunho do professor (`@4`), o chat (`checagens_chat@3`), a frase exata da dor e o modelo de dados.
 - **Limites:** o leitor lê forma e vínculo campo-valor, não prosa. Os 7 casos de lista fechada do corpus (F1-10, F7-03, F7-04, F7-05, F7-08, F7-09, F7-10) seguem passando: limitação conhecida, decisão do Theo. Palavra de conteúdo numa linha com verbo passa.
-- **Fica para a rodada:** nada disso rodou contra o modelo real. A 3ª rodada no Groq (P11, #938) é opcional e só com o "sim" do Angelo na hora (item 26 do roteiro); até lá a aprovação do texto do modelo nas versões `@10`/`@6` é **desconhecida**, medida só com o corpus escrito à mão e o provedor falso.
-- **Adiado:** a P7 (#934), a recuperação do período pela leitura por campos (`checagens_periodo@7`, `checagens_rascunho@5`), foi para a meta seguinte; a frase fixa de `poucas_noites` (inteira ou cortada) segue como na `@5`.
+- **Fica para a rodada:** nada disso rodou contra o modelo real. A 3ª rodada no Groq (P11, #938) é opcional e só com o "sim" do Angelo na hora (item 27 (b) do roteiro desde 25/12); até lá a aprovação do texto do modelo nas versões `@11`/`@7` é **desconhecida**, medida só com o corpus escrito à mão e o provedor falso.
+- **Adiado:** a P7 (#934), a recuperação do período pela leitura por campos (seria a `checagens_periodo@8` e a `checagens_rascunho@5`; a `@7` de hoje veio do #954), foi para a meta seguinte (candidata da Meta 22); a frase fixa de `poucas_noites` (inteira ou cortada) segue como na `@5`.
 
 ## Pacote de período: `fatos_periodo@1` (#816, [[metricas/fatos-periodo]])
 Função pura em `app/explicacao/fatos_periodo.py` (sem banco, rede nem IA), com a entrada em estrutura própria (`EntradaDoPeriodo`); a P1.6 a monta do banco. Serve ao rascunho do professor e ao botão da IA de semana e quinzena. Sem datas, observação, sono, VFC nem FC de repouso. Até 3 tipos de treino e `tipos_omitidos`; o teto de 3.500 caracteres (`limites_feedback.PACOTE_MAX_CARACTERES`) é medido por `fatos_periodo.cabe`, e quem chama responde `pedido_grande_demais` (o pacote nunca é cortado). Cada bloco tem a sua função em `BLOCOS`; o da recuperação entra depois de `checkins`, na `@2` (ADR 0019, adendo 3, seção 7). As frases neutras do professor (`resumo_periodo.frases`, até 90 caracteres, sem segunda pessoa) saem do mesmo pacote por código, sem IA: `app/explicacao/frases_periodo.py` (#817, [[metricas/fatos-periodo]]).
