@@ -74,7 +74,7 @@ _ROTULOS = (  # (regex, medida); do mais longo para o mais curto
     (r"atl", "atl"),
     (r"tsb", "tsb"),
     (r"forma", "forma"),
-    *((rf"(?:(?<=^)|(?<=[;.]\s)|(?<=[;.])){plural}(?=\s*:|\s+previsto)", f"tipo:{tipo}") for plural, tipo in (  # @2 (#952): todos os tipos da semana padrão, não só "Leves"
+    *((rf"(?:(?<=^)|(?<=[;.]\s)|(?<=[;.]))(?:(?:os|as|nos|nas|dos|das)\s+)?{plural}(?=\s*:|\s+previsto)", f"tipo:{tipo}") for plural, tipo in (  # @2 (#952): todos os tipos da semana padrão, não só "Leves"
         (r"leves?", "leve"), (r"moderados?", "moderado"), (r"longos?", "longo"), (r"intervalados?", "intervalado"), (r"fartleks?", "fartlek"))),
 )
 _ROTULO_RE = tuple((re.compile(_B + r + _E), m) for r, m in _ROTULOS)
@@ -508,6 +508,9 @@ def ler_linha(pacote: dict, linha: str) -> Leitura:
                 if aceitos is None:
                     aceitos = x.textos
                 ok = texto in aceitos or (g not in _RECUPERACAO and g not in ("ctl", "atl", "tsb", "forma") and texto in mundo.contexto)
+                mais = re.match(r"\s+((?:mais|menos)\s+[a-z]+)", p[mc.fim:]) if papel == "diferenca" else None
+                if ok and mais and x.diferenca:  # #954: "19 s/km mais rápido" não é "19 s/km mais lento": a palavra depois do número é a do pacote
+                    ok = _norm(f"{texto} {mais.group(1)}") == x.diferenca
                 novo(mc, g, ok)
         elif mc.tipo == "parentese":
             novo(mc, g, x is not None and x.parentese is not None and mc.dados[0] in x.parentese)

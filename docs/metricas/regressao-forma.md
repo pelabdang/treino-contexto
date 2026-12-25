@@ -21,7 +21,7 @@ Teste: `services/api/tests/explicacao/test_regressao_forma_935.py`. Gerador: `te
 
 Os 199 são as limitações de hoje, congeladas (não são regressão): cauda em linha de frase pronta ou de ausência (a checagem de forma confere campos, não comenta o resto), "km" trocado por "mi" (unidade fora do pacote não é lista fechada de unidades de distância), número que existe em outro campo do pacote (a regra "número solto só precisa ser algum valor do pacote") e rótulo trocado no rascunho (`checagens_rascunho@4`, fora da P6). Nenhuma delas é nova da P6.
 
-**#952 (`@11`/`@7`):** os 6 aprovados novos da família 9 somam 19 mutantes (cauda e "km" por "mi", como nas outras famílias); nenhum mutante de valor, direção ou rótulo errado passa, e 2 de unidade do F4-11 passaram a reprovar (a lista encolheu).
+**#952 (`@11`/`@7`):** os 6 aprovados novos da família 9 somam 19 mutantes (cauda e "km" por "mi", como nas outras famílias); nenhum mutante de valor, de rótulo ou de abaixo/acima/dentro/fora passa (o gerador não troca "mais lento" por "mais rápido"; isso tem teste próprio em `test_checagens_melhor_pace_952.py` e `test_checagens_revisao_954.py`), e 2 de unidade do F4-11 passaram a reprovar (a lista encolheu).
 
 **A conta (P6):** 173 mutantes aprovados em `@9`/`@5` e 182 agora. Os 63 que entram vêm só dos 17 casos que a P6 corrigiu (55 de sufixo e 8 de unidade), que antes eram falso reprovado e por isso não geravam mutante. Os 37 de unidade (km por mi) e os 2 de número são falso aprovado real que já existia; follow-up na #951, candidata da Meta 22.
 

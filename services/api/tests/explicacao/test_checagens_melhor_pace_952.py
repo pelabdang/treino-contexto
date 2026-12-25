@@ -86,3 +86,14 @@ def test_tipo_no_meio_da_frase_nao_e_rotulo():
 
 def test_versoes_da_952():
     assert (ff.VERSAO, fb.VERSAO, cp.VERSAO) == ("forma_campos@2", "checagens_feedback@11", "checagens_periodo@7")
+
+
+def test_mais_rapido_no_lugar_de_mais_lento_reprova_no_melhor_pace_e_no_pace_medio():  # revisão da Duda (#954)
+    assert treino("O melhor pace foi 4:22/km, 19 s/km mais rápido que a mediana de 4:03/km.") != ()
+    assert treino("O melhor pace foi 4:22/km, 19 s/km mais lento que a mediana de 4:03/km.") == ()
+    assert CAMPO in treino("O pace médio foi 4:22/km, 19 s/km mais rápido que a mediana de 4:03/km.")
+
+
+def test_artigo_antes_do_rotulo_de_tipo_da_semana_padrao():
+    for linha, ok in (("Os leves: previsto 1, feito 2.", True), ("Os leves: previsto 1, feito 1.", False), ("Os longos: previsto 1, feito 1.", True)):
+        assert (cp.checar_texto(PACOTES["tp02"], PERIODO.format(linha=linha)).motivos == ()) == ok, linha

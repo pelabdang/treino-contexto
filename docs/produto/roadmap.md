@@ -26,7 +26,7 @@ consulta de LGPD seguem com o Angelo.
 
 ### Meta 21 (EM ANDAMENTO; P7 adiada): checagem de forma menos heurística e limites `|z|`
 Plano completo em [[produto/metas/meta-21-checagem-de-forma-e-limites]]. O Angelo disse "pode seguir" sem escolher (24/12); o Theo
-pediu o plano da candidata que não muda produto, termo, prompt nem dado. **Ok do Angelo ao tema: item 26.** Versões vigentes hoje: `checagens_feedback@10`, `checagens_periodo@6`, `checagens_rascunho@4`, `forma_campos@1`, `linha_base@4`, `recuperacao@2`, `atencao@4`; prompts e termo **não mudaram**. A P7 (#934) foi **adiada para a meta seguinte** (`checagens_periodo@7` e `checagens_rascunho@5` não existem).
+pediu o plano da candidata que não muda produto, termo, prompt nem dado. **Ok do Angelo ao tema: item 26.** Versões vigentes hoje: `checagens_feedback@11`, `checagens_periodo@7`, `checagens_rascunho@4`, `forma_campos@2`, `linha_base@4`, `recuperacao@2`, `atencao@4`; prompts e termo **não mudaram**. A P7 (#934) foi **adiada para a meta seguinte** (`checagens_periodo@7` e `checagens_rascunho@5` não existem).
 - **Objetivo:** a forma do texto da IA lida como **campos** (rótulo, medida, valor, contagem, direção, comparação) conferidos contra o
   pacote, no lugar da frase fixa palavra por palavra e da lista de verbos; e os limites `|z|` da `linha_base`, da `recuperacao` e da
   `atencao` obedecendo à regra na conta exata (#920).
