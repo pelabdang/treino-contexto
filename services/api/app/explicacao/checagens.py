@@ -1,4 +1,4 @@
-"""Checagens do texto do feedback (issues #325 e #755; ADR 0013, item 4, e ADR 0019, item 2A): `checagens_feedback@10`.
+"""Checagens do texto do feedback (issues #325 e #755; ADR 0013, item 4, e ADR 0019, item 2A): `checagens_feedback@11`.
 
 Função pura: sem banco, sem rede, sem IA, sem log. Confere um texto contra o pacote de fatos (`fatos_treino@3`) e devolve se foi aprovado e, se não,
 os **códigos** dos motivos. Texto reprovado é descartado pelo chamador (nunca gravado nem mostrado) e a nova tentativa fica para a próxima execução
@@ -20,7 +20,7 @@ from typing import Any
 
 from app.explicacao import forma_campos as campos_forma
 
-VERSAO = "checagens_feedback@10"
+VERSAO = "checagens_feedback@11"
 
 LINHAS_MIN, LINHAS_MAX = 3, 5  # ADR 0013, item 4.3
 LINHAS_MIN_SEM_CHECKIN = 2  # ADR 0019, item 2A: o treino mais magro sem check-in fecha em 2 linhas (só no treino)
@@ -44,7 +44,7 @@ MOTIVOS = (
     "clima_estado",
     # checagens_feedback@7 (#755, ADR 0019, item 2A): sem check-in, o texto não fala do que só o check-in diz
     "checkin_inexistente_citado",
-    # checagens_feedback@10 (#933, Meta 21, P6, ADR 0013 adendo 7): a forma lida por campos (`forma_campos@1`)
+    # checagens_feedback@11 (#933, Meta 21, P6, ADR 0013 adendo 7): a forma lida por campos (`forma_campos@2`)
     "forma_sobra_fora_dos_campos", "forma_campo_nao_sustentado",
 )
 

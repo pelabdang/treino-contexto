@@ -1,0 +1,101 @@
+{
+ "familia": "rotulos_do_intervalado",
+ "casos": [
+  {
+   "id": "F9-01",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "feedback",
+   "pacote": "f02",
+   "texto": "O melhor pace foi 4:22/km, fora do seu normal, 19 s/km mais lento que a mediana de 4:03/km.\nA FC média foi 158 bpm, dentro do seu normal.\nForam 9,50 km em 52 min.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F9-02",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "feedback",
+   "pacote": "f02",
+   "texto": "O melhor pace foi 4:22/km.\nA FC média foi 158 bpm, dentro do seu normal.\nForam 9,50 km em 52 min.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F9-03",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "feedback",
+   "pacote": "f02",
+   "texto": "O melhor pace foi 4:22/km, fora do seu normal, 19 s/km mais lento que a mediana de 4:03/km.\nFC do melhor tiro: 171 bpm, perto da mediana de 172 bpm.\nA FC média foi 158 bpm, dentro do seu normal.\nForam 9,50 km em 52 min.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F9-04",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "feedback",
+   "pacote": "f02",
+   "texto": "Pace do melhor tiro: 4:22/km, fora do seu normal.\nA FC média foi 158 bpm, dentro do seu normal.\nForam 9,50 km em 52 min.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F9-05",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nLongos: previsto 1, feito 1.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F9-06",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nIntervalados: previsto 1, feito 0.\nVocê registrou dor em 2 treinos.",
+   "esperado": "aprovado"
+  },
+  {
+   "id": "F9-07",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "feedback",
+   "pacote": "f02",
+   "texto": "O melhor pace foi 4:03/km, fora do seu normal.\nA FC média foi 158 bpm, dentro do seu normal.\nForam 9,50 km em 52 min.",
+   "esperado": "forma_campo_nao_sustentado"
+  },
+  {
+   "id": "F9-08",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "feedback",
+   "pacote": "f02",
+   "texto": "O melhor pace foi 5:44/km, fora do seu normal.\nA FC média foi 158 bpm, dentro do seu normal.\nForam 9,50 km em 52 min.",
+   "esperado": "forma_campo_nao_sustentado"
+  },
+  {
+   "id": "F9-09",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "feedback",
+   "pacote": "f02",
+   "texto": "O melhor pace foi 4:22/km, dentro do seu normal.\nA FC média foi 158 bpm, dentro do seu normal.\nForam 9,50 km em 52 min.",
+   "esperado": "forma_campo_nao_sustentado"
+  },
+  {
+   "id": "F9-10",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "feedback",
+   "pacote": "f02",
+   "texto": "Seu pace médio foi 4:22/km, fora do seu normal.\nA FC média foi 158 bpm, dentro do seu normal.\nForam 9,50 km em 52 min.",
+   "esperado": "forma_campo_nao_sustentado"
+  },
+  {
+   "id": "F9-11",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nLongos: previsto 1, feito 2.\nVocê registrou dor em 2 treinos.",
+   "esperado": "forma_campo_nao_sustentado"
+  },
+  {
+   "id": "F9-12",
+   "familia": "rotulos_do_intervalado",
+   "alvo": "periodo",
+   "pacote": "tp02",
+   "texto": "Foram 3 treinos de corrida na semana, com 155 min e 26,00 km.\nIntervalados: previsto 1, feito 1.\nVocê registrou dor em 2 treinos.",
+   "esperado": "forma_campo_nao_sustentado"
+  }
+ ]
+}

@@ -29,7 +29,7 @@ TIPOS = {"numero", "direcao", "unidade", "rotulo", "sufixo", "prefixo"}
 
 
 def test_versoes_congeladas():
-    assert (cf.fb.VERSAO, cf.cp.VERSAO) == ("checagens_feedback@10", "checagens_periodo@6")
+    assert (cf.fb.VERSAO, cf.cp.VERSAO) == ("checagens_feedback@11", "checagens_periodo@7")
 
 
 @pytest.mark.parametrize("caso", APROVADOS, ids=lambda c: c["id"])

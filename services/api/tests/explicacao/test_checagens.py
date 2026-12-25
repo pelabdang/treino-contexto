@@ -348,7 +348,7 @@ def test_o_modulo_e_puro_sem_rede_llm_banco_nem_log():
 
 
 def test_versao():
-    assert ck.VERSAO == "checagens_feedback@10"
+    assert ck.VERSAO == "checagens_feedback@11"
 
 
 def test_checar_devolve_none_se_aprovado_e_um_codigo_se_reprovado():
@@ -462,7 +462,7 @@ def test_sem_checkin_nao_se_fala_de_atalho(texto):
 
 # --- checagens_feedback@9 (#880): verbos de ausência e o "há" de tempo --------------------------------------------------------------
 def test_versao_8_e_verbos_novos():
-    assert ck.VERSAO == "checagens_feedback@10"
+    assert ck.VERSAO == "checagens_feedback@11"
     assert {"há", "existe", "consta", "falta", "faltam", "traz", "possui", "inclui", "contém", "indica"} <= ck.VERBOS
 
 

@@ -57,7 +57,7 @@ def _tudo(pacote, texto):
 
 
 def test_versoes_e_codigos_novos():
-    assert cp.VERSAO == "checagens_periodo@6" and cr.VERSAO == "checagens_rascunho@4" and fb.VERSAO == "checagens_feedback@10"
+    assert cp.VERSAO == "checagens_periodo@7" and cr.VERSAO == "checagens_rascunho@4" and fb.VERSAO == "checagens_feedback@11"
     for codigo in ("recuperacao_outra_comparacao", "recuperacao_comenta_falta"):
         assert codigo in cp.MOTIVOS and codigo in cr.MOTIVOS
     assert cp.MOTIVOS[: len(fb.MOTIVOS)] == fb.MOTIVOS

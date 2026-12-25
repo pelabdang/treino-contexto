@@ -19,7 +19,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
-VERSAO = "forma_campos@1"
+VERSAO = "forma_campos@2"
 SOBRA_FORA_DOS_CAMPOS = "forma_sobra_fora_dos_campos"
 CAMPO_NAO_SUSTENTADO = "forma_campo_nao_sustentado"
 MOTIVOS = (SOBRA_FORA_DOS_CAMPOS, CAMPO_NAO_SUSTENTADO)
@@ -61,6 +61,8 @@ _ROTULOS = (  # (regex, medida); do mais longo para o mais curto
     (r"carga\s+em\s+pontos", "carga_pontos"),
     (r"carga\s+em\s+ua", "carga_ua"),
     (r"carga", "carga"),  # "Carga" sozinha resolve pela unidade (pontos ou UA)
+    (r"fc\s+(?:do|no|de)\s+melhor\s+tiro", "fc_melhor_tiro"),  # @2 (#952): o rótulo do intervalado, antes de "pace" e "FC média"
+    (r"pace\s+do\s+melhor\s+tiro|melhor\s+pace|melhor\s+tiro", "melhor_pace"),
     (r"pace(?:\s+medio)?", "pace"),
     (r"fc\s+media", "fc_media"),
     (r"fc\s+(?:de\s+|em\s+)?repouso", "fc_repouso"),
@@ -72,7 +74,8 @@ _ROTULOS = (  # (regex, medida); do mais longo para o mais curto
     (r"atl", "atl"),
     (r"tsb", "tsb"),
     (r"forma", "forma"),
-    (r"leves?(?=\s*:|\s+previsto)", "leves"),
+    *((rf"(?:(?<=^)|(?<=[;.]\s)|(?<=[;.]))(?:(?:os|as|nos|nas|dos|das)\s+)?{plural}(?=\s*:|\s+previsto)", f"tipo:{tipo}") for plural, tipo in (  # @2 (#952): todos os tipos da semana padrão, não só "Leves"
+        (r"leves?", "leve"), (r"moderados?", "moderado"), (r"longos?", "longo"), (r"intervalados?", "intervalado"), (r"fartleks?", "fartlek"))),
 )
 _ROTULO_RE = tuple((re.compile(_B + r + _E), m) for r, m in _ROTULOS)
 _RECUPERACAO = frozenset({"sono", "vfc", "fc_repouso"})
@@ -166,7 +169,7 @@ class _Mundo:
     ha_pouco_historico: bool  # o pacote diz "poucos dias de histórico" (forma, aprendendo ou poucas noites)
     sem_comparacao: bool  # o pacote não traz com o que comparar (sem tipo, sem linha de base, aprendendo)
     nada_a_relatar: bool | None
-    pares_leves: set[tuple[int, int]]
+    pares_por_tipo: dict[str, set[tuple[int, int]]]
     pares_gerais: set[tuple[int, int]]
     rec_sem_dado: bool = False  # o bloco da recuperação diz `sem_dado` (a frase fixa "Sem dado de sono, VFC e FC de repouso da noite anterior.")
     por_semana: dict[int, set[str]] = field(default_factory=dict)  # texto de carga de cada semana ("semana 1", "semana 2")
@@ -224,7 +227,7 @@ def _mundo_treino(p: dict) -> _Mundo:
             m[med] = x
     for chave in mets:  # as outras medidas da linha de base (melhor pace, FC do melhor tiro...) não têm rótulo, mas valem para a comparação sem grupo
         if chave not in ("pace_medio", "fc_media", "carga_hora"):
-            m[f"linha_base:{chave}"] = metrica(chave)
+            m[chave if chave in ("melhor_pace", "fc_melhor_tiro") else f"linha_base:{chave}"] = metrica(chave)
     if treino.get("fc_media_bpm") is not None:
         fc = _textos(f"{treino['fc_media_bpm']} bpm")
         if "fc_media" in m:
@@ -282,15 +285,15 @@ def _mundo_periodo(p: dict) -> _Mundo:
     m["forma"] = _Medida(set(), ausente=not ok)
     for k in ("ctl", "atl", "tsb"):
         m[k].diferenca = _norm(forma.get(f"diferenca_{k}_texto") or "")
-    pares_leves: set[tuple[int, int]] = set()
+    pares_por_tipo: dict[str, set[tuple[int, int]]] = {}
     pares_gerais: set[tuple[int, int]] = set()
     for s in p.get("semana_padrao") or []:
         for t in s.get("tipos") or []:
             pr = (t.get("previsto"), t.get("feito"))
             pares_gerais.add(pr)
-            if t.get("tipo") == "leve":
-                pares_leves.add(pr)
-    m["leves"] = _Medida(set(), ausente=not pares_leves)
+            pares_por_tipo.setdefault(t.get("tipo"), set()).add(pr)
+    for tipo, prs in pares_por_tipo.items():
+        m[f"tipo:{tipo}"] = _Medida(set(), ausente=not prs)
     rec = p.get("recuperacao")
     poucas = False
     aprendendo = False
@@ -315,7 +318,7 @@ def _mundo_periodo(p: dict) -> _Mundo:
     return _Mundo(m, contexto, treinos, sem_carga | ({per["treinos"]} if not any(pontos) and per.get("treinos") else set()),
                   {k: v for k, v in (ck.get("atalhos") or {}).items()}, {semanas_n} if semanas_n else set(),
                   max(semanas_n, len(carga.get("semanas") or [])), per.get("escopo"),
-                  (not ok) or poucas, True, None, pares_leves, pares_gerais | pares, por_semana=por_semana, eh_periodo=True,
+                  (not ok) or poucas, True, None, pares_por_tipo, pares_gerais | pares, por_semana=por_semana, eh_periodo=True,
                   com_checkin={ck["com"]} if "com" in ck else set(), sem_checkin={ck["sem"]} if "sem" in ck else set(),
                   rec_sem_dado=(rec or {}).get("estado") == "sem_dado")
 
@@ -505,6 +508,9 @@ def ler_linha(pacote: dict, linha: str) -> Leitura:
                 if aceitos is None:
                     aceitos = x.textos
                 ok = texto in aceitos or (g not in _RECUPERACAO and g not in ("ctl", "atl", "tsb", "forma") and texto in mundo.contexto)
+                mais = re.match(r"\s+((?:mais|menos)\s+[a-z]+)", p[mc.fim:]) if papel == "diferenca" else None
+                if ok and mais and x.diferenca:  # #954: "19 s/km mais rápido" não é "19 s/km mais lento": a palavra depois do número é a do pacote
+                    ok = _norm(f"{texto} {mais.group(1)}") == x.diferenca
                 novo(mc, g, ok)
         elif mc.tipo == "parentese":
             novo(mc, g, x is not None and x.parentese is not None and mc.dados[0] in x.parentese)
@@ -544,7 +550,8 @@ def ler_linha(pacote: dict, linha: str) -> Leitura:
     pf = {c.texto.split()[0].lower(): c for c in campos if c.tipo == "contagem" and re.match(r"(previsto|feito)\b", _plano(c.texto))}
     if len(pf) == 2:
         pv, fe = (int(re.search(r"\d+", pf[k].texto).group()) for k in ("previsto", "feito"))
-        pares = mundo.pares_leves if any(c.tipo == "rotulo" and c.medida == "leves" for c in campos) else mundo.pares_gerais
+        tipos = [c.medida for c in campos if c.tipo == "rotulo" and (c.medida or "").startswith("tipo:")]
+        pares = mundo.pares_por_tipo.get(tipos[0].split(":", 1)[1], set()) if tipos else mundo.pares_gerais  # "Longos: previsto 1, feito 1": o par do tipo dito
         if (pv, fe) not in pares:
             for k in pf:
                 nao_sust = True
@@ -606,7 +613,7 @@ def _papel(i: int, marcas: list[_Marca], p: str) -> str:
     """O papel do valor na frase: "normal de 52 bpm" é a comparação, "8 bpm acima" é a diferença, o resto é o valor da medida."""
     mc = marcas[i]
     ant = marcas[i - 1] if i > 0 else None
-    if ant is not None and ant.tipo in ("direcao", "comparacao") and re.search(r"(?:normal|mediana)$", p[ant.ini:ant.fim])             and re.fullmatch(r"\s*(?:de|do|da)?\s*", p[ant.fim:mc.ini]):
+    if ant is not None and ant.tipo in ("direcao", "comparacao") and re.search(r"(?:normal|mediana)$", p[ant.ini:ant.fim])             and re.fullmatch(r"\s*(?:(?:de|do|da|e|foi|era)\s*)?", p[ant.fim:mc.ini]):
         return "comparacao"
     seg = marcas[i + 1] if i + 1 < len(marcas) else None
     if seg is not None and seg.tipo == "direcao" and re.fullmatch(r"\s*", p[mc.fim:seg.ini]):

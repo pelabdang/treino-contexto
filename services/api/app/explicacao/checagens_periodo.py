@@ -30,7 +30,7 @@ from typing import Any
 
 from app.explicacao import checagens as fb
 
-VERSAO = "checagens_periodo@6"
+VERSAO = "checagens_periodo@7"
 PREFIXO_DO_PACOTE = "fatos_periodo@"
 
 LINHAS_MIN, LINHAS_MAX = 3, 6  # ADR 0019, item 7

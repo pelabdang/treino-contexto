@@ -35,7 +35,7 @@ F05 = ("Seu pace médio foi 6:00/km, perto da mediana de 5:56/km nos 10 treinos 
 
 
 def test_versoes_da_p6_e_o_que_nao_sobe():
-    assert (fb.VERSAO, cp.VERSAO) == ("checagens_feedback@10", "checagens_periodo@6")
+    assert (fb.VERSAO, cp.VERSAO) == ("checagens_feedback@11", "checagens_periodo@7")
     assert cr.VERSAO == "checagens_rascunho@4"  # o rascunho tem forma própria (P7); o chat não usa `_tem_verbo`
     assert set(fb.MOTIVOS[-2:]) == NOVOS and set(cp.MOTIVOS) >= NOVOS
 

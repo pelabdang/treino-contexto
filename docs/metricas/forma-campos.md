@@ -5,9 +5,9 @@ dono: caio
 atualizado: 2026-12-24
 links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[produto/metas/meta-21-checagem-de-forma-e-limites]], [[glossario]]
 ---
-# Leitor de campos da forma (`forma_campos@1`) (#932, Meta 21, P5)
+# Leitor de campos da forma (`forma_campos@2`) (#932, Meta 21, P5)
 
-**Ligado na P6 (#933):** `checagens_feedback@10` e `checagens_periodo@6` usam o leitor (`forma_sem_verbo` por campos e a conferência de campo em toda linha com rótulo); `checagens_rascunho@4` e o chat não o usam. Dos 24 `xfail` do corpus, 17 viraram passes e ficam os 7 de lista fechada. Na P5 o leitor nasceu desligado. Desenho: adendo 7 da [[decisoes/0013-feedback-automatico]]. Regra própria do projeto, sem artigo.
+**Ligado na P6 (#933):** `checagens_feedback@11` e `checagens_periodo@7` usam o leitor (`forma_sem_verbo` por campos e a conferência de campo em toda linha com rótulo); `checagens_rascunho@4` e o chat não o usam. Dos 24 `xfail` do corpus, 17 viraram passes e ficam os 7 de lista fechada. Na P5 o leitor nasceu desligado. Desenho: adendo 7 da [[decisoes/0013-feedback-automatico]]. Regra própria do projeto, sem artigo.
 
 ## O que é
 `services/api/app/explicacao/forma_campos.py`: função pura `ler_linha(pacote, linha)` (e `ler_texto`, uma leitura por linha). Só `re`, `unicodedata` e `dataclasses`; sem banco, rede, log nem dependência nova. A leitura devolve:
@@ -34,7 +34,7 @@ links: [[decisoes/0013-feedback-automatico]], [[metricas/checagens-feedback]], [
 4. Conferência: o valor tem de ser um dos textos da própria medida (valor, normal ou mediana, diferença); duração, distância e temperatura do treino valem como contexto, menos dentro de sono, VFC, FC de repouso e forma; a contagem de "treinos" depende do contexto (atalho da frase, "sem carga", medida do grupo ou total do pacote); ausência só passa se o pacote a diz (`sem_dado`, carga nula, `aprendendo`, `poucas_noites`, forma sem série).
 5. Resto: o que sobra depois de tirar campos e conectivos.
 
-Rótulos aceitos (adendo 7, seção 5; mudar a tabela sobe a versão): pace, pace médio; FC média; FC de repouso, FC repouso, FC em repouso; VFC; sono, dormiu, dormiram (o atalho "sono ruim" não é rótulo); carga, carga em pontos, carga pela PSE, UA pela PSE, carga por hora; esforço; sensação; CTL, ATL, TSB; forma; Leves (com previsto e feito). "FC" sozinha não é rótulo. Dor não é campo: a frase exata da decisão 7 segue obrigatória.
+Rótulos aceitos (adendo 7, seção 5; mudar a tabela sobe a versão): pace, pace médio; FC média; FC de repouso, FC repouso, FC em repouso; VFC; sono, dormiu, dormiram (o atalho "sono ruim" não é rótulo); carga, carga em pontos, carga pela PSE, UA pela PSE, carga por hora; esforço; sensação; CTL, ATL, TSB; forma; Leves, Moderados, Longos, Intervalados, Fartlek (com previsto e feito; o par conferido é o do próprio tipo, só quando o tipo abre a linha ou a oração); melhor pace, pace do melhor tiro, melhor tiro (a medida `melhor_pace` do intervalado, que não é o pace médio); FC do melhor tiro (`fc_melhor_tiro`). **`@2` (#952):** estes rótulos entram na tabela; na `@1` "melhor pace" era lido como "pace" e reprovava o intervalado certo que a `checagens_feedback@9` aprovava. "FC" sozinha não é rótulo. Dor não é campo: a frase exata da decisão 7 segue obrigatória.
 
 ## Testes e o que se mediu
 `tests/explicacao/test_forma_campos.py` (um teste por campo, com valores escritos à mão, e o corpus de forma, só a leitura):

@@ -56,7 +56,7 @@ TSB_NEGATIVO = "Foram 3 treinos de corrida na semana.\nNo domingo, o TSB era {ts
 def test_siglas_permitidas_da_checagens_feedback_nao_mudam():
     """CTL, ATL e TSB são uma lista local: a lista compartilhada fica como estava (a `VERSAO` do treino sobe por `VERBOS`, #880)."""
     assert fb.SIGLAS_PERMITIDAS == frozenset({"FC", "PSE", "UA", "C", "VFC"})
-    assert fb.VERSAO == "checagens_feedback@10" and cr.VERSAO == "checagens_rascunho@4" and cp.VERSAO == "checagens_periodo@6"
+    assert fb.VERSAO == "checagens_feedback@11" and cr.VERSAO == "checagens_rascunho@4" and cp.VERSAO == "checagens_periodo@7"
     assert cp.SIGLAS_DA_FORMA == {"CTL", "ATL", "TSB"} and cp.MOTIVOS[: len(fb.MOTIVOS)] == fb.MOTIVOS
 
 
