@@ -110,7 +110,7 @@ with SessionLocal() as s:
    (cd services/api && CORS_ORIGENS=http://localhost:8084 uv run uvicorn app.main:app --port 8061)
    curl -s -i localhost:8061/professores/1/caixa-do-dia
    ```
-   `CORS_ORIGENS` é a origem do Expo web do passo 7 (`http://localhost:8084`, a mesma porta): sem ela o navegador bloqueia o `GET` e a tela mostra "Não foi possível falar com o servidor". O `curl` não precisa dela. Esperado: `200`, `cache-control: no-store`, `versao` `atencao@3`, `hoje` com a data de hoje, `janela_atencao_dias` 7 e `janela_novos_dias` 14. Em `alunos[]`
+   `CORS_ORIGENS` é a origem do Expo web do passo 7 (`http://localhost:8084`, a mesma porta): sem ela o navegador bloqueia o `GET` e a tela mostra "Não foi possível falar com o servidor". O `curl` não precisa dela. Esperado: `200`, `cache-control: no-store`, `versao` `atencao@4`, `hoje` com a data de hoje, `janela_atencao_dias` 7 e `janela_novos_dias` 14. Em `alunos[]`
    (a ordem é a da API; o app não reordena):
    - **Ana** (id 1), com o treino 1 e o motivo `dor`: "Treino de <dia> com dor marcada no check-in.";
    - **Carla** (id 5), com o treino 3 e o motivo `checkin_vencendo`: "Treino de <dia> sem check-in há 6 dias." (`atencao@4`, #727: o texto não fala mais em prazo);

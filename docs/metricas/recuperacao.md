@@ -2,8 +2,8 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-12-23
-links: [[metricas/recuperacao-periodo]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0003-fuso-da-atividade]], [[metricas/linha-base]], [[metricas/recuperacao-oraculo]], [[produto/roadmap]], [[glossario]]
+atualizado: 2026-12-24
+links: [[metricas/recuperacao-periodo]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0003-fuso-da-atividade]], [[metricas/linha-base]], [[metricas/recuperacao-oraculo]], [[produto/roadmap]], [[glossario]], [[produto/metas/meta-21-checagem-de-forma-e-limites]]
 ---
 # Recuperação da noite anterior (`recuperacao@2`)
 

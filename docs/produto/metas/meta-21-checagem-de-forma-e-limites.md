@@ -1,11 +1,13 @@
 ---
 tipo: meta
-status: proposta
+status: em-andamento
 dono: paulo
 atualizado: 2026-12-24
-links: [[produto/roadmap]], [[produto/roadmap-arquivo]], [[produto/metas/meta-20-recuperacao-nos-resumos]], [[metricas/checagens-feedback]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[metricas/linha-base]], [[metricas/recuperacao]], [[metricas/recuperacao-periodo]], [[metricas/atencao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[modulos/camada-llm]], [[diario/2026-12-24]]
+links: [[produto/roadmap]], [[produto/roadmap-arquivo]], [[produto/metas/meta-20-recuperacao-nos-resumos]], [[metricas/checagens-feedback]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[metricas/linha-base]], [[metricas/recuperacao]], [[metricas/recuperacao-periodo]], [[metricas/atencao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[modulos/camada-llm]], [[metricas/forma-campos]], [[diario/2026-12-24]]
 ---
-# Meta 21: checagem de forma menos heurística e limites `|z|` (PROPOSTA)
+# Meta 21: checagem de forma menos heurística e limites `|z|` (EM ANDAMENTO)
+
+> **Situação em 24/12 (Nina, P10, #937):** P1 a P6 no `main` (corpus, adendo 7, mapa, folga `|z|`, leitor, forma por campos). **A P7 (#934) foi ADIADA para a meta seguinte** (a #937 não depende mais dela): ficam sem versão nova a `checagens_periodo@7` e a `checagens_rascunho@5` do plano; vigentes `checagens_feedback@10`, `checagens_periodo@6`, `checagens_rascunho@4`, `forma_campos@1`, `linha_base@4`, `recuperacao@2`, `atencao@4`. Falta P8, P9, P12 (P11 opcional). Onde o texto abaixo fala da P7, leia "adiada".
 
 > **Situação em 24/12: proposta, aguarda o ok do Angelo** (item 26 de "PRECISA DO ANGELO" no [[produto/roadmap]]). O Angelo disse
 > "pode seguir" sem escolher; o Theo pediu o plano da candidata que **não muda produto, termo, prompt nem dado**. Issues abertas com label
@@ -27,7 +29,7 @@ a frase pronta com as mesmas informações deixa de reprovar, e o que sobra fora
 - **Corpus de forma** escrito à mão (P1), com as contagens de falsos reprovados e falsos aprovados por família, antes e depois.
 - **Adendo da ADR 0013** com a leitura por campos (P2), aceito pelo Theo.
 - **Leitor de campos** puro (P5) e as checagens novas: `checagens_feedback@10` (indicativa, com a `checagens_periodo` subindo junto,
-  P6) e as versões seguintes de `checagens_periodo` e `checagens_rascunho` para a recuperação (P7). Os números reais são os próximos
+  P6); as versões seguintes de `checagens_periodo` e `checagens_rascunho` para a recuperação (P7) ficam para a meta seguinte. Os números reais são os próximos
   livres no `main`.
 - **`linha_base@4`, `recuperacao@2`** e, se mudar, `atencao@4`, com o caso exato no oráculo (P4), sem mudar os limites.
 - Regressão sem Groq (P8), QA nos dois bancos (P9), notas (P10).
@@ -59,10 +61,10 @@ Label `meta-21`; cada uma até 1 dia.
 | P4 | #931 | Folga de ponto flutuante no limite `|z|`: `linha_base@4`, `recuperacao@2`, `atencao`; oráculos com o caso exato; fecha a #920 | duda-dados (revisão do Caio; adendos aceitos pelo Theo) | #930 |
 | P5 | #932 | Leitor de campos, função pura, ainda sem ligar | caio-ciencia | #928, #929 |
 | P6 | #933 | `forma_sem_verbo` pela leitura por campos; F05; fecha a #873 | caio-ciencia (revisão da Duda) | #932 |
-| P7 | #934 | Recuperação do período pela leitura por campos, no lugar da frase fixa | caio-ciencia (revisão da Duda) | #932, #933 |
+| P7 | #934 | **ADIADA para a meta seguinte.** Recuperação do período pela leitura por campos, no lugar da frase fixa | caio-ciencia (revisão da Duda) | #932, #933 |
 | P8 | #935 | Regressão sem Groq: aprovado de hoje segue aprovado | duda-dados | #933, #934 |
 | P9 | #936 | QA: e2e SQLite e Postgres, limite exato na API, provedor falso com o corpus | bia-qa | #931, #935 |
-| P10 | #937 | Notas, adendos, glossário, `docs-ok` | nina-docs | #931, #934 |
+| P10 | #937 | Notas, adendos, glossário, `docs-ok` | nina-docs | #931 (a #934 foi adiada) |
 | P11 | #938 | **Opcional:** 3ª rodada no Groq, até 12 chamadas, só contagens | Theo com caio-ciencia | #935 e **o sim do Angelo na hora** |
 | P12 | #939 | Resultado e roteiro | paulo | #936, #937 |
 

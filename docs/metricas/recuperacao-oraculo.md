@@ -2,8 +2,8 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-11-12
-links: [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/linha-base]], [[produto/roadmap]], [[glossario]]
+atualizado: 2026-12-24
+links: [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/linha-base]], [[produto/roadmap]], [[glossario]], [[produto/metas/meta-21-checagem-de-forma-e-limites]]
 ---
 # Recuperação: oráculo à mão (`recuperacao@2`)
 

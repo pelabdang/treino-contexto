@@ -43,7 +43,7 @@ valor 5400/15000 x 1000 = 360; z = 26/10,02 = 2,59, **fora**.
 
 ## Ajuste na ADR 0013 vindo daqui
 O exemplo 2 da ADR tinha 4:21/km (12 s/km): com o piso de 2% da mediana o z dava 2,41 e a métrica ficaria **dentro**. Passou a 4:22/km, 13 s/km (z = 2,61), que é **fora** de verdade.
-Com a `linha_base@4` (#462) os pisos são maiores e os exemplos 2 e 4 foram reajustados pelo **histórico** da janela (o valor da sessão não mudou): no 2 a mediana
+Com a `linha_base@3` (#462; a `@4` só põe a folga no limite) os pisos são maiores e os exemplos 2 e 4 foram reajustados pelo **histórico** da janela (o valor da sessão não mudou): no 2 a mediana
 é 4:03/km (19 s/km mais lento, z = 2,61); no 4 o pace tem mediana 5:34/km (26 s/km, z = 2,59) e a FC, 147 bpm (11 bpm acima, z = 2,75). Os textos G02, G04, G11 e G13 e os
 exemplos do prompt seguiram.
 

@@ -21,7 +21,7 @@ com o banco `treino-meta12` (Postgres na 5471, API na 8071). Os números abaixo 
 - o **`sem_carga` com motivo** e a carga `pendente` com a série cheia pelo banco: as fixtures da Meta 7 só gravam carga em 13 atividades; todos os estados estão
   nos testes (passo 9);
 - **celular de verdade, leitor de tela real e login**: amarrados ao ensaio (Meta 13);
-- **aluno real:** nada disso entra aqui. A conferência local da `linha_base@4` (#462) é feita só na máquina do Angelo, em `entregas/`.
+- **aluno real:** nada disso entra aqui. A conferência local da `linha_base@3` (#462; hoje `@4`) é feita só na máquina do Angelo, em `entregas/`.
 
 ## Antes de começar
 - Mesmas ferramentas e cuidados do [[produto/meta-7-como-rodar]] e do [[produto/meta-11-como-rodar]]: comandos na **raiz** do repositório, pasta de trabalho
@@ -108,7 +108,7 @@ com o banco `treino-meta12` (Postgres na 5471, API na 8071). Os números abaixo 
 - **Textos da carga e `forma_do_dia`** (adendo 12 da ADR 0004): `valor_texto`, `metodo_texto` e `texto` na `carga`; bloco `forma_do_dia` com CTL, ATL e TSB do fim do dia local do treino, em
   1 casa com vírgula e o menos U+2212, sempre como estimativa; em `aprendendo` os três números não saem.
 - **`transicao.editavel`** e o `409`: a API decide quando o rótulo pode ser corrigido.
-- **`feedback_prompt@9`** (ADR 0013, [[modulos/camada-llm]]): o prompt do feedback acompanha a `linha_base@3`; este guia não gera feedback ([[produto/meta-9-como-rodar]]).
+- **`feedback_prompt@9`** (ADR 0013, [[modulos/camada-llm]]): o prompt do feedback acompanhou a `linha_base@3` (hoje `linha_base@4` e `feedback_prompt@10`; a `@4` só mudou a folga do limite e o prompt não mudou por isso); este guia não gera feedback ([[produto/meta-9-como-rodar]]).
 - **Frase do feedback `desatualizado`** só pela versão do pacote: "O feedback será refeito." (#402, adendo 10 da ADR 0004).
 - **`atencao@2` nas fixtures do app** (#471) e a distância e o pace em linhas iguais (#237).
 
