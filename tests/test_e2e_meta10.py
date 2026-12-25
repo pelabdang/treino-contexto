@@ -354,7 +354,7 @@ def test_03_sem_nenhuma_noite_o_pacote_diz_sem_dado_e_o_feedback_nao_quebra(ctx,
     """Item: a falta de dado de sono nunca vira número inventado; atleta sem noite não quebra o feedback."""
     p = _pacote(ctx, T18)
     assert p["versao"] == "fatos_treino@3"
-    assert p["recuperacao"] == {"versao": "recuperacao@1", "estado": "sem_dado", "motivo": "sem_noite"}
+    assert p["recuperacao"] == {"versao": "recuperacao@2", "estado": "sem_dado", "motivo": "sem_noite"}
     _gerar(ctx)
     out = _saida(capsys)
     assert "gerados=8 sem_feedback=1 ignorados=0 adiados=0 erros=0" in out and "dor_regra=1" in out
@@ -391,7 +391,7 @@ def test_05_busca_com_cliente_garmin_falso_grava_as_noites_e_e_idempotente(ctx, 
 
 
 def test_06_o_bloco_recuperacao_do_banco_bate_com_o_oraculo_a_mao(ctx):
-    """Item: `recuperacao@1` comparada com o normal do atleta; `fatos_treino@2` com o bloco; oráculo à mão (caso R01)."""
+    """Item: `recuperacao@2` comparada com o normal do atleta; `fatos_treino@2` com o bloco; oráculo à mão (caso R01)."""
     bloco = _pacote(ctx, T18)["recuperacao"]
     assert bloco == OR.CASOS["R01"]["bloco"]
     assert tuple(bloco) == OR.CHAVES_BLOCO_OK
@@ -400,7 +400,7 @@ def test_06_o_bloco_recuperacao_do_banco_bate_com_o_oraculo_a_mao(ctx):
     bruto = json.dumps(bloco)  # nada de data, serie, MAD, z ou mediana numerica
     assert not re.search(r"\d{4}-\d{2}-\d{2}", bruto) and "mad" not in bruto.lower() and "mediana" not in bruto.lower()
     # sem dado e sem inventar: treino antes da primeira noite e treino de dois dias antes (n = 12 < 14)
-    assert _pacote(ctx, FORA_DO_PRAZO)["recuperacao"] == {"versao": "recuperacao@1", "estado": "sem_dado", "motivo": "fora_do_periodo"}
+    assert _pacote(ctx, FORA_DO_PRAZO)["recuperacao"] == {"versao": "recuperacao@2", "estado": "sem_dado", "motivo": "fora_do_periodo"}
     aprendendo = _pacote(ctx, "2026-11-07/cor1")["recuperacao"]
     assert aprendendo["estado"] == "ok" and {m["estado"] for m in aprendendo["medidas"]} == {"aprendendo"}
     assert all(m["n"] == 12 and m["normal_texto"] is None and m["diferenca_texto"] is None for m in aprendendo["medidas"])

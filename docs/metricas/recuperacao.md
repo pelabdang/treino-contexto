@@ -5,7 +5,7 @@ dono: caio
 atualizado: 2026-12-23
 links: [[metricas/recuperacao-periodo]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0003-fuso-da-atividade]], [[metricas/linha-base]], [[metricas/recuperacao-oraculo]], [[produto/roadmap]], [[glossario]]
 ---
-# Recuperação da noite anterior (`recuperacao@1`)
+# Recuperação da noite anterior (`recuperacao@2`)
 
 > **Para semana e quinzena** existe a `recuperacao_periodo@1` ([[metricas/recuperacao-periodo]], Meta 20): a mesma conta (mediana, MAD, piso e limite 2,0), mas sobre a **mediana das noites do período**, com mínimo de noites. Passo a passo: [[produto/meta-20-como-rodar]].
 
@@ -31,24 +31,17 @@ Decisão: [[decisoes/0014-recuperacao-diaria]]. É só uma comparação com o hi
 ## Referência e versão
 Mediana e MAD: Leys et al. (2013), J. Exp. Soc. Psychol. 49(4):764-766. Constante 1,4826: Rousseeuw e Croux (1993), JASA 88(424):1273-1283. Citações
 **ainda a conferir nos textos** (a mesma pendência da [[metricas/linha-base]]). Janela de 28 noites, mínimo de 14, piso de 0,05, limite 2,0 e corte das 06:00 são
-**escolha nossa**, sem artigo e sem calibração (Angelo, 12/11, "ok para as cinco"; rever depois de uns 30 dias olhando só contagens). `VERSAO = "recuperacao@1"`;
+**escolha nossa**, sem artigo e sem calibração (Angelo, 12/11, "ok para as cinco"; rever depois de uns 30 dias olhando só contagens). `VERSAO = "recuperacao@2"` (a @2, #920/#931, só põe a folga `TOLERANCIA_Z` no limite 2,0; a @1 segue reproduzível por `PARAMETROS_V1`);
 sobe quando mudar janela, mínimo, piso, limite, medida ou a regra da noite do treino.
 
-## Troca de versão (mapa da #930, para a #920/#931)
-Subir a `recuperacao@1` (folga `TOLERANCIA_Z` em `z <= -2,0` e `z >= 2,0`) **não precisa de migração, de coluna nova nem de ADR nova** (adendo curto à ADR 0014).
+## Folga no limite `|z|` (`recuperacao@2`, #920 e #931)
+A comparação passou a ser `z <= -(limite - TOLERANCIA_Z)` e `z >= limite - TOLERANCIA_Z` (`TOLERANCIA_Z = 1e-9`, a mesma constante da [[metricas/linha-base]], a mesma folga que a `recuperacao_periodo@1` já tinha desde a #917). **O limite não mudou: 2,0.** A `@1` segue reproduzível por `PARAMETROS_V1` (`tolerancia_z = 0`); o `Recuperacao.versao` e o `limite_fora` vêm do parâmetro. **Sem migração, sem coluna nova, sem ADR nova** (adendo 4 da [[decisoes/0014-recuperacao-diaria]]).
 
-**Onde a versão e o limite são lidos.** Só em memória: `recuperacao.VERSAO` e `limite_fora` não estão em nenhuma coluna. A tabela `recuperacao_dia` guarda as medidas da noite e a `versao_leitura` do **leitor do Garmin** (`saude_garmin@N`), que é outra versão e não muda.
-- `metricas/recuperacao.py`: o estado `abaixo`/`acima`/`dentro` (`z <= -limite` / `z >= limite`).
-- `servicos/recuperacao_pacote.py` e `recuperacao_banco.py`: banco para a função pura, a cada leitura.
-- `explicacao/fatos_treino.py`: o bloco `recuperacao` do pacote do treino leva `versao` (`r.versao`); `explicacao/ferramentas_chat.py` (`ler_recuperacao`) devolve `rc.VERSAO`.
-- `recuperacao_periodo@1` (`metricas/recuperacao_periodo.py`) já tem a folga desde a #917 e tem versão própria; a `recuperacao@1` fica igual a ele depois da troca.
-- Texto fixo: 9 ocorrências de `recuperacao@1` em `app/`, 10 em `tests/`, 48 arquivos em `docs/`.
+**Onde a versão e o limite são lidos.** Só em memória: `recuperacao.VERSAO` e `limite_fora` não estão em nenhuma coluna. A tabela `recuperacao_dia` guarda as medidas da noite e a `versao_leitura` do **leitor do Garmin** (`saude_garmin@N`), que é outra versão e não muda. O bloco `recuperacao` do pacote do treino (`explicacao/fatos_treino.py`) leva `versao`; `ler_recuperacao` (chat) devolve a versão.
 
-**O que acontece com o que já está gravado.** Igual à linha de base: a versão da recuperação não entra em `motivos_desatualizado`; o feedback de treino muda para `desatualizado` pelo motivo `noite` só quando o `importado_em` da noite muda (ADR 0014, item 4b), não por troca de versão. Feedback de período só muda se a contagem de noites `abaixo`/`acima` mudar (`pacote_visto`). Sem coluna a migrar.
+**O que acontece com o que já está gravado.** A versão da recuperação não entra em `motivos_desatualizado`; o feedback de treino muda para `desatualizado` pelo motivo `noite` só quando o `importado_em` da noite muda (ADR 0014, item 4b). Feedback de período só muda se a contagem de noites `abaixo`/`acima` mudar. `fatos_treino` não sobe (exceção consciente, ver [[metricas/linha-base]]).
 
-**Medida.** Mesma execução da [[metricas/linha-base]] (folga de 1e-9 só local): **0 estados mudam** nas fixtures e no `recuperacao-oraculo` (inclui o caso de limite exato de 391,5 e 478,5 min do oráculo, que já cai do lado certo); os 4.368 testes passaram, com as exceções descritas lá.
-
-**Resposta: sem migração, sem coluna nova, sem ADR nova.** Nenhum código de produção muda nesta issue.
+**Medida.** 0 estados mudam nas fixtures e no `recuperacao-oraculo` (inclui o limite exato de 391,5 e 478,5 min). No teste gerado (medianas de FC de repouso de 40 a 90 bpm, valor exato `mediana x 1,10` e `x 0,90`), a `@2` classifica todos nos limites e a `@1` erra alguns por 1 ulp.
 
 ## Exemplo à mão
 Sono em minutos, 14 noites: 400, 410, 420, 420, 425, 430, 435, 435, 440, 440, 445, 450, 460, 470. Mediana 435; MAD 12,5; desvio `max(18,5325; 21,75) = 21,75`.
@@ -56,14 +49,14 @@ Noite de 345 min: `z = -4,138`, abaixo. A de 420 min: `z = -0,690`, dentro. Com 
 
 ## Código e teste
 - Código: `services/api/app/metricas/recuperacao.py`.
-- Teste: `services/api/tests/metricas/test_recuperacao.py` (19 testes: o oráculo à mão, os limites 2,0, o piso, as bordas da janela, as regras da noite do treino).
+- Teste: `services/api/tests/metricas/test_recuperacao.py` (o oráculo à mão, os limites 2,0 com a folga, o piso, as bordas da janela, as regras da noite do treino e os casos gerados de limite exato).
 
 ## Limitações e quando não usar
 Os parâmetros são escolhas nossas, não calibradas. A janela de 28 noites acompanha mudanças lentas de rotina (uma fase longa fora do padrão vira o normal). Início
 frio de cerca de duas semanas com o relógio no pulso. A função não sabe se uma noite foi recalculada pelo Garmin: isso é do `importado_em` (#372, #374).
 
 ### Conferência local (#379)
-A conferência com a conta real do atleta foi feita só no computador dele, com o relatório fora do git. As regras da `recuperacao@1` **ficaram como estão**: corte das 06:00, noite da manhã para treino noturno, mesma noite para dois treinos no mesmo dia e mínimo de 14 noites em 28. A versão não mudou. Três limitações genéricas apareceram:
+A conferência com a conta real do atleta foi feita só no computador dele, com o relatório fora do git. As regras da `recuperacao@1` (hoje `@2`, só com a folga do limite) **ficaram como estão**: corte das 06:00, noite da manhã para treino noturno, mesma noite para dois treinos no mesmo dia e mínimo de 14 noites em 28. A versão não mudou. Três limitações genéricas apareceram:
 1. **O corte das 06:00 é aproximado.** A hora real do fim do sono não é guardada, só o dia em que o atleta acordou. Um treino logo depois das 06:00 pode ter vindo antes de a noite terminar, ou o contrário.
 2. **O normal exige metade das noites da janela com valor.** Numa conta com muitos buracos, a medida alterna entre `aprendendo` e normal de uma semana para outra.
 3. **Em medida muito estável, o piso relativo domina o desvio.** O limite de 2 desvios fica largo, e a leitura serve só como direção ("acima" ou "abaixo"), não como tamanho do desvio.

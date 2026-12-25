@@ -3,10 +3,10 @@
 Função pura: sem banco, sem rede, sem IA, sem relógio (o `hoje` entra por parâmetro, a data local de `America/Sao_Paulo`).
 Regra, exemplos e limites em docs/metricas/atencao.md. Qualquer mudança de motivo, janela, ordem ou texto exige subir ``VERSAO``.
 
-Nada de número novo e nada de causa: cada motivo usa só o que o código já calcula (check-in `dor`, `linha_base@3`, divergência da
+Nada de número novo e nada de causa: cada motivo usa só o que o código já calcula (check-in `dor`, `linha_base@4`, divergência da
 semana-padrão da ADR 0011, prazo do check-in da ADR 0012). Os limiares ``JANELA_DIAS``, ``AVISO_CHECKIN_DIAS`` e
 ``JANELA_NOVOS_DIAS`` são escolha nossa do produto (regra própria do projeto, sem artigo); o limite de "fora do normal" é o da
-`linha_base@3` (``PADRAO.limite_fora``, 2,5; mediana e MAD: Leys et al., 2013, citação ainda a conferir, ADR 0011).
+`linha_base@4` (``PADRAO.limite_fora``, 2,5; mediana e MAD: Leys et al., 2013, citação ainda a conferir, ADR 0011).
 
 A entrada NÃO tem campo de observação nem de texto livre: só o booleano `dor` do check-in (ADR 0015, item 7).
 """
@@ -18,9 +18,9 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.metricas.carga_pse import elegivel
-from app.metricas.linha_base import PADRAO
+from app.metricas.linha_base import PADRAO, TOLERANCIA_Z
 
-VERSAO = "atencao@3"  # @3 (#727): o prazo de 7 dias do check-in acabou, o texto do `checkin_vencendo` não fala mais em prazo. @2 (#454): uma linha por aluno e `outra` não gera o aviso
+VERSAO = "atencao@4"  # @4 (#920/#931): a conta do "fora do normal" usa a folga TOLERANCIA_Z do limite 2,5 (z = 2,4999999999999987 é fora), como a linha_base@4. @3 (#727): o prazo de 7 dias do check-in acabou, o texto do `checkin_vencendo` não fala mais em prazo. @2 (#454): uma linha por aluno e `outra` não gera o aviso
 
 JANELA_DIAS = 7  # treinos de hoje - 7 a hoje; o mesmo prazo do check-in (ADR 0012)
 PRAZO_CHECKIN_DIAS = 7  # `servicos.checkin.PRAZO_DIAS`
@@ -56,7 +56,7 @@ class TreinoAtencao:
     tipo_origem: str | None
     tipo_confirmado: bool
     tipo_divergencia: str | None  # sem_esforco | tem_tiros (só com origem semana_padrao)
-    metricas_fora: tuple[tuple[str, float], ...] = ()  # (chave, z assinado) das métricas com estado `fora` na linha_base@3
+    metricas_fora: tuple[tuple[str, float], ...] = ()  # (chave, z assinado) das métricas com estado `fora` na linha_base@4
     dor: bool | None = None  # None = sem check-in
 
 
@@ -106,7 +106,7 @@ def motivos_do_treino(t: TreinoAtencao, hoje: date) -> tuple[Motivo, ...]:
     saida: list[Motivo] = []
     if t.dor:
         saida.append(Motivo(DOR, f"Treino de {nome} com dor marcada no check-in."))
-    fora = {c: z for c, z in t.metricas_fora if abs(z) >= PADRAO.limite_fora}
+    fora = {c: z for c, z in t.metricas_fora if abs(z) >= PADRAO.limite_fora - TOLERANCIA_Z}
     partes = [(positivo if fora[c] > 0 else negativo) for c, positivo, negativo in MEDIDAS if c in fora]
     if partes:
         saida.append(Motivo(FORA_DO_NORMAL, f"Treino de {nome} fora do normal: {_juntar(partes)}."))

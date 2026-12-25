@@ -1,4 +1,4 @@
-"""`atencao@3` (issue #422, ADR 0015): os quatro motivos, contra o oráculo à mão de `tests/fixtures/meta11/` e casos de borda.
+"""`atencao@4` (issue #422, ADR 0015): os quatro motivos, contra o oráculo à mão de `tests/fixtures/meta11/` e casos de borda.
 
 Valores esperados escritos à mão em `oraculo.json` (nota `docs/metricas/atencao-oraculo.md`); aqui só se lê. Tudo sintético.
 """
@@ -46,7 +46,7 @@ def _por_atleta():
 def test_oraculo_da_lista():
     orac = _json("oraculo.json")
     r = at.atencao(_por_atleta(), HOJE)
-    assert r.versao == "atencao@3" == orac["versao"]
+    assert r.versao == "atencao@4" == orac["versao"]
     obtido = [{"atleta": a.atleta, "treinos": [{"id": t.id, "motivos": [{"codigo": m.codigo, "texto": m.texto} for m in t.motivos]}
                                                for t in a.treinos]} for a in r.com_atencao]
     assert obtido == orac["lista"]
@@ -119,6 +119,14 @@ def test_limite_de_fora_e_o_da_linha_de_base():
     assert at.motivos_do_treino(_t(metricas_fora=(("fc_media", 2.49),)), HOJE) == ()
     m = at.motivos_do_treino(_t(metricas_fora=(("fc_media", -2.5),)), HOJE)
     assert m[0].texto == "Treino de quarta fora do normal: FC média abaixo do habitual."
+
+
+def test_limite_de_fora_tem_a_folga_da_linha_de_base_4():
+    """#920: o z 2,4999999999999987 é `fora` na linha_base@4 (conta exata 2,5); a atenção usa a mesma folga e mostra o motivo."""
+    for z in (2.4999999999999987, -2.4999999999999987):
+        m = at.motivos_do_treino(_t(metricas_fora=(("pace_medio", z),)), HOJE)
+        assert [x.codigo for x in m] == [at.FORA_DO_NORMAL]
+    assert at.motivos_do_treino(_t(metricas_fora=(("pace_medio", 2.499),)), HOJE) == ()
 
 
 def test_tres_medidas_fora_na_ordem_da_tabela():

@@ -1109,7 +1109,7 @@
       "periodo": "ultimos_7_dias"
      },
      "resultado": {
-      "versao": "recuperacao@1",
+      "versao": "recuperacao@2",
       "estado": "ok",
       "periodo_texto": "últimos 7 dias",
       "janela_noites": 28,

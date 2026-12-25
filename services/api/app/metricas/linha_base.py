@@ -10,7 +10,8 @@ Fórmulas e fontes:
   deviation around the mean, use absolute deviation around the median", J. Exp. Soc. Psychol. 49(4):764-766 (limite 2,5
   "moderadamente conservador"). Constante 1,4826: Rousseeuw, P. J. e Croux, C. (1993), JASA 88(424):1273-1283.
   (Citações ainda a conferir nos textos, ADR 0011 "Fontes".) O piso de 2% da mediana, a janela e o mínimo de 8 treinos
-  são regra própria do projeto (Angelo, 09/11). ``linha_base@3`` (Angelo, 17/11, issues #455 e #462, adendo 3 da ADR 0011): o
+  são regra própria do projeto (Angelo, 09/11). ``linha_base@4`` (#920, #931): o limite compara com a folga ``TOLERANCIA_Z`` de 1e-9 (``|z| >= 2,5`` na conta exata; o limite
+  não muda; ``PARAMETROS_V3`` reproduz a @3). ``linha_base@3`` (Angelo, 17/11, issues #455 e #462, adendo 3 da ADR 0011): o
   piso de dispersão passa a ser por métrica (FC 4 bpm absolutos; pace 3% da mediana; carga por hora 5% da mediana), regra própria
   do projeto, sem fonte externa; janela, mínimo de 8 e limite 2,5 ficam como na @2 (``PARAMETROS_V2`` reproduz a @2). ``linha_base@2`` (Angelo, 09/11, issue #288, adendo 2 da ADR 0011): janela de
   12 semanas, partes de treino de transição com base própria e carga por hora no lugar da carga absoluta.
@@ -24,7 +25,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from types import MappingProxyType
 
-VERSAO = "linha_base@3"
+VERSAO = "linha_base@4"
+TOLERANCIA_Z = 1e-9  # #920: o limite |z| compara com esta folga (ponto flutuante); uma constante só, usada também pela recuperação e pela atenção
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,7 @@ class Parametros:
     mad_escala: float = 1.4826
     divergente_fora_da_base: bool = True  # "A confirmar" 2
     versao: str = VERSAO
+    tolerancia_z: float = TOLERANCIA_Z  # @4 (#920): |z| >= limite_fora - tolerancia_z; a @3 e a @2 reproduzem com 0
     # @3: piso por métrica. Relativo = fração de |mediana|; absoluto = unidade da métrica (bpm). Se houver os dois, vale o maior.
     piso_rel_por_metrica: Mapping[str, float] = field(default_factory=lambda: MappingProxyType(
         {"pace_medio": 0.03, "melhor_pace": 0.03, "carga_hora": 0.05}))
@@ -46,7 +49,9 @@ class Parametros:
 PADRAO = Parametros()
 # A @2 segue reproduzível: piso único de 2% da mediana para toda métrica.
 PARAMETROS_V2 = Parametros(versao="linha_base@2", piso_rel_por_metrica=MappingProxyType({}),
-                           piso_abs_por_metrica=MappingProxyType({}))
+                           piso_abs_por_metrica=MappingProxyType({}), tolerancia_z=0.0)
+# A @3 segue reproduzível: os pisos por métrica de hoje, mas o limite sem folga (|z| >= 2,5 na conta de ponto flutuante).
+PARAMETROS_V3 = Parametros(versao="linha_base@3", tolerancia_z=0.0)
 
 SUBTIPOS_MULTIESPORTE = frozenset({"multiesporte_pai", "troca"})
 
@@ -145,7 +150,7 @@ def _metrica(chave: str, valor: float | None, janela: Sequence[float], p: Parame
         return MetricaBase(chave, "aprendendo", valor, n)
     mediana, desvio = medida_robusta(janela, p, chave)
     z = (valor - mediana) / desvio
-    return MetricaBase(chave, "fora" if abs(z) >= p.limite_fora else "dentro", valor, n, mediana, desvio, z)
+    return MetricaBase(chave, "fora" if abs(z) >= p.limite_fora - p.tolerancia_z else "dentro", valor, n, mediana, desvio, z)
 
 
 def linha_base(sessao: Treino, historico: Sequence[Treino], p: Parametros = PADRAO) -> LinhaBase:

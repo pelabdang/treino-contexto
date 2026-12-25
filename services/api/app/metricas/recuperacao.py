@@ -1,4 +1,4 @@
-"""`recuperacao@1`: a noite anterior ao treino comparada com o normal do próprio atleta (issue #373, ADR 0014).
+"""`recuperacao@2`: a noite anterior ao treino comparada com o normal do próprio atleta (issue #373, ADR 0014).
 
 Função pura: sem banco, sem rede, sem IA. Regra, exemplos e limites em docs/metricas/recuperacao.md. Qualquer mudança de
 janela, mínimo, piso, limite, medida ou regra da noite do treino exige subir ``VERSAO``.
@@ -21,9 +21,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, time, timedelta
 
-from app.metricas.linha_base import medida_robusta
+from app.metricas.linha_base import TOLERANCIA_Z, medida_robusta
 
-VERSAO = "recuperacao@1"
+VERSAO = "recuperacao@2"
 
 MEDIDAS = ("sono", "vfc", "fc_repouso")  # ordem fixa do pacote (ADR 0014, item 4)
 
@@ -42,9 +42,12 @@ class Parametros:
     piso_rel: float = 0.05  # 5% da mediana, escolha nossa, a calibrar
     mad_escala: float = 1.4826
     hora_corte: time = time(6, 0)  # treino antes disso: sem recuperação (ADR 0014, item 2)
+    tolerancia_z: float = TOLERANCIA_Z  # @2 (#920): z <= -(limite - folga) ou z >= limite - folga; a @1 reproduz com 0
+    versao: str = VERSAO
 
 
 PADRAO = Parametros()
+PARAMETROS_V1 = Parametros(versao="recuperacao@1", tolerancia_z=0.0)  # a @1 segue reproduzível: limite sem folga
 
 
 @dataclass(frozen=True)
@@ -112,7 +115,8 @@ def _medida(chave: str, valor: float | None, janela: Sequence[float], p: Paramet
         return MedidaRecuperacao(chave, APRENDENDO, valor, n)
     mediana, desvio = medida_robusta(janela, p)
     z = (valor - mediana) / desvio
-    estado = ABAIXO if z <= -p.limite_fora else ACIMA if z >= p.limite_fora else DENTRO
+    limite = p.limite_fora - p.tolerancia_z  # #920: 2,0 na conta exata, por causa do ponto flutuante
+    estado = ABAIXO if z <= -limite else ACIMA if z >= limite else DENTRO
     return MedidaRecuperacao(chave, estado, valor, n, mediana, desvio, z)
 
 
@@ -127,11 +131,11 @@ def recuperacao(dia: date, hora: time, noites: Sequence[Noite], p: Parametros = 
     """
     noite, motivo = noite_do_treino(dia, hora, noites, p, primeira_noite)
     if noite is None:
-        return Recuperacao(VERSAO, "sem_dado", motivo, ())
+        return Recuperacao(p.versao, "sem_dado", motivo, ())
     desde = dia - timedelta(days=p.janela_noites)
     janela = [n for n in noites if desde <= n.noite <= dia - timedelta(days=1)]
     medidas = []
     for chave in MEDIDAS:
         xs = [v for v in (n.valor(chave) for n in janela) if v is not None]
         medidas.append(_medida(chave, noite.valor(chave), xs, p))
-    return Recuperacao(VERSAO, OK, None, tuple(medidas))
+    return Recuperacao(p.versao, OK, None, tuple(medidas))

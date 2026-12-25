@@ -1,9 +1,9 @@
 // Atividades sintéticas (nada de dado real) para os testes e para o servidor falso das capturas.
 import type { Atividade, LinhaBase } from "@treino/api-client";
 
-// Linha de base sintética (`linha_base@3`): corrida leve comparada com o próprio histórico.
+// Linha de base sintética (`linha_base@4`): corrida leve comparada com o próprio histórico.
 const linhaBaseCorrida: LinhaBase = {
-  versao: "linha_base@3",
+  versao: "linha_base@4",
   estado: "ok",
   modalidade: "corrida",
   tipo_treino: "leve",
@@ -210,7 +210,7 @@ export const atividades = {
     ...corrida,
     atividade_id: 152,
     linha_base: {
-      versao: "linha_base@3",
+      versao: "linha_base@4",
       estado: "sem_linha_base",
       modalidade: "corrida",
       tipo_treino: null,
@@ -225,7 +225,7 @@ export const atividades = {
     ...corrida,
     atividade_id: 153,
     linha_base: {
-      versao: "linha_base@3",
+      versao: "linha_base@4",
       estado: "sem_linha_base",
       modalidade: "corrida",
       tipo_treino: null,
@@ -315,7 +315,7 @@ export const atividades = {
     tipo_origem: "sugestao",
     tipo_divergencia: null,
     linha_base: {
-      versao: "linha_base@3",
+      versao: "linha_base@4",
       estado: "sem_linha_base",
       modalidade: "natacao",
       tipo_treino: "leve",

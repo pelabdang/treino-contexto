@@ -3,7 +3,7 @@
 Segue o roteiro de `docs/produto/meta-7-como-rodar.md`: migracoes (alembic, ate a 0011) -> as 81 atividades sinteticas
 de `tests/fixtures/meta7/` com a regra de reserva (`aplicar_tipos`, como numa importacao, ainda sem plano) -> API
 (TestClient): `PUT` das duas vigencias da semana-padrao -> tipo, origem e divergencia de cada atividade contra o oraculo
-`TIPO_ESPERADO` -> `linha_base@3` contra `LINHA_BASE_ESPERADA` e `SEM_LINHA_BASE` -> idempotencia, passado intacto, tipo
+`TIPO_ESPERADO` -> `linha_base@4` contra `LINHA_BASE_ESPERADA` e `SEM_LINHA_BASE` -> idempotencia, passado intacto, tipo
 confirmado intocado, nada gravado na leitura -> `worker.reclassificar` num segundo atleta, com blocos de FIT de verdade.
 Num SQLite temporario; so dado sintetico. Sem rede: os subprocessos rodam com uma guarda de socket (`sitecustomize`) e o
 teste tem a mesma guarda.
@@ -295,7 +295,7 @@ def test_03_antes_do_plano_as_duas_atividades_do_guia_tem_so_a_reserva(ctx):
         j = _atividade(ctx, 1, ids[chave])
         assert (j["tipo_treino"], j["tipo_origem"]) == (tipo, "sugestao")
         lb = j["linha_base"]
-        assert (lb["versao"], lb["estado"], lb["janela_semanas"], lb["minimo_treinos"]) == ("linha_base@3", "ok", 12, 8)
+        assert (lb["versao"], lb["estado"], lb["janela_semanas"], lb["minimo_treinos"]) == ("linha_base@4", "ok", 12, 8)
     pace = {m["chave"]: m for m in _atividade(ctx, 1, ids["2026-03-13/cor1"])["linha_base"]["metricas"]}
     assert (pace["pace_medio"]["estado"], pace["pace_medio"]["n"]) == ("fora", 12)  # ainda nao e o do oraculo
     assert pace["fc_media"]["n"] == 9
@@ -405,7 +405,7 @@ def _metricas(ctx, chave):
 @pytest.mark.parametrize("chave", sorted(O.LINHA_BASE_ESPERADA))
 def test_14_linha_de_base_igual_ao_oraculo(ctx, chave):
     lb, ms = _metricas(ctx, chave)
-    assert (lb["versao"], lb["estado"], lb["motivo"], lb["janela_semanas"], lb["minimo_treinos"]) == ("linha_base@3", "ok", None, 12, 8)
+    assert (lb["versao"], lb["estado"], lb["motivo"], lb["janela_semanas"], lb["minimo_treinos"]) == ("linha_base@4", "ok", None, 12, 8)
     esperado = O.LINHA_BASE_ESPERADA[chave]
     assert sorted(ms) == sorted(esperado)
     for nome, (estado, n, mediana, desvio, z) in esperado.items():

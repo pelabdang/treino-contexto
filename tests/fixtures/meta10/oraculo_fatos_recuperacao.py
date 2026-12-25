@@ -1,7 +1,7 @@
 """Oráculo à mão do bloco `recuperacao` do `fatos_treino@2` (issue #374, ADR 0014, item 4). Tudo SINTÉTICO.
 
-Cada caso é a ENTRADA da `recuperacao@1` (as noites do atleta, a data e a hora locais do treino) e o BLOCO esperado. A conta da
-`recuperacao@1` está em docs/metricas/recuperacao-oraculo.md; aqui só o texto pronto: o sono em "H h MM min", a VFC em ms, a FC de repouso
+Cada caso é a ENTRADA da `recuperacao@2` (as noites do atleta, a data e a hora locais do treino) e o BLOCO esperado. A conta da
+`recuperacao@2` está em docs/metricas/recuperacao-oraculo.md; aqui só o texto pronto: o sono em "H h MM min", a VFC em ms, a FC de repouso
 em bpm, **arredondados** (minuto, ms, bpm) antes de comparar, e a diferença é a conta entre os valores arredondados (fecha à mão).
 Dia do treino sintético: 15/03/2030. Nada vem de resposta do Garmin nem da conta de ninguém.
 """
@@ -13,7 +13,7 @@ from datetime import date, time, timedelta
 DIA = date(2030, 3, 15)
 MANHA = time(8, 0)
 
-# Janelas de 14 noites (D-14 a D-1) escritas à mão (as mesmas do oráculo da `recuperacao@1`, casos A, C e D).
+# Janelas de 14 noites (D-14 a D-1) escritas à mão (as mesmas do oráculo da `recuperacao@2`, casos A, C e D).
 SONO_MIN = [400, 410, 420, 420, 425, 430, 435, 435, 440, 440, 445, 450, 460, 470]  # mediana 435, MAD 12,5, desvio 21,75 min
 VFC_MS = [40, 42, 44, 44, 45, 46, 47, 47, 48, 49, 50, 52, 54, 56]  # mediana 47, MAD 3, desvio 4,4478
 FC_BPM = [52] * 14  # mediana 52, MAD 0, desvio = piso 0,05 x 52 = 2,6
@@ -41,11 +41,11 @@ def _m(chave, estado, valor, valor_texto, normal_texto, diferenca_texto, n):
 
 
 def _ok(medidas):
-    return {"versao": "recuperacao@1", "estado": "ok", "motivo": None, "janela_noites": 28, "minimo_noites": 14, "medidas": medidas}
+    return {"versao": "recuperacao@2", "estado": "ok", "motivo": None, "janela_noites": 28, "minimo_noites": 14, "medidas": medidas}
 
 
 def _sem(motivo):
-    return {"versao": "recuperacao@1", "estado": "sem_dado", "motivo": motivo}
+    return {"versao": "recuperacao@2", "estado": "sem_dado", "motivo": motivo}
 
 
 CASOS = {

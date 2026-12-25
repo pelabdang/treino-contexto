@@ -8,9 +8,9 @@ links: [[metricas/linha-base]], [[metricas/checagens-feedback]], [[modulos/api]]
 # Selo "normal" por treino (`normal_treino@1`)
 
 ## O que mede
-Resume em **um** estado as comparações por métrica da [[metricas/linha-base]] (`linha_base@3`) de um treino, para o selo da lista de treinos.
+Resume em **um** estado as comparações por métrica da [[metricas/linha-base]] (`linha_base@4`) de um treino, para o selo da lista de treinos.
 Função pura em `services/api/app/metricas/normal_treino.py`: `normal_treino(estado_linha_base, estados_metricas)`. Não recalcula nada: usa o
-resultado da `linha_base@3` da mesma atividade. Descreve, nunca recomenda nem julga.
+resultado da `linha_base@4` da mesma atividade. Descreve, nunca recomenda nem julga.
 
 ## Regra
 Entrada: estado da linha de base (`ok` | `sem_linha_base`) e os estados por métrica (`fora`, `dentro`, `aprendendo`, `sem_valor`).

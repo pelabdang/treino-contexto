@@ -8,7 +8,7 @@ links: [[produto/meta-11-como-rodar]], [[produto/meta-7-como-rodar]], [[produto/
 # Meta 12: como rodar o treino inteiro na tela do atleta
 
 Passo a passo da Meta 12 com dado sintético: Postgres próprio, migrações até a 0016, as 81 atividades fictícias da Meta 7 (12 semanas), o `GET` da
-atividade com os blocos novos (`linha_base@3`, textos da carga, `forma_do_dia`, `transicao.editavel`), a correção do rótulo de transição e a tela do treino com
+atividade com os blocos novos (`linha_base@4`, textos da carga, `forma_do_dia`, `transicao.editavel`), a correção do rótulo de transição e a tela do treino com
 os cartões **Esforços**, **Comparado com o seu normal**, **Carga e forma do dia** e **Treino de transição**. **Só dado sintético, sem rede, sem conta do
 Garmin e nunca o banco real.** A spec está em [[design/telas/treino]] (seção "Meta 12"); o contrato, no adendo 12 da [[decisoes/0004-contrato-tela-evolucao]].
 **Linha de base, carga, esforços, check-in e feedback são dado de saúde:** use só os valores sintéticos daqui e das fixtures.
@@ -21,7 +21,7 @@ com o banco `treino-meta12` (Postgres na 5471, API na 8071). Os números abaixo 
 - o **`sem_carga` com motivo** e a carga `pendente` com a série cheia pelo banco: as fixtures da Meta 7 só gravam carga em 13 atividades; todos os estados estão
   nos testes (passo 9);
 - **celular de verdade, leitor de tela real e login**: amarrados ao ensaio (Meta 13);
-- **aluno real:** nada disso entra aqui. A conferência local da `linha_base@3` (#462) é feita só na máquina do Angelo, em `entregas/`.
+- **aluno real:** nada disso entra aqui. A conferência local da `linha_base@4` (#462) é feita só na máquina do Angelo, em `entregas/`.
 
 ## Antes de começar
 - Mesmas ferramentas e cuidados do [[produto/meta-7-como-rodar]] e do [[produto/meta-11-como-rodar]]: comandos na **raiz** do repositório, pasta de trabalho
@@ -48,7 +48,7 @@ com o banco `treino-meta12` (Postgres na 5471, API na 8071). Os números abaixo 
    uv sync
    (cd services/api && uv run alembic upgrade head && uv run alembic current)
    ```
-   Esperado: 16 linhas `Running upgrade` e `0016 (head)`. A Meta 12 não tem migração nova: a `linha_base@3` e o `forma_do_dia` são calculados na leitura.
+   Esperado: 16 linhas `Running upgrade` e `0016 (head)`. A Meta 12 não tem migração nova: a `linha_base@4` e o `forma_do_dia` são calculados na leitura.
 3. **Carregar as 81 atividades sintéticas da Meta 7.** Use o trecho do passo 3 de [[produto/meta-7-como-rodar]] (salve-o em `/caminho/saida/carregar.py` e rode
    `uv run python - < /caminho/saida/carregar.py`). Esperado: `atleta 1: 81 atividades`, e na conferência do banco `(sem)` 40, `professor` 1, `sugestao` 39 e
    `trainingpeaks` 1. As atividades vão de janeiro a março de 2026 (datas fictícias) e 13 delas têm carga (`hrtss`, `carga@2`).
@@ -58,7 +58,7 @@ com o banco `treino-meta12` (Postgres na 5471, API na 8071). Os números abaixo 
    ```
    Esperado: `curl -s -o /dev/null -w '%{http_code}\n' localhost:8071/openapi.json` dá `200`.
 5. **Ler um treino com a linha de base `@3`.** `curl -s localhost:8071/atletas/1/atividades/81`. É um intervalado de 28 de março com 11 e 12 treinos parecidos na
-   janela. Esperado em `linha_base`: `estado` `ok`, `versao` `linha_base@3` e quatro métricas, cada uma com `valor_texto` e o `texto` pronto (o app não monta frase):
+   janela. Esperado em `linha_base`: `estado` `ok`, `versao` `linha_base@4` e quatro métricas, cada uma com `valor_texto` e o `texto` pronto (o app não monta frase):
    - `melhor_pace` **fora** ("5:00/km, 39 s/km mais lento que a mediana de 4:21/km (11 treinos nas últimas 12 semanas)");
    - `fc_melhor_tiro` **dentro** ("170 bpm, perto da mediana de 172 bpm");
    - `fc_media` **fora** ("150 bpm, 10 bpm abaixo da mediana de 160 bpm (12 treinos nas últimas 12 semanas)");

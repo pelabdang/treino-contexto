@@ -19,16 +19,16 @@ DUAS_LINHAS_FC_VFC = "A FC de repouso foi 58 bpm, 6 bpm acima do seu normal de 5
 # Caso só com a VFC (sono e FC de repouso sem dado na noite): bloco à mão, números sintéticos (normal 47 ms, hoje 46 ms).
 BLOCOS_EXTRA = {
     # U03: as três medidas aprendendo (9 de 14 noites): valores sem normal nem comparação
-    "U03": {"versao": "recuperacao@1", "estado": "ok", "motivo": None, "janela_noites": 28, "minimo_noites": 14, "medidas": [
+    "U03": {"versao": "recuperacao@2", "estado": "ok", "motivo": None, "janela_noites": 28, "minimo_noites": 14, "medidas": [
         {"chave": "sono", "estado": "aprendendo", "valor": 22800, "valor_texto": "6 h 20 min", "normal_texto": None, "diferenca_texto": None, "n": 9},
         {"chave": "vfc", "estado": "aprendendo", "valor": 47, "valor_texto": "47 ms", "normal_texto": None, "diferenca_texto": None, "n": 9},
         {"chave": "fc_repouso", "estado": "aprendendo", "valor": 52, "valor_texto": "52 bpm", "normal_texto": None, "diferenca_texto": None, "n": 9}]},
     # U02: as três dentro do normal (sono 7 h 20 min contra 7 h 15 min; VFC 46 ms contra 47 ms; FC de repouso 52 bpm contra 52 bpm)
-    "U02": {"versao": "recuperacao@1", "estado": "ok", "motivo": None, "janela_noites": 28, "minimo_noites": 14, "medidas": [
+    "U02": {"versao": "recuperacao@2", "estado": "ok", "motivo": None, "janela_noites": 28, "minimo_noites": 14, "medidas": [
         {"chave": "sono", "estado": "dentro", "valor": 26400, "valor_texto": "7 h 20 min", "normal_texto": "7 h 15 min", "diferenca_texto": None, "n": 14},
         {"chave": "vfc", "estado": "dentro", "valor": 46, "valor_texto": "46 ms", "normal_texto": "47 ms", "diferenca_texto": None, "n": 14},
         {"chave": "fc_repouso", "estado": "dentro", "valor": 52, "valor_texto": "52 bpm", "normal_texto": "52 bpm", "diferenca_texto": None, "n": 14}]},
-    "U01": {"versao": "recuperacao@1", "estado": "ok", "motivo": None, "janela_noites": 28, "minimo_noites": 14, "medidas": [
+    "U01": {"versao": "recuperacao@2", "estado": "ok", "motivo": None, "janela_noites": 28, "minimo_noites": 14, "medidas": [
         {"chave": "sono", "estado": "sem_dado", "valor": None, "valor_texto": None, "normal_texto": None, "diferenca_texto": None, "n": 0},
         {"chave": "vfc", "estado": "dentro", "valor": 46, "valor_texto": "46 ms", "normal_texto": "47 ms", "diferenca_texto": None, "n": 14},
         {"chave": "fc_repouso", "estado": "sem_dado", "valor": None, "valor_texto": None, "normal_texto": None, "diferenca_texto": None, "n": 0}]},

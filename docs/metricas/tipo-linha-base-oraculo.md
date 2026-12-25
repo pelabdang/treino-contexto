@@ -50,7 +50,7 @@ Vigência A (desde 05/01, `definido_por` atleta) e B (desde 02/03, `professor`).
 | E15 troca de vigência | quintas: `fartlek` até 26/02, `moderado` de 05/03 | cada uma usa a vigência da sua data |
 | divergência `tem_tiros` | 28/03 sábado com 6 tiros | `longo` por plano, divergência `tem_tiros` |
 
-## Linha de base nas sessões-alvo (`linha_base@3`)
+## Linha de base nas sessões-alvo (`linha_base@4`)
 Janela de 84 dias, só treinos anteriores à sessão, mínimo de 8, mesmo grupo (isolada x parte de transição); `desvio = max(1,4826 x MAD, piso da métrica)` (FC 4 bpm; pace 3% x mediana; carga por hora 5% x mediana);
 `z = (valor - mediana) / desvio`; fora quando `|z| >= 2,5`. A carga é por hora (as pedaladas das fixtures têm 1 h, então carga por hora = carga).
 As contas estão comentadas em `oraculo.py`.
@@ -78,6 +78,9 @@ de 20/01 e a natação de 10/01), `divergente` (13/01 e 28/03). O motivo `transi
 Efeito da `@3` nas sessões-alvo: três linhas deixam de ser `fora` pela dispersão pequena do pace (13/03, 21/03 e o intervalado de 17/03) e a FC de 13/03
 passa a ser calculada com o piso de 4 bpm (continua fora). O caso de 7 amostras (`aprendendo`) e os exemplos sintéticos de cada piso
 estão em `services/api/tests/metricas/test_linha_base.py`.
+
+## Limite exato 2,5 (`linha_base@4`, #920)
+Nenhuma sessão-alvo acima está na borda: nenhum estado muda da `@3` para a `@4`. O caso da borda está em `test_linha_base.py`: oito treinos de `pace_medio` iguais a 251 s (MAD 0, desvio 3% x 251 = 7,53) e uma sessão a 269,825 s dão `z` exato 2,5, **fora** na `@4` (a `@3` dizia `dentro`, `z = 2,4999999999999987`); 2,499 desvios segue `dentro`. Mesmo para as medianas de 250 a 500 s/km, nos dois lados.
 
 ## Como conferir
 `uv run pytest tests/test_fixtures_meta7.py` (sem rede).

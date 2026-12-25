@@ -9,7 +9,7 @@ links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contra
 
 ## O que mede
 Não é uma métrica nova: é o **pacote de fatos** que o provedor de LLM recebe sobre uma **semana ou quinzena fechada** (ADR 0019, item 6). Reúne o que o código **já calcula**
-(`carga@2`, `carga_pse@1`, `linha_base@3`, `serie_carga@2`, semana-padrão) com o texto pronto de cada número. **Nenhum número é novo, nenhuma conta nova (além de somar a carga da semana e
+(`carga@2`, `carga_pse@1`, `linha_base@4`, `serie_carga@2`, semana-padrão) com o texto pronto de cada número. **Nenhum número é novo, nenhuma conta nova (além de somar a carga da semana e
 subtrair os dois domingos, abaixo) e nenhuma causa é afirmada.** O mesmo pacote serve ao rascunho do professor e ao "Gerar feedback da IA" do atleta. Issue #816.
 
 ## Fórmula
@@ -112,7 +112,7 @@ Exemplo (sintético, semana): `{"estado":"ok","medidas":[{"medida":"sono","estad
 ## Dados de entrada
 A P1.6 (#818) monta esta entrada do banco em `services/api/app/servicos/fatos_periodo_banco.py` (detalhes em [[modulos/api]], "Pacote de período montado do banco"): o treino entra pela data local, a forma é a da `serie_carga@2` no domingo do período e no **domingo anterior ao período** (semana: 7 dias antes; quinzena: 14 dias antes), a observação do check-in não é lida.
 
-Por treino do período já escolhido: semana (1 ou 2), modalidade, duração (s), distância (m), tipo, carga (pontos), carga pela PSE (UA), atalhos (`None` sem check-in) e as medidas da `linha_base@3`; a semana-padrão vigente na segunda de cada semana
+Por treino do período já escolhido: semana (1 ou 2), modalidade, duração (s), distância (m), tipo, carga (pontos), carga pela PSE (UA), atalhos (`None` sem check-in) e as medidas da `linha_base@4`; a semana-padrão vigente na segunda de cada semana
 (lista de tipos previstos ou `None`); a forma do domingo e a do domingo anterior ([[metricas/serie-carga]]).
 A recuperação (#895) vem da `recuperacao_dia`: as 28 noites antes da primeira segunda e as 7 ou 14 do período, numa consulta só, passadas à `recuperacao_periodo@1` ([[modulos/api]], "Pacote de período montado do banco"). Atleta sem noite: bloco `sem_dado`. A noite que chega depois muda o `n` ou o texto do bloco, e então o `pacote_visto` muda e o "da IA" do atleta fica `desatualizado`; noite do período seguinte ou de outro atleta não muda nada.
 Os prompts de período têm a seção da recuperação desde a #897 (`feedback_periodo_prompt@3` e `rascunho_prompt@3`, [[modulos/camada-llm]]): só valem com o bloco no pacote. Passo a passo com noites sintéticas e o pedido gravado: [[produto/meta-20-como-rodar]].
