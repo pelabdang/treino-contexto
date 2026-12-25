@@ -148,6 +148,8 @@ Leitura da P1 (antes da P6; os números de hoje estão na tabela): o que reprova
 
 Regra da leitura por campos que zera 17 destes casos (aceita pelo Theo em 24/12, P2 #929; os 7 falsos aprovados de lista seguem como limitações conhecidas): [[decisoes/0013-feedback-automatico]], adendo 7, seção 7.
 
+Regressão congelada (corpus mais 1.588 mutações determinísticas, zero falsos aprovados novos): [[metricas/regressao-forma]].
+
 ## Limitações conhecidas do corpus de forma (7 casos, `xfail` estrito)
 Falsos aprovados de **lista fechada**, que a leitura por campos não resolve; ficam como estão por decisão do Theo (24/12, [[decisoes/0013-feedback-automatico]], adendo 7, seção 7). A P6 zera os outros 17; o critério é nenhum falso aprovado novo.
 | Caso | Alvo | O que passa hoje |
