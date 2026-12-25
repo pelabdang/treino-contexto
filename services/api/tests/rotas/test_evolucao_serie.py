@@ -10,13 +10,13 @@ from app.metricas import carga as cg
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 from tests.acesso_de_teste import sem_login
+from tests.relogio_fixo import HOJE, relogio_fixo  # noqa: F401  (fixture)
 
-HOJE = datetime.now(timezone.utc).date()
 SEMANA = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
 
 
 @pytest.fixture
-def client(session):
+def client(session, relogio_fixo):
     a = criar_app("http://localhost:8081")
     a.dependency_overrides[get_session] = lambda: session
     return TestClient(sem_login(a))
