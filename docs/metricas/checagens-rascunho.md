@@ -2,10 +2,12 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-12-23
+atualizado: 2026-12-24
 links: [[metricas/checagens-periodo]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[metricas/checagens-feedback]], [[metricas/feedback-professor-oraculo]], [[metricas/fatos-treino]], [[modulos/api]], [[modulos/camada-llm]]
 ---
 # Checagens do rascunho do professor (`checagens_rascunho@4`)
+
+> **Meta 21 (24/12):** a `checagens_rascunho` **não** usa o leitor de campos ([[metricas/forma-campos]]) e não tem `forma_sem_verbo`: segue na `@4` com a `checagens_periodo@6` e a `checagens_feedback@10` no resto do projeto. A versão que trocaria a frase fixa de `poucas_noites` pela leitura por campos (P7, #934, `@5`) foi **adiada para a meta seguinte**; o corpus de forma ([[metricas/checagens-feedback]]) já roda contra a `@4`.
 
 ## O que mede
 Se o rascunho que a IA preparou para o professor pode ir à tela dele. **Treino** e, desde a #815, **semana e quinzena** (ramo de período, abaixo). Texto reprovado não sai da API nem é gravado. O texto que o **professor** escreve não passa por aqui: só o tamanho e o formato.

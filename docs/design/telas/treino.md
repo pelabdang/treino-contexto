@@ -104,7 +104,7 @@ em captura (repositório público); 390 de largura, tema claro e escuro.
 ## Meta 12: o treino inteiro na tela (#463)
 Spec escrita **antes** das telas #465, #466, #467 e #237. Decisões do Angelo de 17/11 ([[produto/roadmap]], Meta 12): carga e
 forma do dia **em números, sem gráfico, como estimativa**; rótulo de transição **corrigível pelo atleta**; seção "comparado com o
-seu normal" pela `linha_base@4` (#462). Todos os números abaixo são **sintéticos**. Esboço do tema claro, em 360 de largura:
+seu normal" pela `linha_base@3` (#462; hoje `@4`, só com a folga do limite). Todos os números abaixo são **sintéticos**. Esboço do tema claro, em 360 de largura:
 ![[design/telas/treino/meta-12-claro.svg]]
 (arquivo `docs/design/telas/treino/meta-12-claro.svg`). O tema escuro usa a coluna "escuro" de [[design/tokens]]; nenhuma cor nova.
 

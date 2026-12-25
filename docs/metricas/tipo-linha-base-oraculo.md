@@ -2,8 +2,8 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-11-09
-links: [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/carga-oraculo]], [[metricas/tiros-1km]], [[produto/roadmap]], [[glossario]]
+atualizado: 2026-12-24
+links: [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/carga-oraculo]], [[metricas/tiros-1km]], [[produto/roadmap]], [[glossario]], [[produto/metas/meta-21-checagem-de-forma-e-limites]]
 ---
 # Tipo de treino e linha de base: fixtures de 12 semanas e oráculo
 

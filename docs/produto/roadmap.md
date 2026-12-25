@@ -14,19 +14,19 @@ Este arquivo guarda só a meta atual, a próxima e as candidatas. Agentes: não 
 | Meta | Tema | Situação |
 |---|---|---|
 | 0 a 20 | Fundação, tiros, upload FIT, clima, esforços, carga, linha de base, check-in, feedback, recuperação, caixa do dia, treino inteiro, chat, conexões, leitura do professor, feedback do professor por treino, resumos de semana e quinzena (professor e atleta), recuperação nos resumos | feitas, fechadas ou pausadas (a 13). Tabela e detalhes em [[produto/roadmap-arquivo]]. **18 e 19 fechadas em 23/12; 20 concluída com ressalvas em 24/12** ([[produto/metas/meta-20-recuperacao-nos-resumos]]) |
-| **21** | **PROPOSTA: checagem de forma menos heurística e limites `|z|`** ([[produto/metas/meta-21-checagem-de-forma-e-limites]]) | **aguarda ok do Angelo** (item 26); issues #927 a #939 abertas com label `meta-21`; o Theo dá a largada. As outras candidatas seguem abaixo |
+| **21** | **EM ANDAMENTO: checagem de forma menos heurística e limites `|z|`** ([[produto/metas/meta-21-checagem-de-forma-e-limites]]) | P1 a P6 no `main` (24/12); **P7 (#934) adiada para a meta seguinte**; faltam P8, P9, P12 (P11 opcional, só com o sim do Angelo). Ok do Angelo ao tema: item 26. As outras candidatas seguem abaixo |
 
 ---
 
 ### Meta 20: concluída com ressalvas em 24/12
 Resultado em [[produto/metas/meta-20-recuperacao-nos-resumos]]; plano, issues e ordem em [[produto/roadmap-arquivo]], seção "Meta 20".
-Ressalvas que seguem vivas: as `checagens_periodo@5` e `checagens_rascunho@4` (#925) **não rodaram contra o modelo real** (a 3ª rodada
+Ressalvas que seguem vivas: as `checagens_periodo@5` (hoje `@6`, Meta 21) e `checagens_rascunho@4` (#925) **não rodaram contra o modelo real** (a 3ª rodada
 depende do item 26); a tela do atleta com o "da IA" que cita a recuperação e o `desatualizado` na tela não foram vistos; celular e
 consulta de LGPD seguem com o Angelo.
 
-### Meta 21 (PROPOSTA, aguarda ok do Angelo): checagem de forma menos heurística e limites `|z|`
+### Meta 21 (EM ANDAMENTO; P7 adiada): checagem de forma menos heurística e limites `|z|`
 Plano completo em [[produto/metas/meta-21-checagem-de-forma-e-limites]]. O Angelo disse "pode seguir" sem escolher (24/12); o Theo
-pediu o plano da candidata que não muda produto, termo, prompt nem dado. **Aguarda o ok do Angelo (item 26).**
+pediu o plano da candidata que não muda produto, termo, prompt nem dado. **Ok do Angelo ao tema: item 26.** Versões vigentes hoje: `checagens_feedback@10`, `checagens_periodo@6`, `checagens_rascunho@4`, `forma_campos@1`, `linha_base@4`, `recuperacao@2`, `atencao@4`; prompts e termo **não mudaram**. A P7 (#934) foi **adiada para a meta seguinte** (`checagens_periodo@7` e `checagens_rascunho@5` não existem).
 - **Objetivo:** a forma do texto da IA lida como **campos** (rótulo, medida, valor, contagem, direção, comparação) conferidos contra o
   pacote, no lugar da frase fixa palavra por palavra e da lista de verbos; e os limites `|z|` da `linha_base`, da `recuperacao` e da
   `atencao` obedecendo à regra na conta exata (#920).
@@ -52,10 +52,10 @@ pediu o plano da candidata que não muda produto, termo, prompt nem dado. **Agua
   | P4 | #931 | Folga no limite `|z|` (`linha_base@4`, `recuperacao@2`, `atencao`); fecha a #920 | duda-dados (revisão do Caio) | #930 |
   | P5 | #932 | Leitor de campos, puro, sem ligar | caio-ciencia | #928, #929 |
   | P6 | #933 | `forma_sem_verbo` por campos; F05; fecha a #873 | caio-ciencia | #932 |
-  | P7 | #934 | Recuperação do período por campos | caio-ciencia | #932, #933 |
+  | P7 | #934 | **Adiada** para a meta seguinte: recuperação do período por campos | caio-ciencia | #932, #933 |
   | P8 | #935 | Regressão sem Groq | duda-dados | #933, #934 |
   | P9 | #936 | QA de ponta a ponta | bia-qa | #931, #935 |
-  | P10 | #937 | Documentação | nina-docs | #931, #934 |
+  | P10 | #937 | Documentação | nina-docs | #931 |
   | P11 | #938 | **Opcional:** 3ª rodada no Groq | Theo com caio-ciencia | #935 e o sim do Angelo |
   | P12 | #939 | Resultado e roteiro | paulo | #936, #937 |
 
@@ -66,7 +66,7 @@ pediu o plano da candidata que não muda produto, termo, prompt nem dado. **Agua
   Groq. Donos: caio-ciencia, duda-dados, rafa-app com a Lia, nina-docs. Risco: o pacote do mês perto dos 3.500 caracteres.
 - **Checagem de forma menos heurística** (a proposta acima; texto original da candidata): trocar as regras de frase fixa palavra por palavra e a lista de verbos
   por uma leitura mais robusta (o achado das duas rodadas da Meta 20: o modelo reescreve, corta ou junta a frase pronta). Leva junto a
-  **#873** (F05 do botão de treino) e a **#920** (limite em ponto flutuante na `linha_base@3` e na `recuperacao@1`). Pede versões novas
+  **#873** (F05 do botão de treino, fechada) e a **#920** (limite em ponto flutuante na `linha_base@3` e na `recuperacao@1`, fechada na `@4`/`@2`). Pede versões novas
   das checagens e uma rodada no Groq. **Sem mudança de produto nem de termo**; é a que menos depende do Angelo além do sim da rodada.
 - **Gráfico da carga no app** (rafa-app, com a Lia): a série de CTL, ATL e TSB que a API já devolve (Meta 6; decisão 3 da Meta 12). Spec
   da Lia antes (estimativa, o aviso "aprendendo", os dias sem carga, 1 casa na tela), depois a tela. **Sem IA, sem termo, sem Groq**; pode

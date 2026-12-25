@@ -3,7 +3,7 @@ tipo: decisao
 status: aceita
 dono: caio
 atualizado: 2026-12-24
-links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0007-clima-da-atividade]], [[decisoes/0008-deteccao-de-esforcos]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/esforcos]], [[modulos/banco]], [[modulos/api]], [[modulos/worker]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
+links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0007-clima-da-atividade]], [[decisoes/0008-deteccao-de-esforcos]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-treino]], [[metricas/carga-pse]], [[metricas/esforcos]], [[modulos/banco]], [[modulos/api]], [[modulos/worker]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]], [[metricas/forma-campos]], [[metricas/checagens-feedback]], [[produto/metas/meta-21-checagem-de-forma-e-limites]]
 ---
 # ADR: 0013 Feedback automático por treino (pacote de fatos, guarda, camada de LLM, checagens)
 
@@ -580,3 +580,8 @@ Números reais de versão são os **próximos livres no `main`** (as de baixo s�
 
 ### 11. Quem decide
 Aceite: **Theo, 24/12/2026** (PR #943). Decisões: (1) os 7 falsos aprovados de lista fechada **não** são zerados por ampliação de lista: ficam como limitações conhecidas (`xfail` estrito); a P6 zera os 17 da leitura por campos; (2) nomes finais dos códigos novos na P5; (3) o ganho no modelo real só se confirma na P11.
+
+### 12. Andamento em 24/12 (Nina, P10, #937)
+- **Feito no `main`:** P5 (#932, `forma_campos@1`, [[metricas/forma-campos]]) e P6 (#933, `checagens_feedback@10` e `checagens_periodo@6`, fecha a #873). Restam 7 `xfail` de lista fechada, como a seção 7 previa.
+- **P7 (#934) adiada para a meta seguinte.** As versões `checagens_periodo@7` e `checagens_rascunho@5` **não existem**; as seções 2 (frase fixa de `poucas_noites`), 7 e 10 descrevem o plano, não o estado. Hoje a frase fixa de `poucas_noites` (inteira ou cortada) segue pela regra da `checagens_periodo@5`, e o rascunho fica na `checagens_rascunho@4`. Nenhum `xfail` depende da P7.
+- **Ainda não confirmado no modelo real** (P11, opcional, só com o "sim" do Angelo na hora).

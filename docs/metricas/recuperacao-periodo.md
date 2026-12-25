@@ -2,8 +2,8 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-23
-links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/linha-base]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[produto/meta-20-como-rodar]], [[modulos/api]], [[produto/roadmap]], [[glossario]]
+atualizado: 2026-12-24
+links: [[decisoes/0019-feedback-escrito-pelo-professor]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/linha-base]], [[metricas/fatos-periodo]], [[metricas/checagens-periodo]], [[produto/meta-20-como-rodar]], [[modulos/api]], [[produto/roadmap]], [[glossario]], [[produto/metas/meta-21-checagem-de-forma-e-limites]]
 ---
 # Recuperação do período (`recuperacao_periodo@1`)
 

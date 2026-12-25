@@ -2,8 +2,8 @@
 tipo: metrica
 status: rascunho
 dono: caio
-atualizado: 2026-11-30
-links: [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-pse-oraculo]], [[produto/roadmap]], [[glossario]]
+atualizado: 2026-12-24
+links: [[decisoes/0015-caixa-do-dia-do-professor]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[metricas/linha-base]], [[metricas/carga-pse-oraculo]], [[produto/roadmap]], [[glossario]], [[produto/metas/meta-21-checagem-de-forma-e-limites]]
 ---
 # Caixa do dia: fixtures e oráculo à mão (`atencao@4`)
 

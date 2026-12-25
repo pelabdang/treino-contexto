@@ -3,7 +3,7 @@ tipo: decisao
 status: aceita
 dono: caio
 atualizado: 2026-11-12
-links: [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0013-feedback-automatico]], [[metricas/linha-base]], [[metricas/fatos-treino]], [[metricas/checagens-feedback]], [[modulos/banco]], [[modulos/api]], [[modulos/worker]], [[modulos/ingestao-garmin]], [[modulos/camada-llm]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]]
+links: [[decisoes/0003-fuso-da-atividade]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0010-carga-de-treino]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0012-check-in-pos-treino]], [[decisoes/0013-feedback-automatico]], [[metricas/linha-base]], [[metricas/fatos-treino]], [[metricas/checagens-feedback]], [[modulos/banco]], [[modulos/api]], [[modulos/worker]], [[modulos/ingestao-garmin]], [[modulos/camada-llm]], [[produto/roadmap]], [[produto/plano-mvp-execucao]], [[glossario]], [[metricas/recuperacao]], [[metricas/recuperacao-periodo]], [[produto/metas/meta-21-checagem-de-forma-e-limites]]
 ---
 # ADR: 0014 Recuperação diária (sono, VFC e FC de repouso) no contexto do treino
 
