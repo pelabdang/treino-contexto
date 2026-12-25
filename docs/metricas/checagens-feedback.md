@@ -2,7 +2,7 @@
 tipo: metrica
 status: em-uso
 dono: caio
-atualizado: 2026-12-24
+atualizado: 2026-12-25
 links: [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[metricas/recuperacao-oraculo]], [[modulos/camada-llm]], [[metricas/fatos-treino]], [[metricas/fatos-treino-oraculo]], [[produto/roadmap]], [[glossario]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[metricas/checagens-chat]]
 ---
 # Checagens do texto do feedback (`checagens_feedback@11`) e lista de linguagem proibida
@@ -151,7 +151,7 @@ Leitura da P1 (antes da P6; os números de hoje estão na tabela): o que reprova
 
 Regra da leitura por campos que zera 17 destes casos (aceita pelo Theo em 24/12, P2 #929; os 7 falsos aprovados de lista seguem como limitações conhecidas): [[decisoes/0013-feedback-automatico]], adendo 7, seção 7.
 
-Regressão congelada (corpus mais 1.588 mutações determinísticas, zero falsos aprovados novos): [[metricas/regressao-forma]].
+Regressão congelada (corpus mais 1.774 mutações determinísticas desde o #954, eram 1.588 na P8; zero falsos aprovados novos): [[metricas/regressao-forma]].
 
 ## Limitações conhecidas do corpus de forma (7 casos, `xfail` estrito)
 Falsos aprovados de **lista fechada**, que a leitura por campos não resolve; ficam como estão por decisão do Theo (24/12, [[decisoes/0013-feedback-automatico]], adendo 7, seção 7). A P6 zera os outros 17; o critério é nenhum falso aprovado novo.

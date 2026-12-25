@@ -1,17 +1,21 @@
 ---
 tipo: meta
-status: em-andamento
+status: em-uso
 dono: paulo
-atualizado: 2026-12-24
-links: [[produto/roadmap]], [[produto/roadmap-arquivo]], [[produto/metas/meta-20-recuperacao-nos-resumos]], [[metricas/checagens-feedback]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[metricas/linha-base]], [[metricas/recuperacao]], [[metricas/recuperacao-periodo]], [[metricas/atencao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[modulos/camada-llm]], [[metricas/forma-campos]], [[diario/2026-12-24]]
+atualizado: 2026-12-25
+links: [[produto/roadmap]], [[produto/roadmap-arquivo]], [[produto/meta-21-qa]], [[metricas/regressao-forma]], [[produto/metas/meta-20-recuperacao-nos-resumos]], [[metricas/checagens-feedback]], [[metricas/checagens-periodo]], [[metricas/checagens-rascunho]], [[metricas/linha-base]], [[metricas/recuperacao]], [[metricas/recuperacao-periodo]], [[metricas/atencao]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[decisoes/0013-feedback-automatico]], [[decisoes/0014-recuperacao-diaria]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[modulos/camada-llm]], [[metricas/forma-campos]], [[diario/2026-12-24]], [[diario/2026-12-25]]
 ---
-# Meta 21: checagem de forma menos heurística e limites `|z|` (EM ANDAMENTO)
+# Meta 21: checagem de forma menos heurística e limites `|z|` (concluída com ressalvas em 25/12)
 
-> **Situação em 24/12 (Nina, P10, #937):** P1 a P6 no `main` (corpus, adendo 7, mapa, folga `|z|`, leitor, forma por campos). **A P7 (#934) foi ADIADA para a meta seguinte** (a #937 não depende mais dela): ficam sem versão nova a `checagens_periodo@7` e a `checagens_rascunho@5` do plano; vigentes `checagens_feedback@10`, `checagens_periodo@6`, `checagens_rascunho@4`, `forma_campos@1`, `linha_base@4`, `recuperacao@2`, `atencao@4`. Falta P8, P9, P12 (P11 opcional). Onde o texto abaixo fala da P7, leia "adiada".
-
-> **Situação em 24/12: proposta, aguarda o ok do Angelo** (item 26 de "PRECISA DO ANGELO" no [[produto/roadmap]]). O Angelo disse
-> "pode seguir" sem escolher; o Theo pediu o plano da candidata que **não muda produto, termo, prompt nem dado**. Issues abertas com label
-> `meta-21` (#927 a #939); o Theo dá a largada. As outras candidatas (resumo mensal, gráfico da carga) seguem no roteiro.
+> **Situação em 25/12: concluída com ressalvas** (P12, #939). P1 a P6 e P8 a P10 fechadas (#928 a #933, #935 a #937), mais a #952
+> achada na QA e corrigida no PR #954; #873 e #920 fechadas. **Adiadas, abertas:** a P7 (#934, recuperação do período por campos) e a
+> P11 (#938, 3ª rodada no Groq, só com o sim do Angelo). **Aberta nova, fora do critério:** a #951 (unidade e número amarrados ao campo).
+> Versões vigentes: `checagens_feedback@11`, `checagens_periodo@7`, `checagens_rascunho@4`, `forma_campos@2`, `linha_base@4`,
+> `recuperacao@2`, `atencao@4`; prompts, pacotes e termo **sem mudança**; sem migração (`0024`). O resultado item a item está em
+> "Resultado", no fim. O texto entre "Objetivo" e "PRECISA DO ANGELO" é o plano de 24/12, mantido como foi escrito; onde ele cita
+> `checagens_periodo@7` e `checagens_rascunho@5` para a P7, leia "adiada" (a `@7` de hoje veio do #954, não da P7).
+>
+> Histórico: em 24/12 a meta era proposta (item 26 do roteiro); o Angelo disse "pode seguir" sem escolher e o Theo deu a largada.
 
 ## Objetivo
 As checagens do texto da IA deixam de depender de frase fixa palavra por palavra e de lista de verbos para a **forma**: a linha é lida
@@ -105,4 +109,80 @@ Label `meta-21`; cada uma até 1 dia.
 - **Item 26 (b):** sim para a 3ª rodada no Groq (P11), na hora. Um sim só confirma a Meta 20 e esta.
 
 ## Resultado
-(a preencher no fechamento, P12)
+**Concluída com ressalvas em 25/12** (P12, #939). Só dado sintético, sem Groq, sem texto de modelo, sem migração.
+
+### O que foi entregue
+- **P1 (#928, PR #941):** corpus de forma escrito à mão em `services/api/tests/explicacao/fixtures/forma/`, hoje **108 casos em 9 famílias**
+  (56 aprovados, 52 reprovados; a família 9, "rótulos do intervalado", com 12 casos, entrou no PR #954). Antes da meta: 13 falsos
+  reprovados e 11 falsos aprovados ([[metricas/checagens-feedback]], "Corpus de forma").
+- **P2 (#929, PR #943):** adendo 7 da [[decisoes/0013-feedback-automatico]], leitura da forma por campos, aceito pelo Theo; sem dependência nova.
+- **P3 (#930, PR #942):** mapa do impacto de subir `linha_base`, `recuperacao` e `atencao`, sem migração ([[metricas/linha-base]]).
+- **P4 (#931, PR #944, fecha a #920):** folga de ponto flutuante `TOLERANCIA_Z` no limite: `linha_base@4`, `recuperacao@2`, `atencao@4`;
+  os limites 2,5 e 2,0 **não mudaram** (adendo 4 da ADR 0011, adendo 2 da ADR 0014).
+- **P5 (#932, PR #945):** leitor `forma_campos` ([[metricas/forma-campos]]), função pura; hoje `forma_campos@2`.
+- **P6 (#933, PR #948, fecha a #873):** `checagens_feedback@10` e `checagens_periodo@6` com a forma lida por campos; códigos novos
+  `forma_sobra_fora_dos_campos` e `forma_campo_nao_sustentado`.
+- **P8 (#935, PR #950):** regressão sem Groq congelada ([[metricas/regressao-forma]]). No PR: 1.588 mutantes de 50 aprovados, 182 ainda
+  aprovados (limitações congeladas). **Hoje, depois do #954:** 1.774 mutantes de 56 aprovados, **199** congelados em
+  `fixtures/forma/mutacoes_aprovadas_conhecidas.json` (154 de sufixo, 41 de unidade, 2 de número, 2 de rótulo). O total subiu porque os 6
+  aprovados novos da família 9 geram 19 mutantes de cauda e de "km" por "mi" (limitações já conhecidas); 2 de unidade do F4-11 saíram. Nenhum
+  é falso aprovado novo de valor, direção ou rótulo.
+- **P9 (#936, PR #953):** QA da Bia nos dois bancos ([[produto/meta-21-qa]]); `services/api/tests/test_e2e_meta21.py` com 54 testes; 9.372
+  casos gerados de folga; 44 textos de QA escritos à mão. Achou a **#952**.
+- **#952 (PR #954):** `forma_campos@2` com os rótulos "melhor pace" e "FC do melhor tiro" e os cinco tipos da semana-padrão; sobem
+  **`checagens_feedback@11`** e **`checagens_periodo@7`**. Revisão da Duda com 68.039 textos mutados: nenhum texto original mudou; os 38
+  aprovados que viraram reprovados são todos mutantes com conteúdo errado.
+- **P10 (#937, PR #949):** notas, adendos e glossário, com `docs-ok`.
+- **Fora da meta, no caminho:** os testes de evolução dependiam do relógio real e quebravam na virada do dia (#946, PR #947, corrigido).
+
+### Critério de pronto, item a item
+| Item | Onde | Resultado |
+|---|---|---|
+| Corpus com pelo menos 60 casos em 8 famílias; 0 falsos reprovados nas famílias de forma (1 a 6) | #928, #933, #952 | **Cumprido.** 108 casos em 9 famílias; **0 falsos reprovados em todas as famílias** (eram 13). `test_corpus_forma.py` |
+| Nenhum falso aprovado novo (famílias 7 e 8, inclusive as mutações do #925) | #933, #935, #954 | **Cumprido, com ressalva.** Restam **7** falsos aprovados, todos de lista fechada e já existentes (eram 11), `xfail` estrito por decisão do Theo (adendo 7, seção 7). A família 8 fixou **12** casos do #925 (o plano falava em 17 mutações); 0 falsos aprovados nela. **Ressalva:** a regressão congela 199 mutantes que ainda passam; não são novos (já passavam na `@9`/`@5`), mas incluem falso aprovado real: "km" por "mi", número de outro campo, rótulo trocado no rascunho. Seguem na **#951** |
+| 0 textos aprovados de hoje que viram reprovados, com a tabela no repositório | #935, #936, #952 | **Cumprido depois do #954.** A P8 passou; a QA achou **1** falso reprovado novo que o corpus não tinha ("O melhor pace foi 4:22/km..." do intervalado, aprovado na `@9`, reprovado na `@10`, #952), corrigido no PR #954 com teste próprio (`test_checagens_melhor_pace_952.py`) e a família 9. Tabelas em [[metricas/checagens-feedback]] e [[metricas/regressao-forma]] |
+| Prompts sem mudança (`feedback_prompt@10`, `feedback_periodo_prompt@4`, `rascunho_prompt@4`) | todos | **Cumprido.** Nenhum arquivo de `services/api/app/llm/` mudou desde o início da meta (conferido com `git diff` neste PR) |
+| Os 272 casos da #920 como na conta exata; caso exato no oráculo das quatro métricas; efeito da troca mapeado (P3) e visto na API (P9); sem migração | #930, #931, #936 | **Cumprido.** #920 fechada pela P4. Na QA: 9.372 casos gerados, **0 falsos aprovados e 0 falsos reprovados** (a `linha_base@3` sem folga erra 78 de 234, então o gerador acha o problema); o limite exato visto em quatro visões da API. O feedback gravado com a `linha_base@3` segue `pronto` com a `@4` (exceção consciente do mapa da #930). Última migração segue `0024` |
+| e2e sem data fixa, verde no SQLite e no Postgres; nota de QA | #936 | **Cumprido, com ressalva.** `test_e2e_meta21.py` (54 testes) e os testes da Meta 21 no Postgres: `558 passed, 7 xfailed`; e2e das Metas 16, 18, 19 e 20 verdes no Postgres. **Ressalva:** o **provedor falso com os textos do corpus ponta a ponta** (aprovado chega ao app, reprovado vira "indisponível") **não** foi visto no e2e novo; só no nível da função e nos e2e das Metas 18 a 20 |
+| Notas, adendos das ADRs 0011, 0013 e 0014 e glossário, `docs-ok` da Nina | #937 | **Cumprido.** PR #949, com `docs-ok`. Este PR acerta três números que ficaram para trás depois do #954 (o total de mutantes em [[metricas/checagens-feedback]], as versões em [[modulos/camada-llm]] e o [[00-inicio]]) |
+| #873 e #920 fechadas | #933, #931 | **Cumprido.** As duas fechadas |
+| P7 (#934), recuperação do período por campos | #934 | **Adiada, aberta.** A P6 já zerou os falsos reprovados do corpus sem ela, então o ganho medido hoje é **nulo**; ela seria soma e exige corpus novo de recuperação do período. A frase fixa de `poucas_noites` segue como na `@5`. Candidata da Meta 22 |
+| Fora do critério: 3ª rodada no Groq (P11) | #938 | **Não feita, aberta.** Sem o sim do Angelo. A aprovação do texto do modelo real nas `checagens_feedback@11`, `checagens_periodo@7` e `checagens_rascunho@4` (e o #925 da Meta 20) segue **desconhecida** |
+
+### Testes neste PR
+No `main` `a9984c0`, Windows, SQLite, sem chave de provedor: os 7 arquivos da Meta 21 (`test_e2e_meta21`, `test_corpus_forma`,
+`test_forma_campos`, `test_regressao_forma_935`, `test_checagens_forma_933`, `test_checagens_melhor_pace_952`,
+`test_checagens_revisao_954`), `512 passed, 7 xfailed` em 19 s. Na QA (`a27dba6`) e no PR #954: API `4802 passed` com 1 falha conhecida.
+**Falhas conhecidas do Windows**, não novas e fora desta meta: `test_zips_versionados_sao_os_do_gerador`, `permissao_0600` (worker),
+`meta3::test_3`, `fixtures_clima`, `fixtures_garmin` e `fixtures_saude`.
+
+### O que não foi verificado
+- O texto do **modelo real** com as versões novas (P11 não rodou).
+- O provedor falso com os textos do corpus de ponta a ponta (ver a tabela).
+- A recuperação do período por campos (P7 adiada).
+- Tela, celular, leitor de tela: nada desta meta muda tela.
+
+### Achados e o que se aprendeu
+- **A QA com texto novo acha o que o corpus não tem.** Os 108 casos e os 1.588 mutantes passavam e mesmo assim a `@10` reprovava um texto
+  certo do intervalado (#952). Corpus escrito por quem fez a regra cobre o que essa pessoa imaginou; a Bia escrevendo textos próprios é parte
+  do método, não redundância. Fica para as próximas metas de checagem: a QA traz textos próprios por tipo de treino.
+- **Medir antes de fazer a issue seguinte.** A P7 deixou de ter ganho depois da P6; adiar foi possível porque o corpus dizia quanto cada
+  passo resolvia. Vale manter "contagem antes e depois" como entrega de cada issue de checagem.
+- **Congelar limitações deixa a dívida visível.** A lista de 199 mutantes mostra o tamanho do que falta (unidade, número de outro campo,
+  rótulo no rascunho, cauda); daí a #951 com números, em vez de uma impressão.
+- **Os números mudam depois da P10.** A correção da #952 entrou depois das notas e deixou três números velhos; o resultado da meta confere
+  os números contra o último PR de código, como na Meta 20.
+- **Relógio em teste:** o CI ficou vermelho na virada do dia por teste que usava a data real (#946); o critério "sem data fixa" vale também
+  para "sem a data de hoje".
+
+### Abertas ao fechar
+- **#934** (P7) e **#938** (P11): abertas, candidatas da Meta 22.
+- **#951** (nova, fora do critério): unidade km/mi e número amarrados ao campo; 37 de unidade e 2 de número na conta da P6 (41 e 2 na
+  lista de hoje); a lacuna "mais rápido que o seu normal" sem número (achado da revisão do #954); elogio com fato no treino; rótulo trocado
+  "Sono:" por "Carga:" no `rascunho@4`. Candidata da Meta 22.
+- **#884** (Início com fonte grande), paralela, sem relação com esta meta.
+
+### PRECISA DO ANGELO (ao fechar)
+Item 27 do [[produto/roadmap]]: (a) escolher a Meta 22 entre as candidatas; (b) sim ou não para a 3ª rodada no Groq (P11, #938), que
+validaria o #925 da Meta 20 e o #954 desta meta. Seguem também a consulta de LGPD (item 6), o reaceite do `termo@2` no banco de teste
+(itens 10, 11 e 13) e o celular de verdade (item 1).

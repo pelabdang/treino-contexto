@@ -2,10 +2,10 @@
 tipo: roteiro
 status: arquivo
 dono: paulo
-atualizado: 2026-12-24
-links: [[produto/plano-mvp-execucao]], [[produto/metas/meta-20-recuperacao-nos-resumos]], [[produto/meta-20-como-rodar]], [[produto/meta-20-qa]], [[metricas/recuperacao-periodo]], [[produto/metas/meta-19-resumos-do-atleta]], [[produto/meta-19-como-rodar]], [[produto/meta-19-qa]], [[produto/metas/meta-18-resumos-semanal-quinzenal]], [[produto/meta-18-como-rodar]], [[produto/meta-18-qa]], [[produto/metas/meta-17-feedback-do-professor]], [[produto/meta-17-como-rodar]], [[produto/qa-meta-17]], [[produto/meta-17-busca-diaria-agendador]], [[produto/meta-17-esforco-garmin-como-conferir]], [[produto/termo-2-texto]], [[produto/metas/meta-16-leitura-do-professor]], [[produto/meta-16-como-rodar]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[produto/metas/meta-15-conexoes-por-convite]], [[produto/meta-15-como-rodar]], [[produto/termo-1-texto]], [[produto/metas/meta-14-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/telas/professor-e-conexoes]], [[design/telas/inicio-v5-direcoes]], [[produto/metas/meta-12-treino-inteiro]], [[produto/meta-12-como-rodar]], [[design/telas/treino]], [[produto/metas/meta-11-caixa-do-dia]], [[produto/meta-11-como-rodar]], [[decisoes/0015-caixa-do-dia-do-professor]], [[metricas/atencao]], [[design/telas/caixa-do-dia]], [[design/telas/conferencia-369]], [[produto/metas/meta-10-recuperacao]], [[produto/meta-10-como-rodar]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[diario/2026-11-12]], [[diario/2026-11-13]], [[diario/2026-11-16]], [[produto/metas/meta-9-feedback-automatico]], [[produto/meta-9-como-rodar]], [[decisoes/0013-feedback-automatico]], [[diario/2026-11-11]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0005-serie-de-tiros-o-que-entra]], [[produto/metas/meta-1-tiros-1km]], [[produto/metas/meta-2-evolucao-tiros-app]], [[produto/metas/meta-3-upload-fit]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0006-upload-de-fit]], [[decisoes/0003-fuso-da-atividade]], [[diario/2026-11-03]], [[00-inicio]], [[produto/metas/meta-4-clima-atividade]], [[decisoes/0007-clima-da-atividade]], [[produto/meta-4-como-rodar]], [[metricas/tiros-1km]], [[decisoes/0008-deteccao-de-esforcos]], [[diario/2026-11-04]], [[produto/metas/meta-5-deteccao-esforcos]], [[produto/meta-5-como-rodar]], [[decisoes/0009-treino-de-transicao]], [[metricas/esforcos]], [[metricas/transicao]], [[modulos/ingestao-garmin]], [[diario/2026-11-06]], [[produto/metas/meta-6-carga-treino]], [[produto/meta-6-como-rodar]], [[decisoes/0010-carga-de-treino]], [[metricas/carga-treino]], [[metricas/serie-carga]], [[metricas/conferencia-carga]], [[diario/2026-11-07]], [[diario/2026-11-08]], [[diario/2026-11-09]], [[produto/metas/meta-7-linha-de-base-semana-padrao]], [[produto/meta-7-como-rodar]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/linha-base]], [[metricas/tipo-treino]], [[design/tokens]], [[produto/metas/meta-8-check-in]], [[produto/meta-8-como-rodar]], [[decisoes/0012-check-in-pos-treino]], [[metricas/carga-pse]], [[design/telas/checkin]], [[diario/2026-11-10]]
+atualizado: 2026-12-25
+links: [[produto/plano-mvp-execucao]], [[produto/metas/meta-21-checagem-de-forma-e-limites]], [[produto/meta-21-qa]], [[metricas/regressao-forma]], [[produto/metas/meta-20-recuperacao-nos-resumos]], [[produto/meta-20-como-rodar]], [[produto/meta-20-qa]], [[metricas/recuperacao-periodo]], [[produto/metas/meta-19-resumos-do-atleta]], [[produto/meta-19-como-rodar]], [[produto/meta-19-qa]], [[produto/metas/meta-18-resumos-semanal-quinzenal]], [[produto/meta-18-como-rodar]], [[produto/meta-18-qa]], [[produto/metas/meta-17-feedback-do-professor]], [[produto/meta-17-como-rodar]], [[produto/qa-meta-17]], [[produto/meta-17-busca-diaria-agendador]], [[produto/meta-17-esforco-garmin-como-conferir]], [[produto/termo-2-texto]], [[produto/metas/meta-16-leitura-do-professor]], [[produto/meta-16-como-rodar]], [[decisoes/0019-feedback-escrito-pelo-professor]], [[produto/metas/meta-15-conexoes-por-convite]], [[produto/meta-15-como-rodar]], [[produto/termo-1-texto]], [[produto/metas/meta-14-chat-do-atleta]], [[produto/meta-14-como-rodar]], [[decisoes/0017-chat-do-atleta]], [[decisoes/0018-conexoes-professor-atleta-por-convite]], [[design/telas/professor-e-conexoes]], [[design/telas/inicio-v5-direcoes]], [[produto/metas/meta-12-treino-inteiro]], [[produto/meta-12-como-rodar]], [[design/telas/treino]], [[produto/metas/meta-11-caixa-do-dia]], [[produto/meta-11-como-rodar]], [[decisoes/0015-caixa-do-dia-do-professor]], [[metricas/atencao]], [[design/telas/caixa-do-dia]], [[design/telas/conferencia-369]], [[produto/metas/meta-10-recuperacao]], [[produto/meta-10-como-rodar]], [[decisoes/0014-recuperacao-diaria]], [[metricas/recuperacao]], [[diario/2026-11-12]], [[diario/2026-11-13]], [[diario/2026-11-16]], [[produto/metas/meta-9-feedback-automatico]], [[produto/meta-9-como-rodar]], [[decisoes/0013-feedback-automatico]], [[diario/2026-11-11]], [[decisoes/0001-modelo-de-dados-minimo]], [[decisoes/0005-serie-de-tiros-o-que-entra]], [[produto/metas/meta-1-tiros-1km]], [[produto/metas/meta-2-evolucao-tiros-app]], [[produto/metas/meta-3-upload-fit]], [[decisoes/0004-contrato-tela-evolucao]], [[decisoes/0006-upload-de-fit]], [[decisoes/0003-fuso-da-atividade]], [[diario/2026-11-03]], [[00-inicio]], [[produto/metas/meta-4-clima-atividade]], [[decisoes/0007-clima-da-atividade]], [[produto/meta-4-como-rodar]], [[metricas/tiros-1km]], [[decisoes/0008-deteccao-de-esforcos]], [[diario/2026-11-04]], [[produto/metas/meta-5-deteccao-esforcos]], [[produto/meta-5-como-rodar]], [[decisoes/0009-treino-de-transicao]], [[metricas/esforcos]], [[metricas/transicao]], [[modulos/ingestao-garmin]], [[diario/2026-11-06]], [[produto/metas/meta-6-carga-treino]], [[produto/meta-6-como-rodar]], [[decisoes/0010-carga-de-treino]], [[metricas/carga-treino]], [[metricas/serie-carga]], [[metricas/conferencia-carga]], [[diario/2026-11-07]], [[diario/2026-11-08]], [[diario/2026-11-09]], [[produto/metas/meta-7-linha-de-base-semana-padrao]], [[produto/meta-7-como-rodar]], [[decisoes/0011-linha-de-base-e-semana-padrao]], [[metricas/linha-base]], [[metricas/tipo-treino]], [[design/tokens]], [[produto/metas/meta-8-check-in]], [[produto/meta-8-como-rodar]], [[decisoes/0012-check-in-pos-treino]], [[metricas/carga-pse]], [[design/telas/checkin]], [[diario/2026-11-10]]
 ---
-# Roteiro de metas: arquivo (Metas 0 a 20)
+# Roteiro de metas: arquivo (Metas 0 a 21)
 
 Metas já fechadas ou pausadas. Não leia inteiro: busque a meta pelo título (`### Meta N:`). O roteiro vivo está em [[produto/roadmap]].
 
@@ -32,6 +32,7 @@ Metas já fechadas ou pausadas. Não leia inteiro: busque a meta pelo título (`
 | 18 | O professor escreve o feedback de semana e quinzena, com rascunho da IA (lado do professor; o atleta é a Meta 19) | **fechada em 23/12** (entregue em 15/12; QA da Bia na #827 com 31 e2e sem data fixa, clone limpo, sem bug de código; design-ok da Lia na tela viva contra a API real, 3 ajustes na #863; rodada no Groq do rascunho de período na #828 em 23/12, depois da troca da frase do `termo@2` (#869): 8 chamadas, 6 aprovadas; o Postgres no e2e rodou na QA da Meta 19; celular e leitor de tela não verificados; [[produto/metas/meta-18-resumos-semanal-quinzenal]]) |
 | 19 | O atleta vê os resumos semanal e quinzenal (cartão no Início, Conta → Resumos, o "visto" e o botão "Gerar feedback da IA" de período) | **fechada em 23/12** (QA da Bia na #835 com 26 e2e sem data fixa, SQLite e Postgres, clone limpo, sem bug de código; design-ok da Lia na tela viva, sem ajuste novo; rodada no Groq do botão de período na #836: 8 chamadas, 6 aprovadas, 2 `forma_sem_verbo` no R06; `termo@2` com a redação de 23/12 (#888); o `feedback_periodo_prompt@2` e a #880 sem rodada no Groq; celular, `fontScale` real e leitor de tela não verificados; [[produto/metas/meta-19-resumos-do-atleta]]) |
 | 20 | Sono, VFC e FC de repouso nos resumos semanal e quinzenal (rascunho do professor, "da IA" do atleta e frases da tela do professor) | **concluída com ressalvas em 24/12** (QA da Bia na #900 com 30 e2e sem data fixa, SQLite e Postgres, um bug baixo corrigido (#917); design-ok da Lia na tela viva do professor; duas rodadas no Groq: 4 de 12 e 6 de 11; as `checagens_periodo@5` e `checagens_rascunho@4` sem rodada no modelo real; tela do atleta com a recuperação, celular e leitor de tela não verificados; [[produto/metas/meta-20-recuperacao-nos-resumos]]) |
+| 21 | Checagem de forma menos heurística (leitura por campos) e limites `|z|` na conta exata | **concluída com ressalvas em 25/12** (QA da Bia na #936 com 54 e2e sem data fixa, SQLite e Postgres, um falso reprovado achado e corrigido (#952); corpus de 108 casos com 0 falsos reprovados; sem migração, prompts e termo sem mudança; P7 (#934) adiada; P11 (#938, Groq) não feita, sem o sim; nada rodou no modelo real; [[produto/metas/meta-21-checagem-de-forma-e-limites]]) |
 
 Entre a Meta 13 e a Meta 14 (18 a 28/11, sem número): identidade e UX v3 (início, treino, selos do normal), Evolução v1 (catálogo,
 série, gráfico com a faixa do normal), Início v4 com "Seus números", clima em inteiro e "Verificar de novo" no feedback pendente. Pendências
@@ -1819,6 +1820,51 @@ Revisadas ao fim de cada meta com o que se aprendeu. Ordem tirada da "Fundação
 - **Fora:** comparação com o período anterior (volta ao Angelo como mudança do pacote); estágios do sono, prontidão e outras métricas
   proprietárias do Garmin; a série das noites no pedido; o feedback mensal; plano por data; aviso por push; aluno real.
 
+### Meta 21: checagem de forma menos heurística e limites `|z|` (atual de 24/12 a 25/12; concluída com ressalvas em 25/12)
+> **Concluída com ressalvas em 25/12.** Resultado em [[produto/metas/meta-21-checagem-de-forma-e-limites]] (#939). Fechadas: #928 a
+> #933, #935 a #937 e a achada #952; a #873 e a #920 fecharam com a P6 e a P4. PRs #940 a #945, #948 a #950, #953 e #954 (24 e 25/12), sem
+> migração (`0024`), prompts e termo sem mudança. QA da Bia (PR #953, [[produto/meta-21-qa]]): `tests/test_e2e_meta21.py` com 54 testes, **SQLite e Postgres**,
+> 9.372 casos de folga sem erro, 44 textos próprios e **um** falso reprovado novo (#952, corrigido no PR #954: `checagens_feedback@11`,
+> `checagens_periodo@7`, `forma_campos@2`, corpus de 108 casos). Regressão sem Groq ([[metricas/regressao-forma]]): 1.774 mutantes, 199
+> congelados. **Adiadas, abertas:** a P7 (#934) e a P11 (#938, 3ª rodada no Groq, sem o sim do Angelo). **Aberta nova:** a #951.
+> **Ressalvas:** nada rodou no modelo real; o provedor falso com os textos do corpus de ponta a ponta não foi visto.
+>
+> Abaixo, a seção como estava no roteiro antes do fechamento (versões já com o #954).
+
+Plano completo em [[produto/metas/meta-21-checagem-de-forma-e-limites]]. O Angelo disse "pode seguir" sem escolher (24/12); o Theo
+pediu o plano da candidata que não muda produto, termo, prompt nem dado. **Ok do Angelo ao tema: item 26.** Versões vigentes hoje: `checagens_feedback@11`, `checagens_periodo@7`, `checagens_rascunho@4`, `forma_campos@2`, `linha_base@4`, `recuperacao@2`, `atencao@4`; prompts e termo **não mudaram**. A P7 (#934) foi **adiada para a meta seguinte** (a `checagens_periodo@7` de hoje veio do #954, não da P7; a `checagens_rascunho@5` não existe).
+- **Objetivo:** a forma do texto da IA lida como **campos** (rótulo, medida, valor, contagem, direção, comparação) conferidos contra o
+  pacote, no lugar da frase fixa palavra por palavra e da lista de verbos; e os limites `|z|` da `linha_base`, da `recuperacao` e da
+  `atencao` obedecendo à regra na conta exata (#920).
+- **Entrega visível:** corpus de forma escrito à mão com contagens antes e depois; adendo da ADR 0013; leitor de campos;
+  `checagens_feedback@10` e as versões seguintes de `checagens_periodo` e `checagens_rascunho` (números indicativos); `linha_base@4` e
+  `recuperacao@2` com o caso exato no oráculo; QA nos dois bancos.
+- **Critério de pronto:** 0 falsos reprovados nas famílias de forma do corpus e nenhum falso aprovado novo; 0 textos aprovados de hoje
+  que viram reprovados; prompts sem mudança; os 272 casos da #920 como na conta exata, sem migração; e2e verde no SQLite e no Postgres;
+  notas e adendos com `docs-ok`; #873 e #920 fechadas. A 3ª rodada no Groq (P11) fica **fora do critério**, opcional, só com o sim na hora.
+- **Quem:** caio-ciencia (P1, P2, P5, P6, P7, caminho crítico), duda-dados (P3, P4, P8), bia-qa (P9), nina-docs (P10), Theo (aceite
+  dos adendos; P11 se houver o sim), paulo (#927, P12).
+- **Fora:** resumo mensal (frase nova no termo), gráfico da carga, qualquer prompt novo, `fatos_periodo@3`, mudança de limite, piso ou
+  janela, dado real, Groq sem o sim.
+- **Issues** (label `meta-21`, abertas pelo Paulo em 24/12; cada uma até 1 dia; cerca de 5 dias úteis):
+
+  | Proposta | Issue | O quê | Dono | Depende de |
+  |---|---|---|---|---|
+  | P0 | (item 26) | Ok do Angelo ao tema | Angelo | (aguarda) |
+  | plano | #927 | Plano, roteiro e issues | paulo | (nenhuma) |
+  | P1 | #928 | Corpus de forma à mão e contagens das versões de hoje | caio-ciencia | (nenhuma) |
+  | P2 | #929 | Adendo da ADR 0013: leitura por campos | caio-ciencia (aceite do Theo) | #928 |
+  | P3 | #930 | Mapa do impacto da troca de versão (#920), sem migração | duda-dados | (nenhuma) |
+  | P4 | #931 | Folga no limite `|z|` (`linha_base@4`, `recuperacao@2`, `atencao`); fecha a #920 | duda-dados (revisão do Caio) | #930 |
+  | P5 | #932 | Leitor de campos, puro, sem ligar | caio-ciencia | #928, #929 |
+  | P6 | #933 | `forma_sem_verbo` por campos; F05; fecha a #873 | caio-ciencia | #932 |
+  | P7 | #934 | **Adiada** para a meta seguinte: recuperação do período por campos | caio-ciencia | #932, #933 |
+  | P8 | #935 | Regressão sem Groq | duda-dados | #933, #934 |
+  | P9 | #936 | QA de ponta a ponta | bia-qa | #931, #935 |
+  | P10 | #937 | Documentação | nina-docs | #931 |
+  | P11 | #938 | **Opcional:** 3ª rodada no Groq | Theo com caio-ciencia | #935 e o sim do Angelo |
+  | P12 | #939 | Resultado e roteiro | paulo | #936, #937 |
+
 ---
 
 ## Candidatas resolvidas (tiradas do roteiro em 23/12, #837)
@@ -1830,6 +1876,43 @@ Itens da lista "Candidatas sem número" que já estavam feitos ou viraram meta; 
   treinos planejados do Garmin seguem como candidata no roteiro.)
 - **Feedback: gatilho depois do `PUT` do check-in** (duda-dados): saiu com a Meta 17, que acabou com o feedback automático (ADR 0019).
 - **Login, contas e deploy** (duda-dados, com o Theo): virou a Meta 13 (decisão 5 da Meta 12).
+
+Tiradas do roteiro em 25/12 (#939):
+- **Checagem de forma menos heurística** (caio-ciencia): virou a Meta 21 (concluída com ressalvas). O que sobrou é a #951 e a #934,
+  candidatas à Meta 22.
+- **Limite `|z|` em ponto flutuante na `linha_base@3` e na `recuperacao@1`** (#920): feito na P4 da Meta 21 (PR #944; `linha_base@4`,
+  `recuperacao@2`, `atencao@4`).
+- **3ª rodada no Groq da Meta 20** (só a da Meta 20): juntou-se à P11 da Meta 21 (#938); segue candidata à Meta 22, com o sim do Angelo.
+
+---
+
+## PRECISA DO ANGELO fechados de 23/12 a 25/12 (histórico, tirado do roteiro pela #939)
+
+> Itens que o roteiro guardava "até o fechamento da Meta 21". O texto é o do roteiro antes de 25/12. O item 26 fechou com o resultado da
+> Meta 21: (a) o "pode seguir" do Angelo e a largada do Theo; (b) o sim da 3ª rodada não veio e passou ao item 27 (b) do roteiro.
+
+**Fechados em 23/12:** o **item 23** (a frase do `termo@2` sobre os resumos da Meta 18, aceita como redação, #869, PR #870), o **item 24**
+(fechar a Meta 18 com a #828 aberta: perdeu o objeto, porque a #828 rodou, PR #872, e a #829 fecha com o PR da #837), o **sim da #836**
+(rodada do botão de período, PR #876: 6 de 8), o **item 15** (a #828: 6 de 8) e o **item 21** (o F05 repetido: 2 de 3, virou a #873). Também
+em 23/12, o **"sim para as 3"** à redação da Meta 19 (#888, PR #890): sem `termo@3`; o professor vê o "da IA" de semana e quinzena; o
+atleta sem professor fica para a consulta de LGPD.
+
+**Respondido em 23/12, depois do resultado da Meta 19 (fechado com a Meta 20 em 24/12):** o **item 25** (Meta 20, na largada), **"sim para as duas"**: (1) a frase "Mais adiante o resumo também poderá incluir o sono..." do `termo@2` passa ao presente, como **redação**, sem `termo@3` e sem novo aceite (#898); (2) sim na hora para **uma** rodada no Groq da Meta 20, **até 12 chamadas numa sessão só** (#901), que confirma também o prompt de período e a #880.
+
+**Fechado em 23/12:** o **item 22** (a escala do esforço do Garmin nos FITs reais, conferida pelo Theo a pedido do Angelo, só contagens:
+`fora` = 0 nos dois campos; a #786 fechou).
+
+**Item 26, como estava no roteiro em 24/12:**
+- **Item 26 (novo, 24/12, resultado da Meta 20).** **Atualização de 24/12: o Angelo disse "pode seguir" sem escolher; o Theo pediu o
+  plano da checagem de forma menos heurística e limites `|z|`, que está como PROPOSTA na seção "Meta 21" (#927 a #939), aguarda ok do
+  Angelo.** As outras candidatas seguem valendo; se ele escolher outra, as issues `meta-21` são fechadas como "não planejado". Sem o ok, o
+  Theo decide se larga a P1 (#928) e a P3 (#930), que não mudam código de produção. **(a) Escolher a Meta 21** entre as três candidatas da seção "Meta 21" acima (resumo
+  mensal, checagem de forma menos heurística, gráfico da carga) ou outra. Sem a escolha, o time não abre meta nova. Nota de planejamento,
+  sem recomendação fechada: a checagem de forma é a que não mexe no produto nem no termo; o resumo mensal pede uma frase nova no termo; o
+  gráfico da carga não usa IA. **(b) "Sim" para a 3ª rodada no Groq da Meta 20** (até 12 chamadas numa sessão, só fixtures, só
+  contagens, processo aberto para ler o reprovado só na memória): confirma as `checagens_periodo@5` e `checagens_rascunho@4` (#925). Sem
+  o sim, nada trava: o rascunho reprovado vira "indisponível" e o professor escreve sem ele. Se a escolhida for a checagem de forma ou o
+  mensal, a rodada pode ir junto da rodada da Meta 21 (um sim só). Na proposta, é a P11 (#938), opcional e fora do critério de pronto.
 
 ---
 
